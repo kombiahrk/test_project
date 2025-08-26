@@ -13,7 +13,8 @@ import logoFull from "../../../assets/images/logo-full.png";
 function Register(props) {
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState('');
-    let errorsObj = { email: '', password: '' };
+    const [name, setname] = useState('');
+    let errorsObj = { name: '', email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
     const [password, setPassword] = useState('');
 
@@ -23,6 +24,15 @@ function Register(props) {
         e.preventDefault();
         let error = false;
         const errorObj = { ...errorsObj };
+        if (email === '') {
+            errorObj.name = 'name is Required';
+            error = true;			      
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops',
+              text: errorObj.name,                        
+            })
+        }
         if (email === '') {
             errorObj.email = 'Email is Required';
             error = true;			      
@@ -44,7 +54,7 @@ function Register(props) {
         setErrors(errorObj);
         if (error) return;
         dispatch(loadingToggleAction(true));
-        dispatch(signupAction(email, password, navigate));
+        dispatch(signupAction(name, email, password, navigate));
     }
   return (
     <div className="fix-wrapper">
@@ -71,12 +81,15 @@ function Register(props) {
                       )}
                     <form onSubmit={onSignUp}>
                       <div className="form-group">
-                        <label className="form-label">Username</label>
+                        <label className="form-label">name</label>
                         <input
                           type="text"
                           className="form-control"
-                          placeholder="username"
+                          placeholder="name"
+                          defaultValue={name}
+                          onChange={(e) => setname(e.target.value)}
                         />
+                        {errors.name && <div className="text-danger">{errors.name}</div>}
                       </div>
                       <div className="form-group">
                         <label className="form-label">Email</label>

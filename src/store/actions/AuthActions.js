@@ -17,10 +17,10 @@ export const NAVTOGGLE = 'NAVTOGGLE';
 
 
 
-export function signupAction(email, password, navigate) {
+export function signupAction(name, email, password, navigate) {
 	
     return (dispatch) => {
-        signUp(email, password)
+        signUp(name, email, password)
         .then((response) => {
             saveTokenInLocalStorage(response.data);
             runLogoutTimer(
