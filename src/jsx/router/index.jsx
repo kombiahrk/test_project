@@ -157,6 +157,9 @@ import Error404 from './../pages/error/Error404'
 import Error500 from './../pages/error/Error500'
 import Error503 from './../pages/error/Error503'
 
+//Import our pages 
+import AssignedBooks from "./../pages/students/AssignedBooks";
+
 
 const Markup = () => {
   const allroutes = [
@@ -298,6 +301,9 @@ const Markup = () => {
     /// pages    
     { url: "empty", component: <EmptyPage /> },
     // { url: 'todo', component: <Todo/> },
+
+    //our edits
+    { url: "assigned-books", component: <AssignedBooks /> },
   ]
 
 

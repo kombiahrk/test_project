@@ -8,30 +8,31 @@ export const MenuList = [
     //Dashboard
     {
         title: 'Dashboard',	
-        classsChange: 'mm-collapse',		
+        to: 'dashboard',
+        // classsChange: 'mm-collapse',		
         iconStyle: <i className="la la-home" />,
-        content: [
-            {
-                title: 'Dashboard 1',
-                to: 'dashboard',					
-            },
-            {
-                title: 'Dashboard 2',
-                to: 'index-2',
-            },
-            {
-                title: 'Dashboard 3',
-                to: 'index-3',
-            },
+        // content: [
+        //     {
+        //         title: 'Dashboard 1',
+        //         to: 'dashboard',					
+        //     },
+        //     {
+        //         title: 'Dashboard 2',
+        //         to: 'index-2',
+        //     },
+        //     {
+        //         title: 'Dashboard 3',
+        //         to: 'index-3',
+        //     },
            
-        ],
+        // ],
     },
     
 
     //Management
     {
-        title: 'Event Management',	        
-        to:"event-management",
+        title: 'Assigned Books',	        
+        to:"assigned-books",
         iconStyle: <i className="la la-calendar" />,        
     },
     
