@@ -61,8 +61,8 @@ export function loginAction(email, password, navigate) {
                dispatch(loginConfirmedAction(response.data));			              
 				navigate('/dashboard');                
             })
-            .catch((error) => {				
-                const errorMessage = formatError(error.response.data);
+            .catch((error) => {
+                const errorMessage = formatError(error.response?.data);
                 dispatch(loginFailedAction(errorMessage));
             });
     };

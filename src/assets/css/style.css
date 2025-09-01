@@ -10336,7 +10336,19 @@ div, span, ol, ul {
     color: #fff;
     text-decoration: none;
     font-weight: 700; }
-  .nav-header .brand-logo img{ width: 100%; }
+  .nav-header .brand-logo img{ width: 100%; height: 100%; object-fit: contain; max-height: 50px; }
+  [data-sidebar-style="full"][data-layout="vertical"] .brand-logo img:is(.active){
+    display: none;
+  }
+  [data-sidebar-style="full"][data-layout="vertical"] .menu-toggle .brand-logo img {
+    display: none;
+  }
+  [data-sidebar-style="full"][data-layout="vertical"] .menu-toggle .brand-logo img:is(.active) {
+    display: block;
+  }
+  .adminpanel-logo img{
+    max-width: 200px;
+  }
   .nav-header .brand-title {
     margin-left: 0.9375rem;
     max-width: 8.75rem; }
@@ -10887,7 +10899,6 @@ svg.pulse-svg {
   margin-left: var(--dz-sidebar-width);
   z-index: 0;
   transition: all .2s ease; }
-
 .header-profile2 .dropdown-menu.show {
   width: calc(var(--dz-sidebar-width) - 30px);
   min-width: calc(var(--dz-sidebar-width) - 30px);
@@ -23170,3 +23181,8 @@ span#counter {
       color: #fff; }
 
 /*# sourceMappingURL=style.css.map */
+
+.student-panel .content-body {
+  margin-left: inherit; }
+.student-panel .footer {
+  padding-left: inherit; }
