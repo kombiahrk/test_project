@@ -345,13 +345,16 @@ const Markup = () => {
 }
 
 function MainLayout() {
+  const tokenDetailsString = localStorage.getItem("userDetails");
+	const tokenDetails = JSON.parse(tokenDetailsString);
+	const userType = tokenDetails ? tokenDetails.userType : null;
   const { sidebariconHover } = useContext(ThemeContext);
   const sideMenu = useSelector(state => state.sideMenu);
   return (
     <>
-      <div id="main-wrapper" className={`show  ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
+      <div id="main-wrapper" className={`${userType+"-panel" || ""} show  ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
         <Nav />
-        <div className="content-body" >
+        <div className="content-body">
           <div className="container-fluid" style={{ minHeight: window.screen.height - 45 }}>
             <Outlet />
           </div>

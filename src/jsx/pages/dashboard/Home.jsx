@@ -30,8 +30,6 @@ const Home = () => {
 			}
 
 			const data = await response.json();
-			console.log("Sidebar Data:", data);
-
 			setUserDetail(data.user_detail || null);
 		} catch (error) {
 			console.error("Error fetching student sidebar:", error);

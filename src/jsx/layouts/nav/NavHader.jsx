@@ -21,12 +21,16 @@ const NavHader = () => {
   const { navigationHader, openMenuToggle, background } = useContext(
     ThemeContext
   );
+  const tokenDetailsString = localStorage.getItem("userDetails");
+	const tokenDetails = JSON.parse(tokenDetailsString);
+	const userType = tokenDetails ? tokenDetails.userType : null;
   return (
     <div className="nav-header">
       <Link to="/dashboard" className="brand-logo">
         {background.value === "dark" || navigationHader !== "color_1" ? (
 			<Fragment>			
-				<img src={IMAGES.Logo} alt="" />	
+				<img src={IMAGES.Logo} />	
+        <img src={IMAGES.LogoActive} className="active" />
 			</Fragment>
         ) : (
 			<Fragment>
@@ -47,21 +51,22 @@ const NavHader = () => {
 			</Fragment>
         )}
       </Link>
-
-      <div
-        className="nav-control"
-        onClick={() => {
-          setToggle(!toggle);
-		  openMenuToggle();
-          NavMenuToggle()
-        }}
-      >
-        <div className={`hamburger ${toggle ? "is-active" : ""}`}>
-          <span className="line"></span>
-          <span className="line"></span>
-          <span className="line"></span>
+      {userType !== "student" ? (
+        <div
+          className="nav-control"
+          onClick={() => {
+            setToggle(!toggle);
+        openMenuToggle();
+            NavMenuToggle()
+          }}
+        >
+          <div className={`hamburger ${toggle ? "is-active" : ""}`}>
+            <span className="line"></span>
+            <span className="line"></span>
+            <span className="line"></span>
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 };

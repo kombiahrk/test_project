@@ -33,41 +33,36 @@ export function login(email, password) {
 }
 
 export function formatError(errorResponse) {
-    switch (errorResponse.error.message) {
+    const message = typeof errorResponse === "string"
+        ? errorResponse
+        : errorResponse?.error?.message || errorResponse?.error;
+
+    switch (message) {
         case 'EMAIL_EXISTS':
-            //return 'Email already exists';
-            // swal("Oops", "Email already exists", "error");
-              Swal.fire({
-                icon: 'error',
-                title: 'Oops',
-                text: 'Email already exists',                        
-              })
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'Email already exists' });
             break;
+
         case 'EMAIL_NOT_FOUND':
-             Swal.fire({
-                icon: 'error',
-                title: 'Oops',
-                text: 'Email not found',                        
-              })
-            //return 'Email not found';
-                //swal("Oops", "Email not found", "error",{ button: "Try Again!",});
-           break;
-        case 'INVALID_PASSWORD':
-            //return 'Invalid Password';
-            // swal("Oops", "Invalid Password", "error",{ button: "Try Again!",});
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops',
-                text: 'Invalid Password',                        
-            })
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'Email not found' });
             break;
+
+        case 'INVALID_PASSWORD':
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'Invalid Password' });
+            break;
+
         case 'USER_DISABLED':
-            return 'User Disabled';
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'User Disabled' });
+            break;
+
+        case 'Unauthorized':
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'Invalid email or password' });
+            break;
 
         default:
-            return '';
+            Swal.fire({ icon: 'error', title: 'Oops', text: 'Something went wrong' });
     }
 }
+
 
 export function saveTokenInLocalStorage(tokenDetails) {
     tokenDetails.expireDate = new Date(

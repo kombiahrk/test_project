@@ -3,9 +3,7 @@ import { connect, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom'
 import { loadingToggleAction,loginAction,
 } from '../../../store/actions/AuthActions';
-
-// image
-import logoFull from "../../../assets/images/logo-full.png";
+import { IMAGES } from '../../constant/theme';
 
 
 function Login (props) {
@@ -48,8 +46,8 @@ function Login (props) {
 						<div className="card mb-0 h-auto">
 							<div className="card-body">
 								<div className="text-center mb-2">
-									<Link to={"/dashboard"}>
-										<img src={logoFull} alt="logo" />                                                                              
+									<Link to={"/dashboard"} className="brand-logo adminpanel-logo">
+										<img src={IMAGES.Logo} className="w-100 h-100" />                                                                            
 									</Link>
 								</div>
 									

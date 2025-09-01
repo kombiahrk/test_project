@@ -1,6 +1,7 @@
 import BigImg1 from '../../assets/images/big/img1.jpg'
 import Profile from '../../assets/images/profile/user-profile.jpg'
 import Logo from '../../assets/images/logo/logo.png'
+import LogoActive from '../../assets/images/logo/logo-active.png'
 import BigImg from '../../assets/images/big/img1.jpg'
 import BigImg5 from '../../assets/images/big/img5.jpg'
 import Avatar4 from '../../assets/images/avatar/4.jpg'
@@ -51,6 +52,7 @@ export const IMAGES = {
     BigImg1: BigImg1,
     Profile: Profile,
     Logo: Logo,
+    LogoActive: LogoActive,
 
     BigImg: BigImg,
     BigImg5: BigImg5,
