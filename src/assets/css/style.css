@@ -66,9 +66,9 @@
 @import url(./../vendor/perfect-scrollbar/css/perfect-scrollbar.css);
 @import url(./../vendor/metismenu/css/metisMenu.min.css);
 :root {
-  --primary: #6a73fa;
+  --primary: #ffffff;
   --secondary: #673BB7;
-  --primary-hover: #3945f8;
+  --primary-hover: #88ad15;
   --primary-light: #9ba1fc;
   --primary-dark: #3945f8;
   --rgba-primary-1: rgba(106, 115, 250, 0.1);
@@ -10336,6 +10336,7 @@ div, span, ol, ul {
     color: #fff;
     text-decoration: none;
     font-weight: 700; }
+  .nav-header .brand-logo img{ width: 100%; }
   .nav-header .brand-title {
     margin-left: 0.9375rem;
     max-width: 8.75rem; }
@@ -12944,7 +12945,7 @@ svg.pulse-svg {
 
 [data-nav-headerbg="color_3"][data-theme-version="dark"],
 [data-nav-headerbg="color_3"] {
-  --nav-headbg: #6a73fa; }
+  --nav-headbg: #fff; }
   [data-nav-headerbg="color_3"][data-theme-version="dark"] .nav-header .logo-abbr g path,
   [data-nav-headerbg="color_3"] .nav-header .logo-abbr g path {
     fill: #fff; }
@@ -14995,7 +14996,11 @@ svg.pulse-svg {
     background-position: center;
     min-height: 250px;
     width: 100%; }
-
+.profile-photo img{
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
 .profile .profile-photo {
   max-width: 100px;
   position: relative;
@@ -16629,9 +16634,9 @@ button.cancelBtn.btn.btn-sm.btn-inverse, .btn-group-sm > button.cancelBtn.btn.bt
   text-align: left; }
 
 :root {
-  --primary: #6a73fa;
-  --secondary: #673BB7;
-  --primary-hover: #3945f8;
+  --primary: #A4C835;
+  --secondary: #412774;
+  --primary-hover: #88ad15;
   --primary-light: #9ba1fc;
   --primary-dark: #3945f8;
   --rgba-primary-1: rgba(106, 115, 250, 0.1);

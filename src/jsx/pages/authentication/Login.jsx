@@ -22,7 +22,7 @@ function Login (props) {
         let error = false;
         const errorObj = { ...errorsObj };
         if (email === '') {
-            errorObj.email = 'Email is Required';
+            errorObj.email = 'Email or User ID is required';
             error = true;
         }
         if (password === '') {
@@ -66,11 +66,11 @@ function Login (props) {
 								)}
 								<form onSubmit={onLogin}>
 									<div className="mb-3">
-										<label className="mb-1"><strong>Email</strong></label>												
-										<input type="email" className="form-control"
+										<label className="mb-1"><strong>Email / User ID</strong></label>												
+										<input type="text" className="form-control"
 											value={email}
 											onChange={(e) => setEmail(e.target.value)}
-											placeholder="Type Your Email Address"
+											placeholder="Type Your Email or User ID"
 										/>									
 										{errors.email && <div className="text-danger fs-12">{errors.email}</div>}
 									</div>
