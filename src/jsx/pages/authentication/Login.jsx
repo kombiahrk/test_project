@@ -8,10 +8,10 @@ import { IMAGES } from '../../constant/theme';
 
 function Login (props) {
 	
-  	const [email, setEmail] = useState('demo@example.com');
+  	const [email, setEmail] = useState([]);
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
-    const [password, setPassword] = useState('123456');
+    const [password, setPassword] = useState([]);
 
     const dispatch = useDispatch();
 	const navigate = useNavigate()
@@ -51,7 +51,7 @@ function Login (props) {
 									</Link>
 								</div>
 									
-								<h4 className="text-center mb-4">Sign in your account</h4>														
+								<h4 className="text-center mb-4">Login your account</h4>														
 								{props.errorMessage && (
 									<div className='text-danger p-1 my-2'>
 										{props.errorMessage}
@@ -69,6 +69,7 @@ function Login (props) {
 											value={email}
 											onChange={(e) => setEmail(e.target.value)}
 											placeholder="Type Your Email or User ID"
+											autoComplete="off"
 										/>									
 										{errors.email && <div className="text-danger fs-12">{errors.email}</div>}
 									</div>
@@ -82,27 +83,28 @@ function Login (props) {
 											onChange={(e) =>
 												setPassword(e.target.value)
 											}
+											autoComplete="new-password"
 										/>
 										{errors.password && <div className="text-danger fs-12">{errors.password}</div>}
 									</div>
-									<div className="row d-flex justify-content-between mt-4 mb-2">
-										<div className="mb-3">
+									{/* <div className="row d-flex justify-content-between mt-4 mb-2"> */}
+										{/* <div className="mb-3">
 										<div className="form-check custom-checkbox ms-1">
 												<input type="checkbox" className="form-check-input" id="basic_checkbox_1" />
 												<label className="form-check-label" htmlFor="basic_checkbox_1">Remember my preference</label>
 											</div>
-										</div>
+										</div> */}
 										{/* <div className="mb-3">
 											<Link  to="/page-register">Sign up</Link>
 										</div> */}
-									</div>
+									{/* </div> */}
 									<div className="text-center">
-										<button type="submit" className="btn btn-primary btn-block">Sign Me In</button>
+										<button type="submit" className="btn btn-primary btn-block">Login</button>
 									</div>
 								</form>
-								<div className="new-account mt-3">
+								{/* <div className="new-account mt-3">
 									<p>Don't have an account? <Link  to="/page-register" className="text-primary">Sign up</Link></p>
-								</div>
+								</div> */}
 									
 								
 							</div>

@@ -6,11 +6,10 @@ const Footer = () => {
     <div className="footer">
       <div className="copyright">
         <p>
-          Copyright © Designed &amp; Developed by{" "}
-          <a href="http://dexignlab.com/" target="_blank" rel="noreferrer">
-            DexignLab
+          Copyright © {d.getFullYear()} <a href="/" target="_blank" rel="noreferrer">Prodigy Academy</a> All Rights Reserved. Developed by{" "}
+          <a href="https://happycoders.in/" target="_blank" rel="noreferrer">
+            Happycoders
           </a>{" "}
-          {d.getFullYear()}
         </p>
       </div>
     </div>

@@ -19276,13 +19276,16 @@ button {
     .card {
       margin-bottom: 0.938rem;
       height: calc(100% - 0.938rem); } }
-  .card-body {
-    padding: 1.875rem; }
+  .custom-card-height .card-body {
+      padding: 15px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between; }
     @media only screen and (max-width: 575px) {
       .card-body {
         padding: 1rem; } }
   .card-title {
-    font-size: 1.25rem !important;
+    font-size: 1.15rem !important;
     font-weight: 500;
     color: var(--text-dark);
     text-transform: capitalize; }
@@ -23186,3 +23189,6 @@ span#counter {
   margin-left: inherit; }
 .student-panel .footer {
   padding-left: inherit; }
+.custom-card-height{
+  min-height: 140px;
+}

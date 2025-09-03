@@ -270,13 +270,23 @@ const Header = ({ onNote }) => {
                 <h4 className="m-0">Welcome {userName ? userName : NULL}</h4>
                 <ul className="navbar-nav header-right">
                   <li className="nav-item">
-                    <Link className="nav-link" to="/student-dashboard">
+                    <Link className="nav-link" to="/dashboard">
                       Dashboard
                     </Link>
                   </li>
                   <li className="nav-item">
-                    <Link className="nav-link" to="/student-courses">
-                      My Courses
+                    <Link className="nav-link" to="/book-results">
+                      Book Results
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/test-results">
+                      Test Results
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/rapid-test-results">
+                      Rapid Test Results
                     </Link>
                   </li>
                   <Dropdown as="li" className="nav-item header-profile">              
@@ -292,10 +302,10 @@ const Header = ({ onNote }) => {
                             <svg id="icon-user1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                             <span className="ms-2">Profile </span>
                         </Link>
-                        <Link to={"/email-inbox"} className="dropdown-item ai-icon">
+                        {/* <Link to={"/email-inbox"} className="dropdown-item ai-icon">
                             <svg id="icon-inbox" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="feather feather-mail"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                             <span className="ms-2">Inbox </span>
-                        </Link>                     
+                        </Link>                      */}
                         <Logout />
                     </Dropdown.Menu>
                   </Dropdown>
