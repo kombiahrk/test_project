@@ -34,6 +34,7 @@ import AllStudent from './../pages/students/AllStudent';
 import AddStudent from './../pages/students/AddStudent';
 import EditStudent from './../pages/students/EditStudent';
 import AboutStudent from './../pages/students/AboutStudent';
+import TabView from '../pages/students/Dashboard';
 
 //Course
 import AllCourses from './../pages/courses/AllCourses';
@@ -159,6 +160,8 @@ import Error503 from './../pages/error/Error503'
 
 //Import our pages 
 import AssignedBooks from "./../pages/students/AssignedBooks";
+import BookDetail from "./../pages/students/BookDetail";
+
 
 
 const Markup = () => {
@@ -304,6 +307,7 @@ const Markup = () => {
 
     //our edits
     { url: "assigned-books", component: <AssignedBooks /> },
+    { url: "student/book/:id/show", component: <BookDetail /> },
   ]
 
 

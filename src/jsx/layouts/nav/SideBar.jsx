@@ -165,7 +165,7 @@ const SideBar = () => {
           <p>Edumin Vite Admin © {dat.getFullYear()} All Rights Reserved</p>
           <p className="fs-12">Made with <span className="heart"
             onClick={(e) => e.target.classList.toggle('heart-blast')}
-          ></span> by DexignLab</p>
+          ></span> by Happycoders</p>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from "react";
-// import SideBar from "./SideBar";
+import SideBar from "./SideBar";
 import NavHader from "./NavHader";
 import Header from "./Header";
 import ChatBox from "../ChatBox";
@@ -7,6 +7,9 @@ import ChatBox from "../ChatBox";
 const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
   const [toggle, setToggle] = useState("");
   const onClick = (name) => setToggle(toggle === name ? "" : name);
+  const tokenDetailsString = localStorage.getItem("userDetails");
+	const tokenDetails = JSON.parse(tokenDetailsString);
+	const userType = tokenDetails ? tokenDetails.userType : null;
   return (
     <Fragment>
       <NavHader />
@@ -20,7 +23,11 @@ const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
         onBox={() => onClick("box")}
         onClick={() => ClickToAddEvent()}
       />
-      {/* <SideBar /> */}
+      {userType !== "student" ? (
+        <SideBar />
+      ) : (
+        null
+      )}
     </Fragment>
   );
 };
