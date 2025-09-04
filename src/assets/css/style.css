@@ -23235,6 +23235,9 @@ span#counter {
   border: none;
   animation: blinkColors 1.5s infinite;
 }
+.stu_book_ques .form-control {
+  border-radius: unset;
+}
 @keyframes blinkColors {
   0% {
     background-color: #A4C835;

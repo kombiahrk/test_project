@@ -23,6 +23,35 @@ const BookDetail = () => {
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
+  // ✅ Load saved answers on mount
+  useEffect(() => {
+    const savedAnswers = localStorage.getItem(`book_answers_${id}`);
+    if (savedAnswers) {
+      try {
+        const parsedAnswers = JSON.parse(savedAnswers);
+        setAnswers(parsedAnswers);
+
+        // Calculate answered count
+        let count = 0;
+        Object.values(parsedAnswers).forEach((section) => {
+          Object.values(section).forEach((answer) => {
+            if (answer !== "") count++;
+          });
+        });
+        setAnsweredCount(count);
+      } catch (err) {
+        console.error("Failed to parse saved answers:", err);
+      }
+    }
+  }, [id]);
+
+  // ✅ Save answers whenever they change
+  useEffect(() => {
+    if (Object.keys(answers).length > 0) {
+      localStorage.setItem(`book_answers_${id}`, JSON.stringify(answers));
+    }
+  }, [answers, id]);
+
   useEffect(() => {
     const fetchBookDetail = async () => {
       setLoading(true);
@@ -42,7 +71,11 @@ const BookDetail = () => {
         if (!response.ok) throw new Error("Failed to fetch book details");
 
         const responseData = await response.json();
-        const rawBook = responseData.data?.book || responseData.data?.assigned_books?.find((b) => String(b.id) === String(id));
+        const rawBook =
+          responseData.data?.book ||
+          responseData.data?.assigned_books?.find(
+            (b) => String(b.id) === String(id)
+          );
 
         if (rawBook) {
           const fetchedBook = {
@@ -51,16 +84,18 @@ const BookDetail = () => {
           };
           setBook(fetchedBook);
 
-          const initialAnswers = rawBook.book_answers || {};
-          setAnswers(initialAnswers);
-          // Calculate initial answered count
-          let count = 0;
-          Object.values(initialAnswers).forEach(section => {
-            Object.values(section).forEach(answer => {
-              if (answer !== "") count++;
+          if (!localStorage.getItem(`book_answers_${id}`)) {
+            const initialAnswers = rawBook.book_answers || {};
+            setAnswers(initialAnswers);
+
+            let count = 0;
+            Object.values(initialAnswers).forEach((section) => {
+              Object.values(section).forEach((answer) => {
+                if (answer !== "") count++;
+              });
             });
-          });
-          setAnsweredCount(count);
+            setAnsweredCount(count);
+          }
         }
       } catch (error) {
         console.error("Error fetching book detail:", error);
@@ -75,7 +110,9 @@ const BookDetail = () => {
   // Set focus on the first enabled input
   useEffect(() => {
     if (!loading && inputRefs.current.length > 0) {
-      const firstEnabledInput = inputRefs.current.find(ref => ref && !ref.disabled);
+      const firstEnabledInput = inputRefs.current.find(
+        (ref) => ref && !ref.disabled
+      );
       if (firstEnabledInput) {
         firstEnabledInput.focus();
       }
@@ -93,8 +130,8 @@ const BookDetail = () => {
       };
 
       let count = 0;
-      Object.values(newAnswers).forEach(section => {
-        Object.values(section).forEach(answer => {
+      Object.values(newAnswers).forEach((section) => {
+        Object.values(section).forEach((answer) => {
           if (answer !== "") count++;
         });
       });
@@ -104,7 +141,7 @@ const BookDetail = () => {
   };
 
   const handleKeyDown = (e, currentIndex) => {
-    if (e.key === 'ArrowRight') {
+    if (e.key === "ArrowRight") {
       e.preventDefault();
       const value = e.target.value;
       if (value) {
@@ -132,7 +169,6 @@ const BookDetail = () => {
       remaining_time: 0,
     };
 
-    // Populate payload arrays
     if (book?.questions) {
       Object.entries(book.questions).forEach(([sectionKey, section]) => {
         Object.keys(section.questions).forEach((qNo) => {
@@ -158,13 +194,15 @@ const BookDetail = () => {
       const result = await response.json();
 
       if (response.ok) {
+        localStorage.removeItem(`book_answers_${id}`);
+
         Swal.fire({
           icon: "success",
           title: "Success!",
           text: "Book answers stored successfully!",
           confirmButtonColor: "#3085d6",
         }).then(() => {
-          navigate("/answer-submitted-page");
+          navigate("/dashboard");
         });
       } else {
         Swal.fire({
@@ -185,12 +223,21 @@ const BookDetail = () => {
     }
   };
 
-  const formatDateTime = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
-  const formatTime = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const formatDateTime = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+      d.getDate()
+    ).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(
+      d.getMinutes()
+    ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+  const formatTime = (d) =>
+    d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
   const totalQuestions = useMemo(() => {
     if (!book?.questions) return 0;
-    return Object.values(book.questions).reduce((total, section) => total + Object.keys(section.questions).length, 0);
+    return Object.values(book.questions).reduce(
+      (total, section) => total + Object.keys(section.questions).length,
+      0
+    );
   }, [book]);
 
   const renderQuestions = () => {
@@ -201,26 +248,43 @@ const BookDetail = () => {
         <h2 className="label label-primary">{section.title}</h2>
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const isAnswered = answers[sectionKey]?.[qNo] !== "" && answers[sectionKey]?.[qNo] !== undefined;
+            const isAnswered =
+              answers[sectionKey]?.[qNo] !== "" &&
+              answers[sectionKey]?.[qNo] !== undefined;
             const inputId = `ans-input-${inputIndex}`;
-            inputRefs.current[inputIndex] = inputRefs.current[inputIndex] || React.createRef();
+            inputRefs.current[inputIndex] =
+              inputRefs.current[inputIndex] || React.createRef();
             const currentInputIndex = inputIndex;
             inputIndex++;
             return (
-              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-                <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
-                  <li style={{ textAlign: "center", marginBottom: "5px" }}>
-                    <b>{sectionKey} - {qNo}</b>
+              <div
+                key={qNo}
+                className="col-lg-1 col-md-1 col-xs-2 col-sm-2"
+              >
+                <ul
+                  className="stu_book_ques"
+                  style={{ listStyleType: "none" }}
+                >
+                  <li
+                    style={{
+                      textAlign: "center",
+                      marginBottom: "5px",
+                    }}
+                  >
+                    <b>
+                      {sectionKey} - {qNo}
+                    </b>
                   </li>
                   {questionList.map((q, i) => (
-                    <li key={i} style={{ border: "1px solid #B8B8B8", textAlign: "center", padding: "5px" }}>
-                      {book.show_beads ? (
-                        // Render a Beads component here if you have one
-                        // <Beads value={q} />
-                        q
-                      ) : (
-                        q
-                      )}
+                    <li
+                      key={i}
+                      style={{
+                        border: "1px solid #B8B8B8",
+                        textAlign: "center",
+                        padding: "5px",
+                      }}
+                    >
+                      {book.show_beads ? q : q}
                     </li>
                   ))}
                   <li style={{ border: "1px solid" }}>
@@ -229,14 +293,20 @@ const BookDetail = () => {
                       name="answers[]"
                       id={inputId}
                       value={answers[sectionKey]?.[qNo] || ""}
-                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
+                      onChange={(e) =>
+                        handleAnswerChange(sectionKey, qNo, e.target.value)
+                      }
                       onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
                       style={{ textAlign: "center" }}
-                      className={`form-control ${isAnswered ? "correct-answer" : ""}`}
+                      className={`form-control ${
+                        isAnswered ? "correct-answer" : ""
+                      }`}
                       placeholder="Ans"
                       autoComplete="off"
-                      disabled={isAnswered && book?.type !== 'Speed'}
-                      ref={el => inputRefs.current[currentInputIndex] = el}
+                      disabled={isAnswered && book?.type !== "Speed"}
+                      ref={(el) =>
+                        (inputRefs.current[currentInputIndex] = el)
+                      }
                     />
                   </li>
                 </ul>
@@ -244,7 +314,13 @@ const BookDetail = () => {
             );
           })}
         </div>
-        <div style={{ height: "1px", background: "#999", margin: "5px 0 10px 0" }}></div>
+        <div
+          style={{
+            height: "1px",
+            background: "#999",
+            margin: "5px 0 10px 0",
+          }}
+        ></div>
       </React.Fragment>
     ));
   };
@@ -253,14 +329,23 @@ const BookDetail = () => {
     return (
       <div className="container py-4">
         {Array.from(new Array(3)).map((_, index) => (
-          <Skeleton key={index} variant="rectangular" height={200} className="my-3" animation="wave" />
+          <Skeleton
+            key={index}
+            variant="rectangular"
+            height={200}
+            className="my-3"
+            animation="wave"
+          />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="container-fluid" style={{ paddingTop: "125px", padding: "30px 25px" }}>
+    <div
+      className="container-fluid"
+      style={{ paddingTop: "125px", padding: "30px 25px" }}
+    >
       <div className="row">
         <div className="col-lg-12">
           <div className="card stu-books-bk">
@@ -268,26 +353,57 @@ const BookDetail = () => {
               <div className="row">
                 <div className="col-md-6">
                   <h4>Book Name: {book?.name}</h4>
-                  <p>Answered: {answeredCount}/{totalQuestions}</p>
+                  <p>
+                    Answered: {answeredCount}/{totalQuestions}
+                  </p>
                 </div>
                 <div className="col-md-6 text-right">
-                  <button type="button" className="btn btn-success btn-lg" onClick={handleSubmit}>Submit</button>
+                  <button
+                    type="button"
+                    className="btn btn-success btn-lg"
+                    onClick={handleSubmit}
+                  >
+                    Submit
+                  </button>
                 </div>
               </div>
               <div className="mt-4">
                 {renderQuestions()}
                 <div className="text-right">
-                  <button type="button" className="btn btn-success btn-lg" onClick={handleSubmit}>Submit</button>
+                  <button
+                    type="button"
+                    className="btn btn-success btn-lg"
+                    onClick={handleSubmit}
+                  >
+                    Submit
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div className={`abacus-toolkit-wrapper ${isAbacusToolkitVisible ? '' : 'hide'}`} style={{ position: "fixed", bottom: 0, width: "100%", margin: "0 auto" }}>
+      <div
+        className={`abacus-toolkit-wrapper ${
+          isAbacusToolkitVisible ? "" : "hide"
+        }`}
+        style={{
+          position: "fixed",
+          bottom: 0,
+          width: "100%",
+          margin: "0 auto",
+        }}
+      >
         <AbacusToolkit />
       </div>
-      <button type="button" className="btn btn-success abacus-toolkit-button" style={{ position: "fixed", bottom: 0, zIndex: 1000 }} onClick={() => setIsAbacusToolkitVisible(!isAbacusToolkitVisible)}>
+      <button
+        type="button"
+        className="btn btn-success abacus-toolkit-button"
+        style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
+        onClick={() =>
+          setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
+        }
+      >
         Abacus Toolkit
       </button>
     </div>

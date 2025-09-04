@@ -97,14 +97,6 @@ const HomeWorkCalendar = ({ isActive }) => {
     }
   };
 
-  const handleTodayClick = () => {
-    if (calendarRef.current) {
-      const api = calendarRef.current.getApi();
-      api.today();
-    }
-  };
-
-
   return (
     <Row>
       {/* Calendar */}
