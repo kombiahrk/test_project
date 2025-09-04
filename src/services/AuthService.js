@@ -15,7 +15,7 @@ export function signUp(name, email, password) {
         returnSecureToken: true,
     };
     return axios.post(
-        `http://localhost/prodigy-academy/api/register`,
+        `https://darkviolet-sardine-199164.hostingersite.com/api/register`,
         postData,
     );
 }
@@ -27,7 +27,7 @@ export function login(email, password) {
         returnSecureToken: true,
     };
     return axios.post(
-        `http://localhost/prodigy-academy/api/login`,
+        `https://darkviolet-sardine-199164.hostingersite.com/api/login`,
         postData,
     );
 }

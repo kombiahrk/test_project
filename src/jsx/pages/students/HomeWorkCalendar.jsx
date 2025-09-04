@@ -29,7 +29,7 @@ const HomeWorkCalendar = ({ isActive }) => {
       const fetchHomework = async () => {
         try {
           const response = await fetch(
-            "http://localhost/prodigy-academy/api/get-homework-data",
+            "https://darkviolet-sardine-199164.hostingersite.com/api/get-homework-data",
             {
               method: "GET",
               headers: {

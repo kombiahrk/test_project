@@ -16,7 +16,7 @@ const StudentSideBar = () => {
         const fetchSidebarData = async () => {
         try {
             const response = await fetch(
-            "http://localhost/prodigy-academy/api/student-sidebar",
+            "https://darkviolet-sardine-199164.hostingersite.com/api/student-sidebar",
             {
                 method: "GET",
                 headers: {
@@ -32,6 +32,7 @@ const StudentSideBar = () => {
 
             const responseData = await response.json();
             setUserDetail(responseData.data.user_detail || null);
+            localStorage.setItem("studentProfile", JSON.stringify(responseData.data.user_detail));
         } catch (error) {
             console.error("Error fetching student sidebar:", error);
         } finally {
