@@ -19,7 +19,7 @@ const AssignedBooks = ({ isActive }) => {
         setLoading(true);
         try {
           const response = await fetch(
-            "http://localhost/prodigy-academy/api/assigned-books",
+            "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-books",
             {
               method: "GET",
               headers: {
@@ -169,7 +169,7 @@ const AssignedBooks = ({ isActive }) => {
                   {/* <p className="mb-2">Questions: {book.total_questions}</p> */}
                   <div className="card-content">
                     <div className="sweetalert">
-                      <Link to={`student/book/${book.id}/show`} className="btn btn-info">
+                      <Link to={`/student/book/${book.id}/show`} className="btn btn-info">
                         Start Book
                       </Link>
                     </div>

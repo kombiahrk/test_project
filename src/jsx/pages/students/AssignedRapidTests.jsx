@@ -18,7 +18,7 @@ const AssignedRapidTests = ({ isActive }) => {
         setLoading(true);
         try {
           const response = await fetch(
-            "http://localhost/prodigy-academy/api/assigned-rapid-tests",
+            "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests",
             {
               method: "GET",
               headers: {

@@ -23192,3 +23192,63 @@ span#counter {
 .custom-card-height{
   min-height: 140px;
 }
+.test-bg-img{
+  position: relative;
+  margin: 15px 0;
+  padding: 20px;
+  border: 0 solid #e7e7e7;
+  border-radius: 5px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.test-bg-img::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url(/student-panel/src/assets/images/logo/logo.png);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 500px auto;
+  opacity: 0.1;
+  transform: rotate(45deg);
+  z-index: 0;
+}
+.test-bg-img > * {
+  position: relative;
+  z-index: 1;
+}
+.abacus-toolkit-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+}
+.abacus-toolkit-btn .abacus-btn {
+  padding: 0.55rem 1.25rem;
+  border-radius: 5px;
+  font-weight: 500;
+  font-size: .9375rem;
+  outline: none;
+  border: none;
+  animation: blinkColors 1.5s infinite;
+}
+@keyframes blinkColors {
+  0% {
+    background-color: #A4C835;
+    box-shadow: 0 0 10px #A4C835, 0 0 20px #A4C835;
+    color: #ffffff;
+  }
+  50% {
+    background-color: #ffc107;
+    box-shadow: 0 0 10px #ffc107, 0 0 20px #ffc107;
+    color: #000000;
+  }
+  100% {
+    background-color: #A4C835;
+    box-shadow: 0 0 10px #A4C835, 0 0 20px #A4C835;
+    color: #ffffff;
+  }
+}
