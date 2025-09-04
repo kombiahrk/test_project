@@ -4,7 +4,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
-import Alert from "sweetalert2";
+import Swal from "sweetalert2";
 
 // helper: "10-Nov-2020" -> Date object
 const parseDate = (dateStr) => {
@@ -50,7 +50,7 @@ const HomeWorkCalendar = ({ isActive }) => {
               title: item.home_work ? item.home_work : "Title not found",
               start: parseDate(item.date),
               rawDate: item.date,
-              color: item.home_work ? "#3c8dbc" : "#3c8dbc",
+              color: item.home_work ? "#412774" : "#412774",
               textColor: item.home_work ? "#fff" : "#000",
             })) || [];
 
@@ -65,7 +65,7 @@ const HomeWorkCalendar = ({ isActive }) => {
   }, [isActive, token]);
 
   const eventClick = (eventClick) => {
-    Alert.fire({
+    Swal.fire({
       title: eventClick.event.title,
       html: `
         <div class="table-responsive">
@@ -83,7 +83,7 @@ const HomeWorkCalendar = ({ isActive }) => {
           </table>
         </div>
       `,
-      confirmButtonColor: "#3085d6",
+      confirmButtonColor: "#412774",
       confirmButtonText: "Close",
     });
   };
@@ -96,14 +96,6 @@ const HomeWorkCalendar = ({ isActive }) => {
       api.select(event.start);   // highlight
     }
   };
-
-  const handleTodayClick = () => {
-    if (calendarRef.current) {
-      const api = calendarRef.current.getApi();
-      api.today();
-    }
-  };
-
 
   return (
     <Row>
@@ -119,7 +111,7 @@ const HomeWorkCalendar = ({ isActive }) => {
                 headerToolbar={{
                   start: "prev,next today",
                   center: "title",
-                  end: "dayGridMonth,timeGridWeek,timeGridDay",
+                  end: "dayGridMonth,dayGridWeek,dayGridDay",
                 }}
                 events={events}
                 eventClick={eventClick}
