@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
-import AbacusToolkit from "./AbacusToolkit"; // Make sure to create this component
+import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 
 const BookDetail = () => {
@@ -23,39 +23,12 @@ const BookDetail = () => {
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
-  // ✅ Load saved answers on mount
-  useEffect(() => {
-    const savedAnswers = localStorage.getItem(`book_answers_${id}`);
-    if (savedAnswers) {
-      try {
-        const parsedAnswers = JSON.parse(savedAnswers);
-        setAnswers(parsedAnswers);
-
-        // Calculate answered count
-        let count = 0;
-        Object.values(parsedAnswers).forEach((section) => {
-          Object.values(section).forEach((answer) => {
-            if (answer !== "") count++;
-          });
-        });
-        setAnsweredCount(count);
-      } catch (err) {
-        console.error("Failed to parse saved answers:", err);
-      }
-    }
-  }, [id]);
-
-  // ✅ Save answers whenever they change
-  useEffect(() => {
-    if (Object.keys(answers).length > 0) {
-      localStorage.setItem(`book_answers_${id}`, JSON.stringify(answers));
-    }
-  }, [answers, id]);
-
+  // ✅ Fetch book details + temp answers
   useEffect(() => {
     const fetchBookDetail = async () => {
       setLoading(true);
       try {
+        // 1. Get book details
         const response = await fetch(
           `https://darkviolet-sardine-199164.hostingersite.com/api/open-book`,
           {
@@ -84,12 +57,42 @@ const BookDetail = () => {
           };
           setBook(fetchedBook);
 
-          if (!localStorage.getItem(`book_answers_${id}`)) {
-            const initialAnswers = rawBook.book_answers || {};
-            setAnswers(initialAnswers);
+          // 2. Fetch temp answers from Laravel
+          const tempResponse = await fetch(
+            `http://localhost/prodigy-academy/api/book-temp-answers-get`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ book_id: id }),
+            }
+          );
+
+          if (tempResponse.ok) {
+            const tempData = await tempResponse.json();
+            if (tempData?.data?.answers) {
+              setAnswers(tempData.data.answers);
+
+              // update answered count
+              let count = 0;
+              Object.values(tempData.data.answers).forEach((section) => {
+                Object.values(section).forEach((answer) => {
+                  if (answer !== "") count++;
+                });
+              });
+              setAnsweredCount(count);
+              return; // ✅ use temp answers directly
+            }
+          }
+
+          // 3. Fallback → book_answers from DB
+          if (rawBook.book_answers) {
+            setAnswers(rawBook.book_answers);
 
             let count = 0;
-            Object.values(initialAnswers).forEach((section) => {
+            Object.values(rawBook.book_answers).forEach((section) => {
               Object.values(section).forEach((answer) => {
                 if (answer !== "") count++;
               });
@@ -107,17 +110,34 @@ const BookDetail = () => {
     fetchBookDetail();
   }, [id, token]);
 
-  // Set focus on the first enabled input
+  // ✅ Auto-save every 60s to Laravel temp answers
   useEffect(() => {
-    if (!loading && inputRefs.current.length > 0) {
-      const firstEnabledInput = inputRefs.current.find(
-        (ref) => ref && !ref.disabled
-      );
-      if (firstEnabledInput) {
-        firstEnabledInput.focus();
-      }
+    if (!book) return;
+    const interval = setInterval(() => {
+      saveTempAnswers();
+    }, 60000);
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, answers]);
+
+  // ✅ Save answers to Laravel
+  const saveTempAnswers = async () => {
+    const payload = buildPayload();
+    try {
+      await fetch(`http://localhost/prodigy-academy/api/book-temp-answers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      console.log("✅ Temp answers saved at", new Date().toLocaleTimeString());
+    } catch (err) {
+      console.error("❌ Failed to save temp answers:", err);
     }
-  }, [loading]);
+  };
 
   const handleAnswerChange = (sectionKey, qNo, value) => {
     setAnswers((prev) => {
@@ -145,7 +165,7 @@ const BookDetail = () => {
       e.preventDefault();
       const value = e.target.value;
       if (value) {
-        e.target.disabled = true; // Mimic the Laravel behavior
+        e.target.disabled = true;
         const nextInput = inputRefs.current[currentIndex + 1];
         if (nextInput) {
           nextInput.disabled = false;
@@ -155,7 +175,18 @@ const BookDetail = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  // ✅ Helpers
+  const formatDateTime = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+      d.getDate()
+    ).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(
+      d.getMinutes()
+    ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+  const formatTime = (d) =>
+    d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  // ✅ Build payload
+  const buildPayload = () => {
     const endTime = new Date();
     const payload = {
       book_id: Number(id),
@@ -178,6 +209,12 @@ const BookDetail = () => {
         });
       });
     }
+    return payload;
+  };
+
+  // ✅ Final Submit
+  const handleSubmit = async () => {
+    const payload = buildPayload();
 
     try {
       const response = await fetch(
@@ -194,8 +231,6 @@ const BookDetail = () => {
       const result = await response.json();
 
       if (response.ok) {
-        localStorage.removeItem(`book_answers_${id}`);
-
         Swal.fire({
           icon: "success",
           title: "Success!",
@@ -223,15 +258,7 @@ const BookDetail = () => {
     }
   };
 
-  const formatDateTime = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-      d.getDate()
-    ).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(
-      d.getMinutes()
-    ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
-  const formatTime = (d) =>
-    d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
+  // ✅ Total questions
   const totalQuestions = useMemo(() => {
     if (!book?.questions) return 0;
     return Object.values(book.questions).reduce(
@@ -240,6 +267,7 @@ const BookDetail = () => {
     );
   }, [book]);
 
+  // ✅ Render Questions
   const renderQuestions = () => {
     if (!book || !book.questions) return null;
     let inputIndex = 0;
@@ -303,7 +331,6 @@ const BookDetail = () => {
                       }`}
                       placeholder="Ans"
                       autoComplete="off"
-                      disabled={isAnswered && book?.type !== "Speed"}
                       ref={(el) =>
                         (inputRefs.current[currentInputIndex] = el)
                       }
@@ -400,9 +427,7 @@ const BookDetail = () => {
         type="button"
         className="btn btn-success abacus-toolkit-button"
         style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
-        onClick={() =>
-          setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
-        }
+        onClick={() => setIsAbacusToolkitVisible(!isAbacusToolkitVisible)}
       >
         Abacus Toolkit
       </button>
