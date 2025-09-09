@@ -23,7 +23,7 @@ const BookDetail = () => {
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
-  // ✅ Fetch book details + temp answers
+  // Fetch book details + temp answers
   useEffect(() => {
     const fetchBookDetail = async () => {
       setLoading(true);
@@ -83,7 +83,7 @@ const BookDetail = () => {
                 });
               });
               setAnsweredCount(count);
-              return; // ✅ use temp answers directly
+              return; // use temp answers directly
             }
           }
 
@@ -110,7 +110,7 @@ const BookDetail = () => {
     fetchBookDetail();
   }, [id, token]);
 
-  // ✅ Auto-save every 60s to Laravel temp answers
+  // Auto-save every 60s to Laravel temp answers
   useEffect(() => {
     if (!book) return;
     const interval = setInterval(() => {
@@ -121,7 +121,7 @@ const BookDetail = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book, answers]);
 
-  // ✅ Save answers to Laravel
+  // Save answers to Laravel
   const saveTempAnswers = async () => {
     const payload = buildPayload();
     try {
@@ -133,7 +133,7 @@ const BookDetail = () => {
         },
         body: JSON.stringify(payload),
       });
-      console.log("✅ Temp answers saved at", new Date().toLocaleTimeString());
+      console.log("Temp answers saved at", new Date().toLocaleTimeString());
     } catch (err) {
       console.error("❌ Failed to save temp answers:", err);
     }
@@ -175,7 +175,7 @@ const BookDetail = () => {
     }
   };
 
-  // ✅ Helpers
+  // Helpers
   const formatDateTime = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
       d.getDate()
@@ -185,7 +185,7 @@ const BookDetail = () => {
   const formatTime = (d) =>
     d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-  // ✅ Build payload
+  // Build payload
   const buildPayload = () => {
     const endTime = new Date();
     const payload = {
@@ -212,7 +212,7 @@ const BookDetail = () => {
     return payload;
   };
 
-  // ✅ Final Submit
+  // Final Submit
   const handleSubmit = async () => {
     const payload = buildPayload();
 
@@ -258,7 +258,7 @@ const BookDetail = () => {
     }
   };
 
-  // ✅ Total questions
+  // Total questions
   const totalQuestions = useMemo(() => {
     if (!book?.questions) return 0;
     return Object.values(book.questions).reduce(
@@ -267,7 +267,7 @@ const BookDetail = () => {
     );
   }, [book]);
 
-  // ✅ Render Questions
+  // Render Questions
   const renderQuestions = () => {
     if (!book || !book.questions) return null;
     let inputIndex = 0;
