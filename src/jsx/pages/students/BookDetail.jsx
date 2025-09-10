@@ -373,18 +373,28 @@ const BookDetail = () => {
       className="container-fluid"
       style={{ paddingTop: "125px", padding: "30px 25px" }}
     >
-      <div className="row">
+      <div className="row" >
         <div className="col-lg-12">
-          <div className="card stu-books-bk">
+          <div className="card stu-books-bk"  style={{
+                        marginTop : "10px",
+              }}>
             <div className="card-body p-20">
-              <div className="row">
+              <div className="row" style={{
+                    position: "fixed",
+                    top: "65px",
+                    width: "92%",
+                    background: "#fff", 
+                    padding: "15px 20px",
+                    boxShadow: "0 -2px 8px rgba(0,0,0,0.1)",
+                    zIndex: 1000,
+                  }}>
                 <div className="col-md-6">
                   <h4>Book Name: {book?.name}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
                 </div>
-                <div className="col-md-6 text-right">
+                <div className="col-md-6 text-end" >
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -396,7 +406,7 @@ const BookDetail = () => {
               </div>
               <div className="mt-4">
                 {renderQuestions()}
-                <div className="text-right">
+                <div className="text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -421,7 +431,7 @@ const BookDetail = () => {
           margin: "0 auto",
         }}
       >
-        <AbacusToolkit />
+        <AbacusToolkit /> 
       </div>
       <button
         type="button"

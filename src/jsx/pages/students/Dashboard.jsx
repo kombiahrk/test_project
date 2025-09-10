@@ -7,6 +7,7 @@ import AssignedTests from "./AssignedTests";
 import AssignedRapidTests from "./AssignedRapidTests";
 import HomeWorkCalendar from "./HomeWorkCalendar";
 import Performance from "./Performance";
+import GoToTopButton from "../../components/GoToTopButton"; 
 
 const tabData = [
   { name: "Assigned Books", icon: "book", component: <AssignedBooks /> },
@@ -54,10 +55,11 @@ const Dashboard = () => {
                   </Tab.Content>
                 </Tab.Container>
               </div>
-            </Card.Body>
+            </Card.Body> 
           </Card>
         </Col>
       </Row>
+       <GoToTopButton />
     </Fragment>
   );
 };
