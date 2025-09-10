@@ -240,90 +240,101 @@ const BookDetail = () => {
     );
   }, [book]);
 
-  const renderQuestions = () => {
-    if (!book || !book.questions) return null;
-    let inputIndex = 0;
-    return Object.entries(book.questions).map(([sectionKey, section]) => (
-      <React.Fragment key={sectionKey}>
-        <h2 className="label label-primary">{section.title}</h2>
-        <div className="row">
-          {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const isAnswered =
-              answers[sectionKey]?.[qNo] !== "" &&
-              answers[sectionKey]?.[qNo] !== undefined;
-            const inputId = `ans-input-${inputIndex}`;
-            inputRefs.current[inputIndex] =
-              inputRefs.current[inputIndex] || React.createRef();
-            const currentInputIndex = inputIndex;
-            inputIndex++;
-            return (
-              <div
-                key={qNo}
-                className="col-lg-1 col-md-1 col-xs-2 col-sm-2"
+const renderQuestions = () => {
+  if (!book || !book.questions) return null;
+  let inputIndex = 0;
+  return Object.entries(book.questions).map(([sectionKey, section]) => (
+    
+    <React.Fragment key={sectionKey}>
+      {/* Add ID so we can scroll */}
+      
+      <h2
+        id={`section-${sectionKey.charAt(0).toUpperCase()}`}
+        className="label label-primary"
+      >
+        {section.title}
+      </h2>
+
+      <div className="row">
+        {Object.entries(section.questions).map(([qNo, questionList]) => {
+          const isAnswered =
+            answers[sectionKey]?.[qNo] !== "" &&
+            answers[sectionKey]?.[qNo] !== undefined;
+          const inputId = `ans-input-${inputIndex}`;
+          inputRefs.current[inputIndex] =
+            inputRefs.current[inputIndex] || React.createRef();
+          const currentInputIndex = inputIndex;
+          inputIndex++;
+          return (
+            <div
+              key={qNo}
+              className="col-lg-1 col-md-1 col-xs-2 col-sm-2"
+            >
+              <ul
+                className="stu_book_ques"
+                style={{ listStyleType: "none" }}
               >
-                <ul
-                  className="stu_book_ques"
-                  style={{ listStyleType: "none" }}
+                <li
+                  style={{
+                    textAlign: "center",
+                    marginBottom: "5px",
+                    fontWeight: "500",
+                    color: "black",
+                  }}
                 >
+                  <b>
+                    {sectionKey} - {qNo}
+                  </b>
+                </li>
+                {questionList.map((q, i) => (
                   <li
+                    key={i}
                     style={{
+                      border: "1px solid #B8B8B8",
                       textAlign: "center",
-                      marginBottom: "5px",
+                      padding: "5px",
                     }}
                   >
-                    <b>
-                      {sectionKey} - {qNo}
-                    </b>
+                    {book.show_beads ? q : q}
                   </li>
-                  {questionList.map((q, i) => (
-                    <li
-                      key={i}
-                      style={{
-                        border: "1px solid #B8B8B8",
-                        textAlign: "center",
-                        padding: "5px",
-                      }}
-                    >
-                      {book.show_beads ? q : q}
-                    </li>
-                  ))}
-                  <li style={{ border: "1px solid" }}>
-                    <input
-                      type="text"
-                      name="answers[]"
-                      id={inputId}
-                      value={answers[sectionKey]?.[qNo] || ""}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
-                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={{ textAlign: "center" }}
-                      className={`form-control ${
-                        isAnswered ? "correct-answer" : ""
-                      }`}
-                      placeholder="Ans"
-                      autoComplete="off"
-                      disabled={isAnswered && book?.type !== "Speed"}
-                      ref={(el) =>
-                        (inputRefs.current[currentInputIndex] = el)
-                      }
-                    />
-                  </li>
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        <div
-          style={{
-            height: "1px",
-            background: "#999",
-            margin: "5px 0 10px 0",
-          }}
-        ></div>
-      </React.Fragment>
-    ));
-  };
+                ))}
+                <li style={{ border: "1px solid" }}>
+                  <input
+                    type="text"
+                    name="answers[]"
+                    id={inputId}
+                    value={answers[sectionKey]?.[qNo] || ""}
+                    onChange={(e) =>
+                      handleAnswerChange(sectionKey, qNo, e.target.value)
+                    }
+                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                    style={{ textAlign: "center" }}
+                    className={`form-control ${
+                      isAnswered ? "correct-answer" : ""
+                    }`}
+                    placeholder="Ans"
+                    autoComplete="off"
+                    disabled={isAnswered && book?.type !== "Speed"}
+                    ref={(el) =>
+                      (inputRefs.current[currentInputIndex] = el)
+                    }
+                  />
+                </li>
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          height: "1px",
+          background: "#999",
+          margin: "5px 0 10px 0",
+        }}
+      ></div>
+    </React.Fragment>
+  ));
+};
 
   if (loading) {
     return (
@@ -355,6 +366,7 @@ const BookDetail = () => {
               <div className="row" style={{
                     position: "fixed",
                     top: "65px",
+                  
                     width: "92%",
                     background: "#fff", 
                     padding: "15px 20px",
@@ -377,7 +389,64 @@ const BookDetail = () => {
                   </button>
                 </div>
               </div>
+              
               <div className="mt-4">
+                  <div
+                    className="alphabet-nav text-center"
+                    style={{
+                      position: "sticky",
+                      top: "120px",
+                      background: "#fff",
+                      padding: "8px 0",
+                      zIndex: 999,
+                    }}
+                  >
+                 {/* Buttons A-Z */}
+                      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+                        <button
+                          key={letter}
+                          className="btn btn-outline-primary btn-sm mx-1"
+                          onClick={() => {
+                            const section = document.getElementById(`section-${letter}`);
+                            if (section) {
+                              const headerOffset = 140; 
+                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
+                              const offsetPosition = elementPosition - headerOffset;
+
+                              window.scrollTo({
+                                top: offsetPosition,
+                                behavior: "smooth",
+                              });
+                            }
+                          }}
+                        >
+                          {letter}
+                        </button>
+                      ))}
+
+                        {/* Separate button for Cw */}
+                        <button
+                          key="Cw"
+                          className="btn btn-outline-primary btn-sm mx-1"
+                          onClick={() => {
+                            const section = document.getElementById(`section-Cw`);
+                            if (section) {
+                              const headerOffset = 140;
+                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
+                              const offsetPosition = elementPosition - headerOffset;
+
+                              window.scrollTo({
+                                top: offsetPosition,
+                                behavior: "smooth",
+                              });
+                            }
+                          }}
+                        >
+                          Cw
+                        </button>
+
+                </div>
+
                 {renderQuestions()}
                 <div className="text-end">
                   <button
