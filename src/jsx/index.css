@@ -824,10 +824,21 @@ button.react-calendar__tile.react-calendar__tile--active.react-calendar__tile--r
     stroke-dashoffset: 60px;
   }
 
-  /* 50%{
+  /* 50%{ 
     stroke-dashoffset: 10px;
   }*/
   /* 100%{
     stroke-dashoffset: 60px;
   }  */
+}
+
+.sticky-submit-full {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 10px;
+  background: #fff;  
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+  z-index: 1100;
 }
