@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
-import AbacusToolkit from "./AbacusToolkit"; // Make sure to create this component
+import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 
 const BookDetail = () => {
@@ -22,35 +22,10 @@ const BookDetail = () => {
 
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
-
-  // ✅ Load saved answers on mount
-  useEffect(() => {
-    const savedAnswers = localStorage.getItem(`book_answers_${id}`);
-    if (savedAnswers) {
-      try {
-        const parsedAnswers = JSON.parse(savedAnswers);
-        setAnswers(parsedAnswers);
-
-        // Calculate answered count
-        let count = 0;
-        Object.values(parsedAnswers).forEach((section) => {
-          Object.values(section).forEach((answer) => {
-            if (answer !== "") count++;
-          });
-        });
-        setAnsweredCount(count);
-      } catch (err) {
-        console.error("Failed to parse saved answers:", err);
-      }
-    }
-  }, [id]);
-
-  // ✅ Save answers whenever they change
-  useEffect(() => {
-    if (Object.keys(answers).length > 0) {
-      localStorage.setItem(`book_answers_${id}`, JSON.stringify(answers));
-    }
-  }, [answers, id]);
+  
+  // Create a ref for answers to be accessed inside the interval
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
 
   useEffect(() => {
     const fetchBookDetail = async () => {
@@ -71,31 +46,21 @@ const BookDetail = () => {
         if (!response.ok) throw new Error("Failed to fetch book details");
 
         const responseData = await response.json();
-        const rawBook =
-          responseData.data?.book ||
-          responseData.data?.assigned_books?.find(
-            (b) => String(b.id) === String(id)
-          );
+        const rawBook = responseData.data;
 
         if (rawBook) {
-          const fetchedBook = {
-            ...rawBook,
-            questions: responseData.data.questions || {},
-          };
-          setBook(fetchedBook);
-
-          if (!localStorage.getItem(`book_answers_${id}`)) {
-            const initialAnswers = rawBook.book_answers || {};
-            setAnswers(initialAnswers);
-
-            let count = 0;
-            Object.values(initialAnswers).forEach((section) => {
-              Object.values(section).forEach((answer) => {
-                if (answer !== "") count++;
-              });
+          const initialAnswers = rawBook.book_answers || {};
+          console.log('Initial answers from API:', initialAnswers);
+          const questionsObj = responseData.data.questions || {};
+          setBook({ ...rawBook, questions: questionsObj });
+          setAnswers(initialAnswers);
+          let count = 0;
+          Object.values(initialAnswers).forEach((section) => {
+            Object.values(section).forEach((answer) => {
+              if (answer !== null && answer !== "") count++;
             });
-            setAnsweredCount(count);
-          }
+          });
+          setAnsweredCount(count);
         }
       } catch (error) {
         console.error("Error fetching book detail:", error);
@@ -107,7 +72,15 @@ const BookDetail = () => {
     fetchBookDetail();
   }, [id, token]);
 
-  // Set focus on the first enabled input
+  useEffect(() => {
+    const interval = setInterval(() => {
+      console.log('Auto-submitting answers...');
+      // handleSubmit(answersRef.current);
+    }, 60000); 
+
+    return () => clearInterval(interval); 
+  }, []);
+
   useEffect(() => {
     if (!loading && inputRefs.current.length > 0) {
       const firstEnabledInput = inputRefs.current.find(
@@ -145,7 +118,7 @@ const BookDetail = () => {
       e.preventDefault();
       const value = e.target.value;
       if (value) {
-        e.target.disabled = true; // Mimic the Laravel behavior
+        e.target.disabled = true;
         const nextInput = inputRefs.current[currentIndex + 1];
         if (nextInput) {
           nextInput.disabled = false;
@@ -155,7 +128,7 @@ const BookDetail = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (currentAnswers) => {
     const endTime = new Date();
     const payload = {
       book_id: Number(id),
@@ -174,7 +147,8 @@ const BookDetail = () => {
         Object.keys(section.questions).forEach((qNo) => {
           payload.keys.push(sectionKey);
           payload.romans.push(Number(qNo));
-          payload.answers.push(answers[sectionKey]?.[qNo] || "");
+          // Use the answers from the ref
+          payload.answers.push(currentAnswers[sectionKey]?.[qNo] || "");
         });
       });
     }
@@ -194,8 +168,6 @@ const BookDetail = () => {
       const result = await response.json();
 
       if (response.ok) {
-        localStorage.removeItem(`book_answers_${id}`);
-
         Swal.fire({
           icon: "success",
           title: "Success!",
@@ -204,22 +176,18 @@ const BookDetail = () => {
         }).then(() => {
           navigate("/dashboard");
         });
+        console.log("Auto-submission successful!");
       } else {
-        Swal.fire({
+         Swal.fire({
           icon: "error",
           title: "Failed",
           text: result.message || "Unknown error occurred",
           confirmButtonColor: "#d33",
         });
+        console.error("Auto-submission failed:", result.message);
       }
     } catch (err) {
-      console.error("Error storing answers:", err);
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "Something went wrong while storing answers.",
-        confirmButtonColor: "#d33",
-      });
+      console.error("Error during auto-submission:", err);
     }
   };
 
@@ -240,101 +208,68 @@ const BookDetail = () => {
     );
   }, [book]);
 
-const renderQuestions = () => {
-  if (!book || !book.questions) return null;
-  let inputIndex = 0;
-  return Object.entries(book.questions).map(([sectionKey, section]) => (
-    
-    <React.Fragment key={sectionKey}>
-      {/* Add ID so we can scroll */}
-      
-      <h2
-        id={`section-${sectionKey.charAt(0).toUpperCase()}`}
-        className="label label-primary"
-      >
-        {section.title}
-      </h2>
+  const renderQuestions = () => {
+    if (!book || !book.questions) return null;
+    let inputIndex = 0;
+    return Object.entries(book.questions).map(([sectionKey, section]) => (
+      <React.Fragment key={sectionKey}>
+        <h2
+          id={`section-${sectionKey.charAt(0).toUpperCase()}`}
+          className="label label-primary"
+        >
+          {section.title}
+        </h2>
+        <div className="row">
+          {Object.entries(section.questions).map(([qNo, questionList]) => {
+            const answerValue = answers[sectionKey]?.[qNo];
+            const isAnswered = answerValue !== null && answerValue !== "";
+            const inputId = `ans-input-${inputIndex}`;
+            inputRefs.current[inputIndex] = inputRefs.current[inputIndex] || React.createRef();
+            const currentInputIndex = inputIndex;
+            inputIndex++;
 
-      <div className="row">
-        {Object.entries(section.questions).map(([qNo, questionList]) => {
-          const isAnswered =
-            answers[sectionKey]?.[qNo] !== "" &&
-            answers[sectionKey]?.[qNo] !== undefined;
-          const inputId = `ans-input-${inputIndex}`;
-          inputRefs.current[inputIndex] =
-            inputRefs.current[inputIndex] || React.createRef();
-          const currentInputIndex = inputIndex;
-          inputIndex++;
-          return (
-            <div
-              key={qNo}
-              className="col-lg-1 col-md-1 col-xs-2 col-sm-2"
-            >
-              <ul
-                className="stu_book_ques"
-                style={{ listStyleType: "none" }}
-              >
-                <li
-                  style={{
-                    textAlign: "center",
-                    marginBottom: "5px",
-                    fontWeight: "500",
-                    color: "black",
-                  }}
-                >
-                  <b>
-                    {sectionKey} - {qNo}
-                  </b>
-                </li>
-                {questionList.map((q, i) => (
-                  <li
-                    key={i}
-                    style={{
-                      border: "1px solid #B8B8B8",
-                      textAlign: "center",
-                      padding: "5px",
-                    }}
-                  >
-                    {book.show_beads ? q : q}
+            return (
+              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
+                <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
+                  <li style={{ textAlign: "center", marginBottom: "5px", fontWeight: "500", color: "black" }}>
+                    <b>{sectionKey} - {qNo}</b>
                   </li>
-                ))}
-                <li style={{ border: "1px solid" }}>
-                  <input
-                    type="text"
-                    name="answers[]"
-                    id={inputId}
-                    value={answers[sectionKey]?.[qNo] || ""}
-                    onChange={(e) =>
-                      handleAnswerChange(sectionKey, qNo, e.target.value)
-                    }
-                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                    style={{ textAlign: "center" }}
-                    className={`form-control ${
-                      isAnswered ? "correct-answer" : ""
-                    }`}
-                    placeholder="Ans"
-                    autoComplete="off"
-                    disabled={isAnswered && book?.type !== "Speed"}
-                    ref={(el) =>
-                      (inputRefs.current[currentInputIndex] = el)
-                    }
-                  />
-                </li>
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-      <div
-        style={{
-          height: "1px",
-          background: "#999",
-          margin: "5px 0 10px 0",
-        }}
-      ></div>
-    </React.Fragment>
-  ));
-};
+                  {questionList.map((q, i) => (
+                    <li key={i} style={{ border: "1px solid #B8B8B8", textAlign: "center", padding: "5px" }}>
+                      {book.show_beads ? q : q}
+                    </li>
+                  ))}
+                  <li style={{ border: "1px solid" }}>
+                    <input
+                      type="text"
+                      name="answers[]"
+                      id={inputId}
+                      value={answerValue || ""}
+                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                      style={{ textAlign: "center" }}
+                      className={`form-control ${isAnswered ? "correct-answer" : ""}`}
+                      placeholder="Ans"
+                      autoComplete="off"
+                  
+                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                    />
+                  </li>
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div
+          style={{
+            height: "1px",
+            background: "#999",
+            margin: "5px 0 10px 0",
+          }}
+        ></div>
+      </React.Fragment>
+    ));
+  };
 
   if (loading) {
     return (
@@ -366,9 +301,8 @@ const renderQuestions = () => {
               <div className="row" style={{
                     position: "fixed",
                     top: "65px",
-                  
                     width: "92%",
-                    background: "#fff", 
+                    background: "#fff",
                     padding: "15px 20px",
                     boxShadow: "0 -2px 8px rgba(0,0,0,0.1)",
                     zIndex: 1000,
@@ -383,13 +317,13 @@ const renderQuestions = () => {
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
-                    onClick={handleSubmit}
+                    onClick={() => handleSubmit(answers)}
                   >
                     Submit
                   </button>
                 </div>
               </div>
-              
+
               <div className="mt-4">
                   <div
                     className="alphabet-nav text-center"
@@ -409,7 +343,7 @@ const renderQuestions = () => {
                           onClick={() => {
                             const section = document.getElementById(`section-${letter}`);
                             if (section) {
-                              const headerOffset = 140; 
+                              const headerOffset = 140;
                               const elementPosition = section.getBoundingClientRect().top + window.scrollY;
                               const offsetPosition = elementPosition - headerOffset;
 
@@ -444,15 +378,13 @@ const renderQuestions = () => {
                         >
                           Cw
                         </button>
-
                 </div>
-
                 {renderQuestions()}
                 <div className="text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
-                    onClick={handleSubmit}
+                    onClick={() => handleSubmit(answers)}
                   >
                     Submit
                   </button>
@@ -473,7 +405,7 @@ const renderQuestions = () => {
           margin: "0 auto",
         }}
       >
-        <AbacusToolkit /> 
+        <AbacusToolkit />
       </div>
       <button
         type="button"
