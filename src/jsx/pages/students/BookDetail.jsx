@@ -75,7 +75,7 @@ const BookDetail = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       console.log('Auto-submitting answers...');
-      // handleSubmit(answersRef.current);
+      handleSubmit(answersRef.current, true);
     }, 60000); 
 
     return () => clearInterval(interval); 
@@ -128,46 +128,63 @@ const BookDetail = () => {
     }
   };
 
-  const handleSubmit = async (currentAnswers) => {
-    const endTime = new Date();
-    const payload = {
-      book_id: Number(id),
-      keys: [],
-      romans: [],
-      answers: [],
-      book_start_date: formatDateTime(startTime),
-      book_start_time: formatTime(startTime),
-      book_end_date: formatDateTime(endTime),
-      book_end_time: formatTime(endTime),
-      remaining_time: 0,
-    };
+const handleSubmit = async (currentAnswers, filledOnly = false) => {
+  const endTime = new Date();
+  const payload = {
+    book_id: Number(id),
+    keys: [],
+    romans: [],
+    answers: [],
+    book_start_date: formatDateTime(startTime),
+    book_start_time: formatTime(startTime),
+    book_end_date: formatDateTime(endTime),
+    book_end_time: formatTime(endTime),
+    remaining_time: 0,
+  };
 
-    if (book?.questions) {
-      Object.entries(book.questions).forEach(([sectionKey, section]) => {
-        Object.keys(section.questions).forEach((qNo) => {
+  if (book?.questions) {
+    Object.entries(book.questions).forEach(([sectionKey, section]) => {
+      Object.keys(section.questions).forEach((qNo) => {
+        const ans = currentAnswers[sectionKey]?.[qNo] || "";
+        if (filledOnly) {
+          // ✅ push only if answered
+          if (ans !== "") {
+            payload.keys.push(sectionKey);
+            payload.romans.push(Number(qNo));
+            payload.answers.push(ans);
+          }
+        } else {
+          // manual submit -> include all
           payload.keys.push(sectionKey);
           payload.romans.push(Number(qNo));
-          // Use the answers from the ref
-          payload.answers.push(currentAnswers[sectionKey]?.[qNo] || "");
-        });
-      });
-    }
-
-    try {
-      const response = await fetch(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
+          payload.answers.push(ans);
         }
-      );
-      const result = await response.json();
+      });
+    });
+  }
 
-      if (response.ok) {
+  if (payload.keys.length === 0) {
+    console.log("No answers to submit (skipping).");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+    const result = await response.json();
+
+    if (response.ok) {
+      console.log("Submission successful!");
+      if (!filledOnly) {
         Swal.fire({
           icon: "success",
           title: "Success!",
@@ -176,20 +193,23 @@ const BookDetail = () => {
         }).then(() => {
           navigate("/dashboard");
         });
-        console.log("Auto-submission successful!");
-      } else {
-         Swal.fire({
+      }
+    } else {
+      console.error("Submission failed:", result.message);
+      if (!filledOnly) {
+        Swal.fire({
           icon: "error",
           title: "Failed",
           text: result.message || "Unknown error occurred",
           confirmButtonColor: "#d33",
         });
-        console.error("Auto-submission failed:", result.message);
       }
-    } catch (err) {
-      console.error("Error during auto-submission:", err);
     }
-  };
+  } catch (err) {
+    console.error("Error during submission:", err);
+  }
+};
+
 
   const formatDateTime = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -317,7 +337,7 @@ const BookDetail = () => {
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
-                    onClick={() => handleSubmit(answers)}
+                    onClick={() => handleSubmit(answers, false)}
                   >
                     Submit
                   </button>

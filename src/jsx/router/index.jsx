@@ -6,7 +6,7 @@ import './../index.css'
 import './../chart.css'
 import './../step.css'
 
-/// Layout
+/// Layout 
 import Nav from './../layouts/nav'
 import Footer from './../layouts/Footer'
 import { ThemeContext } from "../../context/ThemeContext";
@@ -35,6 +35,7 @@ import AddStudent from './../pages/students/AddStudent';
 import EditStudent from './../pages/students/EditStudent';
 import AboutStudent from './../pages/students/AboutStudent';
 import TabView from '../pages/students/Dashboard';
+import RapidTestResults from './../pages/students/RapidTestResults';
 
 //Course
 import AllCourses from './../pages/courses/AllCourses';
@@ -184,6 +185,8 @@ const Markup = () => {
     { url: "add-student", component: <AddStudent /> },
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
+     { url: "rapid-test-results", component: <RapidTestResults />},
+    
 
     //Course
     { url: "all-courses", component: <AllCourses /> },
