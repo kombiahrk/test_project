@@ -48,6 +48,7 @@ import TestResults from "../pages/test/TestResults";
 
 
 import RapidTestResults from './../pages/students/RapidTestResults';
+import RapidTestInstructions from './../pages/students/RapidTestInstructions';
 
 
 //Course
@@ -193,6 +194,7 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
      { url: "rapid-test-results", component: <RapidTestResults />},
+      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
     
 
     //Attendance
@@ -380,10 +382,9 @@ function MainLayout() {
       >
         <Nav />
         <div className="content-body">
-          <div
-            className="container-fluid"
-            style={{ minHeight: window.screen.height - 45 }}
-          >
+
+          <div className="container-fluid" >
+
             <Outlet />
           </div>
         </div>
