@@ -1,5 +1,5 @@
 // src/jsx/pages/students/RapidTestResults.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 
 const RapidTestResults = () => {
@@ -7,12 +7,29 @@ const RapidTestResults = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ✅ Your Postman token
-  const token =
-    "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU3NTc4NzkwLCJleHAiOjE3NTc1ODIzOTAsIm5iZiI6MTc1NzU3ODc5MCwianRpIjoiMkVvak5yQUZXMnBldEJ1ZyIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.4R5USD4XHy9mDFTTHdhdqgqwon2u0hbV8qU3zEEUxRo";
+  // ✅ Token from localStorage (same method as BookResults)
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails from localStorage", e);
+        return null;
+      }
+    }
+    return null;
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!token) {
+        console.error("Authorization token not found. Please log in.");
+        setLoading(false);
+        return;
+      }
+
       try {
         const res = await axios.get(
           "https://darkviolet-sardine-199164.hostingersite.com/api/get-rapid-test-results",
@@ -21,12 +38,7 @@ const RapidTestResults = () => {
           }
         );
 
-        console.log("API Response:", res.data);
-
-        // ✅ Save user info
         setUser(res.data.data.user);
-
-        // ✅ Save results array
         setResults(res.data.data.results);
       } catch (err) {
         console.error("API error:", err.response?.data || err);
@@ -36,33 +48,26 @@ const RapidTestResults = () => {
     };
 
     fetchData();
-  }, []);
+  }, [token]);
 
   return (
+    
     <div className="container-fluid mt-3">
-      {/* Page Title + Breadcrumb */}
+      {/* Page Title + Breadcrumb */} 
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>Rapid Test Results</h4>
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb mb-0">
-            <li className="breadcrumb-item">
-              <a href="/">Home</a>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Rapid Test Results
-            </li>
-          </ol>
-        </nav>
-      </div>
-
-      {/* Cards Section */}
+         <h4>Rapid Test Results</h4> <nav aria-label="breadcrumb">
+           <ol className="breadcrumb mb-0"> 
+            <li className="breadcrumb-item"> 
+              <a href="/">Home</a> </li> 
+              <li className="breadcrumb-item active" aria-current="page"> Rapid Test Results </li>
+               </ol> 
+               </nav> 
+               </div>
+      {/* Cards */}
       {user && (
         <div className="row">
           <div className="col-md-4 mb-3">
-            <div
-              className="card text-white"
-              style={{ backgroundColor: "#4285f4", height: "100%" }}
-            >
+            <div className="card text-white" style={{ backgroundColor: "#4285f4" }}>
               <div className="card-body d-flex align-items-center justify-content-between">
                 <i className="bi bi-person-fill fs-1"></i>
                 <div className="text-end">
@@ -76,10 +81,7 @@ const RapidTestResults = () => {
           </div>
 
           <div className="col-md-4 mb-3">
-            <div
-              className="card text-white"
-              style={{ backgroundColor: "#4285f4", height: "100%" }}
-            >
+            <div className="card text-white" style={{ backgroundColor: "#4285f4" }}>
               <div className="card-body d-flex align-items-center justify-content-between">
                 <i className="bi bi-bar-chart-steps fs-1"></i>
                 <div className="text-end">
@@ -93,19 +95,14 @@ const RapidTestResults = () => {
           </div>
 
           <div className="col-md-4 mb-3">
-            <div
-              className="card text-white"
-              style={{ backgroundColor: "#4285f4", height: "100%" }}
-            >
+            <div className="card text-white" style={{ backgroundColor: "#4285f4" }}>
               <div className="card-body d-flex align-items-center justify-content-between">
                 <i className="bi bi-geo-alt-fill fs-1"></i>
                 <div className="text-end">
                   <h6 className="text-light mb-0" style={{ fontSize: "20px" }}>
                     {user.location}
                   </h6>
-                  <small className="text-gray" style={{ fontSize: "10px" }}>
-                    Branch
-                  </small>
+                  <small className="text-gray" style={{ fontSize: "10px" }}>Branch</small>
                 </div>
               </div>
             </div>
@@ -113,7 +110,7 @@ const RapidTestResults = () => {
         </div>
       )}
 
-      {/* Table Section */}
+      {/* Table */}
       <div className="card mt-4">
         <div className="card-header d-flex justify-content-between">
           <h5 className="mb-0">Rapid Test Results</h5>
