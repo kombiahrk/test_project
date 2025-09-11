@@ -126,7 +126,7 @@ const StudentSideBar = () => {
                 <strong className="text-muted">{userDetail.user_id}</strong>
                 </li>
             </ul>
-            {/*
+            
             <div className="card-footer border-0 mt-0">
                 <Link className="mb-2 btn btn-info btn-rounded w-100" to="/book-results">
                     <i class="fa-solid fa-file-pen"></i> Book Results
@@ -141,7 +141,7 @@ const StudentSideBar = () => {
                     <i class="fa-solid fa-calculator"></i> Abacus Toolkit
                 </Link>
             </div>
-            */}
+           
         </div>
     );
 };
