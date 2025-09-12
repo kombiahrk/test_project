@@ -44,7 +44,11 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/test/TestResults";
 
-import RapidTestResults from "./../pages/students/RapidTestResults";
+
+import RapidTestResults from './../pages/students/RapidTestResults';
+import RapidTestInstructions from './../pages/students/RapidTestInstructions';
+
+
 
 //Course
 import AllCourses from "./../pages/courses/AllCourses";
@@ -188,7 +192,11 @@ const Markup = () => {
     { url: "add-student", component: <AddStudent /> },
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
-    { url: "rapid-test-results", component: <RapidTestResults /> },
+
+     { url: "rapid-test-results", component: <RapidTestResults />},
+      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
+    
+
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
@@ -375,10 +383,9 @@ function MainLayout() {
       >
         <Nav />
         <div className="content-body">
-          <div
-            className="container-fluid"
-            style={{ minHeight: window.screen.height - 45 }}
-          >
+
+          <div className="container-fluid" >
+
             <Outlet />
           </div>
         </div>
