@@ -857,4 +857,47 @@ button.react-calendar__tile.react-calendar__tile--active.react-calendar__tile--r
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+.common-header {
+  display: flex;
+  flex-flow: wrap;
+  justify-content: space-between;
+  background: white;
+    padding: 20px;
+}
+.grey-color {
+  color: grey;
+}
+.question-box {
+  margin-top: 30px !important;
+  padding: 20px;
+  max-width: 700px;
+    margin: 0 auto;
+}
+.box-header {
+  display: flex;
+  justify-content: space-between;
+}
+.answer-input {
+  width: 100%;
+  font-size: 30pt;
+    text-align: center;
+}
+.button-row {
+     display: flex;
+    justify-content: space-between;
+    margin-top: 20px !important;
+    max-width: 700px;
+    margin: 0 auto;
+}
+.questioncount {
+     
+    border-radius: 5px;
+    padding: 3px;
+color: #fff;
+    background-color: #007bff;
+}
+.buttons-group {
+  display: flex;
+  gap: 10px;
+}
 

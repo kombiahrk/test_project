@@ -1,13 +1,14 @@
-
 import { useParams } from "react-router-dom";
 import { Clock, HelpCircle, Info } from "lucide-react";
 import { Row, Card, Col, ListGroup, Badge } from "react-bootstrap";
 import React, { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function RapidTestInstructions() {
   const { id } = useParams();
   const [testData, setTestData] = useState(null);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
    const token = useMemo(() => {
       const tokenDetailsString = localStorage.getItem("userDetails");
@@ -24,13 +25,15 @@ export default function RapidTestInstructions() {
     }, []);
   
 
+    const handleClick = () => {
+    navigate(`/rapid-test/${id}`);
+  };
+
   useEffect(() => {
     async function fetchTest() {
       try {
-      
         const formData = new FormData();
         formData.append("test_id", id);
-
         const res = await fetch(`https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests-instructions`, {
           method: "POST",
           headers: {
@@ -38,9 +41,7 @@ export default function RapidTestInstructions() {
           },
           body: formData,
         });
-
         const json = await res.json();
-
         if (json.status && json.data?.test) {
           setTestData(json.data.test);
         } else {
@@ -169,12 +170,10 @@ export default function RapidTestInstructions() {
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}>You have to enter answer to move to next question.</span>
                         </li>
                         </ul>
-
               </div>
             </div>
           </Col>
         </Row>
-
 
         {/* Buttons */}
         <div className="" style={{ display: "flex", justifyContent: "end", gap: "20px", paddingBottom: "20px" }}>
@@ -182,13 +181,12 @@ export default function RapidTestInstructions() {
             Cancel
           </button>
           <button className="px-5 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition"
-          style={{ backgroundColor: "#26dad2", border:"1px solid #26dad2", borderRadius:"8px" }}>
+          style={{ backgroundColor: "#26dad2", border:"1px solid #26dad2", borderRadius:"8px" }}
+          onClick={handleClick}>
             Begin Test
           </button>
         </div>
-
-        
-      </div>
+      </div> 
     </div>
   );
 }

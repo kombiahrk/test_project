@@ -331,9 +331,7 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                 background: "#fff",
                 zIndex: 100,
                 padding: "10px 0",
-                
                 borderBottom: "1px solid #ddd",
-                maxWidth: "1300px",
                 margin: "0 auto",
                 width: "100%",
                 }}>
