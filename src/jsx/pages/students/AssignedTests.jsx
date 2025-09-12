@@ -202,7 +202,7 @@ const AssignedTests = ({ isActive }) => {
                   {/* <p className="mb-2">Questions: {test.total_questions}</p> */}
                   <div className="card-content">
                     <div className="sweetalert">
-                      <Link to={`student/test/${test.id}/show`} className="btn btn-secondary">
+                      <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                         Take test
                       </Link>
                     </div>
