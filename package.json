@@ -22,10 +22,7 @@
     "@loadable/component": "^5.16.3",
     "@mui/material": "^7.3.1",
     "@n8tb1t/use-scroll-position": "^2.0.3",
-
     "axios": "^1.11.0",
-
-
     "bootstrap-icons": "^1.13.1",
     "canvas-confetti": "^1.9.3",
     "formik": "^2.4.5",
@@ -37,12 +34,14 @@
     "react-apexcharts": "^1.4.1",
     "react-bootstrap": "^2.10.2",
     "react-bootstrap-daterangepicker": "^8.0.0",
+    "react-bootstrap-icons": "^1.11.6",
     "react-chartjs-2": "^5.2.0",
     "react-color": "^2.19.3",
     "react-datepicker": "^6.8.0",
     "react-dom": "^18.3.1",
     "react-dropzone-uploader": "^2.11.0",
     "react-form-stepper": "^2.0.3",
+    "react-icons": "^5.5.0",
     "react-linear-gradient-picker": "^3.0.1",
     "react-loading-skeleton": "^3.5.0",
     "react-moment": "^1.1.3",
