@@ -202,7 +202,7 @@ const AssignedRapidTests = ({ isActive }) => {
                   {/* <p className="mb-2">Questions: {rapidTest.total_questions}</p> */}
                   <div className="card-content">
                     <div className="sweetalert">
-                      <Link to={`student/rapid-test/${rapidTest.id}`} className="btn btn-secondary">
+                      <Link to={`/rapid-test-instructions/${rapidTest.id}`} className="btn btn-secondary">
                         Take Test
                       </Link>
                     </div>

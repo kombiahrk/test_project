@@ -36,6 +36,7 @@ import EditStudent from './../pages/students/EditStudent';
 import AboutStudent from './../pages/students/AboutStudent';
 import TabView from '../pages/students/Dashboard';
 import RapidTestResults from './../pages/students/RapidTestResults';
+import RapidTestInstructions from './../pages/students/RapidTestInstructions';
 
 //Course
 import AllCourses from './../pages/courses/AllCourses';
@@ -186,6 +187,7 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
      { url: "rapid-test-results", component: <RapidTestResults />},
+      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
     
 
     //Course
@@ -362,7 +364,7 @@ function MainLayout() {
       <div id="main-wrapper" className={`${userType+"-panel" || ""} show  ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
         <Nav />
         <div className="content-body">
-          <div className="container-fluid" style={{ minHeight: window.screen.height - 45 }}>
+          <div className="container-fluid" >
             <Outlet />
           </div>
         </div>
