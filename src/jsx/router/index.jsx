@@ -6,7 +6,7 @@ import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
 
-
+ 
 /// Layout
 import Nav from "./../layouts/nav";
 import Footer from "./../layouts/Footer";
@@ -194,7 +194,7 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
      { url: "rapid-test-results", component: <RapidTestResults />},
-      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
+      { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
     
 
     //Attendance

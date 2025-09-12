@@ -14,6 +14,9 @@
     "@ckeditor/ckeditor5-react": "^6.2.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fortawesome/fontawesome-svg-core": "^7.0.1",
+    "@fortawesome/free-solid-svg-icons": "^7.0.1",
+    "@fortawesome/react-fontawesome": "^3.0.2",
     "@fullcalendar/daygrid": "^6.1.11",
     "@fullcalendar/interaction": "^6.1.11",
     "@fullcalendar/react": "^6.1.11",
@@ -22,10 +25,7 @@
     "@loadable/component": "^5.16.3",
     "@mui/material": "^7.3.1",
     "@n8tb1t/use-scroll-position": "^2.0.3",
-
     "axios": "^1.11.0",
-
-
     "bootstrap-icons": "^1.13.1",
     "canvas-confetti": "^1.9.3",
     "formik": "^2.4.5",
