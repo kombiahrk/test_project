@@ -24,17 +24,32 @@ import EmptyPage from "./../pages/dashboard/EmptyPage";
 import EventManagement from "./../pages/dashboard/EventManagement";
 
 //Professor
-import AllProfessor from './../pages/professors/AllProfessor';
-import AddProfessor from './../pages/professors/AddProfessor';
-import EditProfessor from './../pages/professors/EditProfessor';
-import ProfileProfessor from './../pages/professors/ProfileProfessor';
+import AllProfessor from "./../pages/professors/AllProfessor";
+import AddProfessor from "./../pages/professors/AddProfessor";
+import EditProfessor from "./../pages/professors/EditProfessor";
+import ProfileProfessor from "./../pages/professors/ProfileProfessor";
 
-//Student
-import AllStudent from './../pages/students/AllStudent';
-import AddStudent from './../pages/students/AddStudent';
-import EditStudent from './../pages/students/EditStudent';
-import AboutStudent from './../pages/students/AboutStudent';
-import TabView from '../pages/students/Dashboard';
+import AllStudent from "./../pages/students/AllStudent";
+import AddStudent from "./../pages/students/AddStudent";
+import EditStudent from "./../pages/students/EditStudent";
+import AboutStudent from "./../pages/students/AboutStudent";
+import TabView from "../pages/students/Dashboard";
+
+//Attendance
+import EnterAttendance from "./../pages/attendance/EnterAttendance";
+import ViewAttendance from "./../pages/attendance/ViewAttendance";
+import EditAttendance from "./../pages/attendance/EditAttendance";
+import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
+
+import BookResults from "../pages/books/BookResults";
+import TestResults from "../pages/test/TestResults";
+
+
+import RapidTestResults from './../pages/students/RapidTestResults';
+import RapidTestInstructions from './../pages/students/RapidTestInstructions';
+import RapidTest from './../pages/students/RapidTest';
+import StudentProfile from './../pages/students/StudentProfile';  
+
 
 //Course
 import AllCourses from './../pages/courses/AllCourses';
@@ -187,6 +202,17 @@ const Markup = () => {
     { url: "add-student", component: <AddStudent /> },
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
+
+    { url: "rapid-test-results", component: <RapidTestResults />},
+    { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
+    { url: "/rapid-test/:id", component: <RapidTest />},
+     { url: "student-profile", component: <StudentProfile />}, 
+
+    //Attendance
+    { url: "enter-attendance", component: <EnterAttendance /> },
+    { url: "view-attendance", component: <ViewAttendance /> },
+    { url: "edit-attendance", component: <EditAttendance /> },
+    { url: "delete-attendance", component: <DeleteAttendance /> },
 
     //Course
     { url: "all-courses", component: <AllCourses /> },
