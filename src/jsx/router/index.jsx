@@ -2,17 +2,17 @@ import React, { useContext } from "react";
 import { Routes, Route, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 /// Css
-import "./../index.css";
-import "./../chart.css";
-import "./../step.css";
+import './../index.css'
+import './../chart.css'
+import './../step.css'
 
 /// Layout
-import Nav from "./../layouts/nav";
-import Footer from "./../layouts/Footer";
+import Nav from './../layouts/nav'
+import Footer from './../layouts/Footer'
 import { ThemeContext } from "../../context/ThemeContext";
 
 //Scroll To Top
-import ScrollToTop from "./../layouts/ScrollToTop";
+import ScrollToTop from './../layouts/ScrollToTop';
 
 /// Dashboard
 import Home from "./../pages/dashboard/Home";
@@ -20,102 +20,89 @@ import Dashboard2 from "./../pages/dashboard/Dashboard2";
 import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
 
-//Event
+//Event 
 import EventManagement from "./../pages/dashboard/EventManagement";
 
 //Professor
-import AllProfessor from "./../pages/professors/AllProfessor";
-import AddProfessor from "./../pages/professors/AddProfessor";
-import EditProfessor from "./../pages/professors/EditProfessor";
-import ProfileProfessor from "./../pages/professors/ProfileProfessor";
+import AllProfessor from './../pages/professors/AllProfessor';
+import AddProfessor from './../pages/professors/AddProfessor';
+import EditProfessor from './../pages/professors/EditProfessor';
+import ProfileProfessor from './../pages/professors/ProfileProfessor';
 
-import AllStudent from "./../pages/students/AllStudent";
-import AddStudent from "./../pages/students/AddStudent";
-import EditStudent from "./../pages/students/EditStudent";
-import AboutStudent from "./../pages/students/AboutStudent";
-import TabView from "../pages/students/Dashboard";
-
-//Attendance
-import EnterAttendance from "./../pages/attendance/EnterAttendance";
-import ViewAttendance from "./../pages/attendance/ViewAttendance";
-import EditAttendance from "./../pages/attendance/EditAttendance";
-import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
-
-import BookResults from "../pages/books/BookResults";
-import TestResults from "../pages/test/TestResults";
-
-
-import RapidTestResults from './../pages/students/RapidTestResults';
-import RapidTestInstructions from './../pages/students/RapidTestInstructions';
-
-
+//Student
+import AllStudent from './../pages/students/AllStudent';
+import AddStudent from './../pages/students/AddStudent';
+import EditStudent from './../pages/students/EditStudent';
+import AboutStudent from './../pages/students/AboutStudent';
+import TabView from '../pages/students/Dashboard';
 
 //Course
-import AllCourses from "./../pages/courses/AllCourses";
-import AddCourses from "./../pages/courses/AddCourses";
-import EditCourses from "./../pages/courses/EditCourses";
-import AboutCourses from "./../pages/courses/AboutCourses";
+import AllCourses from './../pages/courses/AllCourses';
+import AddCourses from './../pages/courses/AddCourses';
+import EditCourses from './../pages/courses/EditCourses';
+import AboutCourses from './../pages/courses/AboutCourses';
 
 //library
-import AllLibrary from "./../pages/library/AllLibrary";
-import AddLibrary from "./../pages/library/AddLibrary";
-import EditLibrary from "./../pages/library/EditLibrary";
+import AllLibrary from './../pages/library/AllLibrary';
+import AddLibrary from './../pages/library/AddLibrary';
+import EditLibrary from './../pages/library/EditLibrary';
 
 //Department
-import AllDepartments from "./../pages/departments/AllDepartments";
-import AddDepartments from "./../pages/departments/AddDepartments";
-import EditDepartments from "./../pages/departments/EditDepartments";
+import AllDepartments from './../pages/departments/AllDepartments';
+import AddDepartments from './../pages/departments/AddDepartments';
+import EditDepartments from './../pages/departments/EditDepartments';
 
 //Staff
-import AllStaff from "./../pages/staff/AllStaff";
-import AddStaff from "./../pages/staff/AddStaff";
-import EditStaff from "./../pages/staff/EditStaff";
-import ProfileStaff from "./../pages/staff/ProfileStaff";
+import AllStaff from './../pages/staff/AllStaff';
+import AddStaff from './../pages/staff/AddStaff';
+import EditStaff from './../pages/staff/EditStaff';
+import ProfileStaff from './../pages/staff/ProfileStaff';
 
 //holidays
-import AllHoliday from "./../pages/holidays/AllHoliday";
-import AddHoliday from "./../pages/holidays/AddHoliday";
-import EditHoliday from "./../pages/holidays/EditHoliday";
-import HolidayEvent from "./../pages/holidays/HolidayEvent";
+import AllHoliday from './../pages/holidays/AllHoliday';
+import AddHoliday from './../pages/holidays/AddHoliday';
+import EditHoliday from './../pages/holidays/EditHoliday';
+import HolidayEvent from './../pages/holidays/HolidayEvent';
+
 
 //Fees
-import FeeCollection from "./../pages/fees/FeeCollection";
-import AddFees from "./../pages/fees/AddFees";
-import FeesReceipt from "./../pages/fees/FeesReceipt";
+import FeeCollection from './../pages/fees/FeeCollection';
+import AddFees from './../pages/fees/AddFees';
+import FeesReceipt from './../pages/fees/FeesReceipt';
 
 /// App
-import AppProfile from "./../pages/apps/AppProfile";
-import PostDetails from "./../pages/apps/PostDetails";
+import AppProfile from './../pages/apps/AppProfile'
+import PostDetails from './../pages/apps/PostDetails'
 import EditProfile from "../pages/apps/EditProfile";
-import Calendar from "./../pages/apps/Calendar/Calendar";
-import Compose from "./../pages/email/Compose/Compose";
-import Inbox from "./../pages/email/Inbox/Inbox";
-import Read from "./../pages/email/Read";
+import Calendar from './../pages/apps/Calendar/Calendar'
+import Compose from './../pages/email/Compose/Compose'
+import Inbox from './../pages/email/Inbox/Inbox'
+import Read from './../pages/email/Read'
 
 //CMS
-import Content from "./../pages/cms/Content";
-import Menu from "./../pages/cms/Menu";
-import EmailTemplate from "./../pages/cms/EmailTemplate";
-import CmsBlog from "./../pages/cms/Blog";
-import ContentAdd from "./../pages/cms/ContentAdd";
-import AddMail from "./../pages/cms/AddMail";
-import AddBlog from "./../pages/cms/AddBlog";
-import BlogCategory from "./../pages/cms/BlogCategory";
+import Content from './../pages/cms/Content';
+import Menu from './../pages/cms/Menu';
+import EmailTemplate from './../pages/cms/EmailTemplate';
+import CmsBlog from './../pages/cms/Blog';
+import ContentAdd from './../pages/cms/ContentAdd';
+import AddMail from './../pages/cms/AddMail';
+import AddBlog from './../pages/cms/AddBlog';
+import BlogCategory from './../pages/cms/BlogCategory';
 
 /// Product List
-import ProductGrid from "./../pages/ecommerce/ProductGrid/ProductGrid";
-import ProductList from "./../pages/ecommerce/ProductList/ProductList";
-import ProductDetail from "./../pages/ecommerce/ProductGrid/ProductDetail";
-import Checkout from "./../pages/ecommerce/Checkout";
-import EcomCustomers from "./../pages/ecommerce/Customers";
-import Invoice from "./../pages/ecommerce/Invoice";
-import ProductOrder from "./../pages/ecommerce/ProductOrder";
+import ProductGrid from './../pages/ecommerce/ProductGrid/ProductGrid'
+import ProductList from './../pages/ecommerce/ProductList/ProductList'
+import ProductDetail from './../pages/ecommerce/ProductGrid/ProductDetail'
+import Checkout from './../pages/ecommerce/Checkout'
+import EcomCustomers from './../pages/ecommerce/Customers'
+import Invoice from './../pages/ecommerce/Invoice'
+import ProductOrder from './../pages/ecommerce/ProductOrder'
 
 /// Charts
-import RechartJs from "./../pages/charts/rechart";
-import ChartJs from "./../pages/charts/Chartjs";
-import SparklineChart from "./../pages/charts/Sparkline";
-import ApexChart from "./../pages/charts/apexcharts";
+import RechartJs from './../pages/charts/rechart'
+import ChartJs from './../pages/charts/Chartjs'
+import SparklineChart from './../pages/charts/Sparkline'
+import ApexChart from './../pages/charts/apexcharts'
 
 /// Bootstrap
 import UiAlert from "./../pages/bootstrap/Alert";
@@ -142,35 +129,43 @@ import MainSweetAlert from "./../pages/plugins/SweetAlert";
 import Toastr from "./../pages/plugins/Toastr";
 import Lightgallery from "./../pages/plugins/Lightgallery";
 
+
 /// Widget
 import WidgetCard from "./../pages/widget/WidgetCard";
 import WidgetChart from "./../pages/widget/WidgetChart";
 import WidgetList from "./../pages/widget/WidgetList";
 
+
 /// Table
-import DataTable from "./../pages/table/DataTable";
-import BootstrapTable from "./../pages/table/BootstrapTable";
+import DataTable from './../pages/table/DataTable'
+import BootstrapTable from './../pages/table/BootstrapTable'
 import SortingTable from "./../pages/table/SortingTable/SortingTable";
 import FilteringTable from "./../pages/table/FilteringTable/FilteringTable";
+
 
 /// Form
 import Element from "./../pages/forms/Element/Element";
 import Wizard from "./../pages/forms/Wizard/Wizard";
 import Pickers from "./../pages/forms/Pickers/Pickers";
-import CkEditor from "./../pages/forms/CkEditor/CkEditor";
-import FormValidation from "./../pages/forms/FormValidation/FormValidation";
+import CkEditor from './../pages/forms/CkEditor/CkEditor';
+import FormValidation from './../pages/forms/FormValidation/FormValidation';
 
 /// Pages
-import LockScreen from "./../pages/error/LockScreen";
-import Error400 from "./../pages/error/Error400";
-import Error403 from "./../pages/error/Error403";
-import Error404 from "./../pages/error/Error404";
-import Error500 from "./../pages/error/Error500";
-import Error503 from "./../pages/error/Error503";
+import LockScreen from './../pages/error/LockScreen'
+import Error400 from './../pages/error/Error400'
+import Error403 from './../pages/error/Error403'
+import Error404 from './../pages/error/Error404'
+import Error500 from './../pages/error/Error500'
+import Error503 from './../pages/error/Error503'
 
-//Import our pages
+//Import our pages 
 import AssignedBooks from "./../pages/students/AssignedBooks";
 import BookDetail from "./../pages/students/BookDetail";
+import TestInstructions from "./../pages/students/TestInstructions.jsx";
+import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
+import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
+
+
 
 const Markup = () => {
   const allroutes = [
@@ -193,17 +188,6 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
 
-     { url: "rapid-test-results", component: <RapidTestResults />},
-      { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
-    
-
-
-    //Attendance
-    { url: "enter-attendance", component: <EnterAttendance /> },
-    { url: "view-attendance", component: <ViewAttendance /> },
-    { url: "edit-attendance", component: <EditAttendance /> },
-    { url: "delete-attendance", component: <DeleteAttendance /> },
-
     //Course
     { url: "all-courses", component: <AllCourses /> },
     { url: "add-courses", component: <AddCourses /> },
@@ -215,16 +199,11 @@ const Markup = () => {
     { url: "Add-library", component: <AddLibrary /> },
     { url: "edit-library", component: <EditLibrary /> },
 
-    //Books
-    { url: "book-results", component: <BookResults /> },
-
-    //Test
-    { url: "test-results", component: <TestResults /> },
-
     //Department
     { url: "All-departments", component: <AllDepartments /> },
     { url: "add-departments", component: <AddDepartments /> },
     { url: "edit-departments", component: <EditDepartments /> },
+
 
     //Staff
     { url: "all-staff", component: <AllStaff /> },
@@ -242,6 +221,8 @@ const Markup = () => {
     { url: "fees-collection", component: <FeeCollection /> },
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
+
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
@@ -261,14 +242,15 @@ const Markup = () => {
     { url: "ecom-customers", component: <EcomCustomers /> },
 
     ///Cms
-    { url: "content", component: <Content /> },
-    { url: "menu", component: <Menu /> },
-    { url: "email-template", component: <EmailTemplate /> },
-    { url: "blog", component: <CmsBlog /> },
-    { url: "content-add", component: <ContentAdd /> },
-    { url: "add-email", component: <AddMail /> },
-    { url: "add-blog", component: <AddBlog /> },
-    { url: "blog-category", component: <BlogCategory /> },
+    { url: 'content', component: <Content /> },
+    { url: 'menu', component: <Menu /> },
+    { url: 'email-template', component: <EmailTemplate /> },
+    { url: 'blog', component: <CmsBlog /> },
+    { url: 'content-add', component: <ContentAdd /> },
+    { url: 'add-email', component: <AddMail /> },
+    { url: 'add-blog', component: <AddBlog /> },
+    { url: 'blog-category', component: <BlogCategory /> },
+
 
     /// Chart
     { url: "chart-sparkline", component: <SparklineChart /> },
@@ -315,42 +297,47 @@ const Markup = () => {
     { url: "form-pickers", component: <Pickers /> },
     { url: "form-validation", component: <FormValidation /> },
 
-    /// table
+
+    /// table	
     { url: "table-datatable-basic", component: <DataTable /> },
-    { url: "table-filtering", component: <FilteringTable /> },
-    { url: "table-sorting", component: <SortingTable /> },
+    { url: 'table-filtering', component: <FilteringTable /> },
+    { url: 'table-sorting', component: <SortingTable /> },
     { url: "table-bootstrap-basic", component: <BootstrapTable /> },
 
-    /// pages
+    /// pages    
     { url: "empty", component: <EmptyPage /> },
     // { url: 'todo', component: <Todo/> },
 
     //our edits
     { url: "assigned-books", component: <AssignedBooks /> },
     { url: "student/book/:id/show", component: <BookDetail /> },
-  ];
+    { url: "student/test/:testId/show", component: <TestInstructions /> },
+    { url: "student/test/:id/start", component: <TestTakingPage /> }, 
+    { url: "student-panel/test-submitted", component: <TestSubmissionSuccess /> },
+  ]
+
 
   function NotFound() {
     const url = allroutes.map((route) => route.url);
-    let path = window.location.pathname;
-    path = path.split("/");
-    path = path[path.length - 1];
+    let path = window.location.pathname
+    path = path.split('/')
+    path = path[path.length - 1]
 
     if (url.indexOf(path) <= 0) {
-      return <Error404 />;
+      return <Error404 />
     }
   }
 
   return (
     <>
       <Routes>
-        <Route path="/page-lock-screen" element={<LockScreen />} />
-        <Route path="/page-error-400" element={<Error400 />} />
-        <Route path="/page-error-403" element={<Error403 />} />
-        <Route path="/page-error-404" element={<Error404 />} />
-        <Route path="/page-error-500" element={<Error500 />} />
-        <Route path="/page-error-503" element={<Error503 />} />
-        <Route element={<MainLayout />}>
+        <Route path='/page-lock-screen' element={<LockScreen />} />
+        <Route path='/page-error-400' element={<Error400 />} />
+        <Route path='/page-error-403' element={<Error403 />} />
+        <Route path='/page-error-404' element={<Error404 />} />
+        <Route path='/page-error-500' element={<Error500 />} />
+        <Route path='/page-error-503' element={<Error503 />} />
+        <Route element={<MainLayout />} >
           {allroutes.map((data, i) => (
             <Route
               key={i}
@@ -360,39 +347,32 @@ const Markup = () => {
             />
           ))}
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path='*' element={<NotFound />} />
       </Routes>
       <ScrollToTop />
     </>
-  );
-};
+  )
+}
 
 function MainLayout() {
   const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = JSON.parse(tokenDetailsString);
-  const userType = tokenDetails ? tokenDetails.userType : null;
+	const tokenDetails = JSON.parse(tokenDetailsString);
+	const userType = tokenDetails ? tokenDetails.userType : null;
   const { sidebariconHover } = useContext(ThemeContext);
-  const sideMenu = useSelector((state) => state.sideMenu);
+  const sideMenu = useSelector(state => state.sideMenu);
   return (
     <>
-      <div
-        id="main-wrapper"
-        className={`${userType + "-panel" || ""} show  ${
-          sidebariconHover ? "iconhover-toggle" : ""
-        } ${sideMenu ? "menu-toggle" : ""}`}
-      >
+      <div id="main-wrapper" className={`${userType+"-panel" || ""} show  ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
         <Nav />
         <div className="content-body">
-
-          <div className="container-fluid" >
-
+          <div className="container-fluid" style={{ minHeight: window.screen.height - 45 }}>
             <Outlet />
           </div>
         </div>
         <Footer />
       </div>
     </>
-  );
-}
+  )
+};
 
 export default Markup;
