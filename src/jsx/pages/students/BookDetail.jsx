@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 const BookDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+    const [bookName, setBookName] = useState("");
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -47,6 +48,9 @@ const BookDetail = () => {
 
         const responseData = await response.json();
         const rawBook = responseData.data;
+          const rawBookname = responseData.data.book.name;
+          setBookName(rawBookname);
+         
 
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
@@ -312,23 +316,29 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
       className="container-fluid"
       style={{ paddingTop: "125px", padding: "30px 25px" }}
     >
-      <div className="row" >
+      <div className="row " >
         <div className="col-lg-12">
           <div className="card stu-books-bk"  style={{
                         marginTop : "10px",
               }}>
             <div className="card-body p-20">
-              <div className="row" style={{
-                    position: "fixed",
-                    top: "65px",
-                    width: "92%",
-                    background: "#fff",
-                    padding: "15px 20px",
-                    boxShadow: "0 -2px 8px rgba(0,0,0,0.1)",
-                    zIndex: 1000,
-                  }}>
+              <div className="row sticky-header"  style={{
+                  position: "fixed",
+                top: "65px",
+                left: 0,
+                right: 0,
+                width: "100%",
+                background: "#fff",
+                zIndex: 100,
+                padding: "10px 0",
+                
+                borderBottom: "1px solid #ddd",
+                maxWidth: "1300px",
+                margin: "0 auto",
+                width: "100%",
+                }}>
                 <div className="col-md-6">
-                  <h4>Book Name: {book?.name}</h4>
+                  <h4>Book Name: {bookName}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
@@ -344,7 +354,7 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                 </div>
               </div>
 
-              <div className="mt-4">
+            <div className="mt-4">
                   <div
                     className="alphabet-nav text-center"
                     style={{
@@ -352,7 +362,7 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                       top: "120px",
                       background: "#fff",
                       padding: "8px 0",
-                      zIndex: 999,
+                    
                     }}
                   >
                  {/* Buttons A-Z */}

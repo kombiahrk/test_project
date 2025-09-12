@@ -194,7 +194,7 @@ const Markup = () => {
     { url: "about-student", component: <AboutStudent /> },
 
      { url: "rapid-test-results", component: <RapidTestResults />},
-      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
+      { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
     
 
 
