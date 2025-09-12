@@ -6,7 +6,6 @@ import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
 
-
 /// Layout
 import Nav from "./../layouts/nav";
 import Footer from "./../layouts/Footer";
@@ -30,7 +29,6 @@ import AddProfessor from "./../pages/professors/AddProfessor";
 import EditProfessor from "./../pages/professors/EditProfessor";
 import ProfileProfessor from "./../pages/professors/ProfileProfessor";
 
-
 import AllStudent from "./../pages/students/AllStudent";
 import AddStudent from "./../pages/students/AddStudent";
 import EditStudent from "./../pages/students/EditStudent";
@@ -49,6 +47,7 @@ import TestResults from "../pages/test/TestResults";
 
 import RapidTestResults from './../pages/students/RapidTestResults';
 import RapidTestInstructions from './../pages/students/RapidTestInstructions';
+
 
 
 //Course
@@ -193,9 +192,11 @@ const Markup = () => {
     { url: "add-student", component: <AddStudent /> },
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
+
      { url: "rapid-test-results", component: <RapidTestResults />},
       { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
     
+
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
