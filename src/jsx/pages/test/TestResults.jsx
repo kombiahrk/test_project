@@ -2,11 +2,14 @@ import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 
 const TestResults = () => {
   const [testResults, setTestResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const navigate = useNavigate(); // Initialize useNavigate
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -45,7 +48,6 @@ const TestResults = () => {
 
         console.log("API Response:", response.data);
 
-        // ✅ Adjust according to actual response
         if (response.data && Array.isArray(response.data.answers)) {
           setTestResults(response.data.answers);
         } else {
@@ -76,13 +78,22 @@ const TestResults = () => {
     fetchTestResults();
   }, [token]);
 
+  // Function to handle back button click
+  const handleBackClick = () => {
+    navigate("/dashboard"); // Navigate to the dashboard route
+  };
+
   return (
     <div className="container-fluid mt-2">
       {/* Test Results Table Section */}
       <div className="card mt-4">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h4 className="mb-0">Test Results</h4>
-          <button className="btn btn-primary btn-sm">Back</button>
+          <button className="btn btn-primary btn-sm" onClick={handleBackClick}>
+            {" "}
+            {/* Add onClick handler */}
+            Back
+          </button>
         </div>
         <div className="card-body">
           {loading ? (

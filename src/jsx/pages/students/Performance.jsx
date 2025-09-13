@@ -24,13 +24,17 @@ const Performance = () => {
          API_URLS.PERFORMANCE_DATA,
           {
             headers: {
+
               Authorization: `Bearer ${TOKEN}`, 
+
             },
           }
         );
 
         if (response.data.status) {
+
           setData(response.data.data); 
+
         } else {
           setError("Failed to fetch performance data.");
         }
@@ -43,7 +47,9 @@ const Performance = () => {
     };
 
     fetchPerformanceData();
+
   }, [TOKEN]); 
+
 
   if (loading) {
     return <div>Loading...</div>;
