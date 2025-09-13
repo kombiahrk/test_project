@@ -8,6 +8,103 @@ import React, {
 import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import Swal from "sweetalert2";
+import { Container, Row, Col } from "react-bootstrap";
+
+const CustomStyles = () => (
+  <style type="text/css">
+    {`
+    body {
+      background-color: #f4f7f9 !important;
+    }
+
+    .test-content-area {
+      background-color: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      padding: 2rem;
+      /* max-height: calc(100vh - 120px); */
+      /* overflow-y: auto; */
+    }
+
+    .countdown-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 2000;
+      color: white;
+      text-align: center;
+    }
+
+    .countdown-timer {
+      font-size: 6rem;
+      font-weight: 700;
+      animation: pulse 1s infinite;
+    }
+    
+    .countdown-text {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    .test-content-blur {
+        filter: blur(8px);
+        pointer-events: none;
+        transition: filter 0.3s ease-in-out;
+    }
+
+    .sticky-header {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-bottom: 1px solid #e0e0e0 !important;
+    }
+
+    .stu_book_ques {
+      transition: all 0.2s ease-in-out;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      margin-bottom: 1.25rem;
+    }
+
+    .stu_book_ques:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    }
+
+    .stu_book_ques input.form-control.correct-answer {
+      background-color: #e8f5e9;
+      font-weight: 600;
+    }
+
+    /* Timer number'oda style */
+    .timer-display h3 {
+        letter-spacing: 1.5px;
+    }
+
+    .timer-display h3.text-danger {
+        animation: blinker 1.5s linear infinite;
+    }
+    @keyframes blinker {
+        50% { opacity: 0.5; }
+    }
+    `}
+  </style>
+);
+
 
 const transformQuestions = (apiQuestions) => {
   if (!Array.isArray(apiQuestions)) return {};
@@ -43,6 +140,9 @@ const TestTakingPage = () => {
   const navigate = useNavigate();
   const [testName, setTestName] = useState("");
   const [timeLeft, setTimeLeft] = useState(null);
+
+  const [isTestStarted, setIsTestStarted] = useState(false);
+  const [countdown, setCountdown] = useState(3);
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -96,7 +196,6 @@ const TestTakingPage = () => {
       payload.answers = answersForPayload;
 
       if (payload.answers.length === 0 && isAutoSubmit) {
-        console.log("No answers to auto-submit.");
         return;
       }
 
@@ -115,7 +214,6 @@ const TestTakingPage = () => {
         const result = await response.json();
 
         if (response.ok && result.status) {
-          console.log("Submission successful!");
           if (!isAutoSubmit) {
             const answeredQuestions = result.data.answered;
             navigate("/student-panel/test-submitted", {
@@ -136,7 +234,7 @@ const TestTakingPage = () => {
         console.error("Error during submission:", err);
       }
     },
-    [id, token, startTime, testData, navigate]
+    [id, token, startTime, testData, navigate, timeLeft]
   );
 
   useEffect(() => {
@@ -187,18 +285,25 @@ const TestTakingPage = () => {
     fetchTestData();
   }, [id, token]);
 
+  // Countdown logic
   useEffect(() => {
+    if (loading) return;
+    if (countdown > 0) {
+      const timer = setInterval(() => {
+        setCountdown((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(timer);
+    } else {
+      setIsTestStarted(true);
+    }
+  }, [countdown, loading]);
+
+  // Main test timer logic
+  useEffect(() => {
+    if (!isTestStarted) return;
+    
     if (timeLeft === 0) {
-      Swal.fire({
-        title: "Time is up!",
-        text: "Your test is being submitted automatically.",
-        icon: "info",
-        timer: 3000,
-        showConfirmButton: false,
-        allowOutsideClick: false,
-      }).then(() => {
-        handleSubmit(answersRef.current, false);
-      });
+      handleSubmit(answersRef.current, false);
       return;
     }
 
@@ -211,26 +316,27 @@ const TestTakingPage = () => {
     }, 1000);
 
     return () => clearInterval(intervalId);
-  }, [timeLeft, handleSubmit]);
+  }, [timeLeft, isTestStarted, handleSubmit]);
 
+  // Auto-submit logic
   useEffect(() => {
     const interval = setInterval(() => {
       if (answersRef.current && Object.keys(answersRef.current).length > 0) {
-        console.log("Auto-submitting answers...");
         handleSubmit(answersRef.current, true);
       }
     }, 60000);
     return () => clearInterval(interval);
   }, [handleSubmit]);
 
+  
   useEffect(() => {
-    if (!loading && inputRefs.current.length > 0) {
+    if (!loading && isTestStarted && inputRefs.current.length > 0) {
       const firstEnabledInput = inputRefs.current.find(
         (ref) => ref && !ref.disabled
       );
       if (firstEnabledInput) firstEnabledInput.focus();
     }
-  }, [loading]);
+  }, [loading, isTestStarted]);
 
   const handleAnswerChange = (sectionKey, qNo, value) => {
     setAnswers((prev) => {
@@ -305,50 +411,23 @@ const TestTakingPage = () => {
 
             return (
               <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-                <ul
-                  className="stu_book_ques"
-                  style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}
-                >
-                  <li
-                    style={{
-                      textAlign: "center",
-                      marginBottom: "5px",
-                      fontWeight: "bold",
-                      color: "black",
-                    }}
-                  >
+                <ul className="stu_book_ques" style={{ listStyleType: "none", paddingLeft: 0 }}>
+                  <li style={{ textAlign: "center", marginBottom: "5px", fontWeight: "bold", color: "black", padding: "5px 0" }}>
                     {sectionKey}-{qNo}
                   </li>
                   {questionList.map((q, i) => (
-                    <li
-                      key={i}
-                      style={{
-                        border: "1px solid #B8B8B8",
-                        textAlign: "center",
-                        padding: "5px",
-                        minHeight: "30px",
-                      }}
-                    >
+                    <li key={i} style={{ borderTop: "1px solid #B8B8B8", textAlign: "center", padding: "5px", minHeight: "30px" }}>
                       {q}
                     </li>
                   ))}
-                  <li style={{ border: "1px solid", borderTop: "none" }}>
+                  <li style={{ borderTop: "1px solid #B8B8B8" }}>
                     <input
                       type="text"
                       value={answerValue || ""}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
+                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={{
-                        textAlign: "center",
-                        width: "100%",
-                        border: "none",
-                        height: "35px",
-                      }}
-                      className={`form-control ${
-                        isAnswered ? "correct-answer" : ""
-                      }`}
+                      style={{ textAlign: "center", width: "100%", border: "none", height: "35px" }}
+                      className={`form-control ${isAnswered ? "correct-answer" : ""}`}
                       placeholder="Ans"
                       autoComplete="off"
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
@@ -369,88 +448,69 @@ const TestTakingPage = () => {
     return (
       <div className="container py-4" style={{ marginTop: "100px" }}>
         {Array.from(new Array(3)).map((_, index) => (
-          <Skeleton
-            key={index}
-            variant="rectangular"
-            height={200}
-            className="my-3"
-            animation="wave"
-          />
+          <Skeleton key={index} variant="rectangular" height={200} className="my-3" animation="wave" />
         ))}
       </div>
     );
   }
 
   return (
-    <div
-      className="container-fluid"
-      style={{ paddingTop: "80px", padding: "30px 25px" }}
-    >
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <div
-                className="row sticky-header align-items-center"
-                style={{
-                  position: "fixed",
-                  top: "65px",
-                  left: 0,
-                  right: 0,
-                  background: "#fff",
-                  zIndex: 100,
-                  padding: "10px 20px",
-                  borderBottom: "1px solid #ddd",
-                }}
-              >
-                <div className="col-md-4">
-                  <h4 className="mb-1">Test Name: {testName}</h4>
-                  <p className="mb-0 text-muted">
-                    Answered: {answeredCount}/{totalQuestions}
-                  </p>
-                </div>
-                <div className="col-md-4 text-center">
-                  <div className="timer-display">
-                    <h5 className="text-muted mb-1">Time Left</h5>
-                    <h3
-                      className={`mb-0 fw-bold ${
-                        timeLeft !== null && timeLeft < 60 ? "text-danger" : ""
-                      }`}
-                    >
-                      {formatTime(timeLeft)}
-                    </h3>
-                  </div>
-                </div>
-                <div className="col-md-4 text-end">
-                  <button
-                    type="button"
-                    className="btn btn-success btn-lg"
-                    onClick={() => handleSubmit(answers, false)}
-                    disabled={timeLeft <= 0}
-                  >
+    <>
+      <CustomStyles />
+
+      {!isTestStarted && !loading && (
+        <div className="countdown-overlay">
+          <div>
+            <div className="countdown-text">Test Starts In</div>
+            <div className="countdown-timer">{countdown > 0 ? countdown : 'Go!'}</div>
+          </div>
+        </div>
+      )}
+
+      <div className={!isTestStarted ? 'test-content-blur' : ''}>
+        
+       
+        <div className="row sticky-header align-items-center" style={{ position: "fixed", top: 0, left: 0, right: 0, background: "#fff", zIndex: 100, padding: "10px 20px", height: '80px', margin: 0 }}>
+          <div className="col-md-4">
+            <h4 className="mb-1">Test Name: {testName}</h4>
+            <p className="mb-0 text-muted">Answered: {answeredCount}/{totalQuestions}</p>
+          </div>
+          <div className="col-md-4 text-center">
+            <div className="timer-display">
+              <h5 className="text-muted mb-1">Time Left</h5>
+              <h3 className={`mb-0 fw-bold ${timeLeft !== null && timeLeft < 60 ? "text-danger" : ""}`}>
+                {formatTime(timeLeft)}
+              </h3>
+            </div>
+          </div>
+          <div className="col-md-4 text-end">
+            <button type="button" className="btn btn-success btn-lg" onClick={() => handleSubmit(answers, false)} disabled={timeLeft <= 0}>
+              Submit Test
+            </button>
+          </div>
+        </div>
+
+        
+        <Container fluid> 
+          <Row className="justify-content-center">
+            <Col lg={12} style={{ marginTop: '6px', marginBottom: '40px' }}> 
+              
+            
+              <div className="test-content-area">
+                {renderQuestions()}
+                <div className="text-end mt-4">
+                  <button type="button" className="btn btn-success btn-lg" onClick={() => handleSubmit(answers, false)} disabled={timeLeft <= 0}>
                     Submit Test
                   </button>
                 </div>
               </div>
 
-              <div style={{ marginTop: "80px" }}>
-                {renderQuestions()}
-                <div className="text-end mt-4">
-                  <button
-                    type="button"
-                    className="btn btn-success btn-lg"
-                    onClick={() => handleSubmit(answers, false)}
-                    disabled={timeLeft <= 0}
-                  >
-                    Submit Test
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+            </Col>
+          </Row>
+        </Container>
+
       </div>
-    </div>
+    </>
   );
 };
 
