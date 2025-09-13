@@ -2,96 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import { Row, Card, Col } from "react-bootstrap";
+import { Clock, HelpCircle, Info } from "lucide-react"; 
 
-const CustomStyles = () => (
-  <style type="text/css">
-    {`
-      .test-instructions-card {
-        border: none;
-        border-radius: 15px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease-in-out;
-      }
-
-      .test-instructions-header {
-        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-        border-top-left-radius: 15px;
-        border-top-right-radius: 15px;
-        padding: 1.5rem;
-      }
-
-      .test-instructions-header .card-title {
-        font-weight: 700;
-        color: #343a40;
-      }
-
-      .test-details-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 1.5rem;
-        padding: 1rem;
-        margin-bottom: 2rem;
-      }
-
-      .detail-item {
-        background-color: #f8f9fa;
-        padding: 1.25rem;
-        border-radius: 10px;
-        text-align: center;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      }
-
-      .detail-item i {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-        color: #007bff;
-      }
-
-      .detail-item .text-muted {
-        font-size: 0.9rem;
-        font-weight: 500;
-      }
-
-      .detail-item h5 {
-        font-weight: 600;
-        color: #495057;
-      }
-
-      .instructions-list .list-group-item {
-        background-color: #ffffff;
-        margin-bottom: 0.75rem;
-        border-radius: 8px;
-        padding: 1rem;
-        border: 1px solid #e9ecef;
-        display: flex;
-        align-items: center;
-      }
-      
-      .instructions-list .list-group-item i {
-        font-size: 1.2rem;
-        color: #ffc107;
-      }
-
-      .btn-begin-test {
-        background-color: #007bff;
-        border-color: #007bff;
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
-        transition: all 0.2s ease-in-out;
-      }
-
-      .btn-begin-test:hover {
-        transform: scale(1.05);
-        box-shadow: 0 8px 15px rgba(0, 123, 255, 0.25);
-      }
-
-      .btn-cancel-test {
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
-      }
-    `}
-  </style>
-);
 
 const TestInstructions = () => {
   const { testId } = useParams();
@@ -140,115 +52,134 @@ const TestInstructions = () => {
     }
   }, [testId, token]);
   
-  
   if (loading) {
     return (
-      <>
-        <CustomStyles />
-        <Row className="justify-content-center">
-          <Col lg={11}> {/* Width inga maathirukken */}
-            <Card className="test-instructions-card">
-              <Card.Header className="text-center test-instructions-header">
-                 <Skeleton variant="text" width="60%" height={40} className="mx-auto" />
-              </Card.Header>
-              <Card.Body className="p-4">
-                <div className="test-details-grid">
-                  <Skeleton variant="rectangular" height={100} style={{ borderRadius: '10px' }} />
-                  <Skeleton variant="rectangular" height={100} style={{ borderRadius: '10px' }} />
-                  <Skeleton variant="rectangular" height={100} style={{ borderRadius: '10px' }} />
-                </div>
-                <Skeleton variant="text" width="30%" height={30} className="mb-3" />
-                <Skeleton variant="rectangular" height={250} style={{ borderRadius: '8px' }} />
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
+          <Skeleton variant="rectangular" height={500} animation="wave" style={{ borderRadius: '15px' }} />
+      </div>
     );
   }
 
   if (!testDetails) {
-    return <p>Could not load test details.</p>;
+    return <p style={{ textAlign: "center", color: "red", marginTop: "100px" }}>Could not load test details.</p>;
   }
 
   return (
-    <>
-      <CustomStyles />
-      <Row className="justify-content-center my-4">
-        <Col lg={15}> 
-          <Card className="test-instructions-card">
-            <Card.Header className="text-center test-instructions-header">
-              <Card.Title as="h2">{testDetails.name} - Instructions</Card.Title>
-            </Card.Header>
-            <Card.Body className="p-4">
-              <div className="test-details-grid">
-                <div className="detail-item">
-                  <i className="bi bi-card-checklist"></i>
-                  <p className="mb-1 text-muted">Test Name</p>
-                  <h5>{testDetails.name}</h5>
-                </div>
-                <div className="detail-item">
-                  <i className="bi bi-clock-history"></i>
-                  <p className="mb-1 text-muted">Duration</p>
-                  <h5>{testDetails.duration}</h5>
-                </div>
-                <div className="detail-item">
-                  <i className="bi bi-patch-question-fill"></i>
-                  <p className="mb-1 text-muted">Questions</p>
-                  <h5>{testDetails.total_questions}</h5>
-                </div>
-              </div>
+    <div style={{ maxWidth: "1500px", margin: "0 auto", padding: "20px" }}>
+      <div className="w-100 bg-white rounded-2xl shadow-md p-4 p-md-5">
+        
+        <h2 className="text-xl font-bold text-center mb-5">
+          AssignTest Instructions
+        </h2>
 
-              <h5 className="mb-3">Instructions:</h5>
-              <ul className="list-group list-group-flush instructions-list">
-                <li className="list-group-item">
-                  <i className="bi bi-wifi text-warning me-3"></i>
-                  Make sure you have a good internet connection.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-arrow-clockwise text-warning me-3"></i>
-                  Do not click reload or back button on the browser.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-check2-circle text-warning me-3"></i>
-                  You can submit your answers at any time during the test.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-alarm text-warning me-3"></i>
-                  If you did not submit the test answers, then the test answers will be automatically submitted once the time is over.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-pencil-square text-warning me-3"></i>
-                  You cannot edit the answers once you have moved to another question.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-keyboard text-warning me-3"></i>
-                  You can use right arrow key to move to the next question.
-                </li>
-                <li className="list-group-item">
-                  <i className="bi bi-lightbulb-fill text-warning me-3"></i>
-                  You have to enter answer to move to next question.
-                </li>
-              </ul>
-            </Card.Body>
-            <Card.Footer className="d-flex justify-content-end p-3 bg-light">
-              <Link
-                to="/student-panel/dashboard"
-                className="btn btn-outline-secondary me-3 btn-cancel-test"
-              >
-                Cancel
-              </Link>
-              <Link
-                to={`/student/test/${testId}/start`}
-                className="btn btn-primary btn-begin-test"
-              >
-                Begin Test
-              </Link>
-            </Card.Footer>
-          </Card>
-        </Col>
-      </Row>
-    </>
+        <h3 className="text-gray-600 font-semibold mb-4">
+          Test Details:
+        </h3>
+
+      <Row className="justify-content-around gy-3 mb-5">
+   <Col md={3} xs={12} style={{ background: "#ffffff", boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)", padding: "20px", borderRadius: '10px' }}>
+    <p style={{ 
+        fontSize: "22px", 
+        fontWeight: "600", 
+        color: "#455a64", 
+        display:"flex",
+        alignItems: "center",
+        justifyContent:"space-between"
+    }}>
+        <span>{testDetails.name}</span> 
+        
+        <Info className="w-16 h-16 text-blue-500" /> 
+    
+    </p>
+    <p style={{ color: "#99abb4", fontSize: "16px", marginBottom: 0 }}>Test Name</p>
+</Col>
+
+  
+    <Col md={3} xs={12} style={{ background: "#ffffff", boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)", padding: "20px", borderRadius: '10px' }}>
+        <p style={{ 
+            fontSize: "22px", 
+            fontWeight: "600", 
+            color: "#455a64", 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between' 
+        }}>
+            <span>{testDetails.duration} Minutes</span> 
+            <Clock className="w-4 h-4 text-orange-500" />
+        </p>
+        <p style={{ color: "#99abb4", fontSize: "16px", marginBottom: 0 }}>Duration</p>
+    </Col>
+
+    
+    <Col md={3} xs={12} style={{ background: "#ffffff", boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)", padding: "20px", borderRadius: '10px' }}>
+        <p style={{ 
+            fontSize: "22px", 
+            fontWeight: "600", 
+            color: "#455a64", 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between' 
+        }}>
+            <span>{testDetails.total_questions}</span> 
+            <HelpCircle className="w-4 h-4 text-blue-500" />
+        </p>
+        <p style={{ color: "#99abb4", fontSize: "16px", marginBottom: 0 }}>Questions</p>
+    </Col>
+</Row>
+
+        
+        <Row className="mt-4">
+          <Col md={12}>
+            <div className="card border-0">
+              <div className="card-body">
+                <h4 style={{ fontSize: "18px", fontWeight: "600", marginBottom: '1rem' }}>Instructions</h4>
+                <ul className="space-y-2 text-gray-700 text-sm leading-relaxed" style={{ paddingLeft: 0, listStyle: 'none' }}>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "10px"}}>Make sure you have a good internet connection.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "10px"}}> Do not click reload or back button on the browser.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" , marginLeft: "10px"}}>You can submit your answers at any time during the test.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400",marginLeft: "10px" }}>If you did not submit the test answers, then the test answers will be automatically submitted once the time is over.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "10px"}}>You cannot edit the answers once you have moved to another question.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "10px"}}>You can use right arrow key to move to the next question.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
+                            <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "10px"}}>You have to enter answer to move to next question.</span>
+                        </li>
+                </ul>
+              </div>
+            </div>
+          </Col>
+        </Row>
+
+       
+        <div className="mt-4" style={{ display: "flex", justifyContent: "end", gap: "20px" }}>
+          <Link to="/student-panel/dashboard" className="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition" style={{ textDecoration: 'none' }}>
+            Cancel
+          </Link>
+          <Link to={`/student/test/${testId}/start`} className="px-5 py-2 text-white font-medium rounded-lg hover:bg-green-600 transition"
+          style={{ backgroundColor: "#26dad2", border:"1px solid #26dad2", borderRadius:"8px", textDecoration: 'none' }}>
+            Begin Test
+          </Link>
+        </div>
+      </div> 
+    </div>
   );
 };
 
