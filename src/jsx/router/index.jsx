@@ -19,6 +19,7 @@ import Home from "./../pages/dashboard/Home";
 import Dashboard2 from "./../pages/dashboard/Dashboard2";
 import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
+import Dashboard from "./../pages/admin/dashboard";
 
 //Event
 import EventManagement from "./../pages/dashboard/EventManagement";
@@ -44,11 +45,8 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/test/TestResults";
 
-
-import RapidTestResults from './../pages/students/RapidTestResults';
-import RapidTestInstructions from './../pages/students/RapidTestInstructions';
-
-
+import RapidTestResults from "./../pages/students/RapidTestResults";
+import RapidTestInstructions from "./../pages/students/RapidTestInstructions";
 
 //Course
 import AllCourses from "./../pages/courses/AllCourses";
@@ -177,6 +175,8 @@ const Markup = () => {
     /// Dashboard
     { url: "", component: <Home /> },
     { url: "dashboard", component: <Home /> },
+    { url: "dashboards", component: <Dashboard /> },
+
     { url: "index-2", component: <Dashboard2 /> },
     { url: "index-3", component: <Dashboard3 /> },
     { url: "event-management", component: <EventManagement /> },
@@ -193,10 +193,8 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
 
-     { url: "rapid-test-results", component: <RapidTestResults />},
-      { url: "/rapid-test-instructions", component: <RapidTestInstructions />},
-    
-
+    { url: "rapid-test-results", component: <RapidTestResults /> },
+    { url: "/rapid-test-instructions", component: <RapidTestInstructions /> },
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
@@ -383,9 +381,7 @@ function MainLayout() {
       >
         <Nav />
         <div className="content-body">
-
-          <div className="container-fluid" >
-
+          <div className="container-fluid">
             <Outlet />
           </div>
         </div>

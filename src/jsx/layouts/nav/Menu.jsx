@@ -8,7 +8,7 @@ export const MenuList = [
   //Dashboard
   {
     title: "Dashboard",
-    to: "dashboard",
+    to: "dashboards",
     // classsChange: 'mm-collapse',
     iconStyle: <i className="la la-home" />,
     // content: [
