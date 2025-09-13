@@ -172,6 +172,9 @@ import Error503 from "./../pages/error/Error503";
 //Import our pages
 import AssignedBooks from "./../pages/students/AssignedBooks";
 import BookDetail from "./../pages/students/BookDetail";
+import TestInstructions from "./../pages/students/TestInstructions.jsx";
+import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
+import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
 
 const Markup = () => {
   const allroutes = [
@@ -328,6 +331,9 @@ const Markup = () => {
     //our edits
     { url: "assigned-books", component: <AssignedBooks /> },
     { url: "student/book/:id/show", component: <BookDetail /> },
+      { url: "student/test/:testId/show", component: <TestInstructions /> },
+        { url: "student/test/:id/start", component: <TestTakingPage /> }, 
+        { url: "student-panel/test-submitted", component: <TestSubmissionSuccess /> },
   ];
 
   function NotFound() {
