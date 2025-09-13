@@ -64,7 +64,6 @@ const AssignedTests = ({ isActive }) => {
                   </div>
               </div>
           </div>
-          {/* ...matha skeleton cards... */}
           <div className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
               <div className="card">
                   <div className="card-body shadow-lg">
@@ -129,22 +128,42 @@ const AssignedTests = ({ isActive }) => {
               <div className="card custom-card-height">
                 <div className="card-body shadow-lg bg-secondary-subtle">
                   <h4 className="card-title">{test.name}</h4>
-                  <div className="card-content">
-                    <div className="sweetalert">
+                 <div className="card-content">
+                <div className="sweetalert">
+                  {(() => {
+                    const submissions = JSON.parse(localStorage.getItem('testSubmissions')) || [];
+                    
+                    const submissionRecord = submissions.find(s => s.testId == test.id);
+                    
+                    let isSubmittedRecently = false;
 
-                      
-                      {test.action === 'non-editable' ? (
+                    if (submissionRecord) {
+                      const submissionTime = submissionRecord.timestamp;
+                      const currentTime = new Date().getTime();
+                      const twentyFourHours = 24 * 60 * 60 * 1000; 
+
+                      if ((currentTime - submissionTime) < twentyFourHours) {
+                        isSubmittedRecently = true;
+                      }
+                    }
+                   
+                    
+                    if (isSubmittedRecently) {
+                      return (
                         <button className="btn btn-secondary" disabled style={{cursor: 'not-allowed'}}>
-                          Disabled
+                          {isSubmittedRecently ? 'Disabled' : 'Attempted'}
                         </button>
-                      ) : (
+                      );
+                    } else {
+                      return (
                         <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                           Take test
                         </Link>
-                      )}
-
-                    </div>
-                  </div>
+                      );
+                    }
+                  })()}
+                </div>
+              </div>
                 </div>
               </div>
             </div>
