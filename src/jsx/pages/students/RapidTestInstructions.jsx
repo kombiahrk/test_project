@@ -96,7 +96,7 @@ export default function RapidTestInstructions() {
               width: "30%",
             }}
           >
-            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" }}>
+            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" , display: "flex", alignItems: "center",justifyContent: "space-between"}}>
               {testData.name} <Info className="w-4 h-4 text-blue-500" />
             </p>
             <p style={{ color: "#99abb4", fontSize: "16px" }}>Rapid Test Name</p>
@@ -111,7 +111,7 @@ export default function RapidTestInstructions() {
               width: "30%",
             }}
           >
-            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" }}>
+            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64", display: "flex",alignItems: "center",justifyContent: "space-between" }}>
               {Number(testData.rapid_test_dur_per_ques) / 1000} secs{" "}
               <Clock className="w-4 h-4 text-orange-500" />
             </p>
@@ -127,7 +127,7 @@ export default function RapidTestInstructions() {
               width: "30%",
             }}
           >
-            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" }}>
+            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64",display: "flex",alignItems: "center",justifyContent: "space-between"  }}>
               {testData.total_questions} <HelpCircle className="w-4 h-4 text-blue-500" />
             </p>
             <p style={{ color: "#99abb4", fontSize: "16px" }}>Questions</p>
