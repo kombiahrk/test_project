@@ -9,6 +9,8 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import Swal from "sweetalert2";
 import { Container, Row, Col } from "react-bootstrap";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const CustomStyles = () => (
   <style type="text/css">
@@ -143,6 +145,7 @@ const TestTakingPage = () => {
 
   const [isTestStarted, setIsTestStarted] = useState(false);
   const [countdown, setCountdown] = useState(3);
+
   const [isTimeUpAlertShown, setIsTimeUpAlertShown] = useState(false);
 
   const token = useMemo(() => {
@@ -158,6 +161,7 @@ const TestTakingPage = () => {
     const tokenDetails = JSON.parse(tokenDetailsString);
     return tokenDetails.name || "Student";
   }, []);
+
 
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -208,12 +212,12 @@ const TestTakingPage = () => {
       console.log("SENDING THIS PAYLOAD:", JSON.stringify(payload, null, 2));
       try {
         const response = await fetch(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/test-answers`,
+           API_URLS.TEST_ANSWERS,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
             body: JSON.stringify(payload),
           }
@@ -251,7 +255,7 @@ const TestTakingPage = () => {
         console.error("Error during submission:", err);
       }
     },
-    [id, token, startTime, testData, navigate, timeLeft]
+    [id, TOKEN, startTime, testData, navigate, timeLeft]
   );
 
   useEffect(() => {
@@ -259,12 +263,12 @@ const TestTakingPage = () => {
       setLoading(true);
       try {
         const response = await fetch(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/assigned-tests-data`,
+          API_URLS.ASSIGNED_TEST_DATA,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
             body: JSON.stringify({ test_id: id }),
           }
@@ -295,7 +299,7 @@ const TestTakingPage = () => {
       }
     };
     fetchTestData();
-  }, [id, token]);
+  }, [id, TOKEN]);
 
   useEffect(() => {
     if (loading) return;

@@ -2,7 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import { Row, Card, Col } from "react-bootstrap";
+
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
+
 import { Clock, HelpCircle, Info } from "lucide-react"; 
+
 
 
 const TestInstructions = () => {
@@ -10,21 +15,18 @@ const TestInstructions = () => {
   const [testDetails, setTestDetails] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = JSON.parse(tokenDetailsString);
-  const token = tokenDetails ? tokenDetails.idToken : null;
 
   useEffect(() => {
     const fetchTestInstructions = async () => {
       setLoading(true);
       try {
         const response = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-tests-instructions",
+          API_URLS.ASSIGNED_TESTS_INSTRUCTIONS,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
             body: JSON.stringify({ test_id: testId }),
           }
@@ -47,10 +49,10 @@ const TestInstructions = () => {
       }
     };
 
-    if (testId && token) {
+    if (testId && TOKEN) {
       fetchTestInstructions();
     }
-  }, [testId, token]);
+  }, [testId, TOKEN]);
   
   if (loading) {
     return (

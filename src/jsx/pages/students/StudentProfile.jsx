@@ -1,40 +1,25 @@
-// src/jsx/pages/students/StudentProfile.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const StudentProfile = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // ✅ Get token from localStorage
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
   useEffect(() => {
     const fetchProfile = async () => {
-      if (!token) {
+      if (!TOKEN) {
         setError("Authorization token not found. Please log in.");
         setLoading(false);
         return;
       }
-
       try {
         const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-profile-details",
+         API_URLS.STUDENT_PROFILE,
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${TOKEN}` },
           }
         );
 
@@ -52,7 +37,7 @@ const StudentProfile = () => {
     };
 
     fetchProfile();
-  }, [token]);
+  }, [TOKEN]);
 
   if (loading) return <div className="text-center py-5">Loading profile...</div>;
   if (error) return <div className="text-danger text-center">Error: {error}</div>;

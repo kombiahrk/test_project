@@ -1,51 +1,40 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Row, Card, Col, Accordion, Table } from "react-bootstrap"; // Import Table
-import axios from "axios"; // For API requests
+import { Row, Card, Col, Accordion, Table } from "react-bootstrap"; 
+import axios from "axios"; 
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const Performance = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Retrieve the token from localStorage
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
-  // Fetch performance data on component mount
   useEffect(() => {
     const fetchPerformanceData = async () => {
-      if (!token) {
+      if (!TOKEN) {
         setError("Authorization token not found. Please log in.");
         setLoading(false);
         return;
       }
-
       setLoading(true);
       setError(null);
 
       try {
         const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-performance-data",
+         API_URLS.PERFORMANCE_DATA,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+
+              Authorization: `Bearer ${TOKEN}`, 
+
             },
           }
         );
 
         if (response.data.status) {
-          setData(response.data.data);
+
+          setData(response.data.data); 
+
         } else {
           setError("Failed to fetch performance data.");
         }
@@ -58,7 +47,9 @@ const Performance = () => {
     };
 
     fetchPerformanceData();
-  }, [token]);
+
+  }, [TOKEN]); 
+
 
   if (loading) {
     return <div>Loading...</div>;
@@ -72,13 +63,8 @@ const Performance = () => {
     return <div>No data available.</div>;
   }
 
-  // Dynamic data for Speed Test Results
   const speedTestResults = data.speed_test_result;
-
-  // Dynamic data for 5pp Score Update
   const fivePPScores = data.five_pp_score;
-
-  // Dynamic data for Rapid Test Score
   const rapidTestScores = data.rapid_test_perf;
 
   return (
