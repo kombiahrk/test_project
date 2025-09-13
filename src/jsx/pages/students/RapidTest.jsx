@@ -298,7 +298,12 @@ const RapidTest = () => {
                 placeholder="Ans"
                   disabled={showExpression} 
                 value={userAnswer}
-                onChange={(e) => setUserAnswer(e.target.value)}
+               onChange={(e) => {
+              const value = e.target.value;
+                if (value === "" || /^[0-9]+$/.test(value)) {
+                  setUserAnswer(value);
+                }
+              }}
                 onKeyPress={(e) => {
                   if (e.key === "Enter") handleNextQuestion();
                 }}
@@ -318,20 +323,42 @@ const RapidTest = () => {
                   >
                     Next
               </button>
-                <button style={{background: "red", border:"none", color: "white", fontSize: "20px",
-                  width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"
-                }}
-                   onClick={() => navigate("/")}
+               <button
+                  style={{
+                    background: "red",
+                    border: "none",
+                    color: "white",
+                    fontSize: "20px",
+                    width: "70px",
+                    height: "40px",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                  }}
+                  onClick={() => {
+                    Swal.fire({
+                      title: "Are you sure?",
+                      text: "Your progress will not be saved if you quit!",
+                      icon: "warning",
+                      showCancelButton: true,
+                      confirmButtonColor: "#d33",
+                      cancelButtonColor: "#3085d6",
+                      confirmButtonText: "Yes, quit",
+                      cancelButtonText: "Cancel",
+                    }).then((result) => {
+                      if (result.isConfirmed) {
+                        navigate("/"); 
+                      }
+                    });
+                  }}
                 >
                   Quit
                 </button>
+
               </div>
            
           </div>
         </>
       )}
-   
-
 
     </div>
   );

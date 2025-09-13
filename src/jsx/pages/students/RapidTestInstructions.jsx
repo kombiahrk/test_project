@@ -177,7 +177,9 @@ export default function RapidTestInstructions() {
 
         {/* Buttons */}
         <div className="" style={{ display: "flex", justifyContent: "end", gap: "20px", paddingBottom: "20px" }}>
-          <button className="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition">
+          <button className="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition"
+          onClick={() => navigate("/")}
+          >
             Cancel
           </button>
           <button className="px-5 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition"
