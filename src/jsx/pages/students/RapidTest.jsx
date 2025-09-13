@@ -321,7 +321,7 @@ const RapidTest = () => {
                 <button style={{background: "red", border:"none", color: "white", fontSize: "20px",
                   width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"
                 }}
-                  onClick={handleNextQuestion}
+                   onClick={() => navigate("/")}
                 >
                   Quit
                 </button>
