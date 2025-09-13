@@ -47,7 +47,8 @@ import TestResults from "../pages/test/TestResults";
 
 import RapidTestResults from './../pages/students/RapidTestResults';
 import RapidTestInstructions from './../pages/students/RapidTestInstructions';
-
+import RapidTest from './../pages/students/RapidTest';
+import StudentProfile from './../pages/students/StudentProfile';  
 
 
 //Course
@@ -192,11 +193,10 @@ const Markup = () => {
     { url: "add-student", component: <AddStudent /> },
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
-
-     { url: "rapid-test-results", component: <RapidTestResults />},
-      { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
-    
-
+    { url: "rapid-test-results", component: <RapidTestResults />},
+    { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
+    { url: "/rapid-test/:id", component: <RapidTest />},
+     { url: "student-profile", component: <StudentProfile />}, 
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
