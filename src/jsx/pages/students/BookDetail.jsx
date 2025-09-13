@@ -404,6 +404,10 @@ const BookDetail = () => {
                     top: "120px",
                     background: "#fff",
                     padding: "30px 0",
+                    display: "flex",
+                    flexFlow: "wrap",
+                    gap: "5px",
+                    justifyContent: "space-around",
                   }}
                 >
                   {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (

@@ -80,23 +80,14 @@ export default function RapidTestInstructions() {
         </h3>
 
         <div
-          style={{
-            display: "flex",
-            gap: "20px",
-            justifyContent: "space-around",
-            flexWrap: "wrap",
-          }}
+          className="rapid-test0instructions-header "
         >
           {/* Card 1 - Test Name */}
           <div
-            style={{
-              background: "#ffffff",
-              boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)",
-              padding: "20px",
-              width: "30%",
-            }}
+            className="rapid-test0instructions-header-boxs"
           >
-            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" , display: "flex", alignItems: "center",justifyContent: "space-between"}}>
+            <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64" , 
+              display: "flex", alignItems: "center",justifyContent: "space-between"}}>
               {testData.name} <Info className="w-4 h-4 text-blue-500" />
             </p>
             <p style={{ color: "#99abb4", fontSize: "16px" }}>Rapid Test Name</p>
@@ -104,12 +95,7 @@ export default function RapidTestInstructions() {
 
           {/* Card 2 - Duration */}
           <div
-            style={{
-              background: "#ffffff",
-              boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)",
-              padding: "20px",
-              width: "30%",
-            }}
+             className="rapid-test0instructions-header-boxs"
           >
             <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64", display: "flex",alignItems: "center",justifyContent: "space-between" }}>
               {Number(testData.rapid_test_dur_per_ques) / 1000} secs{" "}
@@ -120,12 +106,7 @@ export default function RapidTestInstructions() {
 
           {/* Card 3 - Total Questions */}
           <div
-            style={{
-              background: "#ffffff",
-              boxShadow: "0 5px 20px rgba(0, 0, 0, 0.05)",
-              padding: "20px",
-              width: "30%",
-            }}
+             className="rapid-test0instructions-header-boxs"
           >
             <p style={{ fontSize: "22px", fontWeight: "600", color: "#455a64",display: "flex",alignItems: "center",justifyContent: "space-between"  }}>
               {testData.total_questions} <HelpCircle className="w-4 h-4 text-blue-500" />
@@ -176,7 +157,7 @@ export default function RapidTestInstructions() {
         </Row>
 
         {/* Buttons */}
-        <div className="" style={{ display: "flex", justifyContent: "end", gap: "20px", paddingBottom: "20px" }}>
+        <div className="rapid-instruction-buttons">
           <button className="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition"
           onClick={() => navigate("/")}
           >
