@@ -2,12 +2,15 @@ import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 
 const BookResults = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
+
+  const navigate = useNavigate(); // Initialize useNavigate
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -81,6 +84,11 @@ const BookResults = () => {
     fetchBooks();
   }, [token]);
 
+  // Function to handle back navigation
+  const handleBackToDashboard = () => {
+    navigate("/dashboard"); // Navigate to the dashboard path
+  };
+
   return (
     <div className="container-fluid mt-4">
       <div className="row">
@@ -136,7 +144,12 @@ const BookResults = () => {
       <div className="card mt-4">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Book Results</h5>
-          <button className="btn btn-primary btn-sm">Back</button>
+          <button
+            className="btn btn-success btn-sm" // Changed to btn-success to match your screenshot
+            onClick={handleBackToDashboard} // Add onClick handler
+          >
+            Back
+          </button>
         </div>
         <div className="card-body">
           {loading ? (
