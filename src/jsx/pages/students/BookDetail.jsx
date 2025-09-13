@@ -3,27 +3,20 @@ import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const BookDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [bookName, setBookName] = useState("");
-
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    const tokenDetails = JSON.parse(tokenDetailsString);
-    return tokenDetails ? tokenDetails.idToken : null;
-  }, []);
-
   const [book, setBook] = useState(null);
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(true);
   const [isAbacusToolkitVisible, setIsAbacusToolkitVisible] = useState(false);
   const [answeredCount, setAnsweredCount] = useState(0);
-
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
-
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
@@ -32,24 +25,22 @@ const BookDetail = () => {
       setLoading(true);
       try {
         const response = await fetch(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/open-book`,
+          API_URLS.OPEN_BOOKS,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
             body: JSON.stringify({ book_id: id }),
           }
         );
 
         if (!response.ok) throw new Error("Failed to fetch book details");
-
         const responseData = await response.json();
         const rawBook = responseData.data;
         const rawBookname = responseData.data.book.name;
         setBookName(rawBookname);
-
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
           console.log("Initial answers from API:", initialAnswers);
@@ -64,11 +55,9 @@ const BookDetail = () => {
               };
             });
           });
-
           const questionsObj = responseData.data.questions || {};
           setBook({ ...rawBook, questions: questionsObj });
           setAnswers(formattedAnswers);
-
           let count = 0;
           Object.values(formattedAnswers).forEach((section) => {
             Object.values(section).forEach((ans) => {
@@ -85,7 +74,7 @@ const BookDetail = () => {
     };
 
     fetchBookDetail();
-  }, [id, token]);
+  }, [id, TOKEN]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -182,12 +171,12 @@ const BookDetail = () => {
 
     try {
       const response = await fetch(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
+        API_URLS.BOOK_ANSWERS,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${TOKEN}`,
           },
           body: JSON.stringify(payload),
         }
@@ -488,7 +477,6 @@ const BookDetail = () => {
           margin: "0 auto",
         }}
       >
-    
       </div>
       <button
         type="button"

@@ -3,29 +3,15 @@ import { Clock, HelpCircle, Info } from "lucide-react";
 import { Row, Card, Col, ListGroup, Badge } from "react-bootstrap";
 import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 export default function RapidTestInstructions() {
-  const { id } = useParams();
+  const { id } = useParams();  
   const [testData, setTestData] = useState(null);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
-
-   const token = useMemo(() => {
-      const tokenDetailsString = localStorage.getItem("userDetails");
-      if (tokenDetailsString) {
-        try {
-          const tokenDetails = JSON.parse(tokenDetailsString);
-          return tokenDetails ? tokenDetails.idToken : null;
-        } catch (e) {
-          console.error("Error parsing userDetails from localStorage", e);
-          return null;
-        }
-      }
-      return null;
-    }, []);
-  
-
-    const handleClick = () => {
+    const handleClick = () => { 
     navigate(`/rapid-test/${id}`);
   };
 
@@ -34,10 +20,10 @@ export default function RapidTestInstructions() {
       try {
         const formData = new FormData();
         formData.append("test_id", id);
-        const res = await fetch(`https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests-instructions`, {
+        const res = await fetch(API_URLS.RAPID_TEST_INSTRUCTIONS, {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${TOKEN}`,
           },
           body: formData,
         });

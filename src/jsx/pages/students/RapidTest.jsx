@@ -1,63 +1,42 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import Swal from "sweetalert2";
 import { useParams, useNavigate } from "react-router-dom";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const RapidTest = () => {
   const { id } = useParams();
-   const navigate = useNavigate();
+  const navigate = useNavigate();
   const [testData, setTestData] = useState(null);
-  const [questions, setQuestions] = useState([]);
+  const [questions, setQuestions] = useState([]); 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [userAnswer, setUserAnswer] = useState("");
   const [questionGroups, setQuestionGroups] = useState(null);
   const [resultPopup, setResultPopup] = useState(null);
-
-  
-  // State for the timed sequence
   const [showIntro, setShowIntro] = useState(true);
   const [currentQuestionPartIndex, setCurrentQuestionPartIndex] = useState(0);
   const [showExpression, setShowExpression] = useState(false);
   const [expressionParts, setExpressionParts] = useState([]);
   const [awaitingAnswer, setAwaitingAnswer] = useState(false);
-
-  // ✅ New state for storing answers and tracking timings
   const [answers, setAnswers] = useState({});
   const testStartTime = useRef(null);
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
   useEffect(() => {
-    if (!token || !id) return;
-
+    if (!TOKEN || !id) return;
     const fetchTestData = async () => {
       try {
         const formData = new FormData();
         formData.append("test_id", id);
-
         const response = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests-data",
+          API_URLS.RAPID_TEST_DATA,
           {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${TOKEN}` },
             body: formData,
           }
         );
-
         if (!response.ok) throw new Error("Failed to fetch test data");
-
         const data = await response.json();
         const test = data?.data?.test;
         const qs = data?.data?.questions;
@@ -74,7 +53,7 @@ const RapidTest = () => {
           setTestData(test);
           setQuestions(merged);
           setQuestionGroups(qs);
-          testStartTime.current = new Date(); // ✅ Capture test start time
+          testStartTime.current = new Date(); 
         }
       } catch (err) {
         console.error("Error fetching test data:", err);
@@ -84,16 +63,14 @@ const RapidTest = () => {
     };
 
     fetchTestData();
-  }, [token, id]);
+  }, [TOKEN, id]);
 
   useEffect(() => {
     if (!testData || questions.length === 0 || currentIndex >= questions.length || !awaitingAnswer) {
       return;
     }
-
     const durationMs = Number(testData.rapid_test_dur_per_ques) || 1000;
     const currentQuestion = questions[currentIndex];
-    
     if (!currentQuestion?.expressionParts) {
       return;
     }
@@ -124,12 +101,9 @@ const RapidTest = () => {
     const testEndTime = new Date();
     const formattedStartTime = testStartTime.current.toISOString().slice(0, 19).replace('T', ' ');
     const formattedEndTime = testEndTime.toISOString().slice(0, 19).replace('T', ' ');
-
-
     const keys = Object.values(questions).map(q => q.id);
     const romans = Object.values(questions).map(q => {
-    
-      const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+    const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
       return romanNumerals[questions.indexOf(q)] || "x";
     });
     const answerValues = keys.map(key => answers[key] || "");
@@ -147,12 +121,12 @@ const RapidTest = () => {
     
     try {
       const response = await fetch(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/rapid-test-answers",
+       API_URLS.RAPID_TEST_ANSWERS,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            "Authorization": `Bearer ${TOKEN}`
           },
           body: JSON.stringify(requestBody),
         }
@@ -193,8 +167,6 @@ const RapidTest = () => {
       alert("Please enter an answer to continue.");
       return;
     }
-
-
     const currentQuestion = questions[currentIndex];
     setAnswers(prevAnswers => ({
       ...prevAnswers,
@@ -207,7 +179,6 @@ const RapidTest = () => {
       setUserAnswer("");
       startNewQuestionSequence(nextIndex);
     } else {
-      
       submitTestAnswers();
     }
   };
@@ -262,7 +233,6 @@ const RapidTest = () => {
           </h4>
         </div>
       </div>
-      
       {isTestComplete ? (
         <div className="p-6 bg-green-50 border rounded-lg text-center shadow">
           <p className="text-2xl font-bold text-green-700">Test Completed!</p>
@@ -359,9 +329,7 @@ const RapidTest = () => {
           </div>
         </>
       )}
-
     </div>
   );
 };
-
 export default RapidTest;
