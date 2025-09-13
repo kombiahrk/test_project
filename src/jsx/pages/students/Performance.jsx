@@ -39,13 +39,13 @@ const Performance = () => {
           "https://darkviolet-sardine-199164.hostingersite.com/api/get-performance-data",
           {
             headers: {
-              Authorization: `Bearer ${token}`, // Pass the token in the headers
+              Authorization: `Bearer ${token}`,
             },
           }
         );
 
         if (response.data.status) {
-          setData(response.data.data); // Set the data from API response
+          setData(response.data.data);
         } else {
           setError("Failed to fetch performance data.");
         }
@@ -58,7 +58,7 @@ const Performance = () => {
     };
 
     fetchPerformanceData();
-  }, [token]); // Re-run when token changes
+  }, [token]);
 
   if (loading) {
     return <div>Loading...</div>;
