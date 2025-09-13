@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
+import "./../Abacus.css";
 
 /// Layout
 import Nav from "./../layouts/nav";
@@ -49,6 +50,7 @@ import RapidTestResults from './../pages/students/RapidTestResults';
 import RapidTestInstructions from './../pages/students/RapidTestInstructions';
 import RapidTest from './../pages/students/RapidTest';
 import StudentProfile from './../pages/students/StudentProfile';  
+import Abacus from './../pages/students/AbacusToolkit'; 
 
 
 //Course
@@ -175,7 +177,7 @@ import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
-
+ 
 const Markup = () => {
   const allroutes = [
     /// Dashboard
@@ -200,6 +202,7 @@ const Markup = () => {
     { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
     { url: "/rapid-test/:id", component: <RapidTest />},
      { url: "student-profile", component: <StudentProfile />}, 
+      { url: "abacustool-kit", component: <Abacus />}, 
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },

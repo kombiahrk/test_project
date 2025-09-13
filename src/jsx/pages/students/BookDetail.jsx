@@ -298,9 +298,12 @@ const BookDetail = () => {
                       name="answers[]"
                       id={inputId}
                       value={answerObj.value}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
+                     onChange={(e) => {
+                    const value = e.target.value;
+                        if (value === "" || /^[0-9]+$/.test(value)) {
+                          handleAnswerChange(sectionKey, qNo, value);
+                        }
+                      }}
                       onKeyDown={(e) =>
                         handleKeyDown(e, currentInputIndex)
                       }
@@ -481,7 +484,7 @@ const BookDetail = () => {
           margin: "0 auto",
         }}
       >
-        <AbacusToolkit />
+    
       </div>
       <button
         type="button"
@@ -490,7 +493,7 @@ const BookDetail = () => {
         onClick={() =>
           setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
         }
-      >
+      > 
         Abacus Toolkit
       </button>
     </div>
