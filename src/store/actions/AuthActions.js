@@ -15,7 +15,7 @@ export const LOADING_TOGGLE_ACTION = '[Loading action] toggle loading';
 export const LOGOUT_ACTION = '[Logout action] logout action';
 export const NAVTOGGLE = 'NAVTOGGLE';
 
-
+ 
 
 export function signupAction(name, email, password, navigate) {
 	
@@ -29,7 +29,9 @@ export function signupAction(name, email, password, navigate) {
                 //history,
             );
             dispatch(confirmedSignupAction(response.data));
-            navigate('/dashboard');
+           setTimeout(() => {
+                navigate('/dashboard');
+            }, 50);
 			//history.push('/dashboard');
         })
         .catch((error) => {
