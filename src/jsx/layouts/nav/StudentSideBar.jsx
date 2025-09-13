@@ -137,7 +137,7 @@ const StudentSideBar = () => {
                 <Link className="mb-2 btn btn-secondary btn-rounded w-100" to="/rapid-test-results">
                     <i class="fa-solid fa-file-pen"></i> Rapid Test Results
                 </Link>
-                <Link className="mb-2 btn btn-warning btn-rounded w-100" to="/abacus-toolkit">
+                <Link className="mb-2 btn btn-warning btn-rounded w-100" to="/abacustool-kit">
                     <i class="fa-solid fa-calculator"></i> Abacus Toolkit
                 </Link> 
             </div>

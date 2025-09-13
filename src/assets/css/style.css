@@ -9604,7 +9604,7 @@ a {
   .content-body .container {
     margin-top: 30px; }
   .content-body .container-fluid, .content-body .container-sm, .content-body .container-md, .content-body .container-lg, .content-body .container-xl, .content-body .container-xxl {
-    padding-top: 30px;
+    /* padding-top: 30px; */
     padding-right: 30px;
     padding-left: 30px; }
     @media only screen and (max-width: 575px) {
@@ -19271,7 +19271,8 @@ button {
   border: 0px solid transparent;
   border-radius: 5px;
   /* box-shadow: 0px 6px 24px 0px rgba(53, 55, 81, 0.06); */
-  height: calc(100% - 30px); }
+  /* height: calc(100% - 30px); */
+ }
   @media only screen and (max-width: 575px) {
     .card {
       margin-bottom: 0.938rem;
