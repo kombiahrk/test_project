@@ -30,7 +30,7 @@ const NavHader = () => {
         {background.value === "dark" || navigationHader !== "color_1" ? (
 			<Fragment>			
 				<img src={IMAGES.Logo} />	
-        <img src={IMAGES.LogoActive} className="active" />
+        <img src={IMAGES.LogoActive} className="active mobile-view-hide" />
 			</Fragment>
         ) : (
 			<Fragment>
