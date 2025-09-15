@@ -1,51 +1,63 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import Swal from "sweetalert2";
 import { useParams, useNavigate } from "react-router-dom";
-import { TOKEN } from "../../constant/Token";
-import { API_URLS } from "../../constant/Constants";
 
 const RapidTest = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
+   const navigate = useNavigate();
   const [testData, setTestData] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [userAnswer, setUserAnswer] = useState("");
+  const [questionGroups, setQuestionGroups] = useState(null);
+  const [resultPopup, setResultPopup] = useState(null);
+
+  
+  // State for the timed sequence
   const [showIntro, setShowIntro] = useState(true);
   const [currentQuestionPartIndex, setCurrentQuestionPartIndex] = useState(0);
   const [showExpression, setShowExpression] = useState(false);
   const [expressionParts, setExpressionParts] = useState([]);
   const [awaitingAnswer, setAwaitingAnswer] = useState(false);
+
+  // ✅ New state for storing answers and tracking timings
   const [answers, setAnswers] = useState({});
   const testStartTime = useRef(null);
 
-  // STEP 1: LATEST STATE AH EPPUME TRACK PANNA USEPANRA REFS
-  // Browser close aagum bodhu, latest state value theva padum
-  const answersRef = useRef(answers);
-  answersRef.current = answers;
-  const currentIndexRef = useRef(currentIndex);
-  currentIndexRef.current = currentIndex;
-  const userAnswerRef = useRef(userAnswer);
-  userAnswerRef.current = userAnswer;
-  const questionsRef = useRef(questions);
-  questionsRef.current = questions;
-  const testDataRef = useRef(testData);
-  testDataRef.current = testData;
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+        return null;
+      }
+    }
+    return null;
+  }, []);
 
-  // Initial test data va fetch panra function
   useEffect(() => {
-    if (!TOKEN || !id) return;
+    if (!token || !id) return;
+
     const fetchTestData = async () => {
       try {
         const formData = new FormData();
         formData.append("test_id", id);
-        const response = await fetch(API_URLS.RAPID_TEST_DATA, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${TOKEN}` },
-          body: formData,
-        });
+
+        const response = await fetch(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests-data",
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData,
+          }
+        );
+
         if (!response.ok) throw new Error("Failed to fetch test data");
+
         const data = await response.json();
         const test = data?.data?.test;
         const qs = data?.data?.questions;
@@ -61,7 +73,8 @@ const RapidTest = () => {
           );
           setTestData(test);
           setQuestions(merged);
-          testStartTime.current = new Date();
+          setQuestionGroups(qs);
+          testStartTime.current = new Date(); // ✅ Capture test start time
         }
       } catch (err) {
         console.error("Error fetching test data:", err);
@@ -71,70 +84,19 @@ const RapidTest = () => {
     };
 
     fetchTestData();
-  }, [TOKEN, id]);
+  }, [token, id]);
 
-  
-  // STEP 2: BROWSER CLOSE AAGUM BODHU, PROGRESS AH SAVE PANRA PUDHU FUNCTION
-  const handleUnloadSave = () => {
-    // Test innum start aagalana, onnum seiya venaam
-    if (!testStartTime.current || currentIndexRef.current >= questionsRef.current.length) return;
-    
-    const currentQuestion = questionsRef.current[currentIndexRef.current];
-    if (!currentQuestion) return;
-
-    // Adhu varaikkum panna answers + ippo irukkura kelvikku (answer irundha adhu, illana null)
-    const finalAnswers = {
-      ...answersRef.current,
-      [currentQuestion.id]: userAnswerRef.current || null,
-    };
-
-    const testEndTime = new Date();
-    const formattedStartTime = testStartTime.current.toISOString().slice(0, 19).replace('T', ' ');
-    const formattedEndTime = testEndTime.toISOString().slice(0, 19).replace('T', ' ');
-    
-    const keys = Object.keys(finalAnswers);
-    const answerValues = keys.map(key => finalAnswers[key]);
-
-    const requestBody = {
-      test_id: Number(id),
-      keys: keys,
-      romans: keys.map((_, i) => String.fromCharCode(97 + i)), // Simple a, b, c...
-      answers: answerValues,
-      test_start_date: formattedStartTime,
-      test_end_date: formattedEndTime,
-      total_questions: questionsRef.current.length,
-      rapid_test_dur_per_ques: Number(testDataRef.current?.rapid_test_dur_per_ques) || 1000,
-    };
-
-    // `navigator.sendBeacon` use panni, browser close aanalum, data server ku pogum
-    const blob = new Blob([JSON.stringify(requestBody)], { type: 'application/json' });
-    if(navigator.sendBeacon) {
-        navigator.sendBeacon(API_URLS.RAPID_TEST_ANSWERS, blob);
-        console.log("Progress saved on page exit.");
+  useEffect(() => {
+    if (!testData || questions.length === 0 || currentIndex >= questions.length || !awaitingAnswer) {
+      return;
     }
-  };
 
-
-  // STEP 3: BROWSER EVENT AH (TAB CLOSE/CHANGE) LISTEN PANRA PUDHU USEEFFECT
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-        if (document.visibilityState === 'hidden') {
-            handleUnloadSave();
-        }
-    };
-    window.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-        window.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []); // Idhu ore oru thadava mattum run aaganum
-
-
-  // Kelviyoda parts ah (numbers) onna onna kaatura logic
-  useEffect(() => {
-    if (!testData || questions.length === 0 || currentIndex >= questions.length || !awaitingAnswer) return;
     const durationMs = Number(testData.rapid_test_dur_per_ques) || 1000;
     const currentQuestion = questions[currentIndex];
-    if (!currentQuestion?.expressionParts) return;
+    
+    if (!currentQuestion?.expressionParts) {
+      return;
+    }
     
     if (currentQuestionPartIndex < expressionParts.length) {
       const partTimer = setTimeout(() => {
@@ -147,10 +109,10 @@ const RapidTest = () => {
     }
   }, [testData, questions, currentIndex, currentQuestionPartIndex, expressionParts, awaitingAnswer]);
 
-
-  // Pudhu kelviya start panra sequence
   const startNewQuestionSequence = (index) => {
-    if (index >= questions.length) return;
+    if (index >= questions.length) {
+      return;
+    }
     const currentQuestion = questions[index];
     setExpressionParts(currentQuestion.expressionParts);
     setCurrentQuestionPartIndex(0);
@@ -158,14 +120,19 @@ const RapidTest = () => {
     setAwaitingAnswer(true);
   };
 
-  // Test answers ah submit panra function
-  const submitTestAnswers = async (isQuitting = false) => {
+  const submitTestAnswers = async () => {
     const testEndTime = new Date();
     const formattedStartTime = testStartTime.current.toISOString().slice(0, 19).replace('T', ' ');
     const formattedEndTime = testEndTime.toISOString().slice(0, 19).replace('T', ' ');
+
+
     const keys = Object.values(questions).map(q => q.id);
-    const romans = keys.map((_, i) => String.fromCharCode(97 + i));
-    const answerValues = keys.map(key => answers[key] || null);
+    const romans = Object.values(questions).map(q => {
+    
+      const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+      return romanNumerals[questions.indexOf(q)] || "x";
+    });
+    const answerValues = keys.map(key => answers[key] || "");
     
     const requestBody = {
       test_id: Number(id),
@@ -179,21 +146,25 @@ const RapidTest = () => {
     };
     
     try {
-      const response = await fetch(API_URLS.RAPID_TEST_ANSWERS, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${TOKEN}` },
-        body: JSON.stringify(requestBody),
-      });
+      const response = await fetch(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/rapid-test-answers",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(requestBody),
+        }
+      );
 
-      if (!response.ok) throw new Error("Failed to submit test answers"); 
-
-      if (isQuitting) {
-        navigate("/");
-        return; 
-      }
+      if (!response.ok) {
+        throw new Error("Failed to submit test answers");
+      } 
 
       const data = await response.json();
-      Swal.fire({
+      console.log("Test answers submitted successfully:", data);
+         Swal.fire({
         icon: "success",
         title: "Success!",
         html: `
@@ -202,29 +173,32 @@ const RapidTest = () => {
           <p><b>Time Taken:</b> ${Math.abs(data.data.test_time_taken)} secs</p>
         `,
         confirmButtonColor: "#3085d6",
-      }).then(() => navigate("/"));
+      }).then(() => {
+        navigate("/");
+      });
     
     } catch (err) {
       console.error("Error submitting test answers:", err);
-      if (isQuitting) { navigate("/"); return; }
-      Swal.fire({
-        icon: "error",
-        title: "Failed",
-        text: err.message || "Test completed, but there was an error submitting your results. Please try again.",
-        confirmButtonColor: "#d33",
-      });
+       Swal.fire({
+                icon: "error",
+                title: "Failed",
+                text: result.message || "Test completed, but there was an error submitting your results. Please try again.",
+                confirmButtonColor: "#d33",
+              });
     }
   };
 
-
-  // "Next" button click panna enna nadakkanum
   const handleNextQuestion = () => {
+    if (!userAnswer) {
+      alert("Please enter an answer to continue.");
+      return;
+    }
+
+
     const currentQuestion = questions[currentIndex];
-    const answerToSave = userAnswer || null; // Answer illana `null`
-    
     setAnswers(prevAnswers => ({
       ...prevAnswers,
-      [currentQuestion.id]: answerToSave
+      [currentQuestion.id]: userAnswer
     }));
 
     if (currentIndex < questions.length - 1) {
@@ -233,13 +207,11 @@ const RapidTest = () => {
       setUserAnswer("");
       startNewQuestionSequence(nextIndex);
     } else {
-      // Idhu thaan kadaisi kelvi na, test ah mudichiduvom
-      submitTestAnswers(false); // `false` na, 'quit pannala, test ah mudikiraanga' nu artham
+      
+      submitTestAnswers();
     }
   };
 
-
-  // "Get Ready" screen logic
   useEffect(() => {
     if (questions.length > 0 && showIntro) {
       const introTimer = setTimeout(() => {
@@ -260,10 +232,15 @@ const RapidTest = () => {
     return questions[currentIndex].groupTitle;
   };
 
-  if (loading) return <p className="text-center p-8">Loading test details...</p>;
-  if (!testData) return <p className="text-center p-8 text-red-500">Failed to load test</p>;
+  if (loading) {
+    return <p className="text-center p-8">Loading test details...</p>;
+  }
 
-  const isTestComplete = currentIndex >= questions.length;
+  if (!testData) {
+    return <p className="text-center p-8 text-red-500">Failed to load test</p>;
+  }
+
+  const isTestComplete = currentIndex >= questions.length && Object.keys(answers).length === questions.length;
   const currentGroupName = getCurrentGroupName();
   const currentGroupTitle = getCurrentGroupTitle();
 
@@ -285,6 +262,7 @@ const RapidTest = () => {
           </h4>
         </div>
       </div>
+      
       {isTestComplete ? (
         <div className="p-6 bg-green-50 border rounded-lg text-center shadow">
           <p className="text-2xl font-bold text-green-700">Test Completed!</p>
@@ -308,6 +286,7 @@ const RapidTest = () => {
                   {expressionParts[currentQuestionPartIndex]}
                 </p>
               ) : (
+                
                <div style={{height:"230px"}}></div>
               )}
             </div>
@@ -317,15 +296,9 @@ const RapidTest = () => {
                 type="text"
                 className="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg text-center text-xl answer-input"
                 placeholder="Ans"
-                disabled={showExpression} 
+                  disabled={showExpression} 
                 value={userAnswer}
-                onChange={(e) => {
-                    const value = e.target.value;
-                    const regex = /^-?\d*\.?\d*$/; // Decimal and negative numbers allowed
-                    if (regex.test(value)) {
-                      setUserAnswer(value);
-                    }
-                }}
+                onChange={(e) => setUserAnswer(e.target.value)}
                 onKeyPress={(e) => {
                   if (e.key === "Enter") handleNextQuestion();
                 }}
@@ -338,34 +311,30 @@ const RapidTest = () => {
                 {currentIndex + 1} / {questions.length}
               </h4>
               <div className="buttons-group">
-               <button style={{background: "#007bff", border:"none", color: "white", fontSize: "20px", width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"}} onClick={handleNextQuestion}>
+               <button style={{background: "#007bff", border:"none", color: "white", fontSize: "20px",
+                    width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"
+                  }}
+                    onClick={handleNextQuestion}
+                  >
                     Next
               </button>
-               <button style={{background: "red", border:"none", color: "white", fontSize: "20px", width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"}}
-                  onClick={() => {
-                    Swal.fire({
-                      title: "Are you sure?",
-                      text: "Your progress will be saved if you quit!", // Message ah maathirukkom
-                      icon: "warning",
-                      showCancelButton: true,
-                      confirmButtonColor: "#d33",
-                      cancelButtonColor: "#3085d6",
-                      confirmButtonText: "Yes, quit",
-                      cancelButtonText: "Cancel",
-                    }).then((result) => {
-                      if (result.isConfirmed) {
-                          submitTestAnswers(true); // `true` na, 'quit panraanga' nu artham
-                      }
-                    });
-                  }}
+                <button style={{background: "red", border:"none", color: "white", fontSize: "20px",
+                  width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"
+                }}
+                  onClick={handleNextQuestion}
                 >
                   Quit
                 </button>
               </div>
+           
           </div>
         </>
       )}
+   
+
+
     </div>
   );
 };
+
 export default RapidTest;
