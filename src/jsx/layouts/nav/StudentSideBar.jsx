@@ -128,7 +128,7 @@ const StudentSideBar = () => {
             </ul>
             
             <div className="card-footer border-0 mt-0">
-                <Link className="mb-2 btn btn-info btn-rounded w-100" to="/book-results">
+                {/* <Link className="mb-2 btn btn-info btn-rounded w-100" to="/book-results">
                     <i class="fa-solid fa-file-pen"></i> Book Results
                 </Link>
                 <Link className="mb-2 btn btn-secondary btn-rounded w-100" to="/test-results">
@@ -136,10 +136,10 @@ const StudentSideBar = () => {
                 </Link>
                 <Link className="mb-2 btn btn-secondary btn-rounded w-100" to="/rapid-test-results">
                     <i class="fa-solid fa-file-pen"></i> Rapid Test Results
-                </Link>
-                <Link className="mb-2 btn btn-warning btn-rounded w-100" to="/abacustool-kit">
+                </Link> */}
+                {/* <Link className="mb-2 btn btn-warning btn-rounded w-100" to="/abacustool-kit">
                     <i class="fa-solid fa-calculator"></i> Abacus Toolkit
-                </Link> 
+                </Link>  */}
             </div>
            
         </div>
