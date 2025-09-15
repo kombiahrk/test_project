@@ -104,7 +104,7 @@ const HomeWorkCalendar = ({ isActive }) => {
               <FullCalendar
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                initialView="dayGridMonth"
+               initialView="dayGridWeek"
                 headerToolbar={{
                   start: "prev,next today",
                   center: "title",

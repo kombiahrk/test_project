@@ -5,6 +5,20 @@ import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
+import Modal from '@mui/material/Modal';
+import Box from '@mui/material/Box';
+
+const style = {
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: 'auto',
+        bgcolor: 'background.paper',
+        border: '2px solid #000',
+        boxShadow: 24,
+        p: 4,
+    };
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -466,28 +480,31 @@ const BookDetail = () => {
           </div>
         </div>
       </div>
-      <div
-        className={`abacus-toolkit-wrapper ${
-          isAbacusToolkitVisible ? "" : "hide"
-        }`}
-        style={{
-          position: "fixed",
-          bottom: 0,
-          width: "100%",
-          margin: "0 auto",
-        }}
-      >
-      </div>
-      <button
-        type="button"
-        className="btn btn-success abacus-toolkit-button"
-        style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
-        onClick={() =>
-          setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
-        }
-      > 
-        Abacus Toolkit
-      </button>
+      <Modal
+    open={isAbacusToolkitVisible}
+    onClose={() => setIsAbacusToolkitVisible(false)} 
+    aria-labelledby="abacus-toolkit-popup"
+>
+    <Box sx={style}>
+        <button 
+            onClick={() => setIsAbacusToolkitVisible(false)}
+            style={{ position: 'absolute', top: '10px', right: '10px', border: 'none', background: 'transparent', fontSize: '1.5rem', cursor: 'pointer' }}
+        >
+            &times;
+        </button>
+        
+        <AbacusToolkit />
+    </Box>
+</Modal>
+
+<button
+    type="button"
+    className="btn btn-success abacus-toolkit-button"
+    style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
+    onClick={() => setIsAbacusToolkitVisible(true)} 
+> 
+    Abacus Toolkit
+</button>
     </div>
   );
 };

@@ -40,7 +40,7 @@ const CustomStyles = () => (
       box-shadow: 0 8px 15px rgba(0,0,0,0.1);
     }
     .stu_book_ques input.form-control.correct-answer {
-      background-color: #e8f5e9;
+      background-color: grey100;
       font-weight: 600;
     }
     .timer-display h3 {
@@ -145,8 +145,10 @@ const TestTakingPage = () => {
 
   const [isTestStarted, setIsTestStarted] = useState(false);
   const [countdown, setCountdown] = useState(3);
+  const [lockedCells, setLockedCells] = useState({});
 
   const [isTimeUpAlertShown, setIsTimeUpAlertShown] = useState(false);
+  const isSpeedTest = useMemo(() => testName.toLowerCase().includes('speed'), [testName]);
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -154,6 +156,13 @@ const TestTakingPage = () => {
     const tokenDetails = JSON.parse(tokenDetailsString);
     return tokenDetails ? tokenDetails.idToken : null;
   }, []);
+
+   const lockCell = (sectionKey, qNo) => {
+    if (isSpeedTest && answers[sectionKey]?.[qNo]) {
+      const cellId = `${sectionKey}-${qNo}`;
+      setLockedCells(prev => ({ ...prev, [cellId]: true }));
+    }
+  };
 
   const studentName = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -224,6 +233,12 @@ const TestTakingPage = () => {
         );
         const result = await response.json();
         if (response.ok && result.status) {
+
+           if (isSpeedTest && !isAutoSubmit) {
+              const today = new Date().toISOString().split('T')[0]; 
+              localStorage.setItem(`speedTestAttempt_${id}`, today); 
+          }
+
           if (!isAutoSubmit) {
             localStorage.setItem("lastTestResult", JSON.stringify(result.data));
             const submissions =
@@ -255,7 +270,7 @@ const TestTakingPage = () => {
         console.error("Error during submission:", err);
       }
     },
-    [id, TOKEN, startTime, testData, navigate, timeLeft]
+    [id, TOKEN, startTime, testData, navigate, timeLeft, isSpeedTest]
   );
 
   useEffect(() => {
@@ -274,9 +289,29 @@ const TestTakingPage = () => {
           }
         );
         if (!response.ok) throw new Error("Failed to fetch test details");
+
         const responseData = await response.json();
         if (responseData.status && responseData.data) {
           const rawTest = responseData.data;
+
+            const currentIsSpeedTest = rawTest.test.name.toLowerCase().includes('speed');
+          if (currentIsSpeedTest) {
+              const today = new Date().toISOString().split('T')[0]; 
+              const lastAttemptDate = localStorage.getItem(`speedTestAttempt_${id}`);
+              
+              if (lastAttemptDate === today) {
+                  Swal.fire({
+                      icon: 'error',
+                      title: 'Already Attempted Today',
+                      text: 'You can take this speed test only once per day. Please try again tomorrow.',
+                      allowOutsideClick: false,
+                  }).then(() => {
+                      navigate('/dashboard'); 
+                  });
+                  return; 
+              }
+          }
+
           setTestName(rawTest.test.name);
           const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
           setTimeLeft(durationInSeconds);
@@ -299,7 +334,7 @@ const TestTakingPage = () => {
       }
     };
     fetchTestData();
-  }, [id, TOKEN]);
+  }, [id, TOKEN, navigate]);
 
   useEffect(() => {
     if (loading) return;
@@ -314,31 +349,36 @@ const TestTakingPage = () => {
   }, [countdown, loading]);
 
   useEffect(() => {
-    if (!isTestStarted) return;
+    if (!isTestStarted || timeLeft === null) return;
+    
     if (timeLeft === 0 && !isTimeUpAlertShown) {
-      setIsTimeUpAlertShown(true);
+      setIsTimeUpAlertShown(true); 
+      
+      handleSubmit(answersRef.current, false); 
+      
       Swal.fire({
-        title: "Time Ended!!!",
-        text: "Click Ok to save answers",
-        icon: "warning",
-        allowOutsideClick: false,
-        allowEscapeKey: false,
+        title: "Time's Up!",
+        text: "Your answers have been automatically submitted.",
+        icon: "info",
+        allowOutsideClick: false, 
+        allowEscapeKey: false,   
         confirmButtonText: "OK",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          handleSubmit(answersRef.current, false);
-        }
+      }).then(() => {
+        navigate("/student-panel/test-submitted")
       });
-      return;
+
+      return; 
     }
-    if (timeLeft === null || timeLeft <= 0) {
-      return;
-    }
+
+    if (timeLeft <= 0) return;
+
     const intervalId = setInterval(() => {
-      setTimeLeft((prevTime) => prevTime - 1);
+      setTimeLeft((prevTime) => (prevTime > 0 ? prevTime - 1 : 0));
     }, 1000);
+
     return () => clearInterval(intervalId);
-  }, [timeLeft, isTestStarted, handleSubmit, isTimeUpAlertShown]);
+}, [timeLeft, isTestStarted, handleSubmit, isTimeUpAlertShown, navigate]);
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -359,7 +399,7 @@ const TestTakingPage = () => {
   }, [loading, isTestStarted]);
 
   const handleAnswerChange = (sectionKey, qNo, value) => {
-    const regex = /^-?[0-9]*$/;
+    const regex = /^-?\d*\.?\d*$/;
     if (regex.test(value)) {
         setAnswers((prev) => {
             const newAnswers = {
@@ -414,9 +454,10 @@ const TestTakingPage = () => {
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
             const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered = answerValue !== null && answerValue !== "";
+            const isAnswered = (answerValue !== null && answerValue !== undefined && answerValue.toString() !== "");
             const currentInputIndex = inputIndex;
             inputIndex++;
+            const cellId = `${sectionKey}-${qNo}`;
 
             return (
               <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
@@ -468,7 +509,8 @@ const TestTakingPage = () => {
                       placeholder="Ans"
                       autoComplete="off"
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                      disabled={!isTestStarted || timeLeft <= 0}
+                      onBlur={() => lockCell(sectionKey, qNo)}
+                      disabled={!isTestStarted || timeLeft <= 0 || (isSpeedTest && lockedCells[cellId])} 
                     />
                   </li>
                 </ul>
@@ -530,7 +572,7 @@ const TestTakingPage = () => {
                   <h3
                     className="mb-0 fw-bold text-danger"
                     style={{ animation: "none" }}
-                  >{`00:${countdown.toString().padStart(2, "0")}`}</h3>
+                  >{`${countdown.toString().padStart(2)}`}</h3>
                 </>
               ) : (
                 <>
