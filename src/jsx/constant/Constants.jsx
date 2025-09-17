@@ -14,6 +14,8 @@ export const API_URLS = {
   RAPID_TEST_ANSWERS: `${DOMAIN_URL}/api/rapid-test-answers`,
   RAPID_TEST_RESULTS: `${DOMAIN_URL}/api/get-rapid-test-results`,
   PERFORMANCE_DATA: `${DOMAIN_URL}/api/get-performance-data`,
+  LEVEL_BOOK_RESULTS: `${DOMAIN_URL}/api/get-level-book-results`,
+  ASSESSMENT_TEST_RESULTS: `${DOMAIN_URL}/api/get-assessment-test-results`,
   STUDENT_PROFILE: `${DOMAIN_URL}/api/get-profile-details`,
   ASSIGNED_TESTS_INSTRUCTIONS: `${DOMAIN_URL}/api/assigned-tests-instructions`,
   TEST_ANSWERS: `${DOMAIN_URL}/api/test-answers`,
