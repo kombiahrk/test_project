@@ -30,7 +30,7 @@ const Performance = () => {
   }, []);
 
   useEffect(() => {
-    const fetchAllPerformanceData= async () => {
+    const fetchAllPerformanceData = async () => {
       if (!token) {
         setError("Authorization token not found.");
         setLoading(false);
@@ -40,7 +40,8 @@ const Performance = () => {
       setLoading(true);
       setError(null);
 
-       const studentIdForApi = id || JSON.parse(localStorage.getItem("userDetails"))?.student_id;
+      const studentIdForApi =
+        id || JSON.parse(localStorage.getItem("userDetails"))?.student_id;
 
       // const studentIdPayload = id ? { student_id: id } : {};
       const config = {
@@ -52,10 +53,25 @@ const Performance = () => {
       try {
         const [perfResponse, levelBookResponse, assessmentResponse] =
           await Promise.all([
-            axios.get( id ? `${API_URLS.PERFORMANCE_DATA}/${id}` : API_URLS.PERFORMANCE_DATA, config),
-            axios.get( id ? `${API_URLS.LEVEL_BOOK_RESULTS}/${id}`: API_URLS.LEVEL_BOOK_RESULTS, config),
-            axios.get( id ? `${API_URLS.ASSESSMENT_TEST_RESULTS}/${id}`: API_URLS.ASSESSMENT_TEST_RESULTS, config)
-        ]);
+            axios.get(
+              id
+                ? `${API_URLS.PERFORMANCE_DATA}/${id}`
+                : API_URLS.PERFORMANCE_DATA,
+              config
+            ),
+            axios.get(
+              id
+                ? `${API_URLS.LEVEL_BOOK_RESULTS}/${id}`
+                : API_URLS.LEVEL_BOOK_RESULTS,
+              config
+            ),
+            axios.get(
+              id
+                ? `${API_URLS.ASSESSMENT_TEST_RESULTS}/${id}`
+                : API_URLS.ASSESSMENT_TEST_RESULTS,
+              config
+            ),
+          ]);
 
         if (perfResponse.data.status) {
           setPerformanceData(perfResponse.data.data);
@@ -115,70 +131,60 @@ const Performance = () => {
         <Col>
           <Accordion>
             {/* Level Book Issue */}
+            
             {levelBookData && levelBookData.student_detail && (
               <Card className="mb-3">
                 <Accordion.Item eventKey="0">
                   <Accordion.Header>Level Book Issue</Accordion.Header>
                   <Accordion.Body>
-                    <h5 className="mb-3">Student Information</h5>
-                    <Table striped bordered hover responsive className="mb-4">
-                      <thead>
-                        <tr>
-                          <th>Student Name</th>
-                          <th>Level</th>
-                          <th>Location</th>
-                          <th>Joining Date</th>
-                          <th>Duration Since Joining</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>{levelBookData.student_detail.name}</td>
-                          <td>{levelBookData.student_detail.level}</td>
-                          <td>{levelBookData.student_detail.location}</td>
-                          <td>{levelBookData.student_detail.doj}</td>
-                          <td>{levelBookData.student_detail.diff_in_doj}</td>
-                        </tr>
-                      </tbody>
-                    </Table>
-                    <h5 className="mb-3">Book Issue History</h5>
                     <Table striped bordered hover responsive>
-                      <thead>
-                        <tr className="table-light">
-                          <th>Level</th>
-                          <th>Result</th>
-                          <th>Book Issue Date</th>
-                          <th>Time Taken to Complete</th>
-                        </tr>
-                      </thead>
                       <tbody>
+                        <tr>
+                          <td className="fw-bold" style={{ width: "20%" }}>
+                            Joining Date
+                          </td>
+                          <td></td>
+                          <td style={{ width: "25%" }}>
+                            {levelBookData.student_detail.doj}
+                          </td>
+                          <td style={{ width: "40%" }}>
+                            {levelBookData.student_detail.diff_in_doj}
+                          </td>
+                        </tr>
+
                         {levelBookData.level_book_issue?.length > 0 ? (
                           levelBookData.level_book_issue.map((item, index) => (
                             <tr key={index}>
-                              <td className="fw-bold">{item.level}</td>
-                              <td>
-                                <span className="badge bg-success">
-                                  {item.result}
-                                </span>
+                              <td className="fw-bold" style={{ width: "20%" }}>
+                                {item.level}
                               </td>
-                              <td>{item.book_issue_date}</td>
-                              <td>{item.diff_in_doj}</td>
+                              <td>{item.result}</td>
+                              <td style={{ width: "25%" }}>
+                                {item.book_issue_date}
+                              </td>
+                              <td style={{ width: "40%" }}>
+                                {item.diff_in_doj}
+                              </td>
                             </tr>
                           ))
                         ) : (
                           <tr>
                             <td colSpan="4" className="text-center text-muted">
-                              No book issue data available.
+                              No book issue history available.
                             </td>
                           </tr>
                         )}
 
-                        <tr>
-                          <td colSpan="3" className="fw-bold text-end">
-                            Last Book Issue Since:
-                          </td>
-                          <td>{levelBookData.level_bi_last_date}</td>
-                        </tr>
+                        {levelBookData.student_detail.level && (
+                          <tr>
+                            <td className="fw-bold" style={{ width: "20%" }}>
+                              {levelBookData.student_detail.level}
+                            </td>
+                            <td></td>
+                            <td>{new Date().toISOString().split("T")[0]}</td>
+                            <td>{levelBookData.level_bi_last_date}</td>
+                          </tr>
+                        )}
                       </tbody>
                     </Table>
                   </Accordion.Body>
@@ -304,7 +310,7 @@ const Performance = () => {
                           <tr key={item.test_id}>
                             <td>{item.test_id}</td>
                             <td>{item.name}</td>
-                            <td>{item.frequency}seconds</td>
+                            <td>{item.frequency} seconds</td>
                             <td>{item.max_score}</td>
                           </tr>
                         ))}
