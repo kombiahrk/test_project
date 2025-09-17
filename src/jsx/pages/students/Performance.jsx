@@ -30,7 +30,7 @@ const Performance = () => {
   }, []);
 
   useEffect(() => {
-    const fetchAllPerformanceData = async () => {
+    const fetchAllPerformanceData= async () => {
       if (!token) {
         setError("Authorization token not found.");
         setLoading(false);
@@ -40,7 +40,9 @@ const Performance = () => {
       setLoading(true);
       setError(null);
 
-      const studentIdPayload = id ? { student_id: id } : {};
+       const studentIdForApi = id || JSON.parse(localStorage.getItem("userDetails"))?.student_id;
+
+      // const studentIdPayload = id ? { student_id: id } : {};
       const config = {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -50,14 +52,10 @@ const Performance = () => {
       try {
         const [perfResponse, levelBookResponse, assessmentResponse] =
           await Promise.all([
-            axios.post(API_URLS.PERFORMANCE_DATA, {}, config),
-            axios.post(API_URLS.LEVEL_BOOK_RESULTS, studentIdPayload, config),
-            axios.post(
-              API_URLS.ASSESSMENT_TEST_RESULTS,
-              studentIdPayload,
-              config
-            ),
-          ]);
+            axios.get( id ? `${API_URLS.PERFORMANCE_DATA}/${id}` : API_URLS.PERFORMANCE_DATA, config),
+            axios.get( id ? `${API_URLS.LEVEL_BOOK_RESULTS}/${id}`: API_URLS.LEVEL_BOOK_RESULTS, config),
+            axios.get( id ? `${API_URLS.ASSESSMENT_TEST_RESULTS}/${id}`: API_URLS.ASSESSMENT_TEST_RESULTS, config)
+        ]);
 
         if (perfResponse.data.status) {
           setPerformanceData(perfResponse.data.data);
