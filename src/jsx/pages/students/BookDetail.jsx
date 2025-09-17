@@ -3,11 +3,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../constant/Constants";
 
 const BookDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-    const [bookName, setBookName] = useState("");
+  const [bookName, setBookName] = useState("");
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -23,7 +24,7 @@ const BookDetail = () => {
 
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
-  
+
   // Create a ref for answers to be accessed inside the interval
   const answersRef = useRef(answers);
   answersRef.current = answers;
@@ -32,9 +33,7 @@ const BookDetail = () => {
     const fetchBookDetail = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/open-book`,
-          {
+         const response = await fetch(API_URLS.OPEN_BOOKS, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -48,13 +47,12 @@ const BookDetail = () => {
 
         const responseData = await response.json();
         const rawBook = responseData.data;
-          const rawBookname = responseData.data.book.name;
-          setBookName(rawBookname);
-         
+        const rawBookname = responseData.data.book.name;
+        setBookName(rawBookname);
 
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
-          console.log('Initial answers from API:', initialAnswers);
+          console.log("Initial answers from API:", initialAnswers);
           const questionsObj = responseData.data.questions || {};
           setBook({ ...rawBook, questions: questionsObj });
           setAnswers(initialAnswers);
@@ -78,11 +76,11 @@ const BookDetail = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      console.log('Auto-submitting answers...');
+      console.log("Auto-submitting answers...");
       handleSubmit(answersRef.current, true);
-    }, 60000); 
+    }, 60000);
 
-    return () => clearInterval(interval); 
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -132,88 +130,85 @@ const BookDetail = () => {
     }
   };
 
-const handleSubmit = async (currentAnswers, filledOnly = false) => {
-  const endTime = new Date();
-  const payload = {
-    book_id: Number(id),
-    keys: [],
-    romans: [],
-    answers: [],
-    book_start_date: formatDateTime(startTime),
-    book_start_time: formatTime(startTime),
-    book_end_date: formatDateTime(endTime),
-    book_end_time: formatTime(endTime),
-    remaining_time: 0,
-  };
+  const handleSubmit = async (currentAnswers, filledOnly = false) => {
+    const endTime = new Date();
+    const payload = {
+      book_id: Number(id),
+      keys: [],
+      romans: [],
+      answers: [],
+      book_start_date: formatDateTime(startTime),
+      book_start_time: formatTime(startTime),
+      book_end_date: formatDateTime(endTime),
+      book_end_time: formatTime(endTime),
+      remaining_time: 0,
+    };
 
-  if (book?.questions) {
-    Object.entries(book.questions).forEach(([sectionKey, section]) => {
-      Object.keys(section.questions).forEach((qNo) => {
-        const ans = currentAnswers[sectionKey]?.[qNo] || "";
-        if (filledOnly) {
-          // ✅ push only if answered
-          if (ans !== "") {
+    if (book?.questions) {
+      Object.entries(book.questions).forEach(([sectionKey, section]) => {
+        Object.keys(section.questions).forEach((qNo) => {
+          const ans = currentAnswers[sectionKey]?.[qNo] || "";
+          if (filledOnly) {
+            // ✅ push only if answered
+            if (ans !== "") {
+              payload.keys.push(sectionKey);
+              payload.romans.push(Number(qNo));
+              payload.answers.push(ans);
+            }
+          } else {
+            // manual submit -> include all
             payload.keys.push(sectionKey);
             payload.romans.push(Number(qNo));
             payload.answers.push(ans);
           }
-        } else {
-          // manual submit -> include all
-          payload.keys.push(sectionKey);
-          payload.romans.push(Number(qNo));
-          payload.answers.push(ans);
-        }
+        });
       });
-    });
-  }
-
-  if (payload.keys.length === 0) {
-    console.log("No answers to submit (skipping).");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-    const result = await response.json();
-
-    if (response.ok) {
-      console.log("Submission successful!");
-      if (!filledOnly) {
-        Swal.fire({
-          icon: "success",
-          title: "Success!",
-          text: "Book answers stored successfully!",
-          confirmButtonColor: "#3085d6",
-        }).then(() => {
-          navigate("/dashboard");
-        });
-      }
-    } else {
-      console.error("Submission failed:", result.message);
-      if (!filledOnly) {
-        Swal.fire({
-          icon: "error",
-          title: "Failed",
-          text: result.message || "Unknown error occurred",
-          confirmButtonColor: "#d33",
-        });
-      }
     }
-  } catch (err) {
-    console.error("Error during submission:", err);
-  }
-};
 
+    if (payload.keys.length === 0) {
+      console.log("No answers to submit (skipping).");
+      return;
+    }
+
+    try {
+       const response = await fetch(API_URLS.BOOK_ANSWERS, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+      const result = await response.json();
+
+      if (response.ok) {
+        console.log("Submission successful!");
+        if (!filledOnly) {
+          Swal.fire({
+            icon: "success",
+            title: "Success!",
+            text: "Book answers stored successfully!",
+            confirmButtonColor: "#3085d6",
+          }).then(() => {
+            navigate("/dashboard");
+          });
+        }
+      } else {
+        console.error("Submission failed:", result.message);
+        if (!filledOnly) {
+          Swal.fire({
+            icon: "error",
+            title: "Failed",
+            text: result.message || "Unknown error occurred",
+            confirmButtonColor: "#d33",
+          });
+        }
+      }
+    } catch (err) {
+      console.error("Error during submission:", err);
+    }
+  };
 
   const formatDateTime = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -246,20 +241,50 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
             const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered = answerValue !== null && answerValue !== "";
+
+           const answerResult = book.answers?.[sectionKey]?.[qNo];
+           const inputStyle = {
+              textAlign: "center",
+            };
+            if (answerResult && answerResult.user_answer !== null) {
+              if (answerResult.is_correct) {
+                inputStyle.backgroundColor = '#0ae83eff';
+              } else {
+                inputStyle.backgroundColor = '#f01a2cff';
+                   inputStyle.color = '#f8f6f6ff';
+              }
+            }
+
             const inputId = `ans-input-${inputIndex}`;
-            inputRefs.current[inputIndex] = inputRefs.current[inputIndex] || React.createRef();
+            inputRefs.current[inputIndex] =
+              inputRefs.current[inputIndex] || React.createRef();
             const currentInputIndex = inputIndex;
             inputIndex++;
 
             return (
               <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
                 <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
-                  <li style={{ textAlign: "center", marginBottom: "5px", fontWeight: "500", color: "black" }}>
-                    <b>{sectionKey} - {qNo}</b>
+                  <li
+                    style={{
+                      textAlign: "center",
+                      marginBottom: "5px",
+                      fontWeight: "500",
+                      color: "black",
+                    }}
+                  >
+                    <b>
+                      {sectionKey} - {qNo}
+                    </b>
                   </li>
                   {questionList.map((q, i) => (
-                    <li key={i} style={{ border: "1px solid #B8B8B8", textAlign: "center", padding: "5px" }}>
+                    <li
+                      key={i}
+                      style={{
+                        border: "1px solid #B8B8B8",
+                        textAlign: "center",
+                        padding: "5px",
+                      }}
+                    >
                       {book.show_beads ? q : q}
                     </li>
                   ))}
@@ -269,13 +294,14 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                       name="answers[]"
                       id={inputId}
                       value={answerValue || ""}
-                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
+                      onChange={(e) =>
+                        handleAnswerChange(sectionKey, qNo, e.target.value)
+                      }
                       onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={{ textAlign: "center" }}
-                      className={`form-control ${isAnswered ? "correct-answer" : ""}`}
+                      style={inputStyle}
+                      className="form-control" 
                       placeholder="Ans"
                       autoComplete="off"
-                  
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
                     />
                   </li>
@@ -316,32 +342,38 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
       className="container-fluid"
       style={{ paddingTop: "125px", padding: "30px 25px" }}
     >
-      <div className="row " >
+      <div className="row ">
         <div className="col-lg-12">
-          <div className="card stu-books-bk"  style={{
-                        marginTop : "10px",
-              }}>
+          <div
+            className="card stu-books-bk"
+            style={{
+              marginTop: "10px",
+            }}
+          >
             <div className="card-body p-20">
-              <div className="row sticky-header"  style={{
+              <div
+                className="row sticky-header"
+                style={{
                   position: "fixed",
-                top: "65px",
-                left: 0,
-                right: 0,
-                width: "100%",
-                background: "#fff",
-                zIndex: 100,
-                padding: "10px 0",
-                borderBottom: "1px solid #ddd",
-                margin: "0 auto",
-                width: "100%",
-                }}>
+                  top: "65px",
+                  left: 0,
+                  right: 0,
+                  width: "100%",
+                  background: "#fff",
+                  zIndex: 100,
+                  padding: "10px 0",
+                  borderBottom: "1px solid #ddd",
+                  margin: "0 auto",
+                  width: "100%",
+                }}
+              >
                 <div className="col-md-6">
                   <h4>Book Name: {bookName}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
                 </div>
-                <div className="col-md-6 text-end" >
+                <div className="col-md-6 text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -352,60 +384,64 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                 </div>
               </div>
 
-            <div className="mt-4">
-                  <div
-                    className="alphabet-nav text-center"
-                    style={{
-                      position: "sticky",
-                      top: "120px",
-                      background: "#fff",
-                      padding: "8px 0",
-                    
+              <div className="mt-4">
+                <div
+                  className="alphabet-nav text-center"
+                  style={{
+                    position: "sticky",
+                    top: "120px",
+                    background: "#fff",
+                    padding: "8px 0",
+                  }}
+                >
+                  {/* Buttons A-Z */}
+                  {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+                    <button
+                      key={letter}
+                      className="btn btn-outline-primary btn-sm mx-1"
+                      onClick={() => {
+                        const section = document.getElementById(
+                          `section-${letter}`
+                        );
+                        if (section) {
+                          const headerOffset = 140;
+                          const elementPosition =
+                            section.getBoundingClientRect().top +
+                            window.scrollY;
+                          const offsetPosition = elementPosition - headerOffset;
+
+                          window.scrollTo({
+                            top: offsetPosition,
+                            behavior: "smooth",
+                          });
+                        }
+                      }}
+                    >
+                      {letter}
+                    </button>
+                  ))}
+
+                  {/* Separate button for Cw */}
+                  <button
+                    key="Cw"
+                    className="btn btn-outline-primary btn-sm mx-1"
+                    onClick={() => {
+                      const section = document.getElementById(`section-Cw`);
+                      if (section) {
+                        const headerOffset = 140;
+                        const elementPosition =
+                          section.getBoundingClientRect().top + window.scrollY;
+                        const offsetPosition = elementPosition - headerOffset;
+
+                        window.scrollTo({
+                          top: offsetPosition,
+                          behavior: "smooth",
+                        });
+                      }
                     }}
                   >
-                 {/* Buttons A-Z */}
-                      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-                        <button
-                          key={letter}
-                          className="btn btn-outline-primary btn-sm mx-1"
-                          onClick={() => {
-                            const section = document.getElementById(`section-${letter}`);
-                            if (section) {
-                              const headerOffset = 140;
-                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
-                              const offsetPosition = elementPosition - headerOffset;
-
-                              window.scrollTo({
-                                top: offsetPosition,
-                                behavior: "smooth",
-                              });
-                            }
-                          }}
-                        >
-                          {letter}
-                        </button>
-                      ))}
-
-                        {/* Separate button for Cw */}
-                        <button
-                          key="Cw"
-                          className="btn btn-outline-primary btn-sm mx-1"
-                          onClick={() => {
-                            const section = document.getElementById(`section-Cw`);
-                            if (section) {
-                              const headerOffset = 140;
-                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
-                              const offsetPosition = elementPosition - headerOffset;
-
-                              window.scrollTo({
-                                top: offsetPosition,
-                                behavior: "smooth",
-                              });
-                            }
-                          }}
-                        >
-                          Cw
-                        </button>
+                    Cw
+                  </button>
                 </div>
                 {renderQuestions()}
                 <div className="text-end">
@@ -422,26 +458,25 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
           </div>
         </div>
       </div>
-      <div
-        className={`abacus-toolkit-wrapper ${
-          isAbacusToolkitVisible ? "" : "hide"
-        }`}
-        style={{
-          position: "fixed",
-          bottom: 0,
-          width: "100%",
-          margin: "0 auto",
-        }}
-      >
-        <AbacusToolkit />
-      </div>
+      {isAbacusToolkitVisible && (
+        <div
+          className="abacus-toolkit-wrapper"
+          style={{
+            position: "fixed",
+            bottom: 0,
+            width: "100%",
+            margin: "0 auto",
+            zIndex: 999, 
+          }}
+        >
+          <AbacusToolkit />
+        </div>
+      )}
       <button
         type="button"
         className="btn btn-success abacus-toolkit-button"
         style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
-        onClick={() =>
-          setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
-        }
+        onClick={() => setIsAbacusToolkitVisible(!isAbacusToolkitVisible)}
       >
         Abacus Toolkit
       </button>

@@ -115,55 +115,48 @@ const AssignedTests = ({ isActive }) => {
     );
   }
 
-  return (
+   return (
     <>
       <Row>
         {AssignedTests.length > 0 ? (
-          AssignedTests.map((test) => (
-            <div key={test.id} className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
-              <div className="card custom-card-height">
-                <div className="card-body shadow-lg bg-secondary-subtle">
-                  <h4 className="card-title">{test.name}</h4>
-                 <div className="card-content">
-                <div className="sweetalert">
-                  {(() => {
-                    const submissions = JSON.parse(localStorage.getItem('testSubmissions')) || [];
-                    
-                    const submissionRecord = submissions.find(s => s.testId == test.id);
-                    
-                    let isSubmittedRecently = false;
+          AssignedTests.map((test) => {
+            const isApiDisabled = test.action === 'non-editable';
+            const submissions = JSON.parse(localStorage.getItem('testSubmissions')) || [];
+            const submissionRecord = submissions.find(s => s.testId == test.id);
+            let isLocallyDisabled = false;
+            if (submissionRecord) {
+              const submissionTime = submissionRecord.timestamp;
+              const currentTime = new Date().getTime();
+              const twentyFourHours = 24 * 60 * 60 * 1000;
+              if ((currentTime - submissionTime) < twentyFourHours) {
+                isLocallyDisabled = true;
+              }
+            }
+       const isDisabled = isApiDisabled || isLocallyDisabled;
 
-                    if (submissionRecord) {
-                      const submissionTime = submissionRecord.timestamp;
-                      const currentTime = new Date().getTime();
-                      const twentyFourHours = 24 * 60 * 60 * 1000; 
-
-                      if ((currentTime - submissionTime) < twentyFourHours) {
-                        isSubmittedRecently = true;
-                      }
-                    }
-                   
-                    
-                    if (isSubmittedRecently) {
-                      return (
-                        <button className="btn btn-secondary" disabled style={{cursor: 'not-allowed'}}>
-                          {isSubmittedRecently ? 'Disabled' : 'Attempted'}
-                        </button>
-                      );
-                    } else {
-                      return (
-                        <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
-                          Take test
-                        </Link>
-                      );
-                    }
-                  })()}
+            return (
+              <div key={test.id} className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
+                <div className="card custom-card-height">
+                  <div className="card-body shadow-lg bg-secondary-subtle">
+                    <h4 className="card-title">{test.name}</h4>
+                    <div className="card-content">
+                      <div className="sweetalert">
+                        {isDisabled ? ( 
+                          <button className="btn btn-secondary" disabled style={{ cursor: 'not-allowed' }}>
+                            Disable
+                          </button>
+                        ) : (
+                          <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
+                            Take test
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-                </div>
-              </div>
-            </div>
-          ))
+            );
+          })
         ) : (
           !loading && <p>Tests not assigned.</p>
         )}

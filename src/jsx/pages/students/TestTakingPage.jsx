@@ -148,7 +148,10 @@ const TestTakingPage = () => {
   const [lockedCells, setLockedCells] = useState({});
 
   const [isTimeUpAlertShown, setIsTimeUpAlertShown] = useState(false);
-  const isSpeedTest = useMemo(() => testName.toLowerCase().includes('speed'), [testName]);
+  const isSpeedTest = useMemo(
+    () => testName.toLowerCase().includes("speed"),
+    [testName]
+  );
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -157,10 +160,10 @@ const TestTakingPage = () => {
     return tokenDetails ? tokenDetails.idToken : null;
   }, []);
 
-   const lockCell = (sectionKey, qNo) => {
+  const lockCell = (sectionKey, qNo) => {
     if (isSpeedTest && answers[sectionKey]?.[qNo]) {
       const cellId = `${sectionKey}-${qNo}`;
-      setLockedCells(prev => ({ ...prev, [cellId]: true }));
+      setLockedCells((prev) => ({ ...prev, [cellId]: true }));
     }
   };
 
@@ -170,7 +173,6 @@ const TestTakingPage = () => {
     const tokenDetails = JSON.parse(tokenDetailsString);
     return tokenDetails.name || "Student";
   }, []);
-
 
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -220,53 +222,52 @@ const TestTakingPage = () => {
 
       console.log("SENDING THIS PAYLOAD:", JSON.stringify(payload, null, 2));
       try {
-        const response = await fetch(
-           API_URLS.TEST_ANSWERS,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${TOKEN}`,
-            },
-            body: JSON.stringify(payload),
-          }
-        );
+        const response = await fetch(API_URLS.TEST_ANSWERS, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify(payload),
+        });
         const result = await response.json();
         if (response.ok && result.status) {
-
-           if (isSpeedTest && !isAutoSubmit) {
-              const today = new Date().toISOString().split('T')[0]; 
-              localStorage.setItem(`speedTestAttempt_${id}`, today); 
+          if (isSpeedTest && !isAutoSubmit) {
+            const today = new Date().toISOString().split("T")[0];
+            localStorage.setItem(`speedTestAttempt_${id}`, today);
           }
 
           if (!isAutoSubmit) {
             localStorage.setItem("lastTestResult", JSON.stringify(result.data));
             const submissions =
               JSON.parse(localStorage.getItem("testSubmissions")) || [];
+            const filteredSubmissions = submissions.filter(
+              (s) => s.testId != id
+            );
             const newSubmission = {
               testId: id,
               timestamp: new Date().getTime(),
             };
-            const updatedSubmissions = [...submissions, newSubmission];
+            const updatedSubmissions = [...filteredSubmissions, newSubmission];
             localStorage.setItem(
               "testSubmissions",
               JSON.stringify(updatedSubmissions)
             );
-           navigate("/student-panel/test-submitted", {
-  state: { answeredCount: result.data.answered },
-});
-        } else {
-          if (!isAutoSubmit) {
-            Swal.fire({
-              icon: "error",
-              title: "Submission Failed",
-              text: result.message || "An unknown error occurred.",
-              confirmButtonColor: "#d33",
+            navigate("/student-panel/test-submitted", {
+              state: { answeredCount: result.data.answered },
             });
+          } else {
+            if (!isAutoSubmit) {
+              Swal.fire({
+                icon: "error",
+                title: "Submission Failed",
+                text: result.message || "An unknown error occurred.",
+                confirmButtonColor: "#d33",
+              });
+            }
           }
         }
-      }
-    } catch (err) {
+      } catch (err) {
         console.error("Error during submission:", err);
       }
     },
@@ -277,39 +278,40 @@ const TestTakingPage = () => {
     const fetchTestData = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          API_URLS.ASSIGNED_TEST_DATA,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${TOKEN}`,
-            },
-            body: JSON.stringify({ test_id: id }),
-          }
-        );
+        const response = await fetch(API_URLS.ASSIGNED_TEST_DATA, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify({ test_id: id }),
+        });
         if (!response.ok) throw new Error("Failed to fetch test details");
 
         const responseData = await response.json();
         if (responseData.status && responseData.data) {
           const rawTest = responseData.data;
 
-            const currentIsSpeedTest = rawTest.test.name.toLowerCase().includes('speed');
+          const currentIsSpeedTest = rawTest.test.name
+            .toLowerCase()
+            .includes("speed");
           if (currentIsSpeedTest) {
-              const today = new Date().toISOString().split('T')[0]; 
-              const lastAttemptDate = localStorage.getItem(`speedTestAttempt_${id}`);
-              
-              if (lastAttemptDate === today) {
-                  Swal.fire({
-                      icon: 'error',
-                      title: 'Already Attempted Today',
-                      text: 'You can take this speed test only once per day. Please try again tomorrow.',
-                      allowOutsideClick: false,
-                  }).then(() => {
-                      navigate('/dashboard'); 
-                  });
-                  return; 
-              }
+            const today = new Date().toISOString().split("T")[0];
+            const lastAttemptDate = localStorage.getItem(
+              `speedTestAttempt_${id}`
+            );
+
+            if (lastAttemptDate === today) {
+              Swal.fire({
+                icon: "error",
+                title: "Already Attempted Today",
+                text: "You can take this speed test only once per day. Please try again tomorrow.",
+                allowOutsideClick: false,
+              }).then(() => {
+                navigate("/dashboard");
+              });
+              return;
+            }
           }
 
           setTestName(rawTest.test.name);
@@ -350,24 +352,24 @@ const TestTakingPage = () => {
 
   useEffect(() => {
     if (!isTestStarted || timeLeft === null) return;
-    
+
     if (timeLeft === 0 && !isTimeUpAlertShown) {
-      setIsTimeUpAlertShown(true); 
-      
-      handleSubmit(answersRef.current, false); 
-      
+      setIsTimeUpAlertShown(true);
+
+      handleSubmit(answersRef.current, false);
+
       Swal.fire({
         title: "Time's Up!",
         text: "Your answers have been automatically submitted.",
         icon: "info",
-        allowOutsideClick: false, 
-        allowEscapeKey: false,   
+        allowOutsideClick: false,
+        allowEscapeKey: false,
         confirmButtonText: "OK",
       }).then(() => {
-        navigate("/student-panel/test-submitted")
+        navigate("/student-panel/test-submitted");
       });
 
-      return; 
+      return;
     }
 
     if (timeLeft <= 0) return;
@@ -377,8 +379,7 @@ const TestTakingPage = () => {
     }, 1000);
 
     return () => clearInterval(intervalId);
-}, [timeLeft, isTestStarted, handleSubmit, isTimeUpAlertShown, navigate]);
-
+  }, [timeLeft, isTestStarted, handleSubmit, isTimeUpAlertShown, navigate]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -401,20 +402,20 @@ const TestTakingPage = () => {
   const handleAnswerChange = (sectionKey, qNo, value) => {
     const regex = /^-?\d*\.?\d*$/;
     if (regex.test(value)) {
-        setAnswers((prev) => {
-            const newAnswers = {
-                ...prev,
-                [sectionKey]: { ...(prev[sectionKey] || {}), [qNo]: value },
-            };
-            let count = 0;
-            Object.values(newAnswers).forEach((section) => {
-                Object.values(section).forEach((answer) => {
-                    if (answer !== "") count++;
-                });
-            });
-            setAnsweredCount(count);
-            return newAnswers;
+      setAnswers((prev) => {
+        const newAnswers = {
+          ...prev,
+          [sectionKey]: { ...(prev[sectionKey] || {}), [qNo]: value },
+        };
+        let count = 0;
+        Object.values(newAnswers).forEach((section) => {
+          Object.values(section).forEach((answer) => {
+            if (answer !== "") count++;
+          });
         });
+        setAnsweredCount(count);
+        return newAnswers;
+      });
     }
   };
 
@@ -454,7 +455,10 @@ const TestTakingPage = () => {
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
             const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered = (answerValue !== null && answerValue !== undefined && answerValue.toString() !== "");
+            const isAnswered =
+              answerValue !== null &&
+              answerValue !== undefined &&
+              answerValue.toString() !== "";
             const currentInputIndex = inputIndex;
             inputIndex++;
             const cellId = `${sectionKey}-${qNo}`;
@@ -510,7 +514,11 @@ const TestTakingPage = () => {
                       autoComplete="off"
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
                       onBlur={() => lockCell(sectionKey, qNo)}
-                      disabled={!isTestStarted || timeLeft <= 0 || (isSpeedTest && lockedCells[cellId])} 
+                      disabled={
+                        !isTestStarted ||
+                        timeLeft <= 0 ||
+                        (isSpeedTest && lockedCells[cellId])
+                      }
                     />
                   </li>
                 </ul>
