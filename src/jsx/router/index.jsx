@@ -45,15 +45,15 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 
 //Test
-import AllTest from "./../pages/test/AllTest";
-import CreateTest from "./../pages/test/CreateTest";
-import ViewTest from "./../pages/test/ViewTest";
-import UpdateTest from "./../pages/test/UpdateTest";
-import EditTest from "./../pages/test/EditTest";
-import DeleteTest from"./../pages/test/DeleteTest";
+import AllTest from "./../pages/admin/test/AllTest";
+import CreateTest from "./../pages/admin/test/CreateTest";
+import ViewTest from "./../pages/admin/test/ViewTest";
+import UpdateTest from "./../pages/admin/test/UpdateTest";
+import EditTest from "./../pages/admin/test/EditTest";
+import DeleteTest from"./../pages/admin/test/DeleteTest";
 
 import BookResults from "../pages/books/BookResults";
-import TestResults from "../pages/test/TestResults";
+import TestResults from "../pages/admin/test/TestResults";
 
 
 
@@ -98,14 +98,14 @@ import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
 
 //Fees Info
-import CreateReceipt from "./../pages/fees info/CreateReceipt"; 
-import ViewReceipt from "./../pages/fees info/ViewReceipt";  
+import CreateReceipt from "./../pages/admin/fees info/CreateReceipt"; 
+import ViewReceipt from "./../pages/admin/fees info/ViewReceipt";  
 
 //Users
-import AllUsers from "./../pages/users/AllUsers";
-import CreateUser from "./../pages/users/CreateUser";
-import BlockedUser from "./../pages/users/BlockedUser";
-import DeletedUser from "./../pages/users/DeletedUser";
+import AllUsers from "./../pages/admin/users/AllUsers";
+import CreateUser from "./../pages/admin/users/CreateUser";
+import BlockedUser from "./../pages/admin/users/BlockedUser";
+import DeletedUser from "./../pages/admin/users/DeletedUser";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
