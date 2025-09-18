@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 const CreateTest = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Inga neenga API call panni, antha form data va anupanum
         console.log("Form submitted!");
     };
 

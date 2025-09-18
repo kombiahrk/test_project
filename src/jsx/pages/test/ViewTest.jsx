@@ -11,7 +11,6 @@ const ViewTest = () => {
                     </Card.Header>
                     <Card.Body>
                         <p>This is the page to view details of a single test.</p>
-                        {/* Inga neenga API call panni, oru test oda details ah kaatalam */}
                     </Card.Body>
                 </Card>
             </Col>

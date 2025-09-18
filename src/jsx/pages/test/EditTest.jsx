@@ -11,7 +11,6 @@ const EditTest = () => {
                     </Card.Header>
                     <Card.Body>
                         <p>This is the page to edit a test. It might be the same as the Update Test page.</p>
-                        {/* Inga 'UpdateTest' page oda logic ah use pannikalam */}
                     </Card.Body>
                 </Card>
             </Col>

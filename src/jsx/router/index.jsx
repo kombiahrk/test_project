@@ -101,6 +101,11 @@ import FeesReceipt from "./../pages/fees/FeesReceipt";
 import CreateReceipt from "./../pages/fees info/CreateReceipt"; 
 import ViewReceipt from "./../pages/fees info/ViewReceipt";  
 
+//Users
+import AllUsers from "./../pages/users/AllUsers";
+import CreateUser from "./../pages/users/CreateUser";
+import BlockedUser from "./../pages/users/BlockedUser";
+import DeletedUser from "./../pages/users/DeletedUser";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -281,6 +286,12 @@ const Markup = () => {
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },
     
+    //Users
+    { url: "all-user", component: <AllUsers /> },
+    { url: "create-user", component: <CreateUser /> },
+    { url: "blocked-user", component: <BlockedUser /> },
+    { url: "deleted-user", component: <DeletedUser /> },
+
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
     { url: "post-details", component: <PostDetails /> },
