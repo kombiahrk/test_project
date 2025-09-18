@@ -254,6 +254,12 @@ export const MenuList = [
       },
     ],
   },
+  //Slot Shedule
+  {
+    title: "Slot Schedule",
+    to: "slot-shedule",
+    iconStyle: <i className="la la-map-marker" />,
+  },
 
   //Apps
   {

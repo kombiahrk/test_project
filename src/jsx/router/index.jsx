@@ -81,6 +81,8 @@ import FeeCollection from "./../pages/fees/FeeCollection";
 import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
 
+//Slot Shedule
+import SlotShedule from "./../pages/slotshedule/SlotShedule";
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
 import PostDetails from "./../pages/apps/PostDetails";
@@ -240,6 +242,9 @@ const Markup = () => {
     { url: "fees-collection", component: <FeeCollection /> },
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
+
+    //SlotShedule
+    { url: "slot-shedule", component: <SlotShedule /> },
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
