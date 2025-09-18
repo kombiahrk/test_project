@@ -43,6 +43,15 @@ import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import EditAttendance from "./../pages/attendance/EditAttendance";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
+
+//Test
+import AllTest from "./../pages/test/AllTest";
+import CreateTest from "./../pages/test/CreateTest";
+import ViewTest from "./../pages/test/ViewTest";
+import UpdateTest from "./../pages/test/UpdateTest";
+import EditTest from "./../pages/test/EditTest";
+import DeleteTest from"./../pages/test/DeleteTest";
+
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/test/TestResults";
 
@@ -87,6 +96,11 @@ import HolidayEvent from "./../pages/holidays/HolidayEvent";
 import FeeCollection from "./../pages/fees/FeeCollection";
 import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
+
+//Fees Info
+import CreateReceipt from "./../pages/fees info/CreateReceipt"; 
+import ViewReceipt from "./../pages/fees info/ViewReceipt";  
+
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -216,6 +230,14 @@ const Markup = () => {
     { url: "edit-attendance", component: <EditAttendance /> },
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
+    //Test
+    { url: "all-test", component: <AllTest /> }, 
+    { url: "create-test", component: <CreateTest /> },
+    { url: "view-test", component: <ViewTest /> },
+    { url: "update-test", component: <UpdateTest /> },
+    { url: "edit-test", component: <EditTest /> },
+    { url: "delete-test", component: <DeleteTest /> },
+
     //Course
     { url: "all-courses", component: <AllCourses /> },
     { url: "add-courses", component: <AddCourses /> },
@@ -255,6 +277,10 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
+    // Fees Info 
+    { url: "create-receipt", component: <CreateReceipt /> },
+    { url: "view-receipt", component: <ViewReceipt /> },
+    
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
     { url: "post-details", component: <PostDetails /> },
