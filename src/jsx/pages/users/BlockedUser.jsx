@@ -1,8 +1,63 @@
-import React from 'react';
-import { Row, Col, Card, Form, Button, Table, ButtonGroup, InputGroup } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Row, Col, Card, Form, Button, Table, InputGroup } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
+const useWindowSize = () => {
+    const [windowSize, setWindowSize] = useState({
+        width: undefined,
+    });
+
+    useEffect(() => {
+        function handleResize() {
+            setWindowSize({
+                width: window.innerWidth,
+            });
+        }
+        
+        window.addEventListener("resize", handleResize);
+        handleResize();
+        
+        return () => window.removeEventListener("resize", handleResize);
+    }, []); 
+
+    return windowSize;
+};
+
 const BlockedUser = () => {
+    const { width } = useWindowSize();
+    const isMobile = width <= 768;
+
+    const styles = {
+        headerContainer: {
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'stretch' : 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+            gap: '1rem',
+        },
+        headerRightSection: {
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'stretch' : 'center',
+            gap: '0.5rem',
+        },
+        actionButtons: {
+            display: 'flex',
+            gap: '0.5rem',
+        }
+    };
+
+    const blockedUsers = [
+        { id: 'PR1000001PRIT', name: 'PRITHIVIRAJ. S', roll: 'PRODIGY 100001', branch: 'Madambakkam' },
+        { id: 'PR1000002JOHA', name: 'JOHAAN E FEJO', roll: 'PRODIGY 100002', branch: 'Madambakkam' },
+        { id: 'PR1000003JAIS', name: 'JAISHNAV. R', roll: 'PRODIGY 100003', branch: 'KYTE Pallavaram' },
+        { id: 'PR1000004RISH', name: 'RISHI ABISHEK', roll: 'PRODIGY 100004', branch: 'Madambakkam' },
+        { id: 'PR1000005ABHI', name: 'ABHINAV PANWAR', roll: 'PRODIGY 100005', branch: 'Madambakkam' },
+        { id: 'PR1000006RISH', name: 'RISHAB PANWAR', roll: 'PRODIGY 100006', branch: 'Madambakkam' },
+        { id: 'PR1000007ABIS', name: 'ABISHEK. M', roll: 'PRODIGY 100007', branch: 'KYTE Pallavaram' },
+    ];
+
     return (
         <>
             <div className="page-titles">
@@ -16,19 +71,21 @@ const BlockedUser = () => {
             <Row>
                 <Col lg={12}>
                     <Card>
-                        <Card.Header className="d-flex justify-content-between align-items-center">
-                            <Card.Title>Blocked Users</Card.Title>
-                            <div className="d-flex flex-wrap">
-                                <InputGroup className="me-2 mb-2 mb-md-0" style={{width: '250px'}}>
-                                    <InputGroup.Text><i className="bi bi-search"></i></InputGroup.Text>
-                                    <Form.Control type="search" placeholder="Search" />
-                                </InputGroup>
-                                <Link to="/all-user" className="btn btn-primary me-2 mb-2 mb-md-0">Users</Link>
-                                <Link to="/deleted-user" className="btn btn-danger mb-2 mb-md-0">Deleted Users</Link>
+                        <Card.Header>
+                            <div style={styles.headerContainer}>
+                                <Card.Title className="mb-0">Blocked Users</Card.Title>
+                                <div style={styles.headerRightSection}>
+                                    <Link to="/all-user" className="btn btn-primary">Users</Link>
+                                    <Link to="/deleted-user" className="btn btn-danger">Deleted Users</Link>
+                                    <InputGroup style={{width: '250px'}}>
+                                        <InputGroup.Text><i className="bi bi-search"></i></InputGroup.Text>
+                                        <Form.Control type="search" placeholder="Search" />
+                                    </InputGroup>
+                                </div>
                             </div>
                         </Card.Header>
                         <Card.Body>
-                            <Table responsive striped bordered hover>
+                            <Table responsive striped>
                                 <thead>
                                     <tr>
                                         <th>User ID</th>
@@ -39,19 +96,27 @@ const BlockedUser = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {/* Inga API la irunthu unga blocked users data varum */}
-                                    <tr>
-                                        <td>PR1000001PRIT</td>
-                                        <td>PRITHIVIRAJ. S</td>
-                                        <td>PRODIGY 100001</td>
-                                        <td>Madambakkam</td>
-                                        <td>
-                                            <ButtonGroup>
-                                                <Button variant="success" size="sm">Unblock</Button>
-                                                <Button variant="danger" size="sm">Delete</Button>
-                                            </ButtonGroup>
-                                        </td>
-                                    </tr>
+                                    {blockedUsers.map((user, index) => (
+                                        <tr key={index}>
+                                            <td>{user.id}</td>
+                                            <td>{user.name}</td>
+                                            <td>{user.roll}</td>
+                                            <td>{user.branch}</td>
+                                            <td>
+                                                <div style={styles.actionButtons}>
+                                                    <Button variant="primary" size="sm">
+                                                        <i className="bi bi-eye-fill"></i>
+                                                    </Button>
+                                                    <Button variant="success" size="sm">
+                                                        <i className="bi bi-unlock-fill"></i>
+                                                    </Button>
+                                                    <Button variant="danger" size="sm">
+                                                        <i className="bi bi-trash-fill"></i>
+                                                    </Button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </Table>
                         </Card.Body>

@@ -11,7 +11,6 @@ const UpdateTest = () => {
                     </Card.Header>
                     <Card.Body>
                         <p>This is the page to update a test. It might look similar to the Create Test form.</p>
-                        {/* Inga 'CreateTest' page oda form ah thirumba use pannikalam */}
                     </Card.Body>
                 </Card>
             </Col>
