@@ -107,6 +107,14 @@ import CreateUser from "./../pages/admin/users/CreateUser";
 import BlockedUser from "./../pages/admin/users/BlockedUser";
 import DeletedUser from "./../pages/admin/users/DeletedUser";
 
+//Location
+import AllLocations from "./../pages/admin/location/AllLocation";
+import CreateLocation from "./../pages/admin/location/CreateLocation";
+
+//Concepts
+import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
+import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
 import PostDetails from "./../pages/apps/PostDetails";
@@ -291,6 +299,14 @@ const Markup = () => {
     { url: "create-user", component: <CreateUser /> },
     { url: "blocked-user", component: <BlockedUser /> },
     { url: "deleted-user", component: <DeletedUser /> },
+
+    //Location
+    { url: "all-location", component: <AllLocations /> },
+    { url: "create-location", component: <CreateLocation /> },
+
+    //Concepts
+    { url: "all-concepts", component: <AllConcepts /> },
+    { url: "create-concepts", component: <CreateConcept /> },
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
