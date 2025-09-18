@@ -1,85 +1,419 @@
-import React from 'react';
-import { Row, Col, Card, Form, Button } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import React, { useState } from "react";
+import {
+  Row,
+  Col,
+  Card,
+  Form,
+  Button,
+  Dropdown,
+  InputGroup,
+} from "react-bootstrap";
+import { Link } from "react-router-dom";
+
+const CourseAssignmentBox = ({ courseName, isActive, onToggle }) => {
+  const boxStyle = {
+    backgroundColor: isActive ? "#ffffff" : "#f0f0f0",
+    border: "1px solid #dee2e6",
+    borderRadius: "0.25rem",
+    padding: "1rem",
+    transition: "background-color 0.3s ease",
+  };
+
+  return (
+    <div style={boxStyle}>
+      <Row className="align-items-center">
+        <Col xs={12} md={6}>
+          <Form.Check
+            type="checkbox"
+            label={<h5>{courseName}</h5>}
+            className="mb-0"
+            checked={isActive}
+            onChange={() => onToggle(courseName)}
+          />
+        </Col>
+      </Row>
+
+      <hr />
+
+      <fieldset disabled={!isActive}>
+        {/* Slot Rows */}
+        {[1, 2, 3].map((slotNum) => (
+          <Row key={slotNum} className="align-items-center mb-3 g-2">
+            <Col xs={12} md={"auto"}>
+              <Form.Label className="mb-0">Slot {slotNum}</Form.Label>
+            </Col>
+            <Col>
+              <Form.Select>
+                <option>Select day</option>
+              </Form.Select>
+            </Col>
+            <Col xs={"auto"}>
+              <Form.Label className="mb-0">From</Form.Label>
+            </Col>
+            <Col>
+              <InputGroup>
+                <Form.Control type="text" placeholder="--:--" />
+                <InputGroup.Text>
+                  <i className="bi bi-clock"></i>
+                </InputGroup.Text>
+              </InputGroup>
+            </Col>
+            <Col xs={"auto"}>
+              <Form.Label className="mb-0">To</Form.Label>
+            </Col>
+            <Col>
+              <InputGroup>
+                <Form.Control type="text" placeholder="--:--" />
+                <InputGroup.Text>
+                  <i className="bi bi-clock"></i>
+                </InputGroup.Text>
+              </InputGroup>
+            </Col>
+            <Col xs={12} md={"auto"}>
+              <Form.Label className="mb-0">Faculty</Form.Label>
+            </Col>
+            <Col>
+              <Form.Select>
+                <option>Select Faculty</option>
+              </Form.Select>
+            </Col>
+          </Row>
+        ))}
+
+        <Row className="align-items-center mt-3">
+          <Col xs={12} md={3}>
+            <Form.Label>
+              Current Calibre <span className="text-danger">*</span>
+            </Form.Label>
+          </Col>
+          <Col xs={12} md={9}>
+            <Form.Select>
+              <option>Select Calibre</option>
+            </Form.Select>
+          </Col>
+        </Row>
+      </fieldset>
+    </div>
+  );
+};
 
 const CreateUser = () => {
-    return (
-        <>
-            <div className="page-titles">
-                <ol className="breadcrumb">
-                    <li className="breadcrumb-item"><Link to="/dashboard">Home</Link></li>
-                    <li className="breadcrumb-item"><Link to="/all-user">Users</Link></li>
-                    <li className="breadcrumb-item active">Create User</li>
-                </ol>
+  const [selectedLocation, setSelectedLocation] = useState("");
+  const [activeCourses, setActiveCourses] = useState({
+    ABACUS: false,
+    "KHUSHI SEEKH": false,
+    "MATH CONCEPTS": false,
+    "Vedic Maths": false,
+  });
+
+  const handleLocationChange = (e) => setSelectedLocation(e.target.value);
+
+  const handleCourseToggle = (courseName) => {
+    setActiveCourses((prevState) => ({
+      ...prevState,
+      [courseName]: !prevState[courseName],
+    }));
+  };
+
+  // Dummy data
+  const speedTests = ["Speed - Nimble - Test1", "Speed - Winner - Test1"];
+  const assessmentTests = ["Assessment - Nimble - Test1", "Championship 2022"];
+  const books = ["Speed - Virtuoso - Book", "Speed - Nimble - Book"];
+  const rapidTests = ["Rapid 1D 15R", "Rapid 2D 8R"];
+  const courseNames = [
+    "ABACUS",
+    "KHUSHI SEEKH",
+    "MATH CONCEPTS",
+    "Vedic Maths",
+  ];
+
+  return (
+    <>
+      <div className="page-titles">
+        <ol className="breadcrumb">
+          <li className="breadcrumb-item">
+            <Link to="/dashboard">Home</Link>
+          </li>
+          <li className="breadcrumb-item">
+            <Link to="/all-user">Users</Link>
+          </li>
+          <li className="breadcrumb-item active">Create Student</li>
+        </ol>
+      </div>
+
+      <Form>
+        <Card>
+          <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
+            <Card.Title>Create Students</Card.Title>
+            <div>
+              <Link to="/all-user" className="btn btn-secondary me-2">
+                Users
+              </Link>
+              <Button
+                variant="primary"
+                type="submit"
+                style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+              >
+                Submit
+              </Button>
             </div>
-            
+          </Card.Header>
+          <Card.Body>
             <Row>
-                <Col lg={12}>
-                    <Card>
-                        <Card.Header>
-                            <Card.Title>Add New User</Card.Title>
-                        </Card.Header>
-                        <Card.Body>
-                            <Form>
-                                <div className="form-group mb-4">
-                                    <h5 className="text-primary">Personal Information</h5>
-                                    <hr/>
-                                </div>
-                                <Row>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>First Name</Form.Label><Form.Control type="text" placeholder="Enter First Name" /></Form.Group>
-                                    </Col>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>Last Name</Form.Label><Form.Control type="text" placeholder="Enter Last Name" /></Form.Group>
-                                    </Col>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>Email Address</Form.Label><Form.Control type="email" placeholder="Enter Email" /></Form.Group>
-                                    </Col>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>Phone Number</Form.Label><Form.Control type="tel" placeholder="Enter Phone Number" /></Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <div className="form-group my-4">
-                                    <h5 className="text-primary">Academic Details</h5>
-                                    <hr/>
-                                </div>
-                                <Row>
-                                    <Col md={4} className="mb-3">
-                                        <Form.Group><Form.Label>Roll Number</Form.Label><Form.Control type="text" placeholder="Enter Roll Number" /></Form.Group>
-                                    </Col>
-                                    <Col md={4} className="mb-3">
-                                        <Form.Group><Form.Label>Branch</Form.Label><Form.Select><option>Select Branch</option><option>Madambakkam</option></Form.Select></Form.Group>
-                                    </Col>
-                                    <Col md={4} className="mb-3">
-                                        <Form.Group><Form.Label>Date of Joining</Form.Label><Form.Control type="date" /></Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <div className="form-group my-4">
-                                    <h5 className="text-primary">Login Credentials</h5>
-                                    <hr/>
-                                </div>
-                                <Row>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>Password</Form.Label><Form.Control type="password" placeholder="Enter Password" /></Form.Group>
-                                    </Col>
-                                    <Col md={6} className="mb-3">
-                                        <Form.Group><Form.Label>Confirm Password</Form.Label><Form.Control type="password" placeholder="Confirm Password" /></Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <div className="text-end mt-4">
-                                    <Link to="/all-user" className="btn btn-secondary me-2">Cancel</Link>
-                                    <Button variant="primary" type="submit">Create User</Button>
-                                </div>
-                            </Form>
-                        </Card.Body>
-                    </Card>
-                </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Full Name <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="text" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Roll number <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="text" value="PRODIGY 1001211" readOnly />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Date of Joining <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="date" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>E-mail Address</Form.Label>
+                  <Form.Control type="email" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Location</Form.Label>
+                  <Form.Select
+                    onChange={handleLocationChange}
+                    value={selectedLocation}
+                  >
+                    <option value="">Select Location</option>
+                    <option value="Madambakkam">Madambakkam</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    User Type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select>
+                    <option>Student</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
             </Row>
-        </>
-    );
+
+            <Row className="my-4">
+              <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle
+                    variant="primary"
+                    id="d-s-t"
+                    className="w-100"
+                  >
+                    Speed Tests
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    {speedTests.map((t) => (
+                      <Dropdown.Item as="div" key={t}>
+                        <Form.Check type="checkbox" label={t} />
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
+              <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle
+                    variant="primary"
+                    id="d-a-t"
+                    className="w-100"
+                  >
+                    Assessments Tests
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    {assessmentTests.map((t) => (
+                      <Dropdown.Item as="div" key={t}>
+                        <Form.Check type="checkbox" label={t} />
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
+              <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle variant="primary" id="d-b" className="w-100">
+                    Books
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    {books.map((b) => (
+                      <Dropdown.Item as="div" key={b}>
+                        <Form.Check type="checkbox" label={b} />
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
+              <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle
+                    variant="primary"
+                    id="d-r-t"
+                    className="w-100"
+                  >
+                    Rapid Tests
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu className="p-2">
+                    {rapidTests.map((t) => (
+                      <div key={t} className="mb-2">
+                        <Form.Check type="checkbox" label={t} />
+                        <Form.Label className="mt-1 small">
+                          Rapid Duration
+                        </Form.Label>
+                        <Form.Select size="sm">
+                          <option>Select</option>
+                        </Form.Select>
+                      </div>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
+            </Row>
+
+            <Row>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Parent's Name</Form.Label>
+                  <Form.Control type="text" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Date of Birth <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="date" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Address</Form.Label>
+                  <Form.Control as="textarea" rows={1} />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Sex <span className="text-danger">*</span>
+                  </Form.Label>
+                  <div>
+                    <Form.Check inline label="Male" name="sex" type="radio" />
+                    <Form.Check inline label="Female" name="sex" type="radio" />
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Contact</Form.Label>
+                  <Form.Control type="tel" />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Whatsapp</Form.Label>
+                  <Form.Control type="tel" />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="align-items-center mb-4">
+              <Col md={9}>
+                <Form.Group>
+                  <Form.Label>Access to downloads</Form.Label>
+                  <div>
+                    <Form.Check
+                      inline
+                      type="checkbox"
+                      label="Access to downloads"
+                    />
+                    <Form.Check
+                      inline
+                      type="checkbox"
+                      label="Access to downloads 2"
+                    />
+                    <Form.Check
+                      inline
+                      type="checkbox"
+                      label="Access to downloads 3"
+                    />
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col md={3}>
+                <Form.Group>
+                  <Form.Label>Choose Student Photo</Form.Label>
+                  <Form.Control type="file" />
+                </Form.Group>
+              </Col>
+            </Row>
+
+            {selectedLocation && (
+              <>
+                <Row>
+                  {courseNames.map((name) => (
+                    <Col lg={6} className="mb-4" key={name}>
+                      <CourseAssignmentBox
+                        courseName={name}
+                        isActive={activeCourses[name]}
+                        onToggle={handleCourseToggle}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+
+                <div className="d-flex justify-content-between align-items-center mt-3">
+                  <p className="mb-0">
+                    <span className="text-danger">*</span> - Required fields
+                  </p>
+                  <div>
+                    <Link to="/all-user" className="btn btn-secondary me-2">
+                      Users
+                    </Link>
+                    <Button
+                      variant="primary"
+                      type="submit"
+                      style={{
+                        backgroundColor: "#0D9E81",
+                        borderColor: "#0D9E81",
+                      }}
+                    >
+                      Submit
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+          </Card.Body>
+        </Card>
+      </Form>
+    </>
+  );
 };
 
 export default CreateUser;
