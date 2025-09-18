@@ -97,6 +97,9 @@ import FeeCollection from "./../pages/fees/FeeCollection";
 import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
 
+//Slot Shedule
+import SlotShedule from "./../pages/slotshedule/SlotShedule";
+
 //Fees Info
 import CreateReceipt from "./../pages/admin/fees info/CreateReceipt"; 
 import ViewReceipt from "./../pages/admin/fees info/ViewReceipt";  
@@ -114,6 +117,7 @@ import CreateLocation from "./../pages/admin/location/CreateLocation";
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -290,6 +294,10 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
+
+    //SlotShedule
+    { url: "slot-shedule", component: <SlotShedule /> },
+
     // Fees Info 
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },
@@ -307,6 +315,7 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concepts", component: <CreateConcept /> },
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
