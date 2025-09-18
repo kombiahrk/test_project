@@ -302,6 +302,7 @@ const BookDetail = () => {
                       className="form-control" 
                       placeholder="Ans"
                       autoComplete="off"
+                      disabled={answerResult && answerResult.user_answer !== null} 
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
                     />
                   </li>
