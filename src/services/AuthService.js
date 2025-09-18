@@ -3,19 +3,20 @@ import axios from 'axios';
 import Swal from "sweetalert2";
 import {
     loginConfirmedAction,
-    Logout,
+    Logout, 
 } from '../store/actions/AuthActions';
+import { API_URLS } from "../jsx/constant/Constants";
 
 export function signUp(name, email, password) {
     //axios call
     const postData = {
         name,
-        email,
+        email, 
         password,
         returnSecureToken: true,
     };
     return axios.post(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/register`,
+        API_URLS.REGISTER,
         postData,
     );
 }
@@ -27,7 +28,7 @@ export function login(email, password) {
         returnSecureToken: true,
     };
     return axios.post(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/login`,
+        API_URLS.LOGIN,
         postData,
     );
 }

@@ -43,8 +43,17 @@ import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import EditAttendance from "./../pages/attendance/EditAttendance";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
+
+//Test
+import AllTest from "./../pages/admin/test/AllTest";
+import CreateTest from "./../pages/admin/test/CreateTest";
+import ViewTest from "./../pages/admin/test/ViewTest";
+import UpdateTest from "./../pages/admin/test/UpdateTest";
+import EditTest from "./../pages/admin/test/EditTest";
+import DeleteTest from"./../pages/admin/test/DeleteTest";
+
 import BookResults from "../pages/books/BookResults";
-import TestResults from "../pages/test/TestResults";
+import TestResults from "../pages/admin/test/TestResults";
 
 
 
@@ -90,6 +99,26 @@ import FeesReceipt from "./../pages/fees/FeesReceipt";
 
 //Slot Shedule
 import SlotShedule from "./../pages/slotshedule/SlotShedule";
+
+//Fees Info
+import CreateReceipt from "./../pages/admin/fees info/CreateReceipt"; 
+import ViewReceipt from "./../pages/admin/fees info/ViewReceipt";  
+
+//Users
+import AllUsers from "./../pages/admin/users/AllUsers";
+import CreateUser from "./../pages/admin/users/CreateUser";
+import BlockedUser from "./../pages/admin/users/BlockedUser";
+import DeletedUser from "./../pages/admin/users/DeletedUser";
+
+//Location
+import AllLocations from "./../pages/admin/location/AllLocation";
+import CreateLocation from "./../pages/admin/location/CreateLocation";
+
+//Concepts
+import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
+import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+
+
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
 import PostDetails from "./../pages/apps/PostDetails";
@@ -218,6 +247,14 @@ const Markup = () => {
     { url: "edit-attendance", component: <EditAttendance /> },
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
+    //Test
+    { url: "all-test", component: <AllTest /> }, 
+    { url: "create-test", component: <CreateTest /> },
+    { url: "view-test", component: <ViewTest /> },
+    { url: "update-test", component: <UpdateTest /> },
+    { url: "edit-test", component: <EditTest /> },
+    { url: "delete-test", component: <DeleteTest /> },
+
     //Course
     { url: "all-courses", component: <AllCourses /> },
     { url: "add-courses", component: <AddCourses /> },
@@ -257,8 +294,28 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
+
     //SlotShedule
     { url: "slot-shedule", component: <SlotShedule /> },
+
+    // Fees Info 
+    { url: "create-receipt", component: <CreateReceipt /> },
+    { url: "view-receipt", component: <ViewReceipt /> },
+    
+    //Users
+    { url: "all-user", component: <AllUsers /> },
+    { url: "create-user", component: <CreateUser /> },
+    { url: "blocked-user", component: <BlockedUser /> },
+    { url: "deleted-user", component: <DeletedUser /> },
+
+    //Location
+    { url: "all-location", component: <AllLocations /> },
+    { url: "create-location", component: <CreateLocation /> },
+
+    //Concepts
+    { url: "all-concepts", component: <AllConcepts /> },
+    { url: "create-concepts", component: <CreateConcept /> },
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },

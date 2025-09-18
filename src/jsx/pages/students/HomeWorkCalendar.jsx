@@ -5,8 +5,9 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import Swal from "sweetalert2";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
-// helper: "10-Nov-2020" -> Date object
 const parseDate = (dateStr) => {
   const [day, monthStr, year] = dateStr.split("-");
   const months = {
@@ -20,21 +21,18 @@ const HomeWorkCalendar = ({ isActive }) => {
   const [events, setEvents] = useState([]);
   const calendarRef = useRef(null);
 
-  const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = JSON.parse(tokenDetailsString);
-  const token = tokenDetails ? tokenDetails.idToken : null;
 
   useEffect(() => {
     if (isActive) {
       const fetchHomework = async () => {
         try {
           const response = await fetch(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/get-homework-data",
+           API_URLS.GET_HOMEWORK_DATA,
             {
               method: "GET",
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${TOKEN}`,
               },
             }
           );
@@ -62,7 +60,7 @@ const HomeWorkCalendar = ({ isActive }) => {
 
       fetchHomework();
     }
-  }, [isActive, token]);
+  }, [isActive, TOKEN]);
 
   const eventClick = (eventClick) => {
     Swal.fire({
@@ -88,12 +86,11 @@ const HomeWorkCalendar = ({ isActive }) => {
     });
   };
 
-  // When clicking an item in quick view → jump to that date
   const handleQuickClick = (event) => {
     if (calendarRef.current) {
       const api = calendarRef.current.getApi();
-      api.gotoDate(event.start); // jump to date
-      api.select(event.start);   // highlight
+      api.gotoDate(event.start); 
+      api.select(event.start);   
     }
   };
 
@@ -107,7 +104,7 @@ const HomeWorkCalendar = ({ isActive }) => {
               <FullCalendar
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                initialView="dayGridMonth"
+               initialView="dayGridWeek"
                 headerToolbar={{
                   start: "prev,next today",
                   center: "title",

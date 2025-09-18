@@ -1,30 +1,16 @@
-// src/jsx/pages/students/RapidTestResults.jsx
 import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const RapidTestResults = () => {
   const [user, setUser] = useState(null);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // ✅ Token from localStorage (same method as BookResults)
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
+  
   useEffect(() => {
     const fetchData = async () => {
-      if (!token) {
+      if (!TOKEN) {
         console.error("Authorization token not found. Please log in.");
         setLoading(false);
         return;
@@ -32,9 +18,9 @@ const RapidTestResults = () => {
 
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-rapid-test-results",
+          API_URLS.RAPID_TEST_RESULTS,
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${TOKEN}` },
           }
         );
 
@@ -48,7 +34,7 @@ const RapidTestResults = () => {
     };
 
     fetchData();
-  }, [token]);
+  }, [TOKEN]);
 
   return (
     

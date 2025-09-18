@@ -2,15 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Row, Card, Col, ListGroup, Badge } from "react-bootstrap";
 import Skeleton from "@mui/material/Skeleton";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
 const AssignedRapidTests = ({ isActive }) => {
   const [AssignedRapidTests, setAssignedRapidTests] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [fetched, setFetched] = useState(false); // prevent refetching every time
-
-  const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = JSON.parse(tokenDetailsString);
-  const token = tokenDetails ? tokenDetails.idToken : null;
+  const [fetched, setFetched] = useState(false);
 
   useEffect(() => {
     if (isActive && !fetched) {
@@ -18,12 +16,12 @@ const AssignedRapidTests = ({ isActive }) => {
         setLoading(true);
         try {
           const response = await fetch(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests",
+            API_URLS.RAPID_RAPID_TEST,
             {
               method: "GET",
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${TOKEN}`,
               },
             }
           );
@@ -41,7 +39,7 @@ const AssignedRapidTests = ({ isActive }) => {
       };
       AssignedRapidTestsData();
     }
-  }, [isActive, token, fetched]);
+  }, [isActive, TOKEN, fetched]);
 
   if (loading) {
     return (

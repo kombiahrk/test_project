@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../constant/Constants";
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -24,6 +25,7 @@ const BookDetail = () => {
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
+  // Create a ref for answers to be accessed inside the interval
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
@@ -31,9 +33,7 @@ const BookDetail = () => {
     const fetchBookDetail = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/open-book`,
-          {
+         const response = await fetch(API_URLS.OPEN_BOOKS, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -53,26 +53,13 @@ const BookDetail = () => {
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
           console.log("Initial answers from API:", initialAnswers);
-
-          const formattedAnswers = {};
-          Object.entries(initialAnswers).forEach(([sectionKey, section]) => {
-            formattedAnswers[sectionKey] = {};
-            Object.entries(section).forEach(([qNo, ans]) => {
-              formattedAnswers[sectionKey][qNo] = {
-                value: ans || "",
-                preloaded: ans !== null && ans !== "",
-              };
-            });
-          });
-
           const questionsObj = responseData.data.questions || {};
           setBook({ ...rawBook, questions: questionsObj });
-          setAnswers(formattedAnswers);
-
+          setAnswers(initialAnswers);
           let count = 0;
-          Object.values(formattedAnswers).forEach((section) => {
-            Object.values(section).forEach((ans) => {
-              if (ans.value !== "") count++;
+          Object.values(initialAnswers).forEach((section) => {
+            Object.values(section).forEach((answer) => {
+              if (answer !== null && answer !== "") count++;
             });
           });
           setAnsweredCount(count);
@@ -113,14 +100,14 @@ const BookDetail = () => {
         ...prev,
         [sectionKey]: {
           ...(prev[sectionKey] || {}),
-          [qNo]: { value, preloaded: false }, 
+          [qNo]: value,
         },
       };
 
       let count = 0;
       Object.values(newAnswers).forEach((section) => {
-        Object.values(section).forEach((ans) => {
-          if (ans.value !== "") count++;
+        Object.values(section).forEach((answer) => {
+          if (answer !== "") count++;
         });
       });
       setAnsweredCount(count);
@@ -133,6 +120,7 @@ const BookDetail = () => {
       e.preventDefault();
       const value = e.target.value;
       if (value) {
+        e.target.disabled = true;
         const nextInput = inputRefs.current[currentIndex + 1];
         if (nextInput) {
           nextInput.disabled = false;
@@ -159,14 +147,16 @@ const BookDetail = () => {
     if (book?.questions) {
       Object.entries(book.questions).forEach(([sectionKey, section]) => {
         Object.keys(section.questions).forEach((qNo) => {
-          const ans = currentAnswers[sectionKey]?.[qNo]?.value || "";
+          const ans = currentAnswers[sectionKey]?.[qNo] || "";
           if (filledOnly) {
+            // ✅ push only if answered
             if (ans !== "") {
               payload.keys.push(sectionKey);
               payload.romans.push(Number(qNo));
               payload.answers.push(ans);
             }
           } else {
+            // manual submit -> include all
             payload.keys.push(sectionKey);
             payload.romans.push(Number(qNo));
             payload.answers.push(ans);
@@ -181,9 +171,7 @@ const BookDetail = () => {
     }
 
     try {
-      const response = await fetch(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
-        {
+       const response = await fetch(API_URLS.BOOK_ANSWERS, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -252,10 +240,21 @@ const BookDetail = () => {
         </h2>
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const answerObj = answers[sectionKey]?.[qNo] || {
-              value: "",
-              preloaded: false,
+            const answerValue = answers[sectionKey]?.[qNo];
+
+           const answerResult = book.answers?.[sectionKey]?.[qNo];
+           const inputStyle = {
+              textAlign: "center",
             };
+            if (answerResult && answerResult.user_answer !== null) {
+              if (answerResult.is_correct) {
+                inputStyle.backgroundColor = '#0ae83eff';
+              } else {
+                inputStyle.backgroundColor = '#f01a2cff';
+                   inputStyle.color = '#f8f6f6ff';
+              }
+            }
+
             const inputId = `ans-input-${inputIndex}`;
             inputRefs.current[inputIndex] =
               inputRefs.current[inputIndex] || React.createRef();
@@ -264,10 +263,7 @@ const BookDetail = () => {
 
             return (
               <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-                <ul
-                  className="stu_book_ques"
-                  style={{ listStyleType: "none" }}
-                >
+                <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
                   <li
                     style={{
                       textAlign: "center",
@@ -297,26 +293,17 @@ const BookDetail = () => {
                       type="text"
                       name="answers[]"
                       id={inputId}
-                      value={answerObj.value}
-                     onChange={(e) => {
-                    const value = e.target.value;
-                        if (value === "" || /^[0-9]+$/.test(value)) {
-                          handleAnswerChange(sectionKey, qNo, value);
-                        }
-                      }}
-                      onKeyDown={(e) =>
-                        handleKeyDown(e, currentInputIndex)
+                      value={answerValue || ""}
+                      onChange={(e) =>
+                        handleAnswerChange(sectionKey, qNo, e.target.value)
                       }
-                      style={{ textAlign: "center" }}
-                      className={`form-control ${
-                        answerObj.value ? "correct-answer" : ""
-                      }`}
+                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                      style={inputStyle}
+                      className="form-control" 
                       placeholder="Ans"
                       autoComplete="off"
-                      disabled={answerObj.preloaded} // 🔑 only disable API-preloaded
-                      ref={(el) =>
-                        (inputRefs.current[currentInputIndex] = el)
-                      }
+                      disabled={answerResult && answerResult.user_answer !== null} 
+                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
                     />
                   </li>
                 </ul>
@@ -353,7 +340,8 @@ const BookDetail = () => {
 
   return (
     <div
-      className="container-fluid-top"
+      className="container-fluid"
+      style={{ paddingTop: "125px", padding: "30px 25px" }}
     >
       <div className="row ">
         <div className="col-lg-12">
@@ -377,6 +365,7 @@ const BookDetail = () => {
                   padding: "10px 0",
                   borderBottom: "1px solid #ddd",
                   margin: "0 auto",
+                  width: "100%",
                 }}
               >
                 <div className="col-md-6">
@@ -403,13 +392,10 @@ const BookDetail = () => {
                     position: "sticky",
                     top: "120px",
                     background: "#fff",
-                    padding: "30px 0",
-                    display: "flex",
-                    flexFlow: "wrap",
-                    gap: "5px",
-                    justifyContent: "space-around",
+                    padding: "8px 0",
                   }}
                 >
+                  {/* Buttons A-Z */}
                   {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
                     <button
                       key={letter}
@@ -423,8 +409,7 @@ const BookDetail = () => {
                           const elementPosition =
                             section.getBoundingClientRect().top +
                             window.scrollY;
-                          const offsetPosition =
-                            elementPosition - headerOffset;
+                          const offsetPosition = elementPosition - headerOffset;
 
                           window.scrollTo({
                             top: offsetPosition,
@@ -442,15 +427,12 @@ const BookDetail = () => {
                     key="Cw"
                     className="btn btn-outline-primary btn-sm mx-1"
                     onClick={() => {
-                      const section =
-                        document.getElementById(`section-Cw`);
+                      const section = document.getElementById(`section-Cw`);
                       if (section) {
                         const headerOffset = 140;
                         const elementPosition =
-                          section.getBoundingClientRect().top +
-                          window.scrollY;
-                        const offsetPosition =
-                          elementPosition - headerOffset;
+                          section.getBoundingClientRect().top + window.scrollY;
+                        const offsetPosition = elementPosition - headerOffset;
 
                         window.scrollTo({
                           top: offsetPosition,
@@ -477,27 +459,26 @@ const BookDetail = () => {
           </div>
         </div>
       </div>
-      <div
-        className={`abacus-toolkit-wrapper ${
-          isAbacusToolkitVisible ? "" : "hide"
-        }`}
-        style={{
-          position: "fixed",
-          bottom: 0,
-          width: "100%",
-          margin: "0 auto",
-        }}
-      >
-    
-      </div>
+      {isAbacusToolkitVisible && (
+        <div
+          className="abacus-toolkit-wrapper"
+          style={{
+            position: "fixed",
+            bottom: 0,
+            width: "100%",
+            margin: "0 auto",
+            zIndex: 999, 
+          }}
+        >
+          <AbacusToolkit />
+        </div>
+      )}
       <button
         type="button"
         className="btn btn-success abacus-toolkit-button"
         style={{ position: "fixed", bottom: 0, zIndex: 1000 }}
-        onClick={() =>
-          setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
-        }
-      > 
+        onClick={() => setIsAbacusToolkitVisible(!isAbacusToolkitVisible)}
+      >
         Abacus Toolkit
       </button>
     </div>

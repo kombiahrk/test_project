@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import Swal from "sweetalert2";
 import { useParams, useNavigate } from "react-router-dom";
+import { API_URLS } from "../../constant/Constants";
 
 const RapidTest = () => {
   const { id } = useParams();
@@ -47,9 +48,7 @@ const RapidTest = () => {
         const formData = new FormData();
         formData.append("test_id", id);
 
-        const response = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/assigned-rapid-tests-data",
-          {
+       const response = await fetch(API_URLS.RAPID_TEST_DATA, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}` },
             body: formData,
@@ -120,19 +119,18 @@ const RapidTest = () => {
     setAwaitingAnswer(true);
   };
 
-  const submitTestAnswers = async () => {
+  const submitTestAnswers = async (finalAnswers = answers) => {
     const testEndTime = new Date();
     const formattedStartTime = testStartTime.current.toISOString().slice(0, 19).replace('T', ' ');
     const formattedEndTime = testEndTime.toISOString().slice(0, 19).replace('T', ' ');
 
 
     const keys = Object.values(questions).map(q => q.id);
-    const romans = Object.values(questions).map(q => {
-    
-      const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-      return romanNumerals[questions.indexOf(q)] || "x";
-    });
-    const answerValues = keys.map(key => answers[key] || "");
+    const romans = questions.map((q, index) => { 
+  const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+  return romanNumerals[index] || "x"; 
+});
+  const answerValues = keys.map(key => finalAnswers[key] || "");
     
     const requestBody = {
       test_id: Number(id),
@@ -146,9 +144,7 @@ const RapidTest = () => {
     };
     
     try {
-      const response = await fetch(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/rapid-test-answers",
-        {
+       const response = await fetch(API_URLS.RAPID_TEST_ANSWERS, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -178,14 +174,38 @@ const RapidTest = () => {
       });
     
     } catch (err) {
-      console.error("Error submitting test answers:", err);
-       Swal.fire({
-                icon: "error",
-                title: "Failed",
-                text: result.message || "Test completed, but there was an error submitting your results. Please try again.",
-                confirmButtonColor: "#d33",
-              });
-    }
+  console.error("Error submitting test answers:", err);
+   Swal.fire({
+            icon: "error",
+            title: "Failed",
+            text: err.message || "Test completed, but there was an error submitting your results. Please try again.",
+            confirmButtonColor: "#d33",
+          });
+}
+  };
+
+    const handleQuit = () => {
+    Swal.fire({
+      title: 'Are you sure you want to quit?',
+      text: "Your progress will be saved, and the test will end.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, Quit!',
+      cancelButtonText: 'No, Continue'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        
+        const currentQuestion = questions[currentIndex];
+        const finalAnswers = {
+          ...answers,
+          ...(userAnswer && { [currentQuestion.id]: userAnswer })
+        };
+        
+        submitTestAnswers(finalAnswers); 
+      }
+    });
   };
 
   const handleNextQuestion = () => {
@@ -298,12 +318,7 @@ const RapidTest = () => {
                 placeholder="Ans"
                   disabled={showExpression} 
                 value={userAnswer}
-               onChange={(e) => {
-              const value = e.target.value;
-                if (value === "" || /^[0-9]+$/.test(value)) {
-                  setUserAnswer(value);
-                }
-              }}
+                onChange={(e) => setUserAnswer(e.target.value)}
                 onKeyPress={(e) => {
                   if (e.key === "Enter") handleNextQuestion();
                 }}
@@ -323,42 +338,20 @@ const RapidTest = () => {
                   >
                     Next
               </button>
-               <button
-                  style={{
-                    background: "red",
-                    border: "none",
-                    color: "white",
-                    fontSize: "20px",
-                    width: "70px",
-                    height: "40px",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => {
-                    Swal.fire({
-                      title: "Are you sure?",
-                      text: "Your progress will not be saved if you quit!",
-                      icon: "warning",
-                      showCancelButton: true,
-                      confirmButtonColor: "#d33",
-                      cancelButtonColor: "#3085d6",
-                      confirmButtonText: "Yes, quit",
-                      cancelButtonText: "Cancel",
-                    }).then((result) => {
-                      if (result.isConfirmed) {
-                        navigate("/"); 
-                      }
-                    });
-                  }}
+                <button style={{background: "red", border:"none", color: "white", fontSize: "20px",
+                  width: "70px", height: "40px", borderRadius: "5px", cursor: "pointer"
+                }}
+                   onClick={handleQuit}
                 >
                   Quit
                 </button>
-
               </div>
            
           </div>
         </>
       )}
+   
+
 
     </div>
   );

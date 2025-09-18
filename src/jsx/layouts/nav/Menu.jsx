@@ -83,6 +83,47 @@ export const MenuList = [
       },
     ],
   },
+
+  //Test
+  {
+    title: "Test",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-edit"/>,
+    content: [
+      {
+        title: "All Test",
+        to: "all-test",
+      },
+      {
+        title: "Create Test",
+        to: "create-test",
+      },
+       {
+        title: "View Test",
+        to: "view-test",
+      },
+      {
+        title: "Update Test",
+        to: "update-test",
+      },
+      {
+        title: "Edit Test",
+        to: "edit-test",
+      },
+       {
+        title: "Delete Test",
+        to: "delete-test",
+      },
+    ],
+  },
+
+  //Test Result
+  {
+    title: "Test Results",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt"/>,
+  },
+
   //Attendance
   {
     title: "Attendance",
@@ -259,6 +300,82 @@ export const MenuList = [
     title: "Slot Schedule",
     to: "slot-shedule",
     iconStyle: <i className="la la-map-marker" />,
+  },
+
+  //Fees info
+  {
+    title: "Fee Info",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fa-solid fa-indian-rupee-sign"/>,
+    content: [
+      {
+        title: "Create Receipt",
+        to: "create-receipt",
+      },
+      {
+        title: "View Receipt",
+        to: "view-receipt",
+      },
+    ],
+  },
+
+  //Users
+  {
+    title: "Users",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fas fa-users"/>,
+    content: [
+      {
+        title: "All User",
+        to: "all-user",
+      },
+      {
+        title: "Create User",
+        to: "create-user",
+      },
+      {
+        title: "Blocked User",
+        to: "blocked-user",
+      },
+      {
+        title: "Deleted User",
+        to: "deleted-user",
+      },
+    ],
+  },
+
+  //Location
+  {
+    title: "Location",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    content: [
+      {
+        title: "All Location",
+        to: "all-location",
+      },
+      {
+        title: "Create Location",
+        to: "create-location",
+      },
+    ],
+  },
+
+   //Concepts
+  {
+    title: "Concepts",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    content: [
+      {
+        title: "All Concepts",
+        to: "all-concepts",
+      },
+      {
+        title: "Create Concepts",
+        to: "create-concepts",
+      },
+    ],
   },
 
   //Apps
