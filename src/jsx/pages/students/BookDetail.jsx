@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 const BookDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [bookName, setBookName] = useState("");
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -22,8 +23,7 @@ const BookDetail = () => {
 
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
-  
-  // Create a ref for answers to be accessed inside the interval
+
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
@@ -47,17 +47,32 @@ const BookDetail = () => {
 
         const responseData = await response.json();
         const rawBook = responseData.data;
+        const rawBookname = responseData.data.book.name;
+        setBookName(rawBookname);
 
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
-          console.log('Initial answers from API:', initialAnswers);
+          console.log("Initial answers from API:", initialAnswers);
+
+          const formattedAnswers = {};
+          Object.entries(initialAnswers).forEach(([sectionKey, section]) => {
+            formattedAnswers[sectionKey] = {};
+            Object.entries(section).forEach(([qNo, ans]) => {
+              formattedAnswers[sectionKey][qNo] = {
+                value: ans || "",
+                preloaded: ans !== null && ans !== "",
+              };
+            });
+          });
+
           const questionsObj = responseData.data.questions || {};
           setBook({ ...rawBook, questions: questionsObj });
-          setAnswers(initialAnswers);
+          setAnswers(formattedAnswers);
+
           let count = 0;
-          Object.values(initialAnswers).forEach((section) => {
-            Object.values(section).forEach((answer) => {
-              if (answer !== null && answer !== "") count++;
+          Object.values(formattedAnswers).forEach((section) => {
+            Object.values(section).forEach((ans) => {
+              if (ans.value !== "") count++;
             });
           });
           setAnsweredCount(count);
@@ -74,11 +89,11 @@ const BookDetail = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      console.log('Auto-submitting answers...');
+      console.log("Auto-submitting answers...");
       handleSubmit(answersRef.current, true);
-    }, 60000); 
+    }, 60000);
 
-    return () => clearInterval(interval); 
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -98,14 +113,14 @@ const BookDetail = () => {
         ...prev,
         [sectionKey]: {
           ...(prev[sectionKey] || {}),
-          [qNo]: value,
+          [qNo]: { value, preloaded: false }, 
         },
       };
 
       let count = 0;
       Object.values(newAnswers).forEach((section) => {
-        Object.values(section).forEach((answer) => {
-          if (answer !== "") count++;
+        Object.values(section).forEach((ans) => {
+          if (ans.value !== "") count++;
         });
       });
       setAnsweredCount(count);
@@ -118,7 +133,6 @@ const BookDetail = () => {
       e.preventDefault();
       const value = e.target.value;
       if (value) {
-        e.target.disabled = true;
         const nextInput = inputRefs.current[currentIndex + 1];
         if (nextInput) {
           nextInput.disabled = false;
@@ -128,88 +142,85 @@ const BookDetail = () => {
     }
   };
 
-const handleSubmit = async (currentAnswers, filledOnly = false) => {
-  const endTime = new Date();
-  const payload = {
-    book_id: Number(id),
-    keys: [],
-    romans: [],
-    answers: [],
-    book_start_date: formatDateTime(startTime),
-    book_start_time: formatTime(startTime),
-    book_end_date: formatDateTime(endTime),
-    book_end_time: formatTime(endTime),
-    remaining_time: 0,
-  };
+  const handleSubmit = async (currentAnswers, filledOnly = false) => {
+    const endTime = new Date();
+    const payload = {
+      book_id: Number(id),
+      keys: [],
+      romans: [],
+      answers: [],
+      book_start_date: formatDateTime(startTime),
+      book_start_time: formatTime(startTime),
+      book_end_date: formatDateTime(endTime),
+      book_end_time: formatTime(endTime),
+      remaining_time: 0,
+    };
 
-  if (book?.questions) {
-    Object.entries(book.questions).forEach(([sectionKey, section]) => {
-      Object.keys(section.questions).forEach((qNo) => {
-        const ans = currentAnswers[sectionKey]?.[qNo] || "";
-        if (filledOnly) {
-          // ✅ push only if answered
-          if (ans !== "") {
+    if (book?.questions) {
+      Object.entries(book.questions).forEach(([sectionKey, section]) => {
+        Object.keys(section.questions).forEach((qNo) => {
+          const ans = currentAnswers[sectionKey]?.[qNo]?.value || "";
+          if (filledOnly) {
+            if (ans !== "") {
+              payload.keys.push(sectionKey);
+              payload.romans.push(Number(qNo));
+              payload.answers.push(ans);
+            }
+          } else {
             payload.keys.push(sectionKey);
             payload.romans.push(Number(qNo));
             payload.answers.push(ans);
           }
-        } else {
-          // manual submit -> include all
-          payload.keys.push(sectionKey);
-          payload.romans.push(Number(qNo));
-          payload.answers.push(ans);
-        }
+        });
       });
-    });
-  }
-
-  if (payload.keys.length === 0) {
-    console.log("No answers to submit (skipping).");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-    const result = await response.json();
-
-    if (response.ok) {
-      console.log("Submission successful!");
-      if (!filledOnly) {
-        Swal.fire({
-          icon: "success",
-          title: "Success!",
-          text: "Book answers stored successfully!",
-          confirmButtonColor: "#3085d6",
-        }).then(() => {
-          navigate("/dashboard");
-        });
-      }
-    } else {
-      console.error("Submission failed:", result.message);
-      if (!filledOnly) {
-        Swal.fire({
-          icon: "error",
-          title: "Failed",
-          text: result.message || "Unknown error occurred",
-          confirmButtonColor: "#d33",
-        });
-      }
     }
-  } catch (err) {
-    console.error("Error during submission:", err);
-  }
-};
 
+    if (payload.keys.length === 0) {
+      console.log("No answers to submit (skipping).");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/book-answers`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+      const result = await response.json();
+
+      if (response.ok) {
+        console.log("Submission successful!");
+        if (!filledOnly) {
+          Swal.fire({
+            icon: "success",
+            title: "Success!",
+            text: "Book answers stored successfully!",
+            confirmButtonColor: "#3085d6",
+          }).then(() => {
+            navigate("/dashboard");
+          });
+        }
+      } else {
+        console.error("Submission failed:", result.message);
+        if (!filledOnly) {
+          Swal.fire({
+            icon: "error",
+            title: "Failed",
+            text: result.message || "Unknown error occurred",
+            confirmButtonColor: "#d33",
+          });
+        }
+      }
+    } catch (err) {
+      console.error("Error during submission:", err);
+    }
+  };
 
   const formatDateTime = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -241,21 +252,43 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
         </h2>
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered = answerValue !== null && answerValue !== "";
+            const answerObj = answers[sectionKey]?.[qNo] || {
+              value: "",
+              preloaded: false,
+            };
             const inputId = `ans-input-${inputIndex}`;
-            inputRefs.current[inputIndex] = inputRefs.current[inputIndex] || React.createRef();
+            inputRefs.current[inputIndex] =
+              inputRefs.current[inputIndex] || React.createRef();
             const currentInputIndex = inputIndex;
             inputIndex++;
 
             return (
               <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-                <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
-                  <li style={{ textAlign: "center", marginBottom: "5px", fontWeight: "500", color: "black" }}>
-                    <b>{sectionKey} - {qNo}</b>
+                <ul
+                  className="stu_book_ques"
+                  style={{ listStyleType: "none" }}
+                >
+                  <li
+                    style={{
+                      textAlign: "center",
+                      marginBottom: "5px",
+                      fontWeight: "500",
+                      color: "black",
+                    }}
+                  >
+                    <b>
+                      {sectionKey} - {qNo}
+                    </b>
                   </li>
                   {questionList.map((q, i) => (
-                    <li key={i} style={{ border: "1px solid #B8B8B8", textAlign: "center", padding: "5px" }}>
+                    <li
+                      key={i}
+                      style={{
+                        border: "1px solid #B8B8B8",
+                        textAlign: "center",
+                        padding: "5px",
+                      }}
+                    >
                       {book.show_beads ? q : q}
                     </li>
                   ))}
@@ -264,15 +297,26 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
                       type="text"
                       name="answers[]"
                       id={inputId}
-                      value={answerValue || ""}
-                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                      value={answerObj.value}
+                     onChange={(e) => {
+                    const value = e.target.value;
+                        if (value === "" || /^[0-9]+$/.test(value)) {
+                          handleAnswerChange(sectionKey, qNo, value);
+                        }
+                      }}
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, currentInputIndex)
+                      }
                       style={{ textAlign: "center" }}
-                      className={`form-control ${isAnswered ? "correct-answer" : ""}`}
+                      className={`form-control ${
+                        answerObj.value ? "correct-answer" : ""
+                      }`}
                       placeholder="Ans"
                       autoComplete="off"
-                  
-                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                      disabled={answerObj.preloaded} // 🔑 only disable API-preloaded
+                      ref={(el) =>
+                        (inputRefs.current[currentInputIndex] = el)
+                      }
                     />
                   </li>
                 </ul>
@@ -309,31 +353,39 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
 
   return (
     <div
-      className="container-fluid"
-      style={{ paddingTop: "125px", padding: "30px 25px" }}
+      className="container-fluid-top"
     >
-      <div className="row" >
+      <div className="row ">
         <div className="col-lg-12">
-          <div className="card stu-books-bk"  style={{
-                        marginTop : "10px",
-              }}>
+          <div
+            className="card stu-books-bk"
+            style={{
+              marginTop: "10px",
+            }}
+          >
             <div className="card-body p-20">
-              <div className="row" style={{
-                    position: "fixed",
-                    top: "65px",
-                    width: "92%",
-                    background: "#fff",
-                    padding: "15px 20px",
-                    boxShadow: "0 -2px 8px rgba(0,0,0,0.1)",
-                    zIndex: 1000,
-                  }}>
+              <div
+                className="row sticky-header"
+                style={{
+                  position: "fixed",
+                  top: "65px",
+                  left: 0,
+                  right: 0,
+                  width: "100%",
+                  background: "#fff",
+                  zIndex: 100,
+                  padding: "10px 0",
+                  borderBottom: "1px solid #ddd",
+                  margin: "0 auto",
+                }}
+              >
                 <div className="col-md-6">
-                  <h4>Book Name: {book?.name}</h4>
+                  <h4>Book Name: {bookName}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
                 </div>
-                <div className="col-md-6 text-end" >
+                <div className="col-md-6 text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -345,59 +397,70 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
               </div>
 
               <div className="mt-4">
-                  <div
-                    className="alphabet-nav text-center"
-                    style={{
-                      position: "sticky",
-                      top: "120px",
-                      background: "#fff",
-                      padding: "8px 0",
-                      zIndex: 999,
+                <div
+                  className="alphabet-nav text-center"
+                  style={{
+                    position: "sticky",
+                    top: "120px",
+                    background: "#fff",
+                    padding: "30px 0",
+                    display: "flex",
+                    flexFlow: "wrap",
+                    gap: "5px",
+                    justifyContent: "space-around",
+                  }}
+                >
+                  {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+                    <button
+                      key={letter}
+                      className="btn btn-outline-primary btn-sm mx-1"
+                      onClick={() => {
+                        const section = document.getElementById(
+                          `section-${letter}`
+                        );
+                        if (section) {
+                          const headerOffset = 140;
+                          const elementPosition =
+                            section.getBoundingClientRect().top +
+                            window.scrollY;
+                          const offsetPosition =
+                            elementPosition - headerOffset;
+
+                          window.scrollTo({
+                            top: offsetPosition,
+                            behavior: "smooth",
+                          });
+                        }
+                      }}
+                    >
+                      {letter}
+                    </button>
+                  ))}
+
+                  {/* Separate button for Cw */}
+                  <button
+                    key="Cw"
+                    className="btn btn-outline-primary btn-sm mx-1"
+                    onClick={() => {
+                      const section =
+                        document.getElementById(`section-Cw`);
+                      if (section) {
+                        const headerOffset = 140;
+                        const elementPosition =
+                          section.getBoundingClientRect().top +
+                          window.scrollY;
+                        const offsetPosition =
+                          elementPosition - headerOffset;
+
+                        window.scrollTo({
+                          top: offsetPosition,
+                          behavior: "smooth",
+                        });
+                      }
                     }}
                   >
-                 {/* Buttons A-Z */}
-                      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-                        <button
-                          key={letter}
-                          className="btn btn-outline-primary btn-sm mx-1"
-                          onClick={() => {
-                            const section = document.getElementById(`section-${letter}`);
-                            if (section) {
-                              const headerOffset = 140;
-                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
-                              const offsetPosition = elementPosition - headerOffset;
-
-                              window.scrollTo({
-                                top: offsetPosition,
-                                behavior: "smooth",
-                              });
-                            }
-                          }}
-                        >
-                          {letter}
-                        </button>
-                      ))}
-
-                        {/* Separate button for Cw */}
-                        <button
-                          key="Cw"
-                          className="btn btn-outline-primary btn-sm mx-1"
-                          onClick={() => {
-                            const section = document.getElementById(`section-Cw`);
-                            if (section) {
-                              const headerOffset = 140;
-                              const elementPosition = section.getBoundingClientRect().top + window.scrollY;
-                              const offsetPosition = elementPosition - headerOffset;
-
-                              window.scrollTo({
-                                top: offsetPosition,
-                                behavior: "smooth",
-                              });
-                            }
-                          }}
-                        >
-                          Cw
-                        </button>
+                    Cw
+                  </button>
                 </div>
                 {renderQuestions()}
                 <div className="text-end">
@@ -425,7 +488,7 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
           margin: "0 auto",
         }}
       >
-        <AbacusToolkit />
+    
       </div>
       <button
         type="button"
@@ -434,7 +497,7 @@ const handleSubmit = async (currentAnswers, filledOnly = false) => {
         onClick={() =>
           setIsAbacusToolkitVisible(!isAbacusToolkitVisible)
         }
-      >
+      > 
         Abacus Toolkit
       </button>
     </div>

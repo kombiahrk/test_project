@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Row, Card, Col, ListGroup, Badge } from "react-bootstrap";
+import { Row, Card, Col } from "react-bootstrap"; 
 import Skeleton from "@mui/material/Skeleton";
 
 const AssignedTests = ({ isActive }) => {
   const [AssignedTests, setAssignedTests] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [fetched, setFetched] = useState(false); // prevent refetching every time
+  
+  
 
   const tokenDetailsString = localStorage.getItem("userDetails");
   const tokenDetails = JSON.parse(tokenDetailsString);
   const token = tokenDetails ? tokenDetails.idToken : null;
 
   useEffect(() => {
-    if (isActive && !fetched) {
+    if (isActive) {
       const AssignedTestsData = async () => {
         setLoading(true);
         try {
@@ -32,16 +33,16 @@ const AssignedTests = ({ isActive }) => {
 
           const responseData = await response.json();
           setAssignedTests(responseData.data.assigned_tests || []);
-          setFetched(true); // only fetch once
-        } catch (error) {
+          
+         } catch (error) { 
           console.error("Error fetching assigned tests data:", error);
-        } finally {
+        } finally {     
           setLoading(false);
         }
       };
       AssignedTestsData();
     }
-  }, [isActive, token, fetched]);
+  }, [isActive, token]); 
 
   if (loading) {
     return (
@@ -50,32 +51,32 @@ const AssignedTests = ({ isActive }) => {
               <div className="card">
                   <div className="card-body shadow-lg">
                       <h4 className="card-title">
-                          <Skeleton
-                              variant="rectangular"
-                              height={26}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={26} width="80%" animation="wave" className="mx-auto" />
                       </h4>
                       <p className="mb-2">
-                          <Skeleton
-                              variant="rectangular"
-                              height={19}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={19} width="80%" animation="wave" className="mx-auto" />
                       </p>
                       <div className="card-content">
                           <div className="sweetalert">
-                              <Skeleton
-                              variant="rectangular"
-                              height={36}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                              />
+                              <Skeleton variant="rectangular" height={36} width="80%" animation="wave" className="mx-auto" />
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          {/* ...matha skeleton cards... */}
+          <div className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
+              <div className="card">
+                  <div className="card-body shadow-lg">
+                      <h4 className="card-title">
+                          <Skeleton variant="rectangular" height={26} width="80%" animation="wave" className="mx-auto" />
+                      </h4>
+                      <p className="mb-2">
+                          <Skeleton variant="rectangular" height={19} width="80%" animation="wave" className="mx-auto" />
+                      </p>
+                      <div className="card-content">
+                          <div className="sweetalert">
+                              <Skeleton variant="rectangular" height={36} width="80%" animation="wave" className="mx-auto" />
                           </div>
                       </div>
                   </div>
@@ -85,32 +86,14 @@ const AssignedTests = ({ isActive }) => {
               <div className="card">
                   <div className="card-body shadow-lg">
                       <h4 className="card-title">
-                          <Skeleton
-                              variant="rectangular"
-                              height={26}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={26} width="80%" animation="wave" className="mx-auto" />
                       </h4>
                       <p className="mb-2">
-                          <Skeleton
-                              variant="rectangular"
-                              height={19}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={19} width="80%" animation="wave" className="mx-auto" />
                       </p>
                       <div className="card-content">
                           <div className="sweetalert">
-                              <Skeleton
-                              variant="rectangular"
-                              height={36}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                              />
+                              <Skeleton variant="rectangular" height={36} width="80%" animation="wave" className="mx-auto" />
                           </div>
                       </div>
                   </div>
@@ -120,67 +103,14 @@ const AssignedTests = ({ isActive }) => {
               <div className="card">
                   <div className="card-body shadow-lg">
                       <h4 className="card-title">
-                          <Skeleton
-                              variant="rectangular"
-                              height={26}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={26} width="80%" animation="wave" className="mx-auto" />
                       </h4>
                       <p className="mb-2">
-                          <Skeleton
-                              variant="rectangular"
-                              height={19}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
+                          <Skeleton variant="rectangular" height={19} width="80%" animation="wave" className="mx-auto" />
                       </p>
                       <div className="card-content">
                           <div className="sweetalert">
-                              <Skeleton
-                              variant="rectangular"
-                              height={36}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                              />
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-          <div className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
-              <div className="card">
-                  <div className="card-body shadow-lg">
-                      <h4 className="card-title">
-                          <Skeleton
-                              variant="rectangular"
-                              height={26}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
-                      </h4>
-                      <p className="mb-2">
-                          <Skeleton
-                              variant="rectangular"
-                              height={19}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                          />
-                      </p>
-                      <div className="card-content">
-                          <div className="sweetalert">
-                              <Skeleton
-                              variant="rectangular"
-                              height={36}
-                              width="80%"
-                              animation="wave"
-                              className="mx-auto"
-                              />
+                              <Skeleton variant="rectangular" height={36} width="80%" animation="wave" className="mx-auto" />
                           </div>
                       </div>
                   </div>
@@ -199,12 +129,20 @@ const AssignedTests = ({ isActive }) => {
               <div className="card custom-card-height">
                 <div className="card-body shadow-lg bg-secondary-subtle">
                   <h4 className="card-title">{test.name}</h4>
-                  {/* <p className="mb-2">Questions: {test.total_questions}</p> */}
                   <div className="card-content">
                     <div className="sweetalert">
-                      <Link to={`student/test/${test.id}/show`} className="btn btn-secondary">
-                        Take test
-                      </Link>
+
+                      
+                      {test.action === 'non-editable' ? (
+                        <button className="btn btn-secondary" disabled style={{cursor: 'not-allowed'}}>
+                          Disabled
+                        </button>
+                      ) : (
+                        <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
+                          Take test
+                        </Link>
+                      )}
+
                     </div>
                   </div>
                 </div>

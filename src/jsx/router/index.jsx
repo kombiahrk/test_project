@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
+import "./../Abacus.css";
 
 /// Layout
 import Nav from "./../layouts/nav";
@@ -45,8 +46,14 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/test/TestResults";
 
-import RapidTestResults from "./../pages/students/RapidTestResults";
-import RapidTestInstructions from "./../pages/students/RapidTestInstructions";
+
+
+import RapidTestResults from './../pages/students/RapidTestResults';
+import RapidTestInstructions from './../pages/students/RapidTestInstructions';
+import RapidTest from './../pages/students/RapidTest';
+import StudentProfile from './../pages/students/StudentProfile';  
+import Abacus from './../pages/students/AbacusToolkit'; 
+
 
 //Course
 import AllCourses from "./../pages/courses/AllCourses";
@@ -171,7 +178,10 @@ import Error503 from "./../pages/error/Error503";
 //Import our pages
 import AssignedBooks from "./../pages/students/AssignedBooks";
 import BookDetail from "./../pages/students/BookDetail";
-
+import TestInstructions from "./../pages/students/TestInstructions.jsx";
+import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
+import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
+ 
 const Markup = () => {
   const allroutes = [
     /// Dashboard
@@ -195,8 +205,12 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
 
-    { url: "rapid-test-results", component: <RapidTestResults /> },
-    { url: "/rapid-test-instructions", component: <RapidTestInstructions /> },
+    { url: "rapid-test-results", component: <RapidTestResults />},
+    { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
+    { url: "/rapid-test/:id", component: <RapidTest />},
+     { url: "student-profile", component: <StudentProfile />}, 
+      { url: "abacustool-kit", component: <Abacus />}, 
+
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
@@ -331,6 +345,9 @@ const Markup = () => {
     //our edits
     { url: "assigned-books", component: <AssignedBooks /> },
     { url: "student/book/:id/show", component: <BookDetail /> },
+      { url: "student/test/:testId/show", component: <TestInstructions /> },
+        { url: "student/test/:id/start", component: <TestTakingPage /> }, 
+        { url: "student-panel/test-submitted", component: <TestSubmissionSuccess /> },
   ];
 
   function NotFound() {
