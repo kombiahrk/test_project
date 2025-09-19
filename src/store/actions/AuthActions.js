@@ -56,13 +56,16 @@ export function loginAction(email, password, navigate) {
             .then((response) => { 
                 saveTokenInLocalStorage(response.data);
                 runLogoutTimer(
-                    dispatch,
+                    dispatch, 
                     response.data.expiresIn * 1000,
                     navigate,
                 );
-               dispatch(loginConfirmedAction(response.data));			              
-				navigate('/dashboard');                
-            })
+               dispatch(loginConfirmedAction(response.data));	
+               if(response.data.userType === "admin")		              
+				navigate('/admin-dashboard');  
+                else  
+                    navigate('/dashboard');              
+                })
             .catch((error) => {
                 const errorMessage = formatError(error.response?.data);
                 dispatch(loginFailedAction(errorMessage));
