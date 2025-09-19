@@ -66,7 +66,7 @@ function Register(props) {
                 <div className="card mb-0 h-auto">
                   <div className="card-body">
                     <div className="text-center mb-2">
-                        <Link to="/student-panel/login"><img src={logoFull} alt="" /></Link>
+                        <Link to="/panel/login"><img src={logoFull} alt="" /></Link>
                     </div>
                     <h4 className="text-center mb-4 ">Sign up your account</h4>
                       {props.errorMessage && (

@@ -254,7 +254,7 @@ const TestTakingPage = () => {
               "testSubmissions",
               JSON.stringify(updatedSubmissions)
             );
-            navigate("/student-panel/test-submitted", {
+            navigate("/panel/test-submitted", {
               state: { answeredCount: result.data.answered },
             });
           } else {
@@ -367,7 +367,7 @@ const TestTakingPage = () => {
         allowEscapeKey: false,
         confirmButtonText: "OK",
       }).then(() => {
-        navigate("/student-panel/test-submitted");
+        navigate("/panel/test-submitted");
       });
 
       return;
