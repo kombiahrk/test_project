@@ -132,7 +132,7 @@ const Performance = () => {
           <Accordion>
             {/* Level Book Issue */}
             
-            {levelBookData && levelBookData.student_detail && (
+            {/* {levelBookData && levelBookData.student_detail && (
               <Card className="mb-3">
                 <Accordion.Item eventKey="0">
                   <Accordion.Header>Level Book Issue</Accordion.Header>
@@ -190,7 +190,7 @@ const Performance = () => {
                   </Accordion.Body>
                 </Accordion.Item>
               </Card>
-            )}
+            )} */}
 
             {/* Speed Test Result */}
             {performanceData &&
