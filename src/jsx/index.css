@@ -952,5 +952,22 @@ margin-top: 100px;
    }
 }
 
+.nav-link {
+    color: #392f85 !important;
+}
+.custom-tab-1 .nav-link i {
+    display: inline-block;
+    transform: scale(1.5);
+    color: #392f85 !important;
+}
+.custom-tab-1 .nav-link:focus, .custom-tab-1 .nav-link:hover, .custom-tab-1 .nav-link.active {
+    color: #495057;
+    background-color: #fff;
+    border-color: #392f85 !important;
+    border-radius: 0;
+    color: var(--primary);
+    border-width: 0 0px 3px 0;
+}
+
 
 

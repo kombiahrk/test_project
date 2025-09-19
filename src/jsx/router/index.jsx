@@ -96,10 +96,10 @@ import HolidayEvent from "./../pages/holidays/HolidayEvent";
 import FeeCollection from "./../pages/fees/FeeCollection";
 import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
-
+ 
 //Fees Info
-import CreateReceipt from "./../pages/fees info/CreateReceipt"; 
-import ViewReceipt from "./../pages/fees info/ViewReceipt";  
+import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx"; 
+import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";  
 
 //Users
 import AllUsers from "./../pages/users/AllUsers";
