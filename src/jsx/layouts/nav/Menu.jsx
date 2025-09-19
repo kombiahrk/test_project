@@ -275,32 +275,7 @@ export const MenuList = [
       },
     ],
   },
-  //Fees
-  {
-    title: "Fees",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="la la-dollar" />,
-    content: [
-      {
-        title: "Fees Collection",
-        to: "fees-collection",
-      },
-      {
-        title: "Add Fees",
-        to: "add-fees",
-      },
-      {
-        title: "Fees Receipt",
-        to: "fees-receipt",
-      },
-    ],
-  },
-  //Slot Shedule
-  {
-    title: "Slot Schedule",
-    to: "slot-shedule",
-    iconStyle: <i className="la la-map-marker" />,
-  },
+
 
   //Fees info
   {
@@ -340,40 +315,6 @@ export const MenuList = [
       {
         title: "Deleted User",
         to: "deleted-user",
-      },
-    ],
-  },
-
-  //Location
-  {
-    title: "Location",
-    classsChange: "mm-collapse",
-    iconStyle: <i class="fas fa-map-marker-alt"/>,
-    content: [
-      {
-        title: "All Location",
-        to: "all-location",
-      },
-      {
-        title: "Create Location",
-        to: "create-location",
-      },
-    ],
-  },
-
-   //Concepts
-  {
-    title: "Concepts",
-    classsChange: "mm-collapse",
-    iconStyle: <i class="fas fa-map-marker-alt"/>,
-    content: [
-      {
-        title: "All Concepts",
-        to: "all-concepts",
-      },
-      {
-        title: "Create Concepts",
-        to: "create-concepts",
       },
     ],
   },
