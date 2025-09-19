@@ -2,7 +2,7 @@ import React, {
   useEffect,
   useState,
   useRef,
-  useMemo,
+  useMemo, 
   useCallback,
 } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -11,6 +11,7 @@ import Swal from "sweetalert2";
 import { Container, Row, Col } from "react-bootstrap";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
+import GoToTopButton from "../../components/GoToTopButton"; 
 
 const CustomStyles = () => (
   <style type="text/css">
@@ -607,6 +608,7 @@ const TestTakingPage = () => {
             </button>
           </div>
         </div>
+         <GoToTopButton />
 
         <Container fluid>
           <Row

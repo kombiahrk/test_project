@@ -4,6 +4,7 @@ import Skeleton from "@mui/material/Skeleton";
 import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../constant/Constants";
+import GoToTopButton from "../../components/GoToTopButton"; 
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -458,7 +459,9 @@ const BookDetail = () => {
             </div>
           </div>
         </div>
+        
       </div>
+        <GoToTopButton />
       {isAbacusToolkitVisible && (
         <div
           className="abacus-toolkit-wrapper"
