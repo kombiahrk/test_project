@@ -45,15 +45,16 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 
 //Test
-import AllTest from "./../pages/test/AllTest";
-import CreateTest from "./../pages/test/CreateTest";
-import ViewTest from "./../pages/test/ViewTest";
-import UpdateTest from "./../pages/test/UpdateTest";
-import EditTest from "./../pages/test/EditTest";
-import DeleteTest from"./../pages/test/DeleteTest";
+import AllTest from "./../pages/admin/test/AllTest";
+import CreateTest from "./../pages/admin/test/CreateTest";
+import ViewTest from "./../pages/admin/test/ViewTest";
+import UpdateTest from "./../pages/admin/test/UpdateTest";
+import EditTest from "./../pages/admin/test/EditTest";
+import DeleteTest from"./../pages/admin/test/DeleteTest";
 
 import BookResults from "../pages/books/BookResults";
-import TestResults from "../pages/test/TestResults";
+import TestResults from "../pages/admin/test/TestResults";
+
 
 
 
@@ -102,10 +103,18 @@ import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
 import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";  
 
 //Users
-import AllUsers from "./../pages/users/AllUsers";
-import CreateUser from "./../pages/users/CreateUser";
-import BlockedUser from "./../pages/users/BlockedUser";
-import DeletedUser from "./../pages/users/DeletedUser";
+import AllUsers from "./../pages/admin/users/AllUsers";
+import CreateUser from "./../pages/admin/users/CreateUser";
+import BlockedUser from "./../pages/admin/users/BlockedUser";
+import DeletedUser from "./../pages/admin/users/DeletedUser";
+
+//Location
+import AllLocations from "./../pages/admin/location/AllLocation";
+import CreateLocation from "./../pages/admin/location/CreateLocation";
+
+//Concepts
+import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
+import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -291,6 +300,16 @@ const Markup = () => {
     { url: "create-user", component: <CreateUser /> },
     { url: "blocked-user", component: <BlockedUser /> },
     { url: "deleted-user", component: <DeletedUser /> },
+
+     //Location
+    { url: "all-location", component: <AllLocations /> },
+    { url: "create-location", component: <CreateLocation /> },
+
+    //Concepts
+    { url: "all-concepts", component: <AllConcepts /> },
+    { url: "create-concepts", component: <CreateConcept /> },
+
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },

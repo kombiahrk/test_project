@@ -319,6 +319,41 @@ export const MenuList = [
     ],
   },
 
+   //Location
+  {
+    title: "Location",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    content: [
+      {
+        title: "All Location",
+        to: "all-location",
+      },
+      {
+        title: "Create Location",
+        to: "create-location",
+      },
+    ],
+  },
+
+   //Concepts
+  {
+    title: "Concepts",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    content: [
+      {
+        title: "All Concepts",
+        to: "all-concepts",
+      },
+      {
+        title: "Create Concepts",
+        to: "create-concepts",
+      },
+    ],
+  },
+
+
   //Apps
   {
     title: "Apps",
