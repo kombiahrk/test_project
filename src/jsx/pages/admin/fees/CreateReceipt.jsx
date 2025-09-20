@@ -189,6 +189,7 @@ const CreateReceipt = () => {
                                             <th>Date</th> 
                                             <th>Amount</th>
                                             <th>Payment Mode</th>
+                                             <th>Plan</th>
                                             <th>Note</th>
                                             <th>Release</th>
                                         </tr>
@@ -265,6 +266,26 @@ const CreateReceipt = () => {
                                                     <option value="Card">Card</option>
                                                     <option value="UPI">UPI</option>
                                                     <option value="Bank Transfer">Bank Transfer</option>
+                                                </select>
+                                            </td>
+                                              <td>
+                                                <select
+                                                    className="form-select"
+                                                    value={s.paymentMode || ""}
+                                                      style={{ minWidth: "100px" }} 
+                                                    onChange={(e) => {
+                                                    const newMode = e.target.value;
+                                                    setStudents(prev =>
+                                                        prev.map(st =>
+                                                        st.id === s.id ? { ...st, paymentMode: newMode } : st
+                                                        )
+                                                    );
+                                                    }}
+                                                >
+                                                    <option value="">Select</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
                                                 </select>
                                             </td>
                                             <td>
