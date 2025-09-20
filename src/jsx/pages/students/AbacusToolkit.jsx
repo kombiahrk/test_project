@@ -22,9 +22,9 @@ const Abacus = () => {
     );
   };
   const resetAll = () => {
-    setZoom(1); 
-    setTopBeads(Array(rods).fill(0)); 
-    setBeads(Array.from({ length: rods }, () => Array(beadsPerRod).fill(0))); 
+    setZoom(1);
+    setTopBeads(Array(rods).fill(0));
+    setBeads(Array.from({ length: rods }, () => Array(beadsPerRod).fill(0)));
   };
   const HexBead = ({ cx, cy, size = 20, active, onClick }) => {
     const points = Array.from({ length: 6 }, (_, i) => {
