@@ -4,7 +4,7 @@ import Skeleton from "@mui/material/Skeleton";
 import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../constant/Constants";
-import GoToTopButton from "../../components/GoToTopButton"; 
+import GoToTopButton from "../../components/GoToTopButton";
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -34,15 +34,14 @@ const BookDetail = () => {
     const fetchBookDetail = async () => {
       setLoading(true);
       try {
-         const response = await fetch(API_URLS.OPEN_BOOKS, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ book_id: id }),
-          }
-        );
+        const response = await fetch(API_URLS.OPEN_BOOKS, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ book_id: id }),
+        });
 
         if (!response.ok) throw new Error("Failed to fetch book details");
 
@@ -172,15 +171,14 @@ const BookDetail = () => {
     }
 
     try {
-       const response = await fetch(API_URLS.BOOK_ANSWERS, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
-        }
-      );
+      const response = await fetch(API_URLS.BOOK_ANSWERS, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
       const result = await response.json();
 
       if (response.ok) {
@@ -243,16 +241,16 @@ const BookDetail = () => {
           {Object.entries(section.questions).map(([qNo, questionList]) => {
             const answerValue = answers[sectionKey]?.[qNo];
 
-           const answerResult = book.answers?.[sectionKey]?.[qNo];
-           const inputStyle = {
+            const answerResult = book.answers?.[sectionKey]?.[qNo];
+            const inputStyle = {
               textAlign: "center",
             };
             if (answerResult && answerResult.user_answer !== null) {
               if (answerResult.is_correct) {
-                inputStyle.backgroundColor = '#0ae83eff';
+                inputStyle.backgroundColor = "#0ae83eff";
               } else {
-                inputStyle.backgroundColor = '#f01a2cff';
-                   inputStyle.color = '#f8f6f6ff';
+                inputStyle.backgroundColor = "#f01a2cff";
+                inputStyle.color = "#f8f6f6ff";
               }
             }
 
@@ -300,10 +298,12 @@ const BookDetail = () => {
                       }
                       onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
                       style={inputStyle}
-                      className="form-control" 
+                      className="form-control"
                       placeholder="Ans"
                       autoComplete="off"
-                      disabled={answerResult && answerResult.user_answer !== null} 
+                      disabled={
+                        answerResult && answerResult.user_answer !== null
+                      }
                       ref={(el) => (inputRefs.current[currentInputIndex] = el)}
                     />
                   </li>
@@ -459,9 +459,8 @@ const BookDetail = () => {
             </div>
           </div>
         </div>
-        
       </div>
-        <GoToTopButton />
+      <GoToTopButton />
       {isAbacusToolkitVisible && (
         <div
           className="abacus-toolkit-wrapper"
@@ -470,7 +469,7 @@ const BookDetail = () => {
             bottom: 0,
             width: "100%",
             margin: "0 auto",
-            zIndex: 999, 
+            zIndex: 999,
           }}
         >
           <AbacusToolkit />
