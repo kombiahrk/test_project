@@ -8,6 +8,8 @@ import AssignedRapidTests from "./AssignedRapidTests";
 import HomeWorkCalendar from "./HomeWorkCalendar";
 import Performance from "./Performance";
 import GoToTopButton from "../../components/GoToTopButton"; 
+import FetchPaymentWrapper from "../../constant/FetchPaymentWrapper";
+
 
 const tabData = [
   { name: "Assigned Books", icon: "book", component: <AssignedBooks /> },
@@ -25,8 +27,10 @@ const Dashboard = () => {
     (tab) => tab.name.toLowerCase() === activeKey
   );
 
-  return (
+  return ( 
+    
     <Fragment>
+       <FetchPaymentWrapper></FetchPaymentWrapper>
       <PageTitle activeMenu={activeTab?.name || "Tab"} motherMenu="Student Dashboard" pageContent={activeTab?.name || "Tab"} />
       <Row>
         <Col xl={12}>

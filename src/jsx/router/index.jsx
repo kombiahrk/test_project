@@ -22,6 +22,8 @@ import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
 import Dashboard from "./../pages/admin/dashboard";
 
+import FetchPaymentWrapper from "./../constant/FetchPaymentWrapper"; // import wrapper
+
 //Event
 import EventManagement from "./../pages/dashboard/EventManagement";
 
@@ -198,6 +200,9 @@ import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
+
+
+
  
 const Markup = () => {
   const allroutes = [
