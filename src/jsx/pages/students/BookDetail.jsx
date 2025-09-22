@@ -5,6 +5,8 @@ import AbacusToolkit from "./AbacusToolkit";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../constant/Constants";
 import GoToTopButton from "../../components/GoToTopButton";
+import confetti from "canvas-confetti";
+import "animate.css";
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -183,12 +185,49 @@ const BookDetail = () => {
 
       if (response.ok) {
         console.log("Submission successful!");
+        const audio = new Audio(import.meta.env.BASE_URL + "sounds/success.mp3");
+        audio.play();
         if (!filledOnly) {
           Swal.fire({
             icon: "success",
             title: "Success!",
             text: "Book answers stored successfully!",
             confirmButtonColor: "#3085d6",
+            showClass: {
+            popup: "animate__animated animate__fadeInDown animate__faster",
+            backdrop: "animate__animated animate__fadeIn",
+            },
+            hideClass: {
+              popup: "animate__animated animate__zoomOutUp animate__faster",
+              backdrop: "animate__animated animate__fadeOut",
+            },
+            backdrop: `rgba(0,0,0,0.5)`,
+            didOpen: () => {
+              const end = Date.now() + 3 * 1000; 
+              const interval = setInterval(function () {
+                if (Date.now() > end) {
+                  return clearInterval(interval);
+                }
+
+                confetti({
+                  particleCount: 5,
+                  angle: 60,
+                  spread: 55,
+                  origin: { x: 0, y: 1 },
+                  emojis: ["🎈", "🎉"],
+                  scalar: 2,
+                });
+
+                confetti({
+                  particleCount: 5,
+                  angle: 120,
+                  spread: 55,
+                  origin: { x: 1, y: 1 },
+                  emojis: ["🎈", "🎊"],
+                  scalar: 2,
+                });
+            }, 250);
+          },
           }).then(() => {
             navigate("/dashboard");
           });
@@ -261,21 +300,62 @@ const BookDetail = () => {
             inputIndex++;
 
             return (
-              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-                <ul className="stu_book_ques" style={{ listStyleType: "none" }}>
+            <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
+              <ul
+                className="stu_book_ques"
+                style={{
+                  listStyleType: "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between", // push last li to bottom
+                  height: "100%", // make ul fill parent column
+                  margin: 0,
+                  padding: 0,
+                }}
+              >
+                <li
+                  style={{
+                    textAlign: "center",
+                    marginBottom: "5px",
+                    fontWeight: "500",
+                    color: "black",
+                  }}
+                >
+                  <b>
+                    {sectionKey} - {qNo}
+                  </b>
+                </li>
+
+                {questionList.length === 1 ? (
                   <li
                     style={{
                       textAlign: "center",
-                      marginBottom: "5px",
-                      fontWeight: "500",
-                      color: "black",
+                      padding: "5px",
+                      height: "100%",
+                      border: "1px solid #B8B8B8",
                     }}
                   >
-                    <b>
-                      {sectionKey} - {qNo}
-                    </b>
+                    {Number(questionList[0]) === 1 ? (
+                      <img
+                        src={`${window.location.origin}${import.meta.env.BASE_URL}src/assets/images/abacus_beads.webp`}
+                        alt="Abacus bead"
+                        style={{ width: "50px", height: "auto" }}
+                      />
+                    ) : Number(questionList[0]) > 1 ? (
+                      Array.from({ length: Number(questionList[0]) }).map((_, idx) => (
+                        <img
+                          key={idx}
+                          src={`${window.location.origin}${import.meta.env.BASE_URL}src/assets/images/abacus_beads.webp`}
+                          alt="Abacus bead"
+                          style={{ width: "50px", height: "auto", marginRight: "4px" }}
+                        />
+                      ))
+                    ) : (
+                      questionList[0]
+                    )}
                   </li>
-                  {questionList.map((q, i) => (
+                ) : (
+                  questionList.map((q, i) => (
                     <li
                       key={i}
                       style={{
@@ -284,31 +364,30 @@ const BookDetail = () => {
                         padding: "5px",
                       }}
                     >
-                      {book.show_beads ? q : q}
+                      {q}
                     </li>
-                  ))}
-                  <li style={{ border: "1px solid" }}>
-                    <input
-                      type="text"
-                      name="answers[]"
-                      id={inputId}
-                      value={answerValue || ""}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
-                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={inputStyle}
-                      className="form-control"
-                      placeholder="Ans"
-                      autoComplete="off"
-                      disabled={
-                        answerResult && answerResult.user_answer !== null
-                      }
-                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                    />
-                  </li>
-                </ul>
-              </div>
+                  ))
+                )}
+
+                {/* Input always at bottom */}
+                <li style={{ border: "1px solid" }}>
+                  <input
+                    type="text"
+                    name="answers[]"
+                    id={inputId}
+                    value={answerValue || ""}
+                    onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                    style={inputStyle}
+                    className="form-control"
+                    placeholder="Ans"
+                    autoComplete="off"
+                    disabled={answerResult && answerResult.user_answer !== null}
+                    ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                  />
+                </li>
+              </ul>
+            </div>
             );
           })}
         </div>
