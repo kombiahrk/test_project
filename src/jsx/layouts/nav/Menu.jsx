@@ -87,12 +87,14 @@ export const MenuList = [
   //Test
   {
     title: "Test",
+
     classsChange: "mm-collapse",
+
     iconStyle: <i className="fa fa-edit" />,
     content: [
       {
         title: "All Test",
-        to: "all-test",
+        to: "get-all-test-data",
       },
       {
         title: "Create Test",
@@ -304,7 +306,9 @@ export const MenuList = [
   //Users
   {
     title: "Users",
+
     classChange: "mm-collapse",
+
     iconStyle: <i class="fas fa-users" />,
     content: [
       {

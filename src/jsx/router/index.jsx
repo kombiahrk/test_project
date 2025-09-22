@@ -22,6 +22,8 @@ import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
 import Dashboard from "./../pages/admin/dashboard";
 
+import FetchPaymentWrapper from "./../constant/FetchPaymentWrapper"; // import wrapper
+
 //Event
 import EventManagement from "./../pages/dashboard/EventManagement";
 
@@ -45,6 +47,7 @@ import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 //Test
 import AllTest from "./../pages/admin/test/AllTest";
+import ViewAllTest from "./../pages/admin/test/ViewAllTest";
 import CreateTest from "./../pages/admin/test/CreateTest";
 import ViewTest from "./../pages/admin/test/ViewTest";
 import UpdateTest from "./../pages/admin/test/UpdateTest";
@@ -203,7 +206,14 @@ import AssignedBooks from "./../pages/students/AssignedBooks";
 import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
-import TestSubmissionSuccess from "./../pages/students/TestSubmissionSuccess";
+
+
+import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
+
+
+
+ 
+
 
 const Markup = () => {
   const allroutes = [
@@ -244,9 +254,12 @@ const Markup = () => {
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
     //Test
-    { url: "all-test", component: <AllTest /> },
+
+    { url: "get-all-test-data", component: <AllTest /> },
+
     { url: "create-test", component: <CreateTest /> },
     { url: "view-test", component: <ViewTest /> },
+    { url: "view-all-test/:id", component: <ViewAllTest /> },
     { url: "update-test", component: <UpdateTest /> },
     { url: "edit-test", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
@@ -290,8 +303,10 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
+
     //Slot Shedule
     { url: "slot-shedule", component: <SlotSchedule /> },
+    
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },

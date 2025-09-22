@@ -1,16 +1,17 @@
 import { TOKEN } from "../../../constant/Token"; 
 import { API_URLS } from "../../../constant/Constants";
 
-export const fetchStudentsApi = async () => { 
+export const fetchStudentsApi = async (payload = null) => { 
   try {
     const res = await fetch(
-     API_URLS.STUDENTS_PAYMENTS_DATA,
+      API_URLS.STUDENTS_PAYMENTS_DATA,
       {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${TOKEN}`,
           "Content-Type": "application/json",
         },
+        body: payload ? JSON.stringify(payload) : undefined, 
       }
     );
 
@@ -22,6 +23,7 @@ export const fetchStudentsApi = async () => {
     throw error;
   }
 };
+
 
 export const fetchLocationsApi = async () => {
   try {

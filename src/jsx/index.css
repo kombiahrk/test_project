@@ -968,6 +968,21 @@ margin-top: 100px;
     color: var(--primary);
     border-width: 0 0px 3px 0;
 }
+/* Add this to your CSS */
+.form-check.form-switch .form-check-input {
+    width: 40px;   /* bigger width */
+    height: 20px;  /* bigger height */
+    margin-top: 0; /* vertically center */
+}
+.form-check.form-switch .form-check-input:checked {
+    background-color: #8bc34a; /* optional color */
+}
+
+.text-danger {
+  text-align: center;
+}
+
+
 
 
 
