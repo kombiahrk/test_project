@@ -100,6 +100,8 @@ import FeesReceipt from "./../pages/fees/FeesReceipt";
 import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
 import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
 
+//Slot Shedule
+import SlotSchedule from "./../pages/slotshedule/SlotShedule";
 //Users
 import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";
@@ -205,11 +207,13 @@ import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 
+
 import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
 
 
 
  
+
 
 const Markup = () => {
   const allroutes = [
@@ -250,7 +254,9 @@ const Markup = () => {
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
     //Test
+
     { url: "get-all-test-data", component: <AllTest /> },
+
     { url: "create-test", component: <CreateTest /> },
     { url: "view-test", component: <ViewTest /> },
     { url: "view-all-test/:id", component: <ViewAllTest /> },
@@ -297,6 +303,10 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
+
+    //Slot Shedule
+    { url: "slot-shedule", component: <SlotSchedule /> },
+    
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },

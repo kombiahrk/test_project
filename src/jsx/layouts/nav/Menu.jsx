@@ -87,7 +87,9 @@ export const MenuList = [
   //Test
   {
     title: "Test",
-    classChange: "mm-collapse",
+
+    classsChange: "mm-collapse",
+
     iconStyle: <i className="fa fa-edit" />,
     content: [
       {
@@ -293,10 +295,20 @@ export const MenuList = [
     ],
   },
 
+  //Slot Shedule
+  {
+    title: "Slot Schedule",
+    to: "slot-shedule",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fa-solid fa-calendar-day" />,
+  },
+
   //Users
   {
     title: "Users",
-    classsChange: "mm-collapse",
+
+    classChange: "mm-collapse",
+
     iconStyle: <i class="fas fa-users" />,
     content: [
       {
