@@ -9601,8 +9601,7 @@ a {
 
 .content-body {
   min-height: calc(100vh - 4.7rem); }
-  .content-body .container {
-    margin-top: 30px; }
+ 
   .content-body .container-fluid, .content-body .container-sm, .content-body .container-md, .content-body .container-lg, .content-body .container-xl, .content-body .container-xxl {
     /* padding-top: 30px; */
     padding-left: 30px;
