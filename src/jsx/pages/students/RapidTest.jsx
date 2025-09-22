@@ -2,6 +2,8 @@ import React, { useEffect, useState, useMemo, useRef } from "react";
 import Swal from "sweetalert2";
 import { useParams, useNavigate } from "react-router-dom";
 import { API_URLS } from "../../constant/Constants";
+import confetti from "canvas-confetti";
+import "animate.css";
 
 const RapidTest = () => {
   const { id } = useParams();
@@ -160,6 +162,8 @@ const RapidTest = () => {
 
       const data = await response.json();
       console.log("Test answers submitted successfully:", data);
+      const audio = new Audio(import.meta.env.BASE_URL + "sounds/success.mp3");
+        audio.play();
          Swal.fire({
         icon: "success",
         title: "Success!",
@@ -169,6 +173,42 @@ const RapidTest = () => {
           <p><b>Time Taken:</b> ${Math.abs(data.data.test_time_taken)} secs</p>
         `,
         confirmButtonColor: "#3085d6",
+        showClass: {
+          popup: "animate__animated animate__fadeInDown animate__faster",
+          backdrop: "animate__animated animate__fadeIn",
+        },
+        hideClass: {
+          popup: "animate__animated animate__zoomOutUp animate__faster",
+          backdrop: "animate__animated animate__fadeOut",
+        },
+        backdrop: `rgba(0,0,0,0.5)`,
+        didOpen: () => {
+          const end = Date.now() + 3 * 1000; 
+        
+          const interval = setInterval(function () {
+          if (Date.now() > end) {
+            return clearInterval(interval);
+          }
+        
+          confetti({
+            particleCount: 5,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0, y: 1 },
+            emojis: ["🎈", "🎉"],
+            scalar: 2,
+          });
+        
+          confetti({
+            particleCount: 5,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1, y: 1 }, 
+            emojis: ["🎈", "🎊"],
+            scalar: 2,
+          });
+        }, 250);
+      },
       }).then(() => {
         navigate("/");
       });
@@ -181,7 +221,7 @@ const RapidTest = () => {
             text: err.message || "Test completed, but there was an error submitting your results. Please try again.",
             confirmButtonColor: "#d33",
           });
-}
+  }
   };
 
     const handleQuit = () => {
