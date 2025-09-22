@@ -52,7 +52,7 @@ export function Logout(navigate) {
 
 export function loginAction(email, password, navigate) {
     return (dispatch) => {
-         login(email, password)
+        login(email, password)
             .then((response) => { 
                 saveTokenInLocalStorage(response.data);
                 runLogoutTimer(
@@ -60,18 +60,36 @@ export function loginAction(email, password, navigate) {
                     response.data.expiresIn * 1000,
                     navigate,
                 );
-               dispatch(loginConfirmedAction(response.data));	
-               if(response.data.userType === "admin")		              
-				navigate('/admin-dashboard');  
+                dispatch(loginConfirmedAction(response.data));	
+                
+                if(response.data.userType === "admin")		              
+                    navigate('/admin-dashboard');  
                 else  
                     navigate('/dashboard');              
-                })
+            })
             .catch((error) => {
-                const errorMessage = formatError(error.response?.data);
+                let errorMessage = "Something went wrong";
+
+                // Check if backend returned validation errors
+                if (error.response?.data) {
+                    const data = error.response.data;
+
+                    // Validation errors exist
+                    if (data.errors) {
+                        const fieldErrors = Object.values(data.errors)
+                            .flat()
+                            .join(" "); // join all messages
+                        errorMessage = fieldErrors;
+                    } else if (data.message) {
+                        errorMessage = data.message;
+                    }
+                }
+
                 dispatch(loginFailedAction(errorMessage));
             });
     };
 }
+
 
 export function loginFailedAction(data) {
     return {
