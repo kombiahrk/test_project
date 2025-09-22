@@ -20,7 +20,7 @@ import Home from "./../pages/dashboard/Home";
 import Dashboard2 from "./../pages/dashboard/Dashboard2";
 import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
-import Dashboard from "./../pages/admin/dashboard";
+import Dashboard from "../pages/admin/dashboard/dashboard.jsx";
 
 import FetchPaymentWrapper from "./../constant/FetchPaymentWrapper"; // import wrapper
 
@@ -101,7 +101,7 @@ import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
 import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
 
 //Slot Shedule
-import SlotSchedule from "./../pages/slotshedule/SlotShedule";
+import SlotSchedule from "../pages/admin/slotshedule/SlotShedule.jsx";
 //Users
 import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";

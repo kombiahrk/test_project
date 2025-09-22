@@ -1,0 +1,275 @@
+import React, { useState, useEffect } from "react";
+import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab } from "react-bootstrap";
+import "bootstrap-icons/font/bootstrap-icons.css"; 
+import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
+
+const SlotSchedule = () => {
+  const [selectedDay, setSelectedDay] = useState("All Days");
+  const [tableData, setTableData] = useState([]);
+  const [locations, setLocations] = useState([]);
+  const [concepts, setConcepts] = useState([]);
+  const [selectedLocation, setSelectedLocation] = useState("");
+  const [selectedConcept, setSelectedConcept] = useState("");
+  const [activeTab, setActiveTab] = useState(""); 
+  const [loading, setLoading] = useState(false); 
+  const [daysOrder, setDaysOrder] = useState([]);
+
+  const getNext7Days = () => {
+    const today = new Date();
+    const days = [];
+    for (let i = 0; i < 8; i++) {
+      const nextDay = new Date(today);
+      nextDay.setDate(today.getDate() + i);
+      days.push({
+        abbr: nextDay.toLocaleDateString("en-US", { weekday: "short" }),
+        label: nextDay.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })
+      });
+    }
+    return days;
+  };
+
+  const fetchLocations = async () => {
+    const locationsData = await fetchLocationsApi();
+    if (locationsData?.status && locationsData.data.length > 0) {
+      setLocations(locationsData.data);
+      const firstLoc = locationsData.data[0];
+      setSelectedLocation(firstLoc.name);
+      fetchConcepts(firstLoc.id); 
+    } else {
+      setLocations([]);
+    }
+  };
+
+  const fetchConcepts = async (locationId) => {
+    const conceptsData = await fetchConceptsApi(locationId);
+    if (conceptsData?.status && conceptsData.data.length > 0) {
+      setConcepts(conceptsData.data);
+      setSelectedConcept("");
+      setActiveTab(conceptsData.data[0].name); 
+    } else {
+      setConcepts([]);
+      setActiveTab("");
+    }
+  };
+
+  const fetchSlots = async () => {
+    setLoading(true); 
+    try {
+      const response = await fetch(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/slots",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            location: null,
+            concept: null,
+          }),
+        }
+      );
+      const data = await response.json();
+      if (data?.status && data.staff_load_obj_help?.slots_by_concept) {
+        const slotsByConcept = data.staff_load_obj_help.slots_by_concept;
+        const transformedData = [];
+        Object.keys(slotsByConcept).forEach((conceptName) => {
+          const daysObj = slotsByConcept[conceptName].days;
+          Object.keys(daysObj).forEach((dayAbbr) => {
+            const daySlots = daysObj[dayAbbr];
+            Object.keys(daySlots).forEach((slotKey) => {
+              if (slotKey === "total_day_student") return;
+              const slot = daySlots[slotKey];
+              Object.values(slot.staffs).forEach((staff) => {
+                transformedData.push({
+                  concept: conceptName,
+                  staff: staff.name,
+                  location: "All",
+                  day: dayAbbr,
+                  time: slot.formatted,
+                  students: staff.students.length,
+                  details: staff.students.map((s) => s.name),
+                });
+              });
+            });
+          });
+        });
+        setTableData(transformedData);
+      } else {
+        setTableData([]);
+      }
+    } catch (error) {
+      console.error("Error fetching slots:", error);
+      setTableData([]);
+    }
+    setLoading(false); 
+  };
+
+  const renderStudentNames = (names) => (
+    <div style={{ maxHeight: "100px", overflowY: "auto", fontSize: "0.75rem", color: "black" }}>
+      {names.map((name, i) => (
+        <div key={i}>{name}</div>
+      ))}
+    </div>
+  );
+
+  useEffect(() => {
+    fetchLocations();
+    fetchSlots();
+    setDaysOrder(getNext7Days());
+  }, []);
+
+  const filteredData = tableData.filter((slot) => {
+    const matchLocation = selectedLocation === "" || slot.location === selectedLocation || slot.location === "All";
+    const matchConcept = selectedConcept === "" || slot.concept === selectedConcept;
+    return matchLocation && matchConcept;
+  });
+
+  const groupedByConcept = {};
+  concepts.forEach((c) => {
+    groupedByConcept[c.name] = [];
+  });
+  filteredData.forEach((slot) => {
+    if (!groupedByConcept[slot.concept]) groupedByConcept[slot.concept] = [];
+    groupedByConcept[slot.concept].push(slot);
+  });
+
+  const conceptsToShow = selectedConcept
+    ? concepts.filter((c) => c.name === selectedConcept)
+    : concepts;
+
+  return (
+    <div className="container-fluid mt-3" style={{ backgroundColor: "white" }}>
+      <Card className="mb-4">
+        <Card.Body className="py-4">
+          <Row className="align-items-center g-1">
+            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+              <Form.Group>
+                <Form.Select
+                  value={selectedLocation}
+                  onChange={(e) => {
+                    const locName = e.target.value;
+                    setSelectedLocation(locName);
+                    setSelectedConcept("");
+                    const locObj = locations.find((loc) => loc.name === locName);
+                    if (locObj) fetchConcepts(locObj.id);
+                    else setConcepts([]);
+                  }}
+                >
+                
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.name}>{loc.name}</option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+              <Form.Group>
+               <Form.Select
+                  value={selectedConcept}
+                  onChange={(e) => {
+                    const conceptName = e.target.value;
+                    setSelectedConcept(conceptName);
+                    setActiveTab(conceptName); 
+                  }}
+                >
+                  <option value="">All Concepts</option>
+                  {concepts.map((concept) => (
+                    <option key={concept.id} value={concept.name}>{concept.name}</option>
+                  ))}
+                </Form.Select>
+
+              </Form.Group>
+            </Col>
+            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+              <Form.Group>
+                <Form.Select
+                  value={selectedDay}
+                  onChange={(e) => setSelectedDay(e.target.value)}
+                >
+                  <option value="All Days">All Days</option>
+                  {daysOrder.map((d, i) => (
+                    <option key={i} value={d.abbr}>{d.label}</option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+          </Row>
+        </Card.Body>
+      </Card>
+
+      {loading ? (
+        <div style={{ textAlign: "center", padding: "2rem" }}>
+          <Spinner animation="border" variant="primary" />
+          <div>Loading slots...</div>
+        </div>
+      ) : (
+        <Tabs
+          activeKey={activeTab}
+          onSelect={(k) => setActiveTab(k || "")}
+          id="concept-tabs"
+          className="mb-3"
+        >
+          {conceptsToShow.map((concept) => {
+            const conceptName = concept.name;
+            const slotsForConcept = groupedByConcept[conceptName] || [];
+
+            // Group slots by day
+            const groupedByDay = slotsForConcept.reduce((acc, slot) => {
+              if (!acc[slot.day]) acc[slot.day] = [];
+              acc[slot.day].push(slot);
+              return acc;
+            }, {});
+
+            return (
+              <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
+                <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
+                  {daysOrder.map((dayObj, index) => {
+                    const dataForDay = groupedByDay[dayObj.abbr] || [];
+                    const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
+
+                    return (
+                      <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
+                        <Card style={{ height: "170%", border: "1px solid #dee2e6" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
+                            <strong>{dayObj.label}</strong>
+                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                              {totalStudentsForDay}
+                            </Badge>
+                          </div>
+                          <Card.Body style={{ padding: "0.5rem" }}>
+                            {dataForDay.length > 0 ? (
+                              dataForDay.map((slot, index2) => (
+                                <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
+                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
+                                    <small style={{ color: "#FFFFFF", backgroundColor: "#1E73FF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
+                                      {slot.time}
+                                    </small>
+                                  </div>
+                                  <div style={{ color: "#007bff", fontWeight: "bold", backgroundColor: "#ffb84d", display: "flex", justifyContent: "space-between", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
+                                    {slot.staff}
+                                    <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                      {slot.students}
+                                    </Badge>
+                                  </div>
+                                  {slot.details && renderStudentNames(slot.details)}
+                                </div>
+                              ))
+                            ) : (
+                              <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>
+                                No slots for this day.
+                              </div>
+                            )}
+                          </Card.Body>
+                        </Card>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Tab>
+            );
+          })}
+        </Tabs>
+      )}
+    </div>
+  );
+};
+
+export default SlotSchedule;
