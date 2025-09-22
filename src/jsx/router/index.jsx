@@ -43,27 +43,22 @@ import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import EditAttendance from "./../pages/attendance/EditAttendance";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
-
 //Test
 import AllTest from "./../pages/admin/test/AllTest";
 import CreateTest from "./../pages/admin/test/CreateTest";
 import ViewTest from "./../pages/admin/test/ViewTest";
 import UpdateTest from "./../pages/admin/test/UpdateTest";
 import EditTest from "./../pages/admin/test/EditTest";
-import DeleteTest from"./../pages/admin/test/DeleteTest";
+import DeleteTest from "./../pages/admin/test/DeleteTest";
 
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/admin/test/TestResults";
 
-
-
-
-import RapidTestResults from './../pages/students/RapidTestResults';
-import RapidTestInstructions from './../pages/students/RapidTestInstructions';
-import RapidTest from './../pages/students/RapidTest';
-import StudentProfile from './../pages/students/StudentProfile';  
-import Abacus from './../pages/students/AbacusToolkit'; 
-
+import RapidTestResults from "./../pages/students/RapidTestResults";
+import RapidTestInstructions from "./../pages/students/RapidTestInstructions";
+import RapidTest from "./../pages/students/RapidTest";
+import StudentProfile from "./../pages/students/StudentProfile";
+import Abacus from "./../pages/students/AbacusToolkit";
 
 //Course
 import AllCourses from "./../pages/courses/AllCourses";
@@ -97,11 +92,13 @@ import HolidayEvent from "./../pages/holidays/HolidayEvent";
 import FeeCollection from "./../pages/fees/FeeCollection";
 import AddFees from "./../pages/fees/AddFees";
 import FeesReceipt from "./../pages/fees/FeesReceipt";
- 
-//Fees Info
-import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx"; 
-import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";  
 
+//Fees Info
+import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
+import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
+
+//Slot Shedule
+import SlotSchedule from "./../pages/slotshedule/SlotShedule";
 //Users
 import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";
@@ -206,8 +203,8 @@ import AssignedBooks from "./../pages/students/AssignedBooks";
 import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
-import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
- 
+import TestSubmissionSuccess from "./../pages/students/TestSubmissionSuccess";
+
 const Markup = () => {
   const allroutes = [
     /// Dashboard
@@ -231,12 +228,14 @@ const Markup = () => {
     { url: "edit-student", component: <EditStudent /> },
     { url: "about-student", component: <AboutStudent /> },
 
-    { url: "rapid-test-results", component: <RapidTestResults />},
-    { url: "/rapid-test-instructions/:id", component: <RapidTestInstructions />},
-    { url: "/rapid-test/:id", component: <RapidTest />},
-     { url: "student-profile", component: <StudentProfile />}, 
-      { url: "abacustool-kit", component: <Abacus />}, 
-
+    { url: "rapid-test-results", component: <RapidTestResults /> },
+    {
+      url: "/rapid-test-instructions/:id",
+      component: <RapidTestInstructions />,
+    },
+    { url: "/rapid-test/:id", component: <RapidTest /> },
+    { url: "student-profile", component: <StudentProfile /> },
+    { url: "abacustool-kit", component: <Abacus /> },
 
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
@@ -245,7 +244,7 @@ const Markup = () => {
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
     //Test
-    { url: "all-test", component: <AllTest /> }, 
+    { url: "all-test", component: <AllTest /> },
     { url: "create-test", component: <CreateTest /> },
     { url: "view-test", component: <ViewTest /> },
     { url: "update-test", component: <UpdateTest /> },
@@ -291,25 +290,25 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
-    // Fees Info 
+    //Slot Shedule
+    { url: "slot-shedule", component: <SlotSchedule /> },
+    // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },
-    
+
     //Users
     { url: "all-user", component: <AllUsers /> },
     { url: "create-user", component: <CreateUser /> },
     { url: "blocked-user", component: <BlockedUser /> },
     { url: "deleted-user", component: <DeletedUser /> },
 
-     //Location
+    //Location
     { url: "all-location", component: <AllLocations /> },
     { url: "create-location", component: <CreateLocation /> },
 
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concepts", component: <CreateConcept /> },
-
-
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
@@ -396,9 +395,12 @@ const Markup = () => {
     //our edits
     { url: "assigned-books", component: <AssignedBooks /> },
     { url: "student/book/:id/show", component: <BookDetail /> },
-      { url: "student/test/:testId/show", component: <TestInstructions /> },
-        { url: "student/test/:id/start", component: <TestTakingPage /> }, 
-        { url: "student-panel/test-submitted", component: <TestSubmissionSuccess /> },
+    { url: "student/test/:testId/show", component: <TestInstructions /> },
+    { url: "student/test/:id/start", component: <TestTakingPage /> },
+    {
+      url: "student-panel/test-submitted",
+      component: <TestSubmissionSuccess />,
+    },
   ];
 
   function NotFound() {

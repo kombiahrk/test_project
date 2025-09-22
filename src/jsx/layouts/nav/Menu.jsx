@@ -88,7 +88,7 @@ export const MenuList = [
   {
     title: "Test",
     classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-edit"/>,
+    iconStyle: <i className="fa fa-edit" />,
     content: [
       {
         title: "All Test",
@@ -98,7 +98,7 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
-       {
+      {
         title: "View Test",
         to: "view-test",
       },
@@ -110,7 +110,7 @@ export const MenuList = [
         title: "Edit Test",
         to: "edit-test",
       },
-       {
+      {
         title: "Delete Test",
         to: "delete-test",
       },
@@ -121,7 +121,7 @@ export const MenuList = [
   {
     title: "Test Results",
     classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt"/>,
+    iconStyle: <i className="fa fa-list-alt" />,
   },
 
   //Attendance
@@ -276,12 +276,11 @@ export const MenuList = [
     ],
   },
 
-
   //Fees info
   {
     title: "Fee Info",
     classsChange: "mm-collapse",
-    iconStyle: <i class="fa-solid fa-indian-rupee-sign"/>,
+    iconStyle: <i class="fa-solid fa-indian-rupee-sign" />,
     content: [
       {
         title: "Create Receipt",
@@ -294,11 +293,19 @@ export const MenuList = [
     ],
   },
 
+  //Slot Shedule
+  {
+    title: "Slot Schedule",
+    to: "slot-shedule",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fa-solid fa-calendar-day" />,
+  },
+
   //Users
   {
     title: "Users",
-    classsChange: "mm-collapse",
-    iconStyle: <i class="fas fa-users"/>,
+    classChange: "mm-collapse",
+    iconStyle: <i class="fas fa-users" />,
     content: [
       {
         title: "All User",
@@ -319,11 +326,11 @@ export const MenuList = [
     ],
   },
 
-   //Location
+  //Location
   {
     title: "Location",
     classsChange: "mm-collapse",
-    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    iconStyle: <i class="fas fa-map-marker-alt" />,
     content: [
       {
         title: "All Location",
@@ -336,11 +343,11 @@ export const MenuList = [
     ],
   },
 
-   //Concepts
+  //Concepts
   {
     title: "Concepts",
     classsChange: "mm-collapse",
-    iconStyle: <i class="fas fa-map-marker-alt"/>,
+    iconStyle: <i class="fas fa-map-marker-alt" />,
     content: [
       {
         title: "All Concepts",
@@ -352,7 +359,6 @@ export const MenuList = [
       },
     ],
   },
-
 
   //Apps
   {
