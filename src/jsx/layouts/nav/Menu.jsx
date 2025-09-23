@@ -126,6 +126,40 @@ export const MenuList = [
     iconStyle: <i className="fa fa-list-alt" />,
   },
 
+   //rapid Test
+  {
+    title: "Rapid Tests",
+
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-flask" />,
+    content: [
+      {
+        title: "All Rapid Test",
+        to: "/get-all-rapid-test-data",
+      },
+      {
+        title: "Create Rapid Test",
+        to: "create-rapid-test",
+      },
+      {
+        title: "Edit Rapid Test",
+        to: "edit-rapid-test",
+      },
+      {
+        title: "View Rapid Test",
+        to: "view-rapid-test",
+      },
+    ],
+  },
+
+  //Test Result
+  {
+    title: "Rapid Test Results",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+
   //Attendance
   {
     title: "Attendance",

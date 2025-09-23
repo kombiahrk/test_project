@@ -54,6 +54,14 @@ import UpdateTest from "./../pages/admin/test/UpdateTest";
 import EditTest from "./../pages/admin/test/EditTest";
 import DeleteTest from "./../pages/admin/test/DeleteTest";
 
+//rapid test
+import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
+import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
+import EditRapidTest from "./../pages/admin/rapidtest/EditRapidTest";
+import ViewRapidTest from "./../pages/admin/rapidtest/ViewRapidTest";
+
+
+
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/admin/test/TestResults";
 
@@ -263,6 +271,17 @@ const Markup = () => {
     { url: "update-test", component: <UpdateTest /> },
     { url: "edit-test", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
+
+     //RapidTest
+
+    { url: "/get-all-rapid-test-data", component: <AllRapidTest /> },
+    { url: "create-rapid-test", component: <CreateRapidTest />},
+     { url: "edit-rapid-test", component: <EditRapidTest /> },
+     { url: "view-rapid-test", component: <ViewRapidTest /> },
+    
+     
+   
+    
 
     //Course
     { url: "all-courses", component: <AllCourses /> },
