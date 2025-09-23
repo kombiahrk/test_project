@@ -168,23 +168,25 @@ const AllRapidTest = () => {
                           <td>{totalQuestions}</td>
                           <td>
                             <div style={styles.actionButtons}>
-                              <Link to="/view-rapid-test">
-                                <Button variant="primary" size="sm">
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
-                              </Link>
+                              <Link to={`/view-rapid-test/${test.id}`}>
+      <Button variant="primary" size="sm">
+        <i className="bi bi-eye-fill"></i>
+      </Button>
+    </Link>
 
                               <Link
-                                to="/edit-rapid-test"
-                                className="btn btn-sm"
-                                style={{
-                                  backgroundColor: "#7E4BF4",
-                                  borderColor: "#7E4BF4",
-                                  color: "#fff",
-                                }}
-                              >
-                                <i className="bi bi-pencil-fill"></i>
-                              </Link>
+  to={`/edit-rapid-test/${test.id}`}   // ✅ backtick used
+  state={{ test }}                     // ✅ pass test data
+  className="btn btn-sm"
+  style={{
+    backgroundColor: "#7E4BF4",
+    borderColor: "#7E4BF4",
+    color: "#fff",
+  }}
+>
+  <i className="bi bi-pencil-fill"></i>
+</Link>
+
                             </div>
                           </td>
                         </tr>

@@ -276,8 +276,8 @@ const Markup = () => {
 
     { url: "/get-all-rapid-test-data", component: <AllRapidTest /> },
     { url: "create-rapid-test", component: <CreateRapidTest />},
-     { url: "edit-rapid-test", component: <EditRapidTest /> },
-     { url: "view-rapid-test", component: <ViewRapidTest /> },
+     { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
+     { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
     
      
    

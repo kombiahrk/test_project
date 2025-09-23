@@ -1,55 +1,72 @@
 // src/pages/admin/rapidtest/EditRapidTest.jsx
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const EditRapidTest = () => {
+  const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Get test data passed from AllRapidTest
+  const testData = location.state?.test || {};
   const [formData, setFormData] = useState({
-    rapidTestNo: "Rapid-1",
-    rapidTestName: "Rapid 1D 15R",
-    rapidTestQuestions: null,
+    rapid_test_no: testData.rapid_test_no || "",
+    name: testData.name || "",
+    questions: testData.questions || {},
   });
 
-  const [loading, setLoading] = useState(false);
+  const token = (() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails?.idToken || null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+        return null;
+      }
+    }
+    return null;
+  })();
 
   // Handle input changes
   const handleChange = (e) => {
-    const { name, value, files } = e.target;
-    setFormData({
-      ...formData,
-      [name]: files ? files[0] : value,
-    });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle form submit
+  // Update test
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!formData.rapidTestQuestions) {
-      alert("Please upload the Rapid Test Questions file.");
-      return;
-    }
-
-    const data = new FormData();
-    data.append("rapidTestNo", formData.rapidTestNo);
-    data.append("rapidTestName", formData.rapidTestName);
-    data.append("rapidTestQuestions", formData.rapidTestQuestions);
-
     try {
-      setLoading(true);
-      // Replace :id with the actual test ID
-      const response = await axios.put(`/api/rapid-tests/1`, data, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
+      await axios.put(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/update-rapid-test/${id}`,
+        formData,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       alert("Rapid Test updated successfully!");
-      console.log(response.data);
-    } catch (error) {
-      console.error("Error updating rapid test:", error);
-      alert("Failed to update rapid test.");
-    } finally {
-      setLoading(false);
+      navigate("/get-all-test-data");
+    } catch (err) {
+      console.error("Update failed", err);
+      alert("Failed to update rapid test");
+    }
+  };
+
+  // Delete test
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this test?")) return;
+    try {
+      await axios.delete(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/delete-rapid-test/${id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      alert("Rapid Test deleted successfully!");
+      navigate("/get-all-test-data");
+    } catch (err) {
+      console.error("Delete failed", err);
+      alert("Failed to delete rapid test");
     }
   };
 
@@ -64,8 +81,7 @@ const EditRapidTest = () => {
           <li className="breadcrumb-item">
             <Link to="/get-all-test-data">Rapid Tests</Link>
           </li>
-          <li className="breadcrumb-item active">
-            <Link to="/edit-rapid-test">Edit Rapid Test</Link></li>
+          <li className="breadcrumb-item active">Edit Rapid Test</li>
         </ol>
       </div>
 
@@ -73,7 +89,9 @@ const EditRapidTest = () => {
       <div className="col-lg-12">
         <div className="card shadow-sm">
           <div className="card-body">
-            <h5 className="mb-4" style={{fontSize: "25px"}}>Edit Rapid Test</h5>
+            <h5 className="mb-4" style={{ fontSize: "25px" }}>
+              Edit Rapid Test
+            </h5>
 
             <form onSubmit={handleSubmit}>
               {/* Rapid Test No */}
@@ -84,8 +102,8 @@ const EditRapidTest = () => {
                 <input
                   type="text"
                   className="form-control"
-                  name="rapidTestNo"
-                  value={formData.rapidTestNo}
+                  name="rapid_test_no"
+                  value={formData.rapid_test_no}
                   onChange={handleChange}
                   required
                 />
@@ -99,22 +117,8 @@ const EditRapidTest = () => {
                 <input
                   type="text"
                   className="form-control"
-                  name="rapidTestName"
-                  value={formData.rapidTestName}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              {/* Rapid Test Questions */}
-              <div className="mb-3">
-                <label className="form-label">
-                  Rapid Test Questions <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="file"
-                  className="form-control"
-                  name="rapidTestQuestions"
+                  name="name"
+                  value={formData.name}
                   onChange={handleChange}
                   required
                 />
@@ -125,17 +129,24 @@ const EditRapidTest = () => {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => window.history.back()}
+                  onClick={() => navigate("/get-all-test-data")}
                 >
-                  ← Rapid Tests
+                  ← Back
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-info text-white"
-                  disabled={loading}
-                >
-                  {loading ? "Updating..." : "Update"}
-                </button>
+
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-danger me-2"
+                    onClick={handleDelete}
+                  >
+                    Delete
+                  </button>
+
+                  <button type="submit" className="btn btn-info text-white">
+                    Update
+                  </button>
+                </div>
               </div>
             </form>
           </div>
