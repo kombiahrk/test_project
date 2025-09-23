@@ -207,13 +207,7 @@ import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 
-
-import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
-
-
-
- 
-
+import TestSubmissionSuccess from "./../pages/students/TestSubmissionSuccess";
 
 const Markup = () => {
   const allroutes = [
@@ -261,7 +255,7 @@ const Markup = () => {
     { url: "view-test", component: <ViewTest /> },
     { url: "view-all-test/:id", component: <ViewAllTest /> },
     { url: "update-test", component: <UpdateTest /> },
-    { url: "edit-test", component: <EditTest /> },
+    { url: "edit-test/:id", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
 
     //Course
@@ -303,10 +297,9 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
-
     //Slot Shedule
     { url: "slot-shedule", component: <SlotSchedule /> },
-    
+
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },
