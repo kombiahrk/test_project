@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useMemo } from "react";
+import { Link, useParams } from "react-router-dom";
 import {
   FaRocket,
   FaSortAmountUp,
@@ -7,37 +7,43 @@ import {
   FaRegClock,
   FaInfoCircle,
 } from "react-icons/fa";
+import axios from "axios";
 
-// TestInfoCard component
+// TestInfoCard component (from your original code)
 const TestInfoCard = ({ icon, label, value }) => {
   return (
     <div className="col-lg-3 col-md-4 col-sm-6 mb-3">
-      {" "}
-      {/* Changed mb-4 to mb-3 for less vertical space */}
       <div
-        className="card border-0 shadow-sm rounded-lg d-flex align-items-center justify-content-between p-3" // Added justify-content-between
+        className="card border-0 shadow-lg rounded-lg d-flex align-items-center justify-content-between p-3"
         style={{
           height: "90px",
           backgroundColor: "white",
           flexDirection: "row",
-        }} // Changed height and set flex-direction to row
+          boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
+        }}
       >
         {/* Icon on the left */}
         <div
-          className="d-flex align-items-center justify-content-center" // Removed mr-3
-          style={{ minWidth: "40px" }} // Reduced minWidth for icon spacing
+          className="d-flex align-items-center justify-content-center"
+          style={{ minWidth: "40px" }}
         >
           {icon}
         </div>
 
         {/* Text content on the right */}
         <div>
-          <h6 className="mt-0 mb-0 text-dark font-weight-bold text-right">
+          <h6
+            className="mt-0 mb-0 text-dark font-weight-bold text-right"
+            style={{ fontSize: "1.25rem" }}
+          >
             {label}
-          </h6>{" "}
-          {/* Changed h5 to h6 and added text-right */}
-          <p className="text-muted text-sm mb-0 text-right">{value}</p>{" "}
-          {/* Added text-right */}
+          </h6>
+          <p
+            className="text-muted text-sm mb-0 text-right"
+            style={{ fontSize: "1.1rem" }}
+          >
+            {value}
+          </p>
         </div>
       </div>
     </div>
@@ -46,48 +52,183 @@ const TestInfoCard = ({ icon, label, value }) => {
 
 // ViewAllTest component
 const ViewAllTest = () => {
-  const testData = [
+  const { id } = useParams();
+  const [testDetails, setTestDetails] = useState(null);
+  const [questionsData, setQuestionsData] = useState({});
+  const [quesIndexes, setQuesIndexes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails from localStorage", e);
+        return null;
+      }
+    }
+    return null;
+  }, []);
+
+  useEffect(() => {
+    const fetchTestData = async () => {
+      try {
+        setLoading(true);
+        const response = await axios.post(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/view-test",
+          { id: id },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        console.log("API Response:", response.data);
+
+        if (response.data.status) {
+          const { test, questions, ques_indexes } = response.data.data;
+          setTestDetails(test);
+          setQuesIndexes(ques_indexes);
+
+          const processedQuestions = {};
+          if (questions && ques_indexes) {
+            ques_indexes.forEach((letter, index) => {
+              if (questions[index]) {
+                const sectionData = questions[index].slice(1); // Remove header ["A", null, null, null, "Ans"]
+
+                // Log the section data to verify it contains all rows and columns
+                console.log(`Section Data for ${letter}:`, sectionData);
+
+                // Transform sectionData into vertical format
+                const transformedSection = [];
+                const numRowsOriginal = sectionData.length; // Number of rows in the ORIGINAL data for this section
+                const numColumnsOriginal = sectionData[0]
+                  ? sectionData[0].length
+                  : 0; // Number of columns in the ORIGINAL data for this section,
+                // THIS IS THE NUMBER OF QUESTIONS FOR THIS SECTION (e.g., how many A questions)
+
+                // Log number of rows and columns
+                console.log(
+                  `Rows: ${numRowsOriginal}, Columns: ${numColumnsOriginal}`
+                );
+
+                // Create headers for columns like A-1, A-2, A-3, ..., A-N
+                // This loop correctly creates 'N' headers based on numColumnsOriginal
+                const columnHeaders = [];
+                for (let i = 0; i < numColumnsOriginal; i++) {
+                  columnHeaders.push(`${letter}-${i + 1}`);
+                }
+                transformedSection.push(columnHeaders); // First row of the transformed data is the column headers
+
+                // Transpose the data (original rows become columns)
+                for (
+                  let colIndex = 0;
+                  colIndex < numColumnsOriginal;
+                  colIndex++
+                ) {
+                  const newRow = [];
+                  for (
+                    let rowIndex = 0;
+                    rowIndex < numRowsOriginal;
+                    rowIndex++
+                  ) {
+                    newRow.push(sectionData[rowIndex][colIndex]);
+                  }
+                  transformedSection.push(newRow);
+                }
+                processedQuestions[letter] = transformedSection;
+              }
+            });
+          }
+
+          setQuestionsData(processedQuestions);
+        } else {
+          setError(response.data.message || "Failed to retrieve test data.");
+        }
+      } catch (err) {
+        console.error("Error fetching test data:", err);
+        setError("Error fetching test data. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTestData();
+  }, [id, token]);
+
+  if (loading) {
+    return (
+      <div className="container py-5 text-center">
+        <div className="spinner-border text-primary" role="status">
+          <span className="sr-only">Loading...</span>
+        </div>
+        <p className="mt-2">Loading test details...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container py-5 text-center text-danger">
+        <p>{error}</p>
+      </div>
+    );
+  }
+
+  if (!testDetails) {
+    return (
+      <div className="container py-5 text-center text-warning">
+        <p>No test details found.</p>
+      </div>
+    );
+  }
+
+  // Prepare testData for TestInfoCard component
+  const testInfoCards = [
     {
       id: 1,
-      icon: <FaRocket color="#ff6b6b" size={24} />, // Reduced icon size
-      label: "Speed",
+      icon: <FaRocket color="#ff6b6b" size={24} />,
+      label: testDetails.type,
       value: "Test Type",
     },
     {
       id: 2,
-      icon: <FaSortAmountUp color="#f0b800" size={24} />, // Reduced icon size
-      label: "Winner",
+      icon: <FaSortAmountUp color="#f0b800" size={24} />,
+      label: testDetails.name.replace("-Test1", ""),
       value: "Calibre",
     },
     {
       id: 3,
-      icon: <FaQuestionCircle color="#007bff" size={24} />, // Reduced icon size
-      label: "180",
+      icon: <FaQuestionCircle color="#007bff" size={24} />,
+      label: testDetails.total_questions || "N/A",
       value: "Questions",
     },
     {
       id: 4,
-      icon: <FaRegClock color="#17a2b8" size={24} />, // Reduced icon size
-      label: "5 mins",
+      icon: <FaRegClock color="#17a2b8" size={24} />,
+      label: `${testDetails.duration} mins`,
       value: "Duration",
     },
     {
       id: 5,
-      icon: <FaInfoCircle color="#5bc0de" size={24} />, // Reduced icon size
-      label: "Non Editable",
-      value: "Category",
-    },
-    {
-      id: 6,
-      icon: <FaRegClock color="#17a2b8" size={24} />, // Reduced icon size
-      label: "5 mins",
+      icon: <FaInfoCircle color="#5bc0de" size={24} />,
+      label:
+        testDetails.action === "non-editable" ? "Non Editable" : "Editable",
       value: "Category",
     },
   ];
 
   return (
-    <div className="container-fluid bg-light min-vh-100">
-      {/* Navbar - Kept as is, as it's not the primary focus of the change */}
+    <div
+      className="container-fluid bg-lite min-vh-100"
+      style={{ backgroundColor: "#f8f9fa" }}
+    >
+      {/* Navbar */}
       <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
         <div className="container">
           <Link to="/" className="navbar-brand text-primary font-weight-bold">
@@ -116,7 +257,7 @@ const ViewAllTest = () => {
       {/* Test Cards Section */}
       <div className="container py-4">
         <div className="row">
-          {testData.map((item) => (
+          {testInfoCards.map((item) => (
             <TestInfoCard
               key={item.id}
               icon={item.icon}
@@ -124,6 +265,131 @@ const ViewAllTest = () => {
               value={item.value}
             />
           ))}
+        </div>
+      </div>
+
+      {/* Q&A Section */}
+      <div className="container py-4">
+        <div
+          className="p-4"
+          style={{
+            backgroundColor: "#fff",
+            borderRadius: "8px",
+            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+          }}
+        >
+          {/* Q&A : Test1 Header with Buttons */}
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h4 className="mb-0">Q & A : {testDetails.alias}</h4>
+            <div>
+              <button
+                className="btn btn-outline-secondary btn-sm mr-2"
+                style={{ marginRight: "10px" }}
+              >
+                <FaInfoCircle className="mr-1" /> Tests
+              </button>
+              <Link to={`/edit-test/${testDetails.id}`}>
+                <button className="btn btn-primary btn-sm">
+                  <i className="fas fa-edit mr-1"></i> Edit
+                </button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Letter Buttons for Q&A */}
+          <div className="d-flex flex-wrap mb-4">
+            {quesIndexes.map((letter) => (
+              <button
+                key={letter}
+                className={`btn ${
+                  letter === "A" ? "btn-success" : "btn-primary"
+                } mr-2 mb-2`}
+                style={{
+                  minWidth: "30px", // Reduced width
+                  height: "30px", // Reduced height
+                  padding: "0",
+                  fontSize: "0.8rem", // Slightly smaller font
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#007bff",
+                  borderColor: "#007bff",
+                  marginRight: "8px", // Added more space between buttons
+                  marginBottom: "8px", // Added more space between rows
+                }}
+              >
+                {letter}
+              </button>
+            ))}
+          </div>
+          <hr style={{ borderColor: "grey", margin: "1rem 0 " }} />
+
+          {/* Q&A Tables - MODIFIED SECTION FOR VERTICAL DISPLAY */}
+          {/* This section correctly uses dataRows[0] which contains the dynamically generated headers like "A-1", "A-2", etc. */}
+          {Object.entries(questionsData).map(
+            ([section, dataRows], sectionIndex) => (
+              <div key={section} className="mb-4">
+                <div className="d-flex flex-column" style={{ width: "100%" }}>
+                  {/* Section Header with "A - Questions" and "A-1, A-2..." buttons */}
+                  <div className="d-flex align-items-center mb-2">
+                    {dataRows[0].map((header, colIndex) => (
+                      <div
+                        key={colIndex}
+                        className={` mr-2 mb-2`}
+                        style={{
+                          minWidth: "60px",
+                          height: "35px",
+                          padding: "0 8px",
+
+                          fontSize: "0.9rem",
+                          borderColor: "#dee2e6",
+                          marginRight: "5px",
+                        }}
+                      >
+                        {header}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Iterate through each "vertical row" (which was originally a column) */}
+                  {dataRows.slice(1).map(
+                    (
+                      rowValues,
+                      rowIndex // .slice(1) to skip the header row in dataRows
+                    ) => (
+                      <div
+                        key={rowIndex}
+                        className="d-flex mb-1"
+                        style={{ width: "100%" }}
+                      >
+                        {rowValues.map((cellValue, colIndex) => (
+                          <div
+                            key={colIndex}
+                            className={`d-flex align-items-center justify-content-center border p-2 ${
+                              // This condition checks if it's the last row of numerical values (answers)
+                              // If dataRows.length - 2 is the correct index for the answers row
+                              rowIndex === dataRows.length - 2
+                                ? "bg-success text-white"
+                                : ""
+                            }`}
+                            style={{
+                              height: "35px",
+                              minWidth: "60px",
+                              fontSize: "0.9rem",
+                              borderColor: "#dee2e6",
+                              marginRight: "5px", // Spacing between cells
+                            }}
+                          >
+                            {cellValue}
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            )
+          )}
         </div>
       </div>
     </div>
