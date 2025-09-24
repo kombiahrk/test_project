@@ -42,7 +42,9 @@ import TabView from "../pages/students/Dashboard";
 //Attendance
 import EnterAttendance from "./../pages/attendance/EnterAttendance";
 import ViewAttendance from "./../pages/attendance/ViewAttendance";
+import AttendanceHistory from "./../pages/attendance/AttendanceHistory";
 import EditAttendance from "./../pages/attendance/EditAttendance";
+import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry"; 
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 //Test
@@ -244,8 +246,12 @@ const Markup = () => {
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
     { url: "view-attendance", component: <ViewAttendance /> },
+    { url: "attendance/history/:userId", component: <AttendanceHistory /> },
     { url: "edit-attendance", component: <EditAttendance /> },
+    { url: "attendance/edit-entry/:attendanceId", component: <EditAttendanceEntry /> },
     { url: "delete-attendance", component: <DeleteAttendance /> },
+
+
 
     //Test
 
@@ -406,7 +412,7 @@ const Markup = () => {
     { url: "student/test/:testId/show", component: <TestInstructions /> },
     { url: "student/test/:id/start", component: <TestTakingPage /> },
     {
-      url: "student-panel/test-submitted",
+      url: "panel/test-submitted",
       component: <TestSubmissionSuccess />,
     },
   ];
