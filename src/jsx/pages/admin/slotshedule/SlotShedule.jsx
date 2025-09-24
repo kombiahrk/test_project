@@ -206,6 +206,7 @@ const SlotSchedule = () => {
           onSelect={(k) => setActiveTab(k || "")}
           id="concept-tabs"
           className="mb-3"
+          style = {{fontWeight: "700"}}
         >
           {conceptsToShow.map((concept) => {
             const conceptName = concept.name;
@@ -221,47 +222,117 @@ const SlotSchedule = () => {
             return (
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
-                  {daysOrder.map((dayObj, index) => {
-                    const dataForDay = groupedByDay[dayObj.abbr] || [];
-                    const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
+                {(selectedDay === "All Days" ? daysOrder : daysOrder.filter(d => d.abbr === selectedDay))
+                    .map((dayObj, index) => {
+                      const dataForDay = groupedByDay[dayObj.abbr] || [];
+                      const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
 
-                    return (
-                      <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
-                        <Card style={{ height: "170%", border: "1px solid #dee2e6" }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
-                            <strong>{dayObj.label}</strong>
-                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                              {totalStudentsForDay}
-                            </Badge>
-                          </div>
-                          <Card.Body style={{ padding: "0.5rem" }}>
-                            {dataForDay.length > 0 ? (
-                              dataForDay.map((slot, index2) => (
-                                <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
-                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
-                                    <small style={{ color: "#FFFFFF", backgroundColor: "#1E73FF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
-                                      {slot.time}
-                                    </small>
+                      return (
+                        <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
+                          <Card style={{ height: "170%", border: "1px solid #dee2e6" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
+                              <strong>{dayObj.label}</strong>
+                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                {totalStudentsForDay}
+                              </Badge>
+                            </div>
+                            <Card.Body style={{ padding: "0.5rem" }}>
+                              {dataForDay.length > 0 ? (
+                                dataForDay.map((slot, index2) => (
+                                  <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
+                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
+                                      <small style={{ color: "#FFFFFF", backgroundColor: "#1E73FF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
+                                        {slot.time}
+                                      </small>
+                                    </div>
+                                     <div
+                                        style={{
+                                        
+                                          fontWeight: "bold",
+                                          // backgroundColor: "#ffb84d",
+                                          padding: "0.4em 0.6em",
+                                          borderRadius: "0.25rem",
+                                          marginTop: "10px",
+                                          marginBottom: "10px",
+                                          gap: "8px",
+                                        }}
+                                      >
+                                        <div style={{
+                                          display: "flex",
+                                          backgroundColor: "#ffb84d",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                           marginBottom: "10px",
+                                           color: "white",
+                                           paddingRight: "7px",
+                                             paddingLeft: "7px",
+                                             paddingBottom: "3px",
+                                              paddingTop: "3px",
+                                           borderRadius: "4px"
+                                        }}>
+                                          <span>{slot.staff}</span>
+
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              alignItems: "center",
+                                              gap: "6px",
+                                              backgroundColor: "#6c757d",
+                                              color: "white",
+                                              padding: "0.35em 0.65em",
+                                              borderRadius: "0.25rem",
+                                            }}
+                                          >
+                                            <i
+                                              className="bi bi-pencil-square"
+                                              style={{ cursor: "pointer" }}
+                                            
+                                            ></i>
+                                            <span>{slot.students}</span>
+                                          </div>
+                                        </div>
+                                         <div style={{
+                                          display: "flex",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                          marginBottom: "10px",
+                                           color: "black"
+                                          
+                                        }}>
+                                          <span>Permanent</span>
+
+                                        
+                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                        {slot.students}
+                                      </Badge>
+                                        </div>
+                                         <div style={{
+                                          display: "flex",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                           color: "black" 
+                
+                                        }}>
+                                          <span>Temporary</span>
+                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                        {slot.students}
+                                      </Badge>
+                                        </div>
+                                      </div>
+                                    {slot.details && renderStudentNames(slot.details)}
                                   </div>
-                                  <div style={{ color: "#007bff", fontWeight: "bold", backgroundColor: "#ffb84d", display: "flex", justifyContent: "space-between", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
-                                    {slot.staff}
-                                    <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                      {slot.students}
-                                    </Badge>
-                                  </div>
-                                  {slot.details && renderStudentNames(slot.details)}
+                                ))
+                              ) : (
+                                <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>
+                                  No slots for this day.
                                 </div>
-                              ))
-                            ) : (
-                              <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>
-                                No slots for this day.
-                              </div>
-                            )}
-                          </Card.Body>
-                        </Card>
-                      </div>
-                    );
+                              )}
+                            </Card.Body>
+                          </Card>
+                        </div>
+                      );
                   })}
+
                 </div>
               </Tab>
             );

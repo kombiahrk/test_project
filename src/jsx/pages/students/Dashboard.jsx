@@ -7,6 +7,7 @@ import AssignedTests from "./AssignedTests";
 import AssignedRapidTests from "./AssignedRapidTests";
 import HomeWorkCalendar from "./HomeWorkCalendar";
 import Performance from "./Performance";
+import Upcomingslots from "./Upcomingslots";
 import GoToTopButton from "../../components/GoToTopButton"; 
 import FetchPaymentWrapper from "../../constant/FetchPaymentWrapper";
 
@@ -17,6 +18,7 @@ const tabData = [
   { name: "Assigned Rapid Tests", icon: "pen-alt", component: <AssignedRapidTests /> },
   { name: "Homework", icon: "building", component: <HomeWorkCalendar /> },
   { name: "Performance", icon: "tachometer-alt", component: <Performance /> },
+  { name: "Upcomingslots", icon: "calendar-alt", component: <Upcomingslots /> },
 ];
 
 const Dashboard = () => {

@@ -8,6 +8,7 @@ function FetchPaymentWrapper({ children }) {
     loading: true,
     paid: true,
     valid: false, 
+    userType: localStorage.getItem("userType") || null,
   });
 
   const fetchPaymentStatus = async () => {
@@ -27,14 +28,21 @@ function FetchPaymentWrapper({ children }) {
       }
 
       const data = await res.json();
+       if (data) {
+          console.log(data?.payment?.user_type);
+          localStorage.setItem("userType",data?.payment?.user_type);
+        }
 
     
-      if (data.status !== undefined && data.paid !== undefined) {
+      if (data.status !== undefined && data.paid !== undefined && data.paid == false) {
+         
         setPaymentStatus({
           loading: false,
           paid: data.paid,
           valid: true,
+          userType: data?.payment?.user_type || null,
         });
+        
       }
     } catch (err) {
       console.error("Payment API fetch failed:", err);
@@ -53,7 +61,7 @@ function FetchPaymentWrapper({ children }) {
   return (
     <div>
      
-      {!loading && valid && !paid && (
+      {!loading && valid && paid == false && (
         <Alert variant="danger" style={{ marginTop: "10px" }}>
           ⚠️ Your payment has expired. Please renew to continue using the system.
         </Alert>
