@@ -320,58 +320,51 @@ useEffect(() => {
                                                             }}
                                                         />
                                                     </td>
-                                                    <td>
-                                                        <div className="form-check form-switch d-flex justify-content-center align-items-center">
-                                                            <input className="form-check-input" type="checkbox"
-                                                                checked={s.release === 1}
-                                                                disabled={s.release === 1}
-                                                                onChange={async (e) => {
-                                                                    const newRelease = e.target.checked ? 1 : 0;
-                                                                    setStudents(prev => prev.map(st =>
-                                                                        st.id === s.id ? { ...st, release: newRelease } : st
-                                                                    ));
+                                                   <td className="text-center">
+  <button
+    className="btn btn-success btn-sm"
+    disabled={s.release === 1} // disable if already released
+    onClick={async () => {
+      const payload = {
+        user_id: s.id,
+        concept_id: s.concept_id,
+        receipt_date: s.receipt_date,
+        start_date: s.start_date,
+        amount: s.amount,
+        mode_of_payment: s.mode,
+        plan_month: s.plan_month,
+        notes: s.notes,
+        release: 1, // mark as released
+      };
 
-                                                                    const payload = {
-                                                                        user_id: s.id,
-                                                                        concept_id: s.concept_id,
-                                                                        receipt_date: s.receipt_date,
-                                                                          start_date: s.start_date,
-                                                                        amount: s.amount,
-                                                                        mode_of_payment: s.mode,
-                                                                        plan_month: s.plan_month,
-                                                                        notes: s.notes,
-                                                                        release: newRelease,
-                                                                    };
+      try {
+        const response = await fetch(API_URLS.UPDATE_STUDENT_PAYMENT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify(payload),
+        });
 
-                                                                    try {
-                                                                        const response = await fetch(
-                                                                          API_URLS.UPDATE_STUDENT_PAYMENT,
-                                                                            {
-                                                                                method: "POST",
-                                                                                headers: {
-                                                                                    "Content-Type": "application/json",
-                                                                                    "Authorization": `Bearer ${TOKEN}`,
-                                                                                },
-                                                                                body: JSON.stringify(payload),
-                                                                            }
-                                                                        );
-                                                                        const data = await response.json();
-                                                                        if (!data.status) {
-                                                                            alert(data.message || "Something went wrong");
-                                                                            setStudents(prev => prev.map(st =>
-                                                                                st.id === s.id ? { ...st, release: s.release } : st
-                                                                            ));
-                                                                        } else {
-                                                                            alert(data.message || "Release status saved successfully!");
-                                                                            fetchStudents();
-                                                                        }
-                                                                    } catch (err) {
-                                                                        console.error(err);
-                                                                    }
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </td>
+        const data = await response.json();
+
+        if (!data.status) {
+          alert(data.message || "Something went wrong");
+        } else {
+          alert(data.message || "Release status saved successfully!");
+          fetchStudents(); // refresh the list after update
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error updating release status");
+      }
+    }}
+  >
+    {s.release === 1 ? "Released" : "Confirm"}
+  </button>
+</td>
+
                                                 </tr>
                                             )) : (
                                                 <tr>

@@ -25,4 +25,8 @@ export const API_URLS = {
   CONCEPTS_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,
   UPDATE_STUDENT_PAYMENT: `${DOMAIN_URL}/api/save-receipt`,
   PAYMENTS_BY_USER: `${DOMAIN_URL}/api/payments-by-user`,
+  CHECK_USER_SLOTS : `${DOMAIN_URL}/api/check-user-slots`,
+  CHECK_AVAILABLE_SLOTS : `${DOMAIN_URL}/api/check-available-slots`,
+  LEAVE_REQUEST : `${DOMAIN_URL}/api/leave-request`,
+  TIMESLOT_CHANGE : `${DOMAIN_URL}/api/timeslot-change`,
 };
