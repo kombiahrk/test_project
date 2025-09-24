@@ -6,6 +6,10 @@ import {
   FaQuestionCircle,
   FaRegClock,
   FaInfoCircle,
+  FaMicrophone, // Icon for listening
+  FaEye, // Icon for seeing
+  FaCalculator, // Icon for abacus
+  FaVolumeUp,
 } from "react-icons/fa";
 import axios from "axios";
 
@@ -99,33 +103,24 @@ const ViewAllTest = () => {
           if (questions && ques_indexes) {
             ques_indexes.forEach((letter, index) => {
               if (questions[index]) {
-                const sectionData = questions[index].slice(1); // Remove header ["A", null, null, null, "Ans"]
+                const sectionData = questions[index].slice(1);
 
-                // Log the section data to verify it contains all rows and columns
                 console.log(`Section Data for ${letter}:`, sectionData);
 
-                // Transform sectionData into vertical format
                 const transformedSection = [];
-                const numRowsOriginal = sectionData.length; // Number of rows in the ORIGINAL data for this section
+                const numRowsOriginal = sectionData.length;
                 const numColumnsOriginal = sectionData[0]
                   ? sectionData[0].length
-                  : 0; // Number of columns in the ORIGINAL data for this section,
-                // THIS IS THE NUMBER OF QUESTIONS FOR THIS SECTION (e.g., how many A questions)
-
-                // Log number of rows and columns
+                  : 0;
                 console.log(
                   `Rows: ${numRowsOriginal}, Columns: ${numColumnsOriginal}`
                 );
 
-                // Create headers for columns like A-1, A-2, A-3, ..., A-N
-                // This loop correctly creates 'N' headers based on numColumnsOriginal
                 const columnHeaders = [];
-                for (let i = 0; i < numColumnsOriginal; i++) {
+                for (let i = 0; i < numRowsOriginal; i++) {
                   columnHeaders.push(`${letter}-${i + 1}`);
                 }
-                transformedSection.push(columnHeaders); // First row of the transformed data is the column headers
-
-                // Transpose the data (original rows become columns)
+                transformedSection.push(columnHeaders);
                 for (
                   let colIndex = 0;
                   colIndex < numColumnsOriginal;
@@ -160,6 +155,22 @@ const ViewAllTest = () => {
 
     fetchTestData();
   }, [id, token]);
+
+  const scrollToSection = (sectionLetter) => {
+    const offset = 80;
+
+    const section = document.getElementById(`section-${sectionLetter}`);
+    if (section) {
+      const elementPosition =
+        section.getBoundingClientRect().top + window.scrollY;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }
+  };
 
   if (loading) {
     return (
@@ -199,7 +210,7 @@ const ViewAllTest = () => {
     {
       id: 2,
       icon: <FaSortAmountUp color="#f0b800" size={24} />,
-      label: testDetails.name.replace("-Test1", ""),
+      label: testDetails.name.split("-")[1], // This line extracts 'Adroit' from 'Speed-Adroit-Test2'
       value: "Calibre",
     },
     {
@@ -223,6 +234,32 @@ const ViewAllTest = () => {
     },
   ];
 
+  // Dynamically add "Question by" cards based on testDetails content
+  if (testDetails.by_listening) {
+    testInfoCards.push({
+      id: 6,
+      icon: <FaVolumeUp color="#28a745" size={24} />, // Green for listening
+      label: testDetails.by_listening,
+      value: "By Listening",
+    });
+  }
+  if (testDetails.by_seeing) {
+    testInfoCards.push({
+      id: 7,
+      icon: <FaEye color="#fd7e14" size={24} />, // Orange for seeing
+      label: testDetails.by_seeing,
+      value: "By Seeing",
+    });
+  }
+  if (testDetails.by_abacus) {
+    testInfoCards.push({
+      id: 8,
+      icon: <FaCalculator color="#6f42c1" size={24} />, // Purple for abacus
+      label: testDetails.by_abacus,
+      value: "By Abacus",
+    });
+  }
+
   return (
     <div
       className="container-fluid bg-lite min-vh-100"
@@ -231,9 +268,9 @@ const ViewAllTest = () => {
       {/* Navbar */}
       <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
         <div className="container">
-          <Link to="/" className="navbar-brand text-primary font-weight-bold">
+          <span className="text-secondary" style={{ fontSize: "24px" }}>
             Test Details
-          </Link>
+          </span>
           <div className="ml-auto">
             <ol className="breadcrumb bg-white mb-0">
               <li className="breadcrumb-item">
@@ -295,7 +332,6 @@ const ViewAllTest = () => {
               </Link>
             </div>
           </div>
-
           {/* Letter Buttons for Q&A */}
           <div className="d-flex flex-wrap mb-4">
             {quesIndexes.map((letter) => (
@@ -317,76 +353,74 @@ const ViewAllTest = () => {
                   marginRight: "8px", // Added more space between buttons
                   marginBottom: "8px", // Added more space between rows
                 }}
+                onClick={() => scrollToSection(letter)} // Add the click handler
               >
                 {letter}
               </button>
             ))}
           </div>
           <hr style={{ borderColor: "grey", margin: "1rem 0 " }} />
-
-          {/* Q&A Tables - MODIFIED SECTION FOR VERTICAL DISPLAY */}
-          {/* This section correctly uses dataRows[0] which contains the dynamically generated headers like "A-1", "A-2", etc. */}
+          {/* Q&A Tables - MODIFIED SECTION FOR VERTICAL DISPLAY WITH HEADERS */}
           {Object.entries(questionsData).map(
-            ([section, dataRows], sectionIndex) => (
-              <div key={section} className="mb-4">
-                <div className="d-flex flex-column" style={{ width: "100%" }}>
-                  {/* Section Header with "A - Questions" and "A-1, A-2..." buttons */}
-                  <div className="d-flex align-items-center mb-2">
-                    {dataRows[0].map((header, colIndex) => (
-                      <div
-                        key={colIndex}
-                        className={` mr-2 mb-2`}
-                        style={{
-                          minWidth: "60px",
-                          height: "35px",
-                          padding: "0 8px",
-
-                          fontSize: "0.9rem",
-                          borderColor: "#dee2e6",
-                          marginRight: "5px",
-                        }}
-                      >
-                        {header}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Iterate through each "vertical row" (which was originally a column) */}
-                  {dataRows.slice(1).map(
+            ([sectionLetter, sectionData], sectionIndex) => (
+              <div
+                key={sectionLetter}
+                id={`section-${sectionLetter}`} // Adding unique ID based on the section letter
+                className="mb-4"
+              >
+                <div className="d-flex flex-wrap justify-content-start">
+                  {" "}
+                  {/* Use flex-wrap and justify-content-start */}
+                  {sectionData[0].map(
                     (
-                      rowValues,
-                      rowIndex // .slice(1) to skip the header row in dataRows
+                      header,
+                      colIndex // Iterate through the column headers (e.g., A-1, A-2)
                     ) => (
                       <div
-                        key={rowIndex}
-                        className="d-flex mb-1"
-                        style={{ width: "100%" }}
+                        key={colIndex}
+                        className="d-flex flex-column mb-3" // Make each 'A-X' a flex column
+                        style={{ marginRight: "15px" }} // Space between 'A-X' containers
                       >
-                        {rowValues.map((cellValue, colIndex) => (
+                        {/* Header (e.g., A-1) */}
+                        <div
+                          className="d-flex align-items-center justify-content-center text-dark font-weight-bold border"
+                          style={{
+                            minWidth: "70px", // Adjust width as needed
+                            height: "35px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            backgroundColor: "#f0f0f0", // Light background for headers
+                          }}
+                        >
+                          {header}
+                        </div>
+                        {/* Data for this specific A-X */}
+                        {sectionData.slice(1).map((row, rowIndex) => (
                           <div
-                            key={colIndex}
+                            key={rowIndex}
                             className={`d-flex align-items-center justify-content-center border p-2 ${
-                              // This condition checks if it's the last row of numerical values (answers)
-                              // If dataRows.length - 2 is the correct index for the answers row
-                              rowIndex === dataRows.length - 2
+                              rowIndex === sectionData.length - 2 // This is for the last row (sums)
                                 ? "bg-success text-white"
                                 : ""
                             }`}
                             style={{
                               height: "35px",
-                              minWidth: "60px",
+                              minWidth: "70px", // Match header width
                               fontSize: "0.9rem",
                               borderColor: "#dee2e6",
-                              marginRight: "5px", // Spacing between cells
+                              marginTop: "-1px", // Overlap borders slightly for continuous look
                             }}
                           >
-                            {cellValue}
+                            {row[colIndex]}{" "}
+                            {/* Access the cell value for the current A-X */}
                           </div>
                         ))}
                       </div>
                     )
                   )}
                 </div>
+                <hr style={{ borderColor: "grey", margin: "1.5rem 0" }} />
+                <div style={{ marginBottom: "2rem" }}></div> {/* Extra space */}
               </div>
             )
           )}

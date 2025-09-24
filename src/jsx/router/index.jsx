@@ -6,6 +6,7 @@ import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
 import "./../Abacus.css";
+import "./../editlocation.css";
 
 /// Layout
 import Nav from "./../layouts/nav";
@@ -111,6 +112,8 @@ import DeletedUser from "./../pages/admin/users/DeletedUser";
 //Location
 import AllLocations from "./../pages/admin/location/AllLocation";
 import CreateLocation from "./../pages/admin/location/CreateLocation";
+import EditLocation from "./../pages/admin/location/EditLocation";
+import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
@@ -313,6 +316,8 @@ const Markup = () => {
     //Location
     { url: "all-location", component: <AllLocations /> },
     { url: "create-location", component: <CreateLocation /> },
+    { url: "edit-location/:id", component: <EditLocation /> },
+    { url: "concept-mapping/:id", component: <ConceptMapping /> },
 
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },

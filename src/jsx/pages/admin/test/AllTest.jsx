@@ -60,13 +60,15 @@ const AllTest = () => {
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState(""); // Track search input
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
     if (tokenDetailsString) {
       try {
         const tokenDetails = JSON.parse(tokenDetailsString);
-        console.log("Token:", tokenDetails.idToken); // Log the token for debugging
         return tokenDetails ? tokenDetails.idToken : null;
       } catch (e) {
         console.error("Error parsing userDetails from localStorage", e);
@@ -76,12 +78,12 @@ const AllTest = () => {
     return null;
   }, []);
 
-  // Function to fetch tests (moved here for potential re-use after deletion)
-  const fetchTests = async () => {
-    setLoading(true); // Set loading true before fetching
+  // Fetch tests with pagination
+  const fetchTests = async (page = 1) => {
+    setLoading(true);
     try {
       const response = await axios.get(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data", // Ensure this URL is correct
+        `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data?page=${page}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -89,7 +91,10 @@ const AllTest = () => {
         }
       );
       if (response.data.status) {
-        setTests(response.data.data);
+        const { data, current_page, last_page } = response.data.data;
+        setTests(data);
+        setCurrentPage(current_page);
+        setTotalPages(last_page);
       } else {
         setError("Failed to fetch data: " + response.data.message);
       }
@@ -101,35 +106,29 @@ const AllTest = () => {
     }
   };
 
-  // Fetch data from API on component mount and when token changes
   useEffect(() => {
     if (token) {
-      // Only fetch if token is available
-      fetchTests();
+      fetchTests(currentPage);
     } else {
       setLoading(false);
       setError("Authentication token not found.");
     }
-  }, [token]); // Dependency array includes token
+  }, [token, currentPage]);
 
-  // Moved handleDeleteTest inside the component
   const handleDeleteTest = async (testId) => {
     if (!token) {
       alert("Authentication token is missing. Please log in again.");
       return;
     }
 
-    console.log("Deleting test with ID:", testId); // Log the test ID for debugging
-
-    // Confirmation dialog for better UX
     const isConfirmed = window.confirm(
       "Are you sure you want to delete this test?"
     );
-    if (!isConfirmed) return; // If user cancels, stop here
+    if (!isConfirmed) return;
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test", // Confirm this URL is correct
+        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
         { id: testId },
         {
           headers: {
@@ -138,33 +137,33 @@ const AllTest = () => {
         }
       );
 
-      console.log("Delete API Response:", response.data); // Log the full response
-
-      if (response.data.status === true) {
+      if (response.data.status) {
         alert(response.data.message);
-        // Option 1: Filter from local state (quicker UI update)
         setTests((prevTests) => prevTests.filter((test) => test.id !== testId));
       } else {
-        alert(
-          "Error deleting test: " + (response.data.message || "Unknown error")
-        );
+        alert("Error deleting test: " + response.data.message);
       }
     } catch (error) {
-      console.error("There was an error deleting the test:", error);
-      // Check for specific error responses from the server if available
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        alert("Failed to delete test: " + error.response.data.message);
-      } else {
-        alert(
-          "Failed to delete test. Please try again. Network error or server unreachable."
-        );
-      }
+      console.error("Error deleting the test:", error);
+      alert("Failed to delete test. Please try again.");
     }
   };
+
+  // Handle search input change
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  // Filter tests based on the search term
+  const filteredTests = tests.filter(
+    (test) =>
+      test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.level_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.total_questions.toString().includes(searchTerm) ||
+      test.duration.toString().includes(searchTerm)
+  );
 
   return (
     <>
@@ -200,7 +199,12 @@ const AllTest = () => {
                     <InputGroup.Text>
                       <i className="bi bi-search"></i>
                     </InputGroup.Text>
-                    <Form.Control type="search" placeholder="Search" />
+                    <Form.Control
+                      type="search"
+                      placeholder="Search"
+                      value={searchTerm}
+                      onChange={handleSearchChange} // Update search term
+                    />
                   </InputGroup>
                 </div>
               </div>
@@ -209,7 +213,7 @@ const AllTest = () => {
               {loading ? (
                 <p>Loading...</p>
               ) : error ? (
-                <p style={{ color: "red" }}>{error}</p> // Display error clearly
+                <p style={{ color: "red" }}>{error}</p>
               ) : (
                 <Table responsive striped>
                   <thead>
@@ -225,29 +229,27 @@ const AllTest = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {tests.length === 0 ? (
+                    {filteredTests.length === 0 ? (
                       <tr>
                         <td colSpan="8" className="text-center">
                           No tests available.
                         </td>
                       </tr>
                     ) : (
-                      tests.map((test) => (
+                      filteredTests.map((test) => (
                         <tr key={test.id}>
                           <td>{test.id}</td>
                           <td>{test.name}</td>
                           <td>{test.type}</td>
                           <td>{test.action}</td>
-                          <td>{test.level_id}</td>
+                          <td>{test.level_name}</td>
                           <td>{test.total_questions}</td>
                           <td>{test.duration} mins</td>
                           <td>
                             <div style={styles.actionButtons}>
                               <Link
                                 to={`/view-all-test/${test.id}`}
-                                style={{
-                                  textDecoration: "none",
-                                }}
+                                style={{ textDecoration: "none" }}
                               >
                                 <Button variant="primary" size="sm">
                                   <i className="bi bi-eye-fill"></i>
@@ -279,6 +281,27 @@ const AllTest = () => {
                   </tbody>
                 </Table>
               )}
+
+              {/* Pagination */}
+              <div className="d-flex justify-content-center align-items-center">
+                <Button
+                  size="sm"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Prev
+                </Button>
+                <span className="mx-3">
+                  {currentPage}/{totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                >
+                  Next
+                </Button>
+              </div>
             </Card.Body>
           </Card>
         </Col>
