@@ -288,10 +288,10 @@ export const MenuList = [
         title: "Create Receipt",
         to: "create-receipt",
       },
-      {
-        title: "View Receipt",
-        to: "view-receipt",
-      },
+      // {
+      //   title: "View Receipt",
+      //   to: "view-receipt",
+      // },
     ],
   },
 

@@ -337,7 +337,7 @@ const BookDetail = () => {
                   >
                     {Number(questionList[0]) === 1 ? (
                       <img
-                        src={`${window.location.origin}${import.meta.env.BASE_URL}src/assets/images/abacus_beads.webp`}
+                        src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
                         alt="Abacus bead"
                         style={{ width: "50px", height: "auto" }}
                       />
@@ -345,7 +345,7 @@ const BookDetail = () => {
                       Array.from({ length: Number(questionList[0]) }).map((_, idx) => (
                         <img
                           key={idx}
-                          src={`${window.location.origin}${import.meta.env.BASE_URL}src/assets/images/abacus_beads.webp`}
+                          src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
                           alt="Abacus bead"
                           style={{ width: "50px", height: "auto", marginRight: "4px" }}
                         />

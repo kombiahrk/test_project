@@ -413,7 +413,7 @@ const Markup = () => {
     { url: "student/test/:testId/show", component: <TestInstructions /> },
     { url: "student/test/:id/start", component: <TestTakingPage /> },
     {
-      url: "student-panel/test-submitted",
+      url: "panel/test-submitted",
       component: <TestSubmissionSuccess />,
     },
   ];
