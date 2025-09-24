@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css"; 
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
+import { TOKEN } from "../../../constant/Token"; 
 
 const SlotSchedule = () => {
   const [selectedDay, setSelectedDay] = useState("All Days");
@@ -86,6 +87,8 @@ const SlotSchedule = () => {
                   time: slot.formatted,
                   students: staff.students.length,
                   details: staff.students.map((s) => s.name),
+                  slot_id: slot.slot_id,
+                  max_capacity: slot.max_capacity,
                 });
               });
             });
@@ -103,13 +106,15 @@ const SlotSchedule = () => {
   };
 
   const renderStudentNames = (names) => (
-    <div style={{ maxHeight: "100px", overflowY: "auto", fontSize: "0.75rem", color: "black" }}>
+    <div style={{ overflowY: "auto", color: "black" , marginTop: "14px"}}>
       {names.map((name, i) => (
         <div key={i}>{name}</div>
       ))}
     </div>
   );
 
+  const [editingSlotId, setEditingSlotId] = useState(null);
+const [newCapacity, setNewCapacity] = useState(0);
   useEffect(() => {
     fetchLocations();
     fetchSlots();
@@ -206,7 +211,7 @@ const SlotSchedule = () => {
           onSelect={(k) => setActiveTab(k || "")}
           id="concept-tabs"
           className="mb-3"
-          style = {{fontWeight: "700"}}
+          style = {{fontWeight: "700", fontSize: "16px"}}
         >
           {conceptsToShow.map((concept) => {
             const conceptName = concept.name;
@@ -230,7 +235,7 @@ const SlotSchedule = () => {
                       return (
                         <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
                           <Card style={{ height: "170%", border: "1px solid #dee2e6" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between",fontSize: "16px", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
                               <strong>{dayObj.label}</strong>
                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                 {totalStudentsForDay}
@@ -239,58 +244,102 @@ const SlotSchedule = () => {
                             <Card.Body style={{ padding: "0.5rem" }}>
                               {dataForDay.length > 0 ? (
                                 dataForDay.map((slot, index2) => (
+                                
                                   <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
-                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
-                                      <small style={{ color: "#FFFFFF", backgroundColor: "#1E73FF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
+                                    <div style={{alignItems: "center", marginBottom: "0.25rem" }}>
+                                      <div style={{backgroundColor: "#1E73FF",fontSize:"13px", color:"white",display:"flex", justifyContent: "space-between", 
+                                        padding: "4px", borderRadius: "4px", alignItems: "center"
+                                      }}>
+                                   <small style={{ color: "#FFFFFF",  padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
                                         {slot.time}
                                       </small>
+                                      <div>
+                               <i
+                                        className="bi bi-pencil-square"
+                                        style={{ cursor: "pointer" , padding: "3px"}}
+                                        onClick={async () => {
+                                          // Ask user for new capacity
+                                          const newCapacity = window.prompt(
+                                            "Enter new capacity:",
+                                            slot.max_capacity
+                                          );
+
+                                          if (!newCapacity) return; // user canceled
+
+                                          try {
+                                              const res = await fetch(
+                                              "https://darkviolet-sardine-199164.hostingersite.com/api/update-capacity",
+                                              {
+                                                method: "POST",
+                                                headers: {
+                                                  "Content-Type": "application/json",
+                                                  Authorization: `Bearer ${TOKEN}`,
+                                                },
+                                                body: JSON.stringify({
+                                                   slot_id: slot.slot_id,
+                                                  max_capacity: Number(newCapacity),
+                                                }),
+                                              }
+                                            );
+
+                                            if (res.status ) {
+                                              alert("Capacity updated successfully!");
+                                              window.location.reload(); 
+                                            } else {
+                                              alert("Update failed: " + res.data.message);
+                                            }
+                                          } catch (err) {
+                                            console.error(err);
+                                            alert("Error updating capacity");
+                                          }
+                                        }}
+                                      ></i>
+                                      <span>{slot.max_capacity}</span>
+                                      </div>
+                                     
+                                      </div>
+                                     
                                     </div>
                                      <div
                                         style={{
                                         
                                           fontWeight: "bold",
                                           // backgroundColor: "#ffb84d",
-                                          padding: "0.4em 0.6em",
+                                        
                                           borderRadius: "0.25rem",
                                           marginTop: "10px",
-                                          marginBottom: "10px",
+                                        
                                           gap: "8px",
                                         }}
                                       >
-                                        <div style={{
-                                          display: "flex",
-                                          backgroundColor: "#ffb84d",
-                                          justifyContent: "space-between",
-                                          alignItems: "center",
-                                           marginBottom: "10px",
-                                           color: "white",
-                                           paddingRight: "7px",
-                                             paddingLeft: "7px",
-                                             paddingBottom: "3px",
-                                              paddingTop: "3px",
-                                           borderRadius: "4px"
-                                        }}>
-                                          <span>{slot.staff}</span>
+                                    <div
+                                    style={{
+                                      display: "flex",
+                                      backgroundColor: "#ffb84d",
+                                      justifyContent: "space-between",
+                                      alignItems: "center",
+                                      marginBottom: "10px",
+                                      color: "#4680ff",
+                                      paddingRight: "7px",
+                                      paddingLeft: "7px",
+                                      paddingBottom: "3px",
+                                      paddingTop: "3px",
+                                      borderRadius: "4px",
+                                    }}
+                                  >
+                                    <span>{slot.staff}</span>
 
-                                          <div
-                                            style={{
-                                              display: "flex",
-                                              alignItems: "center",
-                                              gap: "6px",
-                                              backgroundColor: "#6c757d",
-                                              color: "white",
-                                              padding: "0.35em 0.65em",
-                                              borderRadius: "0.25rem",
-                                            }}
-                                          >
-                                            <i
-                                              className="bi bi-pencil-square"
-                                              style={{ cursor: "pointer" }}
-                                            
-                                            ></i>
-                                            <span>{slot.students}</span>
-                                          </div>
-                                        </div>
+                                    <div
+                                    
+                                    >
+                                    
+                                   <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                        {slot.students}
+                                      </Badge>
+                                    </div>
+                                  </div>
+
+
                                          <div style={{
                                           display: "flex",
                                           justifyContent: "space-between",

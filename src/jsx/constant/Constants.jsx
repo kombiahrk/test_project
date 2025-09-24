@@ -26,6 +26,12 @@ export const API_URLS = {
   UPDATE_STUDENT_PAYMENT: `${DOMAIN_URL}/api/save-receipt`,
   PAYMENTS_BY_USER: `${DOMAIN_URL}/api/payments-by-user`,
 
+  CHECK_USER_SLOTS : `${DOMAIN_URL}/api/check-user-slots`,
+  CHECK_AVAILABLE_SLOTS : `${DOMAIN_URL}/api/check-available-slots`,
+  LEAVE_REQUEST : `${DOMAIN_URL}/api/leave-request`,
+  TIMESLOT_CHANGE : `${DOMAIN_URL}/api/timeslot-change`,
+
+
   GET_DAYS: `${DOMAIN_URL}/api/get-days`,
   GET_LOCATIONS: `${DOMAIN_URL}/api/get-locations`,
    GET_CONCEPTS: `${DOMAIN_URL}/api/get-concepts`, 
@@ -45,5 +51,6 @@ export const API_URLS = {
   ATTENDANCE_DOWNLOAD: `${DOMAIN_URL}/api/attendance/download`,
   DELETE_ATTENDANCE: `${DOMAIN_URL}/api/student-attendance-delete`,
   GET_DELETED_ATTENDANCE_DATA: `${DOMAIN_URL}/api/get-deleted-attendance-data`,
+
 
 };
