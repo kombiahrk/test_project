@@ -6,14 +6,12 @@ import {
   FaQuestionCircle,
   FaRegClock,
   FaInfoCircle,
-  FaMicrophone, // Icon for listening
-  FaEye, // Icon for seeing
-  FaCalculator, // Icon for abacus
+  FaEye,
+  FaCalculator,
   FaVolumeUp,
 } from "react-icons/fa";
 import axios from "axios";
 
-// TestInfoCard component (from your original code)
 const TestInfoCard = ({ icon, label, value }) => {
   return (
     <div className="col-lg-3 col-md-4 col-sm-6 mb-3">
@@ -26,7 +24,6 @@ const TestInfoCard = ({ icon, label, value }) => {
           boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
         }}
       >
-        {/* Icon on the left */}
         <div
           className="d-flex align-items-center justify-content-center"
           style={{ minWidth: "40px" }}
@@ -34,7 +31,6 @@ const TestInfoCard = ({ icon, label, value }) => {
           {icon}
         </div>
 
-        {/* Text content on the right */}
         <div>
           <h6
             className="mt-0 mb-0 text-dark font-weight-bold text-right"
@@ -199,7 +195,6 @@ const ViewAllTest = () => {
     );
   }
 
-  // Prepare testData for TestInfoCard component
   const testInfoCards = [
     {
       id: 1,
@@ -210,7 +205,7 @@ const ViewAllTest = () => {
     {
       id: 2,
       icon: <FaSortAmountUp color="#f0b800" size={24} />,
-      label: testDetails.name.split("-")[1], // This line extracts 'Adroit' from 'Speed-Adroit-Test2'
+      label: testDetails.name.split("-")[1],
       value: "Calibre",
     },
     {
@@ -234,11 +229,10 @@ const ViewAllTest = () => {
     },
   ];
 
-  // Dynamically add "Question by" cards based on testDetails content
   if (testDetails.by_listening) {
     testInfoCards.push({
       id: 6,
-      icon: <FaVolumeUp color="#28a745" size={24} />, // Green for listening
+      icon: <FaVolumeUp color="#28a745" size={24} />,
       label: testDetails.by_listening,
       value: "By Listening",
     });
@@ -246,7 +240,7 @@ const ViewAllTest = () => {
   if (testDetails.by_seeing) {
     testInfoCards.push({
       id: 7,
-      icon: <FaEye color="#fd7e14" size={24} />, // Orange for seeing
+      icon: <FaEye color="#fd7e14" size={24} />,
       label: testDetails.by_seeing,
       value: "By Seeing",
     });
@@ -254,7 +248,7 @@ const ViewAllTest = () => {
   if (testDetails.by_abacus) {
     testInfoCards.push({
       id: 8,
-      icon: <FaCalculator color="#6f42c1" size={24} />, // Purple for abacus
+      icon: <FaCalculator color="#6f42c1" size={24} />,
       label: testDetails.by_abacus,
       value: "By Abacus",
     });
@@ -291,7 +285,6 @@ const ViewAllTest = () => {
         </div>
       </nav>
 
-      {/* Test Cards Section */}
       <div className="container py-4">
         <div className="row">
           {testInfoCards.map((item) => (
@@ -305,7 +298,6 @@ const ViewAllTest = () => {
         </div>
       </div>
 
-      {/* Q&A Section */}
       <div className="container py-4">
         <div
           className="p-4"
@@ -315,7 +307,6 @@ const ViewAllTest = () => {
             boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
           }}
         >
-          {/* Q&A : Test1 Header with Buttons */}
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h4 className="mb-0">Q & A : {testDetails.alias}</h4>
             <div>
@@ -332,7 +323,7 @@ const ViewAllTest = () => {
               </Link>
             </div>
           </div>
-          {/* Letter Buttons for Q&A */}
+
           <div className="d-flex flex-wrap mb-4">
             {quesIndexes.map((letter) => (
               <button
@@ -341,83 +332,75 @@ const ViewAllTest = () => {
                   letter === "A" ? "btn-success" : "btn-primary"
                 } mr-2 mb-2`}
                 style={{
-                  minWidth: "30px", // Reduced width
-                  height: "30px", // Reduced height
+                  minWidth: "30px",
+                  height: "30px",
                   padding: "0",
-                  fontSize: "0.8rem", // Slightly smaller font
+                  fontSize: "0.8rem",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: "#007bff",
                   borderColor: "#007bff",
-                  marginRight: "8px", // Added more space between buttons
-                  marginBottom: "8px", // Added more space between rows
+                  marginRight: "8px",
+                  marginBottom: "8px",
                 }}
-                onClick={() => scrollToSection(letter)} // Add the click handler
+                onClick={() => scrollToSection(letter)}
               >
                 {letter}
               </button>
             ))}
           </div>
           <hr style={{ borderColor: "grey", margin: "1rem 0 " }} />
-          {/* Q&A Tables - MODIFIED SECTION FOR VERTICAL DISPLAY WITH HEADERS */}
+
           {Object.entries(questionsData).map(
             ([sectionLetter, sectionData], sectionIndex) => (
               <div
                 key={sectionLetter}
-                id={`section-${sectionLetter}`} // Adding unique ID based on the section letter
+                id={`section-${sectionLetter}`}
                 className="mb-4"
               >
                 <div className="d-flex flex-wrap justify-content-start">
                   {" "}
-                  {/* Use flex-wrap and justify-content-start */}
-                  {sectionData[0].map(
-                    (
-                      header,
-                      colIndex // Iterate through the column headers (e.g., A-1, A-2)
-                    ) => (
+                  {sectionData[0].map((header, colIndex) => (
+                    <div
+                      key={colIndex}
+                      className="d-flex flex-column mb-3"
+                      style={{ marginRight: "15px" }}
+                    >
                       <div
-                        key={colIndex}
-                        className="d-flex flex-column mb-3" // Make each 'A-X' a flex column
-                        style={{ marginRight: "15px" }} // Space between 'A-X' containers
+                        className="d-flex align-items-center justify-content-center text-dark font-weight-bold border"
+                        style={{
+                          minWidth: "70px",
+                          height: "35px",
+                          fontSize: "0.9rem",
+                          borderColor: "#dee2e6",
+                          backgroundColor: "#f0f0f0",
+                        }}
                       >
-                        {/* Header (e.g., A-1) */}
+                        {header}
+                      </div>
+
+                      {sectionData.slice(1).map((row, rowIndex) => (
                         <div
-                          className="d-flex align-items-center justify-content-center text-dark font-weight-bold border"
+                          key={rowIndex}
+                          className={`d-flex align-items-center justify-content-center border p-2 ${
+                            rowIndex === sectionData.length - 2
+                              ? "bg-success text-white"
+                              : ""
+                          }`}
                           style={{
-                            minWidth: "70px", // Adjust width as needed
                             height: "35px",
+                            minWidth: "70px",
                             fontSize: "0.9rem",
                             borderColor: "#dee2e6",
-                            backgroundColor: "#f0f0f0", // Light background for headers
+                            marginTop: "-1px",
                           }}
                         >
-                          {header}
+                          {row[colIndex]}{" "}
                         </div>
-                        {/* Data for this specific A-X */}
-                        {sectionData.slice(1).map((row, rowIndex) => (
-                          <div
-                            key={rowIndex}
-                            className={`d-flex align-items-center justify-content-center border p-2 ${
-                              rowIndex === sectionData.length - 2 // This is for the last row (sums)
-                                ? "bg-success text-white"
-                                : ""
-                            }`}
-                            style={{
-                              height: "35px",
-                              minWidth: "70px", // Match header width
-                              fontSize: "0.9rem",
-                              borderColor: "#dee2e6",
-                              marginTop: "-1px", // Overlap borders slightly for continuous look
-                            }}
-                          >
-                            {row[colIndex]}{" "}
-                            {/* Access the cell value for the current A-X */}
-                          </div>
-                        ))}
-                      </div>
-                    )
-                  )}
+                      ))}
+                    </div>
+                  ))}
                 </div>
                 <hr style={{ borderColor: "grey", margin: "1.5rem 0" }} />
                 <div style={{ marginBottom: "2rem" }}></div> {/* Extra space */}

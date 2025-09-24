@@ -128,7 +128,6 @@ const ConceptMapping = () => {
         `}
       </style>
 
-      {/* Container for Concept Mappings Title and Breadcrumbs */}
       <div className="header-container">
         <h2 className="header-title">Concept Mappings</h2>
         <div className="breadcrumb">
@@ -141,8 +140,14 @@ const ConceptMapping = () => {
       <div className="card">
         <form onSubmit={handleSubmit}>
           <h4>Concept Mappings / AnnaNagar </h4>
+          <div style={{ marginBottom: "1rem" }}></div>
           <div className="form-group">
-            <label className="label">Concepts *</label>
+            <div>
+              <span style={{ color: "black" }}>Concepts</span>{" "}
+              <span style={{ color: "red" }}>*</span>
+            </div>
+            <div style={{ marginBottom: "1rem" }}></div>
+
             <div className="checkbox-group">
               <label className="checkbox-label">
                 <input

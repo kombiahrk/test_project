@@ -132,7 +132,7 @@ const EditLocation = () => {
         <form onSubmit={handleSubmit}>
           <div style={styles.formGroup}>
             <label htmlFor="locationType" style={styles.label}>
-              Location Type *
+              Location Type <span style={{ color: "red" }}>*</span>
             </label>
             <select
               id="locationType"
@@ -148,7 +148,7 @@ const EditLocation = () => {
 
           <div style={styles.formGroup}>
             <label htmlFor="locationName" style={styles.label}>
-              Location Name *
+              Location Name <span style={{ color: "red" }}>*</span>
             </label>
             <input
               type="text"
