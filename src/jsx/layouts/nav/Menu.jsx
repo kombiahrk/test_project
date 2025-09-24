@@ -141,14 +141,7 @@ export const MenuList = [
         title: "Create Rapid Test",
         to: "create-rapid-test",
       },
-      {
-        title: "Edit Rapid Test",
-        to: "edit-rapid-test/:id",
-      },
-      {
-        title: "View Rapid Test",
-        to: "view-rapid-test/:id",
-      },
+      
     ],
   },
 

@@ -1,10 +1,14 @@
 // src/jsx/pages/admin/ViewRapidTest.jsx
 import React, { useState, useEffect, useMemo } from "react";
-import { Row, Col, Card, Table, Button } from "react-bootstrap";
+import { Row, Col, Card, Button } from "react-bootstrap";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 // FontAwesome
-import { FaRocket, FaListOl, FaQuestionCircle } from "react-icons/fa";
+import {
+  FaRocket,
+  FaListOl,
+  FaQuestionCircle,
+} from "react-icons/fa";
 
 const ViewRapidTest = () => {
   const { id } = useParams();
@@ -109,18 +113,17 @@ const ViewRapidTest = () => {
                   Rapid Tests
                 </Link>
                 <Link
-                to={`/edit-rapid-test/${rapidTest.id}`}
-                state={{ test: rapidTest }}
-                className="btn btn-sm"
-                style={{
-                  backgroundColor: "#7E4BF4",
-                  borderColor: "#7E4BF4",
-                  color: "#fff",
+                  to={`/edit-rapid-test/${rapidTest.id}`}
+                  state={{ test: rapidTest }}
+                  className="btn btn-sm"
+                  style={{
+                    backgroundColor: "#7E4BF4",
+                    borderColor: "#7E4BF4",
+                    color: "#fff",
                   }}
-                  >
-                    <i className="bi bi-pencil-fill"></i> Edit
-                    </Link>
-
+                >
+                  <i className="bi bi-pencil-fill"></i> Edit
+                </Link>
               </div>
 
               {/* Section Buttons */}
@@ -147,45 +150,72 @@ const ViewRapidTest = () => {
               {/* Render Sections */}
               {sections.map((sec) => {
                 const section = rapidTest.questions[sec];
+                const sectionQuestions = section.questions || {};
+                const questionKeys = Object.keys(sectionQuestions);
+
                 return (
                   <div id={`section-${sec}`} key={sec} className="mb-5">
                     <Button variant="outline-primary" className="mb-3">
                       {section.title || sec}
                     </Button>
 
-                    <div className="table-responsive mb-3">
-                      <Table bordered hover size="sm" className="text-center align-middle">
-                        <thead className="table-light">
-                          <tr>
-                            {Object.keys(section.questions).map((qKey) => (
-                              <th key={qKey}>
-                                {sec} - {qKey}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {Array.from(
-                            { length: Math.max(...Object.values(section.questions).map((arr) => arr.length)) },
-                            (_, rowIndex) => (
-                              <tr key={rowIndex}>
-                                {Object.values(section.questions).map((arr, colIndex) => (
-                                  <td key={colIndex}>{arr[rowIndex] ?? ""}</td>
-                                ))}
-                              </tr>
-                            )
-                          )}
-                          {/* ✅ Answers Row */}
-                          <tr>
-                            {Object.keys(section.questions).map((qKey, idx) => (
-                              <td key={idx} className=" text-white" style={{background: "gray"}}>
-                                {section.answers[qKey] ?? ""}
-                              </td>
-                            ))}
-                          </tr>
-                        </tbody>
-                      </Table>
+                    {/* Column-based layout (like ViewAllTest) */}
+                    <div className="d-flex flex-wrap justify-content-start">
+                      {questionKeys.map((qKey, colIndex) => (
+                        <div
+                          key={colIndex}
+                          className="d-flex flex-column mb-3"
+                          style={{ marginRight: "15px" }}
+                        >
+                          {/* Column Header */}
+                          <div
+                            className="d-flex align-items-center justify-content-center text-dark font-weight-bold border"
+                            style={{
+                              minWidth: "70px",
+                              height: "35px",
+                              fontSize: "0.9rem",
+                              borderColor: "#dee2e6",
+                              backgroundColor: "#f0f0f0",
+                            }}
+                          >
+                            {sec}-{qKey}
+                          </div>
+
+                          {/* Options */}
+                          {sectionQuestions[qKey].map((option, rowIndex) => (
+                            <div
+                              key={rowIndex}
+                              className="d-flex align-items-center justify-content-center border p-2"
+                              style={{
+                                height: "35px",
+                                minWidth: "70px",
+                                fontSize: "0.9rem",
+                                borderColor: "#dee2e6",
+                                marginTop: "-1px",
+                              }}
+                            >
+                              {option}
+                            </div>
+                          ))}
+
+                          {/* ✅ Highlighted Answer Row */}
+                          <div
+                            className="d-flex align-items-center justify-content-center border p-2 bg-success text-white"
+                            style={{
+                              height: "35px",
+                              minWidth: "70px",
+                              fontSize: "0.9rem",
+                              borderColor: "#dee2e6",
+                              marginTop: "-1px",
+                            }}
+                          >
+                            {section.answers[qKey] ?? ""}
+                          </div>
+                        </div>
+                      ))}
                     </div>
+
+                    <hr style={{ borderColor: "grey", margin: "1.5rem 0" }} />
                   </div>
                 );
               })}
@@ -195,7 +225,10 @@ const ViewRapidTest = () => {
                 <Link to="/get-all-test-data" className="btn btn-light border">
                   Rapid Tests
                 </Link>
-                <Button variant="primary" onClick={() => navigate(`/edit-rapid-test/${id}`)}>
+                <Button
+                  variant="primary"
+                  onClick={() => navigate(`/edit-rapid-test/${id}`)}
+                >
                   Edit
                 </Button>
               </div>

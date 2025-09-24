@@ -1,6 +1,6 @@
 // src/jsx/pages/AllRapidTest.jsx
 import React, { useState, useEffect, useMemo } from "react";
-import { Row, Col, Card, Form, Button, Table, InputGroup } from "react-bootstrap";
+import { Row, Col, Card, Form, Button, Table, InputGroup, Pagination } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
 
@@ -49,6 +49,8 @@ const AllRapidTest = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -67,13 +69,15 @@ const AllRapidTest = () => {
   // Fetch data from API
   useEffect(() => {
     const fetchTests = async () => {
+      setLoading(true);
       try {
         const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-rapid-test",
+          `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-rapid-test?page=${currentPage}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (response.data.status) {
-          setTests(response.data.data.data || []); // response.data.data.data (pagination)
+          setTests(response.data.data.data || []); // pagination data
+          setLastPage(response.data.data.last_page);
         } else {
           setError("Failed to fetch data");
         }
@@ -85,7 +89,7 @@ const AllRapidTest = () => {
     };
 
     fetchTests();
-  }, [token]);
+  }, [token, currentPage]);
 
   const filteredTests = tests.filter(
     (test) =>
@@ -146,54 +150,129 @@ const AllRapidTest = () => {
               ) : error ? (
                 <p className="text-danger">{error}</p>
               ) : (
-                <Table style={{ color: "black" }} responsive bordered>
-                  <thead>
-                    <tr>
-                      <th>Rapid Test No</th>
-                      <th>Name</th>
-                      <th>Total Questions</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredTests.map((test, index) => {
-                      const totalQuestions = Object.values(test.questions || {}).reduce(
-                        (sum, rapid) => sum + Object.keys(rapid.questions || {}).length,
-                        0
-                      );
-                      return (
-                        <tr key={index}>
-                          <td>{test.rapid_test_no}</td>
-                          <td>{test.name}</td>
-                          <td>{totalQuestions}</td>
-                          <td>
-                            <div style={styles.actionButtons}>
-                              <Link to={`/view-rapid-test/${test.id}`}>
-      <Button variant="primary" size="sm">
-        <i className="bi bi-eye-fill"></i>
-      </Button>
-    </Link>
+                <>
+                  <Table style={{ color: "black" }} responsive bordered>
+                    <thead>
+                      <tr>
+                        <th>Rapid Test No</th>
+                        <th>Name</th>
+                        <th>Total Questions</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredTests.length > 0 ? (
+                        filteredTests.map((test, index) => {
+                          const totalQuestions = Object.values(test.questions || {}).reduce(
+                            (sum, rapid) => sum + Object.keys(rapid.questions || {}).length,
+                            0
+                          );
+                          return (
+                            <tr key={index}>
+                              <td>{test.rapid_test_no}</td>
+                              <td>{test.name}</td>
+                              <td>{totalQuestions}</td>
+                              <td>
+                                <div style={styles.actionButtons}>
+                                  <Link to={`/view-rapid-test/${test.id}`}>
+                                    <Button variant="primary" size="sm">
+                                      <i className="bi bi-eye-fill"></i>
+                                    </Button>
+                                  </Link>
 
-                              <Link
-  to={`/edit-rapid-test/${test.id}`}   // ✅ backtick used
-  state={{ test }}                     // ✅ pass test data
-  className="btn btn-sm"
-  style={{
-    backgroundColor: "#7E4BF4",
-    borderColor: "#7E4BF4",
-    color: "#fff",
-  }}
->
-  <i className="bi bi-pencil-fill"></i>
-</Link>
-
-                            </div>
+                                  <Link
+                                    to={`/edit-rapid-test/${test.id}`}
+                                    state={{ test }}
+                                    className="btn btn-sm"
+                                    style={{
+                                      backgroundColor: "#7E4BF4",
+                                      borderColor: "#7E4BF4",
+                                      color: "#fff",
+                                    }}
+                                  >
+                                    <i className="bi bi-pencil-fill"></i>
+                                  </Link>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      ) : (
+                        <tr>
+                          <td colSpan="4" className="text-center text-muted">
+                            No data found
                           </td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </Table>
+                      )}
+                    </tbody>
+                  </Table>
+
+                  {/* ✅ Pana-style Pagination */}
+                  <Pagination className="justify-content-center mt-3">
+                    <Pagination.First
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage(1)}
+                    />
+                    <Pagination.Prev
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                    />
+
+                    {(() => {
+                      const pageNumbers = [];
+                      const maxVisible = 10;
+
+                      let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                      let end = start + maxVisible - 1;
+
+                      if (end > lastPage) {
+                        end = lastPage;
+                        start = Math.max(1, end - maxVisible + 1);
+                      }
+
+                      if (start > 1) {
+                        pageNumbers.push(
+                          <Pagination.Item key={1} onClick={() => setCurrentPage(1)}>
+                            1
+                          </Pagination.Item>
+                        );
+                        if (start > 2) pageNumbers.push(<Pagination.Ellipsis key="start-ellipsis" disabled />);
+                      }
+
+                      for (let i = start; i <= end; i++) {
+                        pageNumbers.push(
+                          <Pagination.Item
+                            key={i}
+                            active={i === currentPage}
+                            onClick={() => setCurrentPage(i)}
+                          >
+                            {i}
+                          </Pagination.Item>
+                        );
+                      }
+
+                      if (end < lastPage) {
+                        if (end < lastPage - 1) pageNumbers.push(<Pagination.Ellipsis key="end-ellipsis" disabled />);
+                        pageNumbers.push(
+                          <Pagination.Item key={lastPage} onClick={() => setCurrentPage(lastPage)}>
+                            {lastPage}
+                          </Pagination.Item>
+                        );
+                      }
+
+                      return pageNumbers;
+                    })()}
+
+                    <Pagination.Next
+                      disabled={currentPage === lastPage}
+                      onClick={() => setCurrentPage((prev) => Math.min(prev + 1, lastPage))}
+                    />
+                    <Pagination.Last
+                      disabled={currentPage === lastPage}
+                      onClick={() => setCurrentPage(lastPage)}
+                    />
+                  </Pagination>
+                </>
               )}
             </Card.Body>
 
