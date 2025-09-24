@@ -1,33 +1,43 @@
 import React from "react";
 import { Card, Col, Row, Table, Form, Button } from "react-bootstrap";
-import "bootstrap-icons/font/bootstrap-icons.css"; // Make sure to import Bootstrap Icons CSS
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 const Dashboard = () => {
   return (
     <div className="container-fluid mt-4">
-      {/* Using container-fluid for wider layout */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        {/* Left Side - Dashboard Title */}
-        <h4 className="mb-0">Dashboard</h4>
+      <div
+        className="d-flex justify-content-between align-items-center mb-4"
+        style={{
+          backgroundColor: "white",
+          padding: "10px",
+          borderRadius: "5px",
+        }}
+      >
+        <div className="dashboard-title">
+          <h4 className="mb-0">Dashboard</h4>
+        </div>
 
-        {/* Right Side - Breadcrumb */}
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb" style={{ backgroundColor: "transparent" }}>
-            <li className="breadcrumb-item" style={{ color: "#888" }}>
-              Home
-            </li>
-            <li
-              className="breadcrumb-item active"
-              aria-current="page"
-              style={{ color: "#333", fontWeight: "bold" }}
+        <div className="breadcrumb-container">
+          <nav aria-label="breadcrumb">
+            <ol
+              className="breadcrumb"
+              style={{ backgroundColor: "transparent" }}
             >
-              Dashboard
-            </li>
-          </ol>
-        </nav>
+              <li className="breadcrumb-item" style={{ color: "#333" }}>
+                Home
+              </li>
+              <li
+                className="breadcrumb-item active"
+                aria-current="page"
+                style={{ color: "#333" }}
+              >
+                Dashboard
+              </li>
+            </ol>
+          </nav>
+        </div>
       </div>
 
-      {/* Students Section */}
       <div
         className="p-3 mb-4"
         style={{
@@ -42,14 +52,13 @@ const Dashboard = () => {
           style={{
             color: "#555",
             fontWeight: "normal",
-            borderBottom: "1px solid #ddd", // Changed the underline color to light gray
+            borderBottom: "1px solid #ddd",
             paddingBottom: "10px",
           }}
         >
           Students
         </h5>
         <div className="row g-3">
-          {/* Total Students Card */}
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -69,7 +78,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
-          {/* Active Students Card */}
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -89,7 +98,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
-          {/* Blocked Students Card */}
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -109,7 +118,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
-          {/* Deleted Students Card */}
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -132,7 +141,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Tests Section */}
       <div
         className="p-3 mb-4"
         style={{
@@ -147,14 +155,13 @@ const Dashboard = () => {
           style={{
             color: "#555",
             fontWeight: "normal",
-            borderBottom: "1px solid #ddd", // Changed the underline color to light gray
+            borderBottom: "1px solid #ddd",
             paddingBottom: "10px",
           }}
         >
           Tests
         </h5>
         <div className="row g-3">
-          {/* Books Card */}
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0"
@@ -174,7 +181,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
-          {/* Speed Tests Card */}
+
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0"
@@ -194,7 +201,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
-          {/* Assessment Tests Card */}
+
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0"
@@ -217,7 +224,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Location Details Section */}
       <div
         className="p-3 mb-4"
         style={{
@@ -232,7 +238,7 @@ const Dashboard = () => {
             style={{
               color: "#555",
               fontWeight: "normal",
-              paddingBottom: "0", // No bottom border here as it's a sub-header
+              paddingBottom: "0",
             }}
           >
             Location Details
@@ -258,7 +264,6 @@ const Dashboard = () => {
             <Button variant="outline-success" style={{ display: "none" }}>
               Search
             </Button>{" "}
-            {/* Hidden button, just for styling consistency if needed */}
           </Form>
         </div>
 
@@ -275,7 +280,6 @@ const Dashboard = () => {
                 <th colSpan="9" className="text-center">
                   STATUS
                 </th>{" "}
-                {/* Changed colspan and added "STATUS" header */}
                 <th rowSpan="2" className="align-middle text-center">
                   Total
                 </th>
@@ -301,7 +305,7 @@ const Dashboard = () => {
                 <th>Shoots KS</th>
                 <th>Buds KS</th>
                 <th>Roots 1</th>
-                <th>Embark 1</th> {/* Added the missing "Embark 1" header */}
+                <th>Embark 1</th>
               </tr>
             </thead>
             <tbody>
