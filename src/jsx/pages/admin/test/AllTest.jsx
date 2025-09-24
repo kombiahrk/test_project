@@ -60,6 +60,9 @@ const AllTest = () => {
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState(""); // Track search input
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -75,32 +78,92 @@ const AllTest = () => {
     return null;
   }, []);
 
-  // Fetch data from API
-  useEffect(() => {
-    const fetchTests = async () => {
-      try {
-        const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        if (response.data.status) {
-          setTests(response.data.data);
-        } else {
-          setError("Failed to fetch data");
+  // Fetch tests with pagination
+  const fetchTests = async (page = 1) => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data?page=${page}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
-      } catch (err) {
-        setError("Error fetching data");
-      } finally {
-        setLoading(false);
+      );
+      if (response.data.status) {
+        const { data, current_page, last_page } = response.data.data;
+        setTests(data);
+        setCurrentPage(current_page);
+        setTotalPages(last_page);
+      } else {
+        setError("Failed to fetch data: " + response.data.message);
       }
-    };
+    } catch (err) {
+      console.error("Error fetching data:", err);
+      setError("Error fetching data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchTests();
-  }, [token]);
+  useEffect(() => {
+    if (token) {
+      fetchTests(currentPage);
+    } else {
+      setLoading(false);
+      setError("Authentication token not found.");
+    }
+  }, [token, currentPage]);
+
+  const handleDeleteTest = async (testId) => {
+    if (!token) {
+      alert("Authentication token is missing. Please log in again.");
+      return;
+    }
+
+    const isConfirmed = window.confirm(
+      "Are you sure you want to delete this test?"
+    );
+    if (!isConfirmed) return;
+
+    try {
+      const response = await axios.post(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
+        { id: testId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.data.status) {
+        alert(response.data.message);
+        setTests((prevTests) => prevTests.filter((test) => test.id !== testId));
+      } else {
+        alert("Error deleting test: " + response.data.message);
+      }
+    } catch (error) {
+      console.error("Error deleting the test:", error);
+      alert("Failed to delete test. Please try again.");
+    }
+  };
+
+  // Handle search input change
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  // Filter tests based on the search term
+  const filteredTests = tests.filter(
+    (test) =>
+      test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.level_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      test.total_questions.toString().includes(searchTerm) ||
+      test.duration.toString().includes(searchTerm)
+  );
 
   return (
     <>
@@ -136,7 +199,12 @@ const AllTest = () => {
                     <InputGroup.Text>
                       <i className="bi bi-search"></i>
                     </InputGroup.Text>
-                    <Form.Control type="search" placeholder="Search" />
+                    <Form.Control
+                      type="search"
+                      placeholder="Search"
+                      value={searchTerm}
+                      onChange={handleSearchChange} // Update search term
+                    />
                   </InputGroup>
                 </div>
               </div>
@@ -145,7 +213,7 @@ const AllTest = () => {
               {loading ? (
                 <p>Loading...</p>
               ) : error ? (
-                <p>{error}</p>
+                <p style={{ color: "red" }}>{error}</p>
               ) : (
                 <Table responsive striped>
                   <thead>
@@ -161,47 +229,79 @@ const AllTest = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {tests.map((test, index) => (
-                      <tr key={index}>
-                        <td>{test.id}</td>
-                        <td>{test.name}</td>
-                        <td>{test.type}</td>
-                        <td>{test.action}</td>
-                        <td>{test.level_id}</td>
-                        <td>{test.total_questions}</td>
-                        <td>{test.duration} mins</td>
-                        <td>
-                          <div style={styles.actionButtons}>
-                            <Link
-                              to={`/view-all-test/${test.id}`}
-                              style={{
-                                textDecoration: "none",
-                              }}
-                            >
-                              <Button variant="primary" size="sm">
-                                <i className="bi bi-eye-fill"></i>
-                              </Button>
-                            </Link>
-
-                            <Button
-                              size="sm"
-                              style={{
-                                backgroundColor: "#7E4BF4",
-                                borderColor: "#7E4BF4",
-                              }}
-                            >
-                              <i className="bi bi-pencil-fill"></i>
-                            </Button>
-                            <Button variant="danger" size="sm">
-                              <i className="bi bi-trash-fill"></i>
-                            </Button>
-                          </div>
+                    {filteredTests.length === 0 ? (
+                      <tr>
+                        <td colSpan="8" className="text-center">
+                          No tests available.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      filteredTests.map((test) => (
+                        <tr key={test.id}>
+                          <td>{test.id}</td>
+                          <td>{test.name}</td>
+                          <td>{test.type}</td>
+                          <td>{test.action}</td>
+                          <td>{test.level_name}</td>
+                          <td>{test.total_questions}</td>
+                          <td>{test.duration} mins</td>
+                          <td>
+                            <div style={styles.actionButtons}>
+                              <Link
+                                to={`/view-all-test/${test.id}`}
+                                style={{ textDecoration: "none" }}
+                              >
+                                <Button variant="primary" size="sm">
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
+                              </Link>
+                              <Link to={`/edit-test/${test.id}`}>
+                                <Button
+                                  size="sm"
+                                  style={{
+                                    backgroundColor: "#7E4BF4",
+                                    borderColor: "#7E4BF4",
+                                  }}
+                                >
+                                  <i className="bi bi-pencil-fill"></i>
+                                </Button>
+                              </Link>
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() => handleDeleteTest(test.id)}
+                              >
+                                <i className="bi bi-trash-fill"></i>
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </Table>
               )}
+
+              {/* Pagination */}
+              <div className="d-flex justify-content-center align-items-center">
+                <Button
+                  size="sm"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Prev
+                </Button>
+                <span className="mx-3">
+                  {currentPage}/{totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                >
+                  Next
+                </Button>
+              </div>
             </Card.Body>
           </Card>
         </Col>

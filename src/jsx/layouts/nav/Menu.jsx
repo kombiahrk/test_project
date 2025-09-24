@@ -108,10 +108,7 @@ export const MenuList = [
         title: "Update Test",
         to: "update-test",
       },
-      {
-        title: "Edit Test",
-        to: "edit-test",
-      },
+
       {
         title: "Delete Test",
         to: "delete-test",
