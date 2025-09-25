@@ -42,14 +42,21 @@ export function signupAction(name, email, password, navigate) {
 }
 
 export function Logout(navigate) {
-	localStorage.removeItem('userDetails');
-    navigate('/login');
+	
+    localStorage.clear();
+    sessionStorage.clear();
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
+    });
     
+    navigate("/login");
 	return {
         type: LOGOUT_ACTION,
     };
 }
-
+ 
 export function loginAction(email, password, navigate) {
     return (dispatch) => {
         login(email, password)
