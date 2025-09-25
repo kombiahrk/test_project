@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { TOKEN } from "../../../constant/Token"; 
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "./FeesApi";
 import { API_URLS } from "../../../constant/Constants";
+import DatePicker from "react-datepicker";
  
 const CreateReceipt = () => {
     const [students, setStudents] = useState([]);
@@ -13,9 +14,14 @@ const CreateReceipt = () => {
 
     const [selectedLocation, setSelectedLocation] = useState(""); 
     const [selectedConcept, setSelectedConcept] = useState("");
+    const [selectedpaymentstatus, setselectedpaymentstatus] = useState("");
+    const [selectedpaymentmode, setselectedpaymenmode] = useState("");
     const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1); 
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear()); 
     const [searchText, setSearchText] = useState("");
+    
+    const [selectedDate, setSelectedDate] = useState(null);
+
 
     const fetchStudents = async () => {
         setLoading(true);
@@ -23,7 +29,10 @@ const CreateReceipt = () => {
             const payload = {
                 month: selectedMonth,
                 year: selectedYear,
-                 search: searchText,
+                search: searchText,
+                payment_status: selectedpaymentstatus,
+                payment_mode: selectedpaymentmode,
+                receipt_date: selectedDate,
             };
             if (selectedLocation) payload.location = selectedLocation;
             if (selectedConcept) payload.concept_id = selectedConcept;
@@ -78,14 +87,13 @@ const CreateReceipt = () => {
         fetchStudents();
     }, []);
 
-useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-        fetchStudents();
-    }, 500); 
-    return () => clearTimeout(delayDebounce);
-}, [selectedMonth, selectedYear, selectedLocation, selectedConcept, searchText]);
-
-
+    useEffect(() => {
+        const delayDebounce = setTimeout(() => {
+            fetchStudents();
+        }, 500); 
+        return () => clearTimeout(delayDebounce);
+    }, [selectedMonth, selectedYear, selectedLocation, selectedConcept,
+        searchText, selectedpaymentstatus, selectedpaymentmode, selectedDate]);
     return (
         <>
             <div className="page-titles">
@@ -94,7 +102,6 @@ useEffect(() => {
                     <li className="breadcrumb-item active">Fee Info</li>
                 </ol>
             </div>
-
             <Row>
                 <Col lg={12}>
                     <Card>
@@ -184,6 +191,48 @@ useEffect(() => {
                                         </Form.Group>
                                     </Col>
 
+                                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                                        <Form.Group>
+                                            <Form.Label>Payment mode</Form.Label>
+                                            <Form.Select
+                                                value={selectedpaymentmode}
+                                                    onChange={(e) => setselectedpaymenmode(e.target.value)}
+                                                >
+                                               <option value="">All Mode</option>
+                                               <option value="Cash">Cash</option>
+                                               <option value="Card">Card</option>
+                                               <option value="UPI">UPI</option>
+                                              <option value="Bank Transfer">Bank Transfer</option>
+                                            </Form.Select>
+                                        </Form.Group>
+                                    </Col>
+
+                                     <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                                        <Form.Group>
+                                            <Form.Label>Payment Status</Form.Label>
+                                            <Form.Select
+                                                value={selectedpaymentstatus}
+                                                    onChange={(e) => setselectedpaymentstatus(e.target.value)}
+                                                   
+                                                >  
+                                               <option value="">All Status</option>
+                                               <option value="paid">Paid</option>
+                                               <option value="unpaid">Unpaid</option>
+                                            </Form.Select>
+                                        </Form.Group>
+                                    </Col>
+                                        <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                                        <Form.Group>
+                                            <Form.Label>Receipt Date</Form.Label>
+                                            <DatePicker
+                                            selected={selectedDate}
+                                            onChange={(date) => setSelectedDate(date)}
+                                            dateFormat="yyyy-MM-dd"
+                                            className="form-control"
+                                            placeholderText="Select a date"
+                                            />
+                                        </Form.Group>
+                                        </Col>
                                     {/* Search */}
                                       <Col xl={3} lg={4} md={6} sm={12} className="mb-3 ms-auto" style={{ width: "30%" }}>
                                         <InputGroup>
@@ -197,7 +246,6 @@ useEffect(() => {
                                     </Col>
                                 </Row>
                             </Form>
-
                             <div className="mt-4" style={{ overflowX: "auto" }}>
                                 {loading ? (
                                     <div className="text-center"><Spinner animation="border" /></div>
@@ -224,7 +272,6 @@ useEffect(() => {
                                         <tbody>
                                             {students.length > 0 ? students.map((s, i) => (
                                                <tr key={`${s.id}-${s.concept_id}-${i}`}>
-
                                                     <td>{i + 1}</td>
                                                     <td>{s.location}<br/>{s.concept_name}</td>
                                                     <td>
@@ -234,14 +281,18 @@ useEffect(() => {
                                                     <td>{s.fees}</td>
                                                      <td>{s.payment_status}</td>
                                                     <td>
-                                                        <input type="date" className="form-control"
-                                                            value={s.receipt_date || ""}
-                                                            onChange={(e) => {
-                                                                const newDate = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, receipt_date: newDate } : st
-                                                                ));
-                                                            }}
+                                                        <input
+                                                        type="date"
+                                                        className="form-control"
+                                                        value={s.receipt_date || new Date().toISOString().split('T')[0]} // default today
+                                                        onChange={(e) => {
+                                                            const newDate = e.target.value;
+                                                            setStudents(prev =>
+                                                            prev.map(st =>
+                                                                st.id === s.id ? { ...st, receipt_date: newDate } : st
+                                                            )
+                                                            );
+                                                        }}
                                                         />
                                                     </td>
                                                     <td>
@@ -279,8 +330,7 @@ useEffect(() => {
                                                                 setStudents(prev => prev.map(st =>
                                                                     st.id === s.id ? { ...st, plan_month: newPlan } : st
                                                                 ));
-                                                            }}
-                                                        >
+                                                            }}>
                                                             <option value="">Select</option>
                                                             <option value="1">1</option>
                                                             <option value="2">2</option>
@@ -289,7 +339,10 @@ useEffect(() => {
                                                     </td>
                                                     <td>
                                                         <input type="date" className="form-control"
-                                                            value={s.start_date || ""}
+                                                            value={
+                                                                s.start_date ||
+                                                                `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01` // default to first day of month
+                                                                }
                                                             onChange={(e) => {
                                                                 const newDate = e.target.value;
                                                                 setStudents(prev => prev.map(st =>
@@ -321,49 +374,51 @@ useEffect(() => {
                                                         />
                                                     </td>
                                                    <td className="text-center">
-  <button
-    className="btn btn-success btn-sm"
-    disabled={s.release === 1} // disable if already released
-    onClick={async () => {
-      const payload = {
-        user_id: s.id,
-        concept_id: s.concept_id,
-        receipt_date: s.receipt_date,
-        start_date: s.start_date,
-        amount: s.amount,
-        mode_of_payment: s.mode,
-        plan_month: s.plan_month,
-        notes: s.notes,
-        release: 1, // mark as released
-      };
+                                                <button
+                                                    className="btn btn-success btn-sm"
+                                                    // disabled={s.release === 1} 
+                                                    onClick={async () => {
+                                                    const payload = {
+                                                        payment_id: s.payment_id,
+                                                        user_id: s.id,
+                                                        concept_id: s.concept_id,
+                                                        receipt_date: s.receipt_date || new Date().toISOString().split('T')[0],
+                                                        start_date: s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`,
+                                                        amount: s.amount,
+                                                        mode_of_payment: s.mode,
+                                                        plan_month: s.plan_month,
+                                                        notes: s.notes,
+                                                        release: 1, 
+                                                    };
 
-      try {
-        const response = await fetch(API_URLS.UPDATE_STUDENT_PAYMENT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${TOKEN}`,
-          },
-          body: JSON.stringify(payload),
-        });
+                                                    try {
+                                                        const response = await fetch(API_URLS.UPDATE_STUDENT_PAYMENT, {
+                                                        method: "POST",
+                                                        headers: {
+                                                            "Content-Type": "application/json",
+                                                            "Authorization": `Bearer ${TOKEN}`,
+                                                        },
+                                                        body: JSON.stringify(payload),
+                                                        });
 
-        const data = await response.json();
+                                                        const data = await response.json();
 
-        if (!data.status) {
-          alert(data.message || "Something went wrong");
-        } else {
-          alert(data.message || "Release status saved successfully!");
-          fetchStudents(); // refresh the list after update
-        }
-      } catch (err) {
-        console.error(err);
-        alert("Error updating release status");
-      }
-    }}
-  >
-    {s.release === 1 ? "Released" : "Confirm"}
-  </button>
-</td>
+                                                        if (!data.status) {
+                                                        alert(data.message || "Something went wrong");
+                                                        } else {
+                                                        alert(data.message || "Release status saved successfully!");
+                                                        fetchStudents();
+                                                        }
+                                                    } catch (err) {
+                                                        console.error(err);
+                                                        alert("Error updating release status");
+                                                    }
+                                                    }}
+                                                >
+                                                    {/* {s.release === 1 ? "Released" : "Confirm"} */}
+                                                     {"Confirm"}
+                                                </button>
+                                                </td> 
 
                                                 </tr>
                                             )) : (
