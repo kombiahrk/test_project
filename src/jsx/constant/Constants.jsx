@@ -1,16 +1,16 @@
 export const DOMAIN_URL = "https://darkviolet-sardine-199164.hostingersite.com";
 
 export const API_URLS = {
-  LOGIN : `${DOMAIN_URL}/api/login`,
-  REGISTER : `${DOMAIN_URL}/api/register`,
+  LOGIN: `${DOMAIN_URL}/api/login`,
+  REGISTER: `${DOMAIN_URL}/api/register`,
   GET_HOMEWORK_DATA: `${DOMAIN_URL}/api/get-homework-data`,
-  OPEN_BOOKS : `${DOMAIN_URL}/api/open-book`,
-  BOOK_ANSWERS : `${DOMAIN_URL}/api/book-answers`,
+  OPEN_BOOKS: `${DOMAIN_URL}/api/open-book`,
+  BOOK_ANSWERS: `${DOMAIN_URL}/api/book-answers`,
   ASSIGNED_BOOKS: `${DOMAIN_URL}/api/assigned-books`,
   ASSIGNED_TESTS: `${DOMAIN_URL}/api/assigned-tests`,
-  RAPID_RAPID_TEST : `${DOMAIN_URL}/api/assigned-rapid-tests`,
+  RAPID_RAPID_TEST: `${DOMAIN_URL}/api/assigned-rapid-tests`,
   RAPID_TEST_INSTRUCTIONS: `${DOMAIN_URL}/api/assigned-rapid-tests-instructions`,
-  RAPID_TEST_DATA : `${DOMAIN_URL}/api/assigned-rapid-tests-data`,
+  RAPID_TEST_DATA: `${DOMAIN_URL}/api/assigned-rapid-tests-data`,
   RAPID_TEST_ANSWERS: `${DOMAIN_URL}/api/rapid-test-answers`,
   RAPID_TEST_RESULTS: `${DOMAIN_URL}/api/get-rapid-test-results`,
   PERFORMANCE_DATA: `${DOMAIN_URL}/api/get-performance-data`,
@@ -25,4 +25,9 @@ export const API_URLS = {
   CONCEPTS_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,
   UPDATE_STUDENT_PAYMENT: `${DOMAIN_URL}/api/save-receipt`,
   PAYMENTS_BY_USER: `${DOMAIN_URL}/api/payments-by-user`,
+  GET_ALL_BOOKS: `${DOMAIN_URL}/api/get-all-books-data`,
+  GET_ALL_TEST: `${DOMAIN_URL}/api/get-all-test-data`,
+  VIEW_ALL_BOOKS: `${DOMAIN_URL}/api/view-book`,
+  DELETE_TEST: `${DOMAIN_URL}/api/delete-test`,
+  VIEW_TEST: `${DOMAIN_URL}/api/view-test`,
 };
