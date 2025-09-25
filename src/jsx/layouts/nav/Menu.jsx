@@ -100,22 +100,24 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
+    ],
+  },
+  // BookScreen
+  {
+    title: "Books",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-book" />, // Changed icon to a book
+    content: [
       {
-        title: "View Test",
-        to: "view-test",
+        title: "All Books",
+        to: "get-all-books", // Changed route
       },
       {
-        title: "Update Test",
-        to: "update-test",
-      },
-
-      {
-        title: "Delete Test",
-        to: "delete-test",
+        title: "Create Book",
+        to: "create-book", // Changed route
       },
     ],
   },
-
   // //Test Result
   // {
   //   title: "Test Results",
@@ -383,7 +385,7 @@ export const MenuList = [
       },
       {
         title: "Create Concepts",
-        to: "create-concepts",
+        to: "create-concept",
       },
     ],
   },

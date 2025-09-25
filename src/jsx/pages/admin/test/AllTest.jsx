@@ -10,6 +10,7 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
@@ -78,23 +79,23 @@ const AllTest = () => {
     return null;
   }, []);
 
-  // Fetch tests with pagination
   const fetchTests = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data?page=${page}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.get(API_URLS.GET_ALL_TEST, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: {
+          page: page, // Add the currentPage here in the request
+        },
+      });
+
       if (response.data.status) {
         const { data, current_page, last_page } = response.data.data;
         setTests(data);
-        setCurrentPage(current_page);
-        setTotalPages(last_page);
+        setCurrentPage(current_page); // Update current page
+        setTotalPages(last_page); // Update total pages
       } else {
         setError("Failed to fetch data: " + response.data.message);
       }
@@ -128,7 +129,7 @@ const AllTest = () => {
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
+        API_URLS.DELETE_TEST,
         { id: testId },
         {
           headers: {
@@ -287,7 +288,11 @@ const AllTest = () => {
                 <Button
                   size="sm"
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(currentPage - 1)}
+                  onClick={() => {
+                    const newPage = currentPage - 1;
+                    setCurrentPage(newPage); // Update currentPage
+                    fetchTests(newPage); // Fetch the new page data
+                  }}
                 >
                   Prev
                 </Button>
@@ -297,7 +302,11 @@ const AllTest = () => {
                 <Button
                   size="sm"
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(currentPage + 1)}
+                  onClick={() => {
+                    const newPage = currentPage + 1;
+                    setCurrentPage(newPage); // Update currentPage
+                    fetchTests(newPage); // Fetch the new page data
+                  }}
                 >
                   Next
                 </Button>

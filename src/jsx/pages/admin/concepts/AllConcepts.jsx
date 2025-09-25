@@ -9,7 +9,7 @@ import {
   InputGroup,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import axios from "axios"; // Don't forget to import axios for API calls
+import axios from "axios";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -73,13 +73,13 @@ const AllConcepts = () => {
           "https://darkviolet-sardine-199164.hostingersite.com/api/get-concepts",
           {
             headers: {
-              Authorization: `Bearer ${token}`, // Use token for authentication
+              Authorization: `Bearer ${token}`,
             },
           }
         );
 
         if (response.data.status) {
-          setConcepts(response.data.data); // Update state with fetched data
+          setConcepts(response.data.data);
         } else {
           setError("Failed to fetch concepts data.");
         }
@@ -87,12 +87,12 @@ const AllConcepts = () => {
         console.error("Error fetching concepts:", err);
         setError("Error fetching data.");
       } finally {
-        setLoading(false); // Set loading to false once the data is fetched
+        setLoading(false);
       }
     };
 
     fetchConcepts();
-  }, []); // Run this only once when the component mounts
+  }, []);
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
