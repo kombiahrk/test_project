@@ -1,4 +1,7 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
+import { TOKEN } from "../../../constant/Token";
+import { API_URLS } from "../../../constant/Constants";
+
 import {
   Row,
   Col,
@@ -50,33 +53,14 @@ const AllConcepts = () => {
   const [concepts, setConcepts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
-  // Fetch concepts data from backend
   useEffect(() => {
     const fetchConcepts = async () => {
       try {
-        const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-concepts",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await axios.get(API_URLS.GET_CONCEPTS, {
+          headers: {
+            Authorization: `Bearer ${TOKEN}`,
+          },
+        });
 
         if (response.data.status) {
           setConcepts(response.data.data);
