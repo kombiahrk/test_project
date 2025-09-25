@@ -3,6 +3,7 @@ import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab } from "react-bootstrap
 import "bootstrap-icons/font/bootstrap-icons.css"; 
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
 import { TOKEN } from "../../../constant/Token"; 
+import { API_URLS } from "../../../constant/Constants";
 
 const SlotSchedule = () => {
   const [selectedDay, setSelectedDay] = useState("All Days");
@@ -49,7 +50,7 @@ const SlotSchedule = () => {
       setActiveTab(conceptsData.data[0].name); 
     } else {
       setConcepts([]);
-      setActiveTab("");
+      setActiveTab(""); 
     }
   };
 
@@ -57,7 +58,7 @@ const SlotSchedule = () => {
     setLoading(true); 
     try {
       const response = await fetch(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/slots",
+        API_URLS.SLOTS,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -86,11 +87,11 @@ const SlotSchedule = () => {
                   day: dayAbbr,
                   time: slot.formatted,
                   students: staff.students.length,
-                  details: staff.students.map((s) => s.name),
+                details: staff.students,
                   slot_id: slot.slot_id,
                   max_capacity: slot.max_capacity,
-                    permanant_count: slot.permanant_count,
-                      temporary_count: slot.temporary_count,
+                  permanant_count: slot.permanant_count,
+                  temporary_count: slot.temporary_count,
                 });
               });
             });
@@ -107,13 +108,37 @@ const SlotSchedule = () => {
     setLoading(false); 
   };
 
-  const renderStudentNames = (names) => (
-    <div style={{ overflowY: "auto", color: "black" , marginTop: "14px"}}>
-      {names.map((name, i) => (
-        <div key={i}>{name}</div>
-      ))}
-    </div>
-  );
+const renderStudentNames = (students) => (
+  <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
+    {students.map((student, i) => {
+      let bgColor = "";
+      if (student.assignment_type === "permanent" && student.leave_request) {
+        bgColor = "#ff4d4d"; 
+      } else if (student.assignment_type === "permanent") {
+        bgColor = "#1E73FF"; 
+      } else if (student.assignment_type === "temporary") {
+        bgColor = "#FFD700"; 
+      }
+
+      return (
+        <div
+          key={i}
+          style={{
+            backgroundColor: bgColor,
+            color: "white",
+            padding: "4px 6px",
+            borderRadius: "4px",
+            marginBottom: "4px",
+            fontSize: "13px",
+          }}
+        >
+          {student.name}
+        </div>
+      );
+    })}
+  </div>
+);
+
 
   const [editingSlotId, setEditingSlotId] = useState(null);
 const [newCapacity, setNewCapacity] = useState(0);
@@ -199,8 +224,27 @@ const [newCapacity, setNewCapacity] = useState(0);
               </Form.Group>
             </Col>
           </Row>
+         
         </Card.Body>
       </Card>
+       <Row className="mb-3">
+            <Col>
+              <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                  <span style={{ width: "15px", height: "15px", background: "#1E73FF", borderRadius: "3px" }}></span>
+                  <small>Permanent</small>
+                </span>
+                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                  <span style={{ width: "15px", height: "15px", background: "#FFD700", borderRadius: "3px" }}></span>
+                  <small>Temporary</small>
+                </span>
+                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                  <span style={{ width: "15px", height: "15px", background: "#ff4d4d", borderRadius: "3px" }}></span>
+                  <small>Leave</small>
+                </span>
+              </div>
+            </Col>
+          </Row>
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "2rem" }}>
@@ -218,8 +262,6 @@ const [newCapacity, setNewCapacity] = useState(0);
           {conceptsToShow.map((concept) => {
             const conceptName = concept.name;
             const slotsForConcept = groupedByConcept[conceptName] || [];
-
-            // Group slots by day
             const groupedByDay = slotsForConcept.reduce((acc, slot) => {
               if (!acc[slot.day]) acc[slot.day] = [];
               acc[slot.day].push(slot);
@@ -246,7 +288,6 @@ const [newCapacity, setNewCapacity] = useState(0);
                             <Card.Body style={{ padding: "0.5rem" }}>
                               {dataForDay.length > 0 ? (
                                 dataForDay.map((slot, index2) => (
-                                
                                   <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
                                     <div style={{alignItems: "center", marginBottom: "0.25rem" }}>
                                       <div style={{backgroundColor: "#1E73FF",fontSize:"13px", color:"white",display:"flex", justifyContent: "space-between", 
@@ -260,17 +301,16 @@ const [newCapacity, setNewCapacity] = useState(0);
                                         className="bi bi-pencil-square"
                                         style={{ cursor: "pointer" , padding: "3px"}}
                                         onClick={async () => {
-                                          // Ask user for new capacity
                                           const newCapacity = window.prompt(
                                             "Enter new capacity:",
                                             slot.max_capacity
                                           );
 
-                                          if (!newCapacity) return; // user canceled
+                                          if (!newCapacity) return;
 
                                           try {
                                               const res = await fetch(
-                                              "https://darkviolet-sardine-199164.hostingersite.com/api/update-capacity",
+                                              API_URLS.UPDATE_CAPACITY,
                                               {
                                                 method: "POST",
                                                 headers: {
@@ -298,19 +338,13 @@ const [newCapacity, setNewCapacity] = useState(0);
                                       ></i>
                                       <span>{slot.max_capacity}</span>
                                       </div>
-                                     
                                       </div>
-                                     
                                     </div>
                                      <div
                                         style={{
-                                        
                                           fontWeight: "bold",
-                                          // backgroundColor: "#ffb84d",
-                                        
                                           borderRadius: "0.25rem",
                                           marginTop: "10px",
-                                        
                                           gap: "8px",
                                         }}
                                       >
@@ -330,29 +364,20 @@ const [newCapacity, setNewCapacity] = useState(0);
                                     }}
                                   >
                                     <span>{slot.staff}</span>
-
-                                    <div
-                                    
-                                    >
-                                    
-                                   <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {slot.students}
-                                      </Badge>
+                                    <div>
+                                    <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                          {slot.students}
+                                        </Badge>
+                                      </div>
                                     </div>
-                                  </div>
-
-
                                          <div style={{
                                           display: "flex",
                                           justifyContent: "space-between",
                                           alignItems: "center",
                                           marginBottom: "10px",
                                            color: "black"
-                                          
                                         }}>
                                           <span>Permanent</span>
-
-                                        
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                         {slot.permanant_count}
                                       </Badge>
@@ -362,7 +387,6 @@ const [newCapacity, setNewCapacity] = useState(0);
                                           justifyContent: "space-between",
                                           alignItems: "center",
                                            color: "black" 
-                
                                         }}>
                                           <span>Temporary</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>

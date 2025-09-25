@@ -25,7 +25,7 @@ const fetchPaymentStatus = async () => {
         setPaymentStatus((prev) => ({
           ...prev,
           loading: false,
-          paid: true,   
+          paid: false,   
           valid: false, 
         }));
       return;
@@ -54,7 +54,7 @@ const fetchPaymentStatus = async () => {
     setPaymentStatus((prev) => ({
       ...prev,
       loading: false,
-      paid: true,
+      paid: false,
       valid: false,
     }));
   }
