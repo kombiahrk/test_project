@@ -154,12 +154,7 @@ const TestTakingPage = () => {
     [testName]
   );
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (!tokenDetailsString) return null;
-    const tokenDetails = JSON.parse(tokenDetailsString);
-    return tokenDetails ? tokenDetails.idToken : null;
-  }, []);
+
 
   const lockCell = (sectionKey, qNo) => {
     if (isSpeedTest && answers[sectionKey]?.[qNo]) {
@@ -168,12 +163,6 @@ const TestTakingPage = () => {
     }
   };
 
-  const studentName = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (!tokenDetailsString) return "Student";
-    const tokenDetails = JSON.parse(tokenDetailsString);
-    return tokenDetails.name || "Student";
-  }, []);
 
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -275,69 +264,66 @@ const TestTakingPage = () => {
     [id, TOKEN, startTime, testData, navigate, timeLeft, isSpeedTest]
   );
 
-  useEffect(() => {
-    const fetchTestData = async () => {
-      setLoading(true);
-      try {
-        const response = await fetch(API_URLS.ASSIGNED_TEST_DATA, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${TOKEN}`,
-          },
-          body: JSON.stringify({ test_id: id }),
-        });
-        if (!response.ok) throw new Error("Failed to fetch test details");
+useEffect(() => {
+  const fetchTestData = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(API_URLS.ASSIGNED_TEST_DATA, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify({ test_id: id }),
+      });
 
-        const responseData = await response.json();
-        if (responseData.status && responseData.data) {
-          const rawTest = responseData.data;
+      if (!response.ok) throw new Error("Failed to fetch test details");
 
-          const currentIsSpeedTest = rawTest.test.name
-            .toLowerCase()
-            .includes("speed");
-          if (currentIsSpeedTest) {
-            const today = new Date().toISOString().split("T")[0];
-            const lastAttemptDate = localStorage.getItem(
-              `speedTestAttempt_${id}`
-            );
+      const responseData = await response.json();
+      if (responseData.status && responseData.data) {
+        const rawTest = responseData.data;
 
-            if (lastAttemptDate === today) {
-              Swal.fire({
-                icon: "error",
-                title: "Already Attempted Today",
-                text: "You can take this speed test only once per day. Please try again tomorrow.",
-                allowOutsideClick: false,
-              }).then(() => {
-                navigate("/dashboard");
+        setTestName(rawTest.test.name);
+        const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
+        setTimeLeft(durationInSeconds);
+
+        const transformedQuestions = transformQuestions(rawTest.questions);
+        setTestData({ ...rawTest, questions: transformedQuestions });
+        const initialAnswers = {};
+        if (rawTest.question_wise_answers && Array.isArray(rawTest.question_wise_answers)) {
+          rawTest.question_wise_answers.forEach((q, sectionIndex) => {
+            const sectionKey = String.fromCharCode(65 + sectionIndex); 
+            if (!initialAnswers[sectionKey]) initialAnswers[sectionKey] = {};
+            if (Array.isArray(q.question_data)) {
+              q.question_data.forEach((row, rowIndex) => {
+                const rowAnswer = row.length > 0 ? row[row.length - 1] : "";
+                initialAnswers[sectionKey][rowIndex + 1] = rowAnswer;
               });
-              return;
+            } else {
+              const answer = q.answer ?? "";
+              initialAnswers[sectionKey][q.question_index] = answer;
             }
-          }
-
-          setTestName(rawTest.test.name);
-          const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
-          setTimeLeft(durationInSeconds);
-          const transformedQuestions = transformQuestions(rawTest.questions);
-          setTestData({ ...rawTest, questions: transformedQuestions });
-          const initialAnswers = rawTest.temp_answers || {};
-          setAnswers(initialAnswers);
-          let count = 0;
-          Object.values(initialAnswers).forEach((section) => {
-            Object.values(section).forEach((answer) => {
-              if (answer !== null && answer !== "") count++;
-            });
           });
-          setAnsweredCount(count);
         }
-      } catch (error) {
-        console.error("Error fetching test detail:", error);
-      } finally {
-        setLoading(false);
+
+        setAnswers(initialAnswers);
+        let count = 0;
+        Object.values(initialAnswers).forEach((section) => {
+          Object.values(section).forEach((answer) => {
+            if (answer !== null && answer !== "") count++;
+          });
+        });
+        setAnsweredCount(count);
       }
-    };
-    fetchTestData();
-  }, [id, TOKEN, navigate]);
+    } catch (error) {
+      console.error("Error fetching test detail:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchTestData();
+}, [id, TOKEN]);
+
 
   useEffect(() => {
     if (loading) return;
