@@ -110,6 +110,30 @@ import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
 
 //Slot Shedule
 import SlotSchedule from "./../pages/slotshedule/SlotShedule";
+
+//Banners
+import Banners from "./../pages/banners/Banners";
+
+//Courses
+import Courses from "./../pages/coursess/Courses";
+
+
+//Gallery
+import Gallery from "./../pages/gallery/Gallery";
+
+//Branch
+import Branch from "./../pages/branch/Branch";
+
+//SocialMediaLinks
+import SocialMediaLinks from "./../pages/socialmedialinks/SocialMediaLinks";
+
+//Contact Requests
+import ContactRequests from "./../pages/contactrequests/ContactRequests";
+
+//Testimonials
+import Testimonials from "./../pages/testimonials/Testimonials";
+
+
 //Users
 import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";
@@ -325,7 +349,33 @@ const Markup = () => {
 
     //Slot Shedule
     { url: "slot-shedule", component: <SlotSchedule /> },
+
+    //Banners
+    { url: "banners", component: <Banners /> },
+
+    //Couses
+    { url: "coursess", component: <Courses /> },
+
+    //Gallery
+    { url: "gallery", component: <Gallery /> },
+
+    //Branch
+    { url: "branches", component: <Branch /> },
+
+    //SocialMediaLinks
+     { url: "social-media-links", component: <SocialMediaLinks /> },
+
+     //Contact Requests
+     { url: "contact-requests", component: <ContactRequests /> },
+
+
+
     
+    //Testimonials
+    { url: "testimonials", component: <Testimonials /> },
+
+
+
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
     { url: "view-receipt", component: <ViewReceipt /> },
