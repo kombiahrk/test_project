@@ -89,6 +89,8 @@ const SlotSchedule = () => {
                   details: staff.students.map((s) => s.name),
                   slot_id: slot.slot_id,
                   max_capacity: slot.max_capacity,
+                    permanant_count: slot.permanant_count,
+                      temporary_count: slot.temporary_count,
                 });
               });
             });
@@ -234,7 +236,7 @@ const [newCapacity, setNewCapacity] = useState(0);
 
                       return (
                         <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
-                          <Card style={{ height: "170%", border: "1px solid #dee2e6" }}>
+                          <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>
                             <div style={{ display: "flex", justifyContent: "space-between",fontSize: "16px", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
                               <strong>{dayObj.label}</strong>
                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
@@ -352,7 +354,7 @@ const [newCapacity, setNewCapacity] = useState(0);
 
                                         
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {slot.students}
+                                        {slot.permanant_count}
                                       </Badge>
                                         </div>
                                          <div style={{
@@ -364,7 +366,7 @@ const [newCapacity, setNewCapacity] = useState(0);
                                         }}>
                                           <span>Temporary</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {slot.students}
+                                        {slot.temporary_count}
                                       </Badge>
                                         </div>
                                       </div>
