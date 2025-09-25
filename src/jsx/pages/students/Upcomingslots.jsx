@@ -14,6 +14,7 @@ const Upcomingslots = ({ isActive }) => {
   const [slots, setSlots] = useState({});
   const [loadingSlots, setLoadingSlots] = useState(true);
   const calendarRef = useRef(null);
+  const activeDays = new Set(events.map(e => e.start.getDay()));
 
   const userType = localStorage.getItem("userType");
   const parseTime = (timeStr) => {
@@ -271,7 +272,9 @@ const Upcomingslots = ({ isActive }) => {
       }
     });
   };
-
+const visibleDays = events.length
+  ? [0,1,2,3,4,5,6].filter(d => events.some(e => e.start.getDay() === d))
+  : [0,1,2,3,4,5,6];
   return (
     <Row>
       <Col xl="12" lg="8" md="12">
@@ -292,6 +295,9 @@ const Upcomingslots = ({ isActive }) => {
                 events={events}
                 eventClick={eventClick}
                 height="auto"
+                 displayEventTime={false} 
+                dayHeaderFormat={{ weekday: 'short', month: 'short', day: 'numeric' }}
+                hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
               />
             </div>
           </Card.Body>
