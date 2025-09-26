@@ -14,19 +14,20 @@ import "react-datepicker/dist/react-datepicker.css";
 
 const Upcomingslots = ({ isActive }) => { 
   const [userSlots, setUserSlots] = useState([]);
-const [selectedUserSlot, setSelectedUserSlot] = useState(null);
-const [availableSlotsForConcept, setAvailableSlotsForConcept] = useState([]); 
-const [selectedAvailableSlot, setSelectedAvailableSlot] = useState(null);
-
+  const [selectedUserSlot, setSelectedUserSlot] = useState(null);
+  const [availableSlotsForConcept, setAvailableSlotsForConcept] = useState([]); 
+  const [selectedAvailableSlot, setSelectedAvailableSlot] = useState(null);
+  const [permanentRequest, setPermanentRequest] = useState(null);
+  const [userType, setUserType] = useState(localStorage.getItem("userType") || "");
   const [events, setEvents] = useState([]);
   const [slots, setSlots] = useState({});
   const [loadingSlots, setLoadingSlots] = useState(true);
   const calendarRef = useRef(null);
   const activeDays = new Set(events.map(e => e.start.getDay()));
-   const [concepts, setConcepts] = useState([]);  
+  const [concepts, setConcepts] = useState([]);  
   const [selectedConcept, setSelectedConcept] = useState(null); 
 
-  const userType = localStorage.getItem("userType");
+  // const userType = localStorage.getItem("userType");
   const parseTime = (timeStr) => {
     let [time, modifier] = timeStr.split(" ");
     let [hours, minutes] = time.split(":").map(Number);
@@ -34,7 +35,29 @@ const [selectedAvailableSlot, setSelectedAvailableSlot] = useState(null);
     if (modifier === "AM" && hours === 12) hours = 0;
     return { hours, minutes };
   };
+ 
+  useEffect(() => {
+  const fetchPermanentRequest = async () => {
+        const userType = localStorage.getItem("userType");
+    try {
+      const response = await axios.get(
+       API_URLS.GET_PERMANENT_SLOT_REQUEST,
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
 
+      if (response.data.status && response.data.requested) {
+        setPermanentRequest(response.data);
+      } else {
+        setPermanentRequest({ requested: false });
+      }
+    } catch (err) {
+      console.error("Failed to fetch permanent slot request:", err);
+      setPermanentRequest({ requested: false });
+    }
+  };
+
+  fetchPermanentRequest();
+}, []);
   useEffect(() => {
     const fetchConcepts = async () => { 
       try {
@@ -213,6 +236,7 @@ useEffect(() => {
 }, [selectedConcept]); 
   const eventClick = (eventClick) => {
     const userType = localStorage.getItem("userType");
+  
     const isOnLeave = eventClick.event.extendedProps.on_leave === true;
     const isTemporary = eventClick.event.extendedProps.type === "temporary";
     const slotType = eventClick.event.extendedProps.slot_type;
@@ -491,103 +515,122 @@ const visibleDays = events.length
           </Card.Body>
         </Card>
       </Col>
-  <Row className="mt-4">
-<Col md={6}>
-  <Card>
-    <Card.Body>
-      <h5>Your Slots</h5>
-      {userSlots.length === 0 ? (
-        <p>No slots assigned.</p>
-      ) : (
-        <ul className="list-group">
-          {userSlots.map((slot, idx) => {
-            const isDisabled =  slot.booked;
-            const isSelected = selectedUserSlot?.slot_id === slot.slot_id;
-
-            return (
-              <li
-                key={idx}
-                className="list-group-item"
-                onClick={() => !isDisabled && setSelectedUserSlot(slot)}
-                style={{
-                  cursor: isDisabled ? "not-allowed" : "pointer",
-                  opacity: isDisabled ? 0.7 : 1,
-                  backgroundColor: isDisabled
-                    ? "#e9ecef"
-                    : isSelected
-                    ? "#d1e7dd" // light green for selected
-                    : "inherit",
-                  border: isSelected
-                    ? "2px solid #28a745" // green border for selected
-                    : "1px solid #dee2e6", // default border
-                  color: isDisabled ? "#6c757d" : "inherit",
-                  borderRadius: "5px",
-                  marginBottom: "4px",
-                }}
-              >
-                {slot.day} - {slot.time} ({slot.slot_type})
-                {isDisabled && (
-                  <span className="ms-2">
-                    {slot.on_leave ? "(On Leave)" : "(Booked)"}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card.Body>
-  </Card>
-</Col>
-
-
-  <Col md={6}>
-    <Card>
-      <Card.Body>
-        <h5>Available Slots for Migration</h5>
-        {availableSlotsForConcept.length === 0 ? (
-          <p>No available slots for migration.</p>
+       {userType === "normal" ? null : permanentRequest === null ? (
+          <p>Loading...</p>
+        ) : permanentRequest.requested ? (
+          <Card className="mt-3">
+            <Card.Body style={{textAlign:"center"}}>
+              <h5>Permanent Slot Request Already Submitted</h5>
+            <p>
+          You have already submitted a permanent slot status request for{" "}
+          <span
+            style={{
+                color: permanentRequest.request_status === 0 ? "green" : "inherit",
+                fontWeight: permanentRequest.request_status === 0 ? "bold" : "normal",
+              }}
+            >
+              {permanentRequest.request_status === 0
+                ? "Pending"
+                : permanentRequest.request_status === 1
+                ? "Approved"
+                : "Rejected"}
+            </span>.
+          </p>
+            </Card.Body>
+          </Card>
         ) : (
-         <ul className="list-group">
-  {availableSlotsForConcept.map((slot, idx) => {
-    const isSelected = selectedAvailableSlot?.id === slot.id;
+              <Row className="mt-4">
+            <Col md={6}>
+              <Card>
+                <Card.Body>
+                  <h5>Your Slots</h5>
+                  {userSlots.length === 0 ? (
+                    <p>No slots assigned.</p>
+                  ) : (
+                    <ul className="list-group">
+                      {userSlots.map((slot, idx) => {
+                        const isDisabled =  slot.booked;
+                        const isSelected = selectedUserSlot?.slot_id === slot.slot_id;
 
-    return (
-      <li
-        key={idx}
-        className="list-group-item"
-        onClick={() => setSelectedAvailableSlot(slot)}
-        style={{
-          cursor: "pointer",
-          backgroundColor: isSelected ? "#d1e7dd" : "transparent",
-          border: isSelected ? "2px solid #28a745" : "1px solid #dee2e6",
-          borderRadius: "5px",
-        }}
-      >
-        {slot.day} - {slot.slot} ({slot.slot_type})
-      </li>
-    );
-  })}
-</ul>
+                        return (
+                          <li
+                            key={idx}
+                            className="list-group-item"
+                            onClick={() => !isDisabled && setSelectedUserSlot(slot)}
+                            style={{
+                              cursor: isDisabled ? "not-allowed" : "pointer",
+                              opacity: isDisabled ? 0.7 : 1,
+                              backgroundColor: isDisabled
+                                ? "#e9ecef"
+                                : isSelected
+                                ? "#d1e7dd" 
+                                : "inherit",
+                              border: isSelected
+                                ? "2px solid #28a745" 
+                                : "1px solid #dee2e6", 
+                              color: isDisabled ? "#6c757d" : "inherit",
+                              borderRadius: "5px",
+                              marginBottom: "4px",
+                            }}
+                          >
+                            {slot.day} - {slot.time} ({slot.slot_type})
+                            {isDisabled && (
+                              <span className="ms-2">
+                                {slot.on_leave ? "(On Leave)" : "(Booked)"}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </Card.Body>
+              </Card>
+            </Col>
+              <Col md={6}>
+                <Card>
+                  <Card.Body>
+                    <h5>Available Slots for Migration</h5>
+                    {availableSlotsForConcept.length === 0 ? (
+                      <p>No available slots for migration.</p>
+                    ) : (
+                    <ul className="list-group">
+                      {availableSlotsForConcept.map((slot, idx) => {
+                        const isSelected = selectedAvailableSlot?.id === slot.id;
 
-        )}
-
-        {/* Show button only if both a user slot and an available slot are selected */}
-        {selectedUserSlot && selectedAvailableSlot && (
-          <button
-            className="btn btn-success mt-3"
-            onClick={handleMigrateSlot}
-          >
-           Permanent Slot Request
-          </button>
-        )}
-      </Card.Body>
-    </Card>
-  </Col>
-</Row>
-
-    </Row>
-    
+                        return (
+                          <li
+                            key={idx}
+                            className="list-group-item"
+                            onClick={() => setSelectedAvailableSlot(slot)}
+                            style={{
+                              cursor: "pointer",
+                              backgroundColor: isSelected ? "#d1e7dd" : "transparent",
+                              border: isSelected ? "2px solid #28a745" : "1px solid #dee2e6",
+                              borderRadius: "5px",
+                            }}
+                          >
+                            {slot.day} - {slot.slot} ({slot.slot_type})
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    )}
+                    {selectedUserSlot && selectedAvailableSlot && (
+                      <button
+                        className="btn btn-success mt-3"
+                        onClick={handleMigrateSlot}
+                      >
+                      Permanent Slot Request
+                      </button>
+                    )}
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          
+                )}
+          </Row>
   );
 };
 

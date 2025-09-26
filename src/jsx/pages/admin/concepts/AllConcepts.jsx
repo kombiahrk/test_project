@@ -1,4 +1,3 @@
-// src/pages/concepts/AllConcepts.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
@@ -9,8 +8,8 @@ import {
   Table,
   InputGroup,
 } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { Link } from "react-router-dom";
+import axios from "axios"; // Don't forget to import axios for API calls
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -28,7 +27,6 @@ const useWindowSize = () => {
 const AllConcepts = () => {
   const { width } = useWindowSize();
   const isMobile = width <= 768;
-  const navigate = useNavigate();
 
   const styles = {
     headerContainer: {
@@ -48,11 +46,10 @@ const AllConcepts = () => {
     actionButtons: { display: "flex", gap: "0.5rem" },
   };
 
-  // State
+  // State for concepts
   const [concepts, setConcepts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState("");
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -68,81 +65,34 @@ const AllConcepts = () => {
     return null;
   }, []);
 
-  // Fetch concepts
-  const fetchConcepts = async () => {
-    try {
-      const response = await axios.get(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/get-concepts",
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      if (response.data.status) {
-        setConcepts(response.data.data);
-      } else {
-        setError("Failed to fetch concepts data.");
-      }
-    } catch (err) {
-      console.error("Error fetching concepts:", err);
-      setError("Error fetching data.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Fetch concepts data from backend
   useEffect(() => {
-    fetchConcepts();
-  }, []);
+    const fetchConcepts = async () => {
+      try {
+        const response = await axios.get(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-concepts",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`, // Use token for authentication
+            },
+          }
+        );
 
-  // ⚙ Settings
-  const handleSettings = (id) => {
-    navigate(`/concept-settings/${id}`);
-  };
-
-  // ✏ Edit
-  const handleEdit = (id) => {
-    navigate(`/edit-concept/${id}`);
-  };
-
-  // 🗑 Delete
-  const handleDelete = async (id) => {
-  if (!window.confirm("Are you sure you want to delete this concept?")) return;
-
-  const deleteUrl =
-    "https://darkviolet-sardine-199164.hostingersite.com/api/delete-concept";
-
-  try {
-    const res = await axios.post(
-      deleteUrl,
-      { id: id }, // 🔹 try { concept_id: id } if this fails
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+        if (response.data.status) {
+          setConcepts(response.data.data); // Update state with fetched data
+        } else {
+          setError("Failed to fetch concepts data.");
+        }
+      } catch (err) {
+        console.error("Error fetching concepts:", err);
+        setError("Error fetching data.");
+      } finally {
+        setLoading(false); // Set loading to false once the data is fetched
       }
-    );
+    };
 
-    console.log("Delete response:", res.data);
-
-    if (res.data?.status_code === 200) {
-      alert(res.data.message || "Concept deleted successfully.");
-      setConcepts((prev) => prev.filter((c) => c.id !== id));
-    } else {
-      alert(res.data?.message || "Delete failed.");
-    }
-  } catch (err) {
-    console.error("❌ Delete error:", err.response?.data || err.message);
-    alert("Delete failed. Check console logs for details.");
-  }
-};
-
-
-  // 🔎 Filter concepts based on search
-  const filteredConcepts = concepts.filter((concept) =>
-    concept.name.toLowerCase().includes(search.toLowerCase())
-  );
+    fetchConcepts();
+  }, []); // Run this only once when the component mounts
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
@@ -179,12 +129,7 @@ const AllConcepts = () => {
                     <InputGroup.Text>
                       <i className="bi bi-search"></i>
                     </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
+                    <Form.Control type="search" placeholder="Search" />
                   </InputGroup>
                 </div>
               </div>
@@ -200,46 +145,32 @@ const AllConcepts = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredConcepts.length > 0 ? (
-                    filteredConcepts.map((concept) => (
-                      <tr key={concept.id}>
-                        <td>{concept.id}</td>
-                        <td>{concept.name}</td>
-                        <td>{concept.students}</td>
-                        <td>
-                          <div style={styles.actionButtons}>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => handleSettings(concept.id)}
-                            >
-                              <i className="bi bi-gear-fill"></i>
-                            </Button>
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              onClick={() => handleEdit(concept.id)}
-                            >
-                              <i className="bi bi-pencil-fill"></i>
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              onClick={() => handleDelete(concept.id)}
-                            >
-                              <i className="bi bi-trash-fill"></i>
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="4" className="text-center text-muted">
-                        No data found
+                  {concepts.map((concept, index) => (
+                    <tr key={concept.id}>
+                      <td>{concept.id}</td>
+                      <td>{concept.name}</td>
+                      <td>{concept.students}</td>
+                      <td>
+                        <div style={styles.actionButtons}>
+                          <Button variant="primary" size="sm">
+                            <i className="bi bi-gear-fill"></i>
+                          </Button>
+                          <Button
+                            size="sm"
+                            style={{
+                              backgroundColor: "#7E4BF4",
+                              borderColor: "#7E4BF4",
+                            }}
+                          >
+                            <i className="bi bi-pencil-fill"></i>
+                          </Button>
+                          <Button variant="danger" size="sm">
+                            <i className="bi bi-trash-fill"></i>
+                          </Button>
+                        </div>
                       </td>
                     </tr>
-                  )}
+                  ))}
                 </tbody>
               </Table>
             </Card.Body>
@@ -250,4 +181,4 @@ const AllConcepts = () => {
   );
 };
 
-export default AllConcepts;         
+export default AllConcepts;
