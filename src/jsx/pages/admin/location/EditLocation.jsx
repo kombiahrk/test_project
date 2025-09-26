@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const EditLocation = () => {
-  // --- States and Hooks ---
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -15,34 +15,19 @@ const EditLocation = () => {
   const [loading, setLoading] = useState(true);
   const [initialLocationName, setInitialLocationName] = useState("");
 
-  // --- Token ---
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
-  // --- Data va fetch panra logic ---
   useEffect(() => {
     const fetchLocationDetails = async () => {
-      if (!id || !token) {
+      if (!id || !TOKEN) {
         setLoading(false);
         Swal.fire("Error!", "Location ID or Token not found.", "error");
         return;
       }
       try {
-        const response = await axios.get(
-          `${API_URLS.GET_LOCATION_DETAILS}/${id}`,
+        const response = await axios.post(
+          API_URLS.GET_LOCATION_DETAILS,
+          { id: id },
           {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${TOKEN}` },
           }
         );
 
@@ -66,9 +51,8 @@ const EditLocation = () => {
     };
 
     fetchLocationDetails();
-  }, [id, token]);
+  }, [id]);
 
-  // --- Form Submit Panra Logic ---
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -78,18 +62,15 @@ const EditLocation = () => {
     }
 
     const payload = {
+      id: id,
       name: locationName,
       type: locationType,
     };
 
     try {
-      const response = await axios.post(
-        `${API_URLS.UPDATE_LOCATION}/${id}`,
-        payload,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const response = await axios.post(API_URLS.UPDATE_LOCATION, payload, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
+      });
 
       if (response.data && response.data.status) {
         Swal.fire(
@@ -113,12 +94,8 @@ const EditLocation = () => {
     }
   };
 
-  if (loading) {
-  }
-
   return (
     <>
-      {/* Breadcrumb Header */}
       <div className="page-titles">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
