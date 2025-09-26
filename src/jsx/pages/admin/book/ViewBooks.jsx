@@ -10,11 +10,13 @@ import {
 } from "react-icons/fa";
 import axios from "axios";
 import { useParams } from "react-router-dom";
+
 const ViewBooks = () => {
   const [bookData, setBookData] = useState(null);
   const [loading, setLoading] = useState(true);
   const { book_id } = useParams();
   const [qaFilters, setQaFilters] = useState([]);
+
   const fetchBookData = async () => {
     try {
       const response = await axios.post(
@@ -48,7 +50,7 @@ const ViewBooks = () => {
     if (book_id && TOKEN) {
       fetchBookData();
     }
-  }, [book_id, TOKEN]);
+  }, [book_id]);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -59,49 +61,34 @@ const ViewBooks = () => {
       .replace("questions_", "")
       .replace(/_/g, " ");
 
-    const columnHeaders = sectionData[0].map((header, colIndex) => {
-      return `${sectionPrefix}-${header}`;
-    });
+    const columnHeaders = Object.keys(sectionData.answers);
 
     return (
       <div key={sectionKey} className="vt-mb-4">
         <div className="vt-abacusHeading">{title}</div>
+
         <div className="vt-dataGridRow">
           {columnHeaders.map((header, colIndex) => (
             <div key={colIndex} className="vt-dataGridColumn">
-              <div
-                className={`vt-dataGridCellHeader ${
-                  colIndex === 0 ? "vt-dataGridCellHeaderLeft" : ""
-                }`}
-              >
-                {header}
+              {/* Column header */}
+              <div className="vt-dataGridCellHeader">
+                {`${sectionPrefix}-${header}`}
               </div>
 
-              {sectionData.slice(1).map((row, rowIndex) => (
-                <div
-                  key={rowIndex}
-                  className={`vt-dataGridCell ${
-                    row[colIndex] === "x" ? "vt-dataGridCellX" : ""
-                  } ${
-                    rowIndex === sectionData.length - 2
-                      ? "vt-dataGridCellSum"
-                      : ""
-                  }`}
-                  style={{
-                    backgroundColor:
-                      rowIndex === sectionData.length - 2 ? "#4CAF50" : "#fff",
-                    color:
-                      rowIndex === sectionData.length - 2 ? "#fff" : "#333",
-                  }}
-                >
-                  {row[colIndex]}
+              {/* Numbers inside column */}
+              {sectionData.questions[header].map((num, rowIndex) => (
+                <div key={rowIndex} className="vt-dataGridCell">
+                  {num}
                 </div>
               ))}
+
+              {/* Grey sum row */}
+              <div className="vt-dataGridCell vt-dataGridCellSum" style={{background:"gray"}}>
+                {sectionData.answers[header]}
+              </div>
             </div>
           ))}
         </div>
-        <hr className="vt-hr" />
-        <div className="vt-mb-2"></div>
       </div>
     );
   };
@@ -110,6 +97,7 @@ const ViewBooks = () => {
 
   return (
     <div className="vt-container">
+      {/* Header */}
       <div className="vt-headerContainer">
         <div className="vt-header">
           <h4 className="vt-bookheaderTitle">Book Details</h4>
@@ -123,6 +111,7 @@ const ViewBooks = () => {
         </div>
       </div>
 
+      {/* Top Cards */}
       <div className="vt-cardContainer">
         <div className="vt-card vt-firstCard">
           <div className="vt-cardContent">
@@ -159,10 +148,11 @@ const ViewBooks = () => {
         </div>
       </div>
 
+      {/* Q & A Section */}
       <div className="vt-mainContentArea">
         <div className="vt-qaSection">
           <div className="vt-qaHeader">
-            <h4 className="vt-qaTitle">Q & A : Test1</h4>
+            <h4 className="vt-qaTitle">Q & A : Assessment</h4>
             <div className="vt-qaActions">
               <button className="vt-qaActionButton vt-testsButton">
                 <FaInfoCircle className="vt-qaActionIcon" /> Tests
@@ -173,11 +163,11 @@ const ViewBooks = () => {
             </div>
           </div>
           <div className="vt-qaFilters">
-            {qaFilters.map((filter) => (
+            {qaFilters.map((filter, i) => (
               <button
-                key={filter}
+                key={i}
                 className={`vt-qaFilterButton ${
-                  filter === "A" ? "vt-qaFilterButtonActive" : ""
+                  i === 0 ? "vt-qaFilterButtonActive" : ""
                 }`}
               >
                 {filter}
@@ -186,13 +176,10 @@ const ViewBooks = () => {
           </div>
         </div>
 
+        {/* Render question tables */}
         {Object.keys(questions).map((sectionKey) =>
           renderSection(
-            [
-              Object.keys(questions[sectionKey].answers),
-              ...Object.values(questions[sectionKey].questions),
-              Object.values(questions[sectionKey].answers),
-            ],
+            questions[sectionKey],
             sectionKey,
             questions[sectionKey].title
           )
