@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Row, Card, Col, Accordion, Table } from "react-bootstrap";
 import axios from "axios";
 import Skeleton from "@mui/material/Skeleton";
 import { API_URLS } from "../../constant/Constants";
+import Confetti from "react-confetti";
+import { TOKEN } from "../../constant/Token"; 
+
 
 const Performance = () => {
   const [performanceData, setPerformanceData] = useState(null);
@@ -13,25 +16,48 @@ const Performance = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [showConfetti, setShowConfetti] = useState(false);
+  const confettiContainerRef = useRef(null);
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const [activeKey, setActiveKey] = useState(null);
   const { id } = useParams();
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
+  // const token = useMemo(() => {
+  //   const tokenDetailsString = localStorage.getItem("userDetails");
+  //   if (tokenDetailsString) {
+  //     try {
+  //       const tokenDetails = JSON.parse(tokenDetailsString);
+  //       return tokenDetails ? tokenDetails.idToken : null;
+  //     } catch (e) {
+  //       console.error("Error parsing userDetails from localStorage", e);
+  //       return null;
+  //     }
+  //   }
+  //   return null;
+  // }, []);
+
+  useLayoutEffect(() => {
+    const updateSize = () => {
+      if (confettiContainerRef.current) {
+        setContainerSize({
+          width: confettiContainerRef.current.offsetWidth,
+          height: confettiContainerRef.current.offsetHeight,
+        });
       }
+    };
+    
+    if (showConfetti) {
+      updateSize();
+      window.addEventListener('resize', updateSize);
     }
-    return null;
-  }, []);
+    
+    return () => window.removeEventListener('resize', updateSize);
+  }, [showConfetti]);
+
 
   useEffect(() => {
     const fetchAllPerformanceData = async () => {
-      if (!token) {
+       if (!TOKEN) {
         setError("Authorization token not found.");
         setLoading(false);
         return;
@@ -40,13 +66,9 @@ const Performance = () => {
       setLoading(true);
       setError(null);
 
-      const studentIdForApi =
-        id || JSON.parse(localStorage.getItem("userDetails"))?.student_id;
-
-      // const studentIdPayload = id ? { student_id: id } : {};
       const config = {
         headers: {
-          Authorization: `Bearer ${token}`,
+         Authorization: `Bearer ${TOKEN}`,
         },
       };
 
@@ -74,7 +96,9 @@ const Performance = () => {
           ]);
 
         if (perfResponse.data.status) {
-          setPerformanceData(perfResponse.data.data);
+             const fetchedData = perfResponse.data.data; 
+            setPerformanceData(fetchedData);
+            
         } else {
           console.error("Failed to fetch main performance data");
         }
@@ -99,7 +123,23 @@ const Performance = () => {
     };
 
     fetchAllPerformanceData();
-  }, [token, id]);
+  }, [ id]);
+
+
+    useEffect(() => {
+    if (activeKey === '1' && performanceData) {
+
+      const hasPerfectScore = performanceData.speed_test_result?.some(
+          (item) => parseInt(item.score, 10) >= 100
+      );
+
+      if (hasPerfectScore) {
+          setShowConfetti(true);
+          setTimeout(() => setShowConfetti(false), 8000);
+      }
+      
+    }
+  }, [activeKey, performanceData]); 
 
   if (loading) {
     return (
@@ -128,70 +168,18 @@ const Performance = () => {
   return (
     <div className="container-fluid">
       <Row>
-        <Col>
-          <Accordion>
-            {/* Level Book Issue */}
-            
-            {/* {levelBookData && levelBookData.student_detail && (
-              <Card className="mb-3">
-                <Accordion.Item eventKey="0">
-                  <Accordion.Header>Level Book Issue</Accordion.Header>
-                  <Accordion.Body>
-                    <Table striped bordered hover responsive>
-                      <tbody>
-                        <tr>
-                          <td className="fw-bold" style={{ width: "20%" }}>
-                            Joining Date
-                          </td>
-                          <td></td>
-                          <td style={{ width: "25%" }}>
-                            {levelBookData.student_detail.doj}
-                          </td>
-                          <td style={{ width: "40%" }}>
-                            {levelBookData.student_detail.diff_in_doj}
-                          </td>
-                        </tr>
-
-                        {levelBookData.level_book_issue?.length > 0 ? (
-                          levelBookData.level_book_issue.map((item, index) => (
-                            <tr key={index}>
-                              <td className="fw-bold" style={{ width: "20%" }}>
-                                {item.level}
-                              </td>
-                              <td>{item.result}</td>
-                              <td style={{ width: "25%" }}>
-                                {item.book_issue_date}
-                              </td>
-                              <td style={{ width: "40%" }}>
-                                {item.diff_in_doj}
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="4" className="text-center text-muted">
-                              No book issue history available.
-                            </td>
-                          </tr>
-                        )}
-
-                        {levelBookData.student_detail.level && (
-                          <tr>
-                            <td className="fw-bold" style={{ width: "20%" }}>
-                              {levelBookData.student_detail.level}
-                            </td>
-                            <td></td>
-                            <td>{new Date().toISOString().split("T")[0]}</td>
-                            <td>{levelBookData.level_bi_last_date}</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </Table>
-                  </Accordion.Body>
-                </Accordion.Item>
-              </Card>
-            )} */}
-
+        <Col ref={confettiContainerRef} style={{ position: "relative" }}>
+         {showConfetti && (
+                    <Confetti
+                      width={containerSize.width}
+                      height={containerSize.height}
+                      recycle={false}
+                      numberOfPieces={400}
+                      tweenDuration={7000}
+                      style={{ position: 'absolute', top: 0, left: 0, zIndex: 1050 }}
+                    />
+                  )}
+              <Accordion activeKey={activeKey} onSelect={setActiveKey}>
             {/* Speed Test Result */}
             {performanceData &&
               performanceData.speed_test_result?.length > 0 && (
@@ -208,13 +196,26 @@ const Performance = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {performanceData.speed_test_result.map((item) => (
-                            <tr key={item.level_id}>
-                              <td>{item.level_id}</td>
-                              <td>{item.level_name}</td>
-                              <td>{item.score}</td>
-                            </tr>
-                          ))}
+                             {performanceData.speed_test_result.map((item) => {
+                            const isPerfectScore = parseInt(item.score, 10) === 100;
+                            const scoreStyle = isPerfectScore
+                              ? {
+                                  backgroundColor: "#FFD700",
+                                  color: "black",
+                                  fontWeight: "bold",
+                                  fontSize: "1.1rem",
+                                  animation: "pulse 1.5s infinite",
+                                }
+                              : {};
+
+                            return (
+                              <tr key={item.level_id}>
+                                <td>{item.level_id}</td>
+                                <td>{item.level_name}</td>
+                                <td style={scoreStyle}>{item.score}</td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </Table>
                     </Accordion.Body>
@@ -222,6 +223,8 @@ const Performance = () => {
                 </Card>
               )}
 
+            {/* Assessment Test Result ... and other sections */}
+            
             {/* Assessment Test Result */}
             {assessmentData &&
               assessmentData.assesment_test_result?.length > 0 && (
@@ -320,9 +323,19 @@ const Performance = () => {
                 </Accordion.Item>
               </Card>
             )}
+            
           </Accordion>
         </Col>
       </Row>
+       <style>
+        {`
+          @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+          }
+        `}
+      </style>
     </div>
   );
 };
