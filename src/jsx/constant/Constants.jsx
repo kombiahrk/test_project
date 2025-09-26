@@ -48,7 +48,11 @@ export const API_URLS = {
   GET_DELETED_ATTENDANCE_DATA: `${DOMAIN_URL}/api/get-deleted-attendance-data`,
   SLOTS : `${DOMAIN_URL}/api/slots`,
   UPDATE_CAPACITY : `${DOMAIN_URL}/api/update-capacity`,
-
-
-
+  GET_USER_CONCEPTS : `${DOMAIN_URL}/api/get-user-concepts`,
+  MIGRATE_SLOT : `${DOMAIN_URL}/api/update-permanant-request`,
+  GET_USERS_BY_SLOT : `${DOMAIN_URL}/api/get-users-by-slot`,
+  LEAVE_REQUEST_ADD_BY_ADMIN : `${DOMAIN_URL}/api/leave-request-by-admin`,
+  GET_USER_BY_CONCEPTS : `${DOMAIN_URL}/api/get-users-by-concept`,
+  TIME_SLOT_UPDATE_BY_ADMIN : `${DOMAIN_URL}/api/timeslot-change-by-admin`,
+  
 };
