@@ -135,6 +135,7 @@ import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+import EditConcept from "./../pages/admin/concepts/EditConcept";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -356,6 +357,7 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concept", component: <CreateConcept /> },
+    { url: "edit-concept/:id", component: <EditConcept /> },
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
