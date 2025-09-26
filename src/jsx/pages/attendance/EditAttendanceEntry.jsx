@@ -217,9 +217,6 @@ const EditAttendanceEntry = () => {
                       value={entry.student_name || ""}
                       readOnly
                     />
-                    <span className="badge bg-success text-white ms-2 p-2">
-                      {entry.concept?.name || "..."}
-                    </span>
                   </div>
                 </Form.Group>
               </Col>
