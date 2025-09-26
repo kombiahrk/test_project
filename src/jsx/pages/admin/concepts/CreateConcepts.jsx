@@ -1,15 +1,14 @@
-import React, { useState } from "react"; // Removed useMemo and useRef as they are not needed for this solution
+import React, { useState } from "react";
 import { Row, Col, Card, Form, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { TOKEN } from "../../../constant/Token";
+import { API_URLS } from "../../../constant/Constants";
 
 const CreateConcept = () => {
   const [conceptName, setConceptName] = useState("");
   const navigate = useNavigate();
 
-  // Make handleSubmit a regular function, not dependent on an event object from a native form submit
   const handleSubmit = async (e) => {
-    // Prevent default only if triggered by a form's native submit event
     if (e && e.preventDefault) {
       e.preventDefault();
     }
@@ -20,17 +19,14 @@ const CreateConcept = () => {
     }
 
     try {
-      const response = await fetch(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/create-concept",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${TOKEN}`,
-          },
-          body: JSON.stringify({ name: conceptName }),
-        }
-      );
+      const response = await fetch(API_URLS.CREATE_CONCEPTS, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify({ name: conceptName }),
+      });
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -38,7 +34,6 @@ const CreateConcept = () => {
         alert(`Error: ${errorData.message || "Failed to create concept."}`);
       } else {
         const data = await response.json();
-        console.log("Concept created successfully:", data);
         navigate("/all-concepts");
       }
     } catch (error) {
@@ -48,7 +43,6 @@ const CreateConcept = () => {
   };
 
   const handleHeaderSubmitClick = () => {
-    // Directly call the handleSubmit function
     handleSubmit();
   };
 
@@ -78,19 +72,17 @@ const CreateConcept = () => {
                 >
                   Concepts
                 </Link>
-                {/* Add onClick handler to the header button */}
                 <Button
                   variant="primary"
                   size="sm"
                   style={{ backgroundColor: "#6C42A1", borderColor: "#6C42A1" }}
-                  onClick={handleHeaderSubmitClick} // This will now directly call handleSubmit
+                  onClick={handleHeaderSubmitClick}
                 >
                   Submit
                 </Button>
               </div>
             </Card.Header>
             <Card.Body>
-              {/* The form's onSubmit still calls handleSubmit, which will prevent default behavior */}
               <Form onSubmit={handleSubmit}>
                 <Row>
                   <Col md={12} className="mb-3">
@@ -112,7 +104,6 @@ const CreateConcept = () => {
                   <Link to="/all-concepts" className="btn btn-secondary me-2">
                     Concepts
                   </Link>
-                  {/* This button still works as before */}
                   <Button
                     variant="primary"
                     type="submit"

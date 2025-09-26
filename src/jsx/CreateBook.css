@@ -1,0 +1,196 @@
+.ve-container {
+
+  background-color: #f4f7f6;
+  min-height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.ve-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+  padding-right: 20px;
+}
+
+.ve-headerLink {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.ve-headerSeparator {
+  margin: 0 5px;
+}
+
+.ve-headerCurrent {
+  color: #333;
+}
+
+.ve-card {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.ve-cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.ve-cardTitle {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+  font-weight: normal;
+}
+
+.ve-cardHeaderButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.ve-button {
+  padding: 10px 20px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+}
+
+.ve-booksButton {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.ve-submitButton {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.ve-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.ve-formRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.ve-formGroup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ve-formGroupFullWidth {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ve-label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #333;
+}
+
+.ve-required {
+  color: red;
+  margin-left: 2px;
+}
+
+.ve-input {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 12px;
+  outline: none;
+}
+
+.ve-input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.ve-select {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: #fff;
+  outline: none;
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+}
+
+.ve-select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.ve-fileInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ve-hiddenFileInput {
+  display: none;
+}
+
+.ve-chooseFileButton {
+  display: inline-block;
+  background-color: #e0e0e0;
+  color: #333;
+  padding: 8px 13px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  font-size: 12px;
+}
+
+.ve-fileName {
+  font-size: 14px;
+  color: #666;
+}
+
+.ve-checkboxGroup {
+  display: flex;
+  align-items: center;
+  margin-top: -10px; /* Adjust to align with other elements */
+}
+
+.ve-checkbox {
+  margin-right: 8px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.ve-checkboxLabel {
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.ve-formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+  margin-top: 20px; /* Added margin for spacing */
+}

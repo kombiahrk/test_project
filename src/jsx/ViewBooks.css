@@ -1,0 +1,234 @@
+.vt-container {
+
+  background-color: #f5f7fa;
+  min-height: 100vh;
+  padding: 18px;
+}
+
+.vt-headerContainer {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.vt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vt-bookheaderTitle {
+  font-size: 24px;
+  font-weight: bold;
+  color: #007bff;
+}
+
+.vt-breadcrumbs {
+  font-size: 14px;
+  color: #777;
+}
+
+.vt-breadcrumbItem {
+  margin: 0 5px;
+}
+
+.vt-breadcrumbSeparator {
+  color: #ccc;
+}
+
+.vt-cardContainer {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.vt-card {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  align-items: center;
+}
+
+.vt-firstCard {
+  flex: 2;
+}
+
+.vt-otherCards {
+  flex: 1;
+}
+
+.vt-cardIcon {
+  font-size: 30px;
+  margin-right: 15px;
+}
+
+.vt-cardContent {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.vt-cardTitle {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.vt-cardDescription {
+  font-size: 18px;
+  color: #666;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.vt-mainContentArea {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.vt-qaSection {
+  padding-bottom: 20px;
+}
+
+.vt-qaHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.vt-qaTitle {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+.vt-qaActions {
+  display: flex;
+  gap: 10px;
+}
+
+.vt-qaActionButton {
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  padding: 8px 15px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vt-testsButton {
+  background-color: #e9ecef;
+  color: #495057;
+  border-color: #e9ecef;
+}
+
+.vt-editButton {
+  background-color: #8a2be2; /* Purple color */
+  color: #fff;
+  border-color: #8a2be2;
+}
+
+.vt-qaActionIcon {
+  font-size: 16px;
+}
+
+.vt-qaFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vt-qaFilterButton {
+  background-color: #007bff; /* Default blue for inactive */
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  min-width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vt-qaFilterButtonActive {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.vt-dataGridRow {
+  display: flex;
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.vt-dataGridColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 70px;
+  margin-right: 5px;
+}
+
+.vt-dataGridCellHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  background-color: #e9ecef;
+  color: #333;
+  font-weight: bold;
+  font-size: 0.9rem;
+  border: 1px solid #dee2e6;
+  border-bottom: none;
+}
+
+.vt-dataGridCellHeaderLeft {
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+
+.vt-dataGridCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  background-color: #fff;
+  color: #333;
+  font-size: 0.9rem;
+  border: 1px solid #dee2e6;
+  border-top: none;
+  margin-top: -1px;
+}
+
+.vt-dataGridCellX {
+  color: #6c757d;
+  font-weight: bold;
+}
+
+.vt-dataGridCellSum {
+  font-weight: bold;
+  height: 35px;
+}
+
+.vt-abacusHeading {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10px;
+  padding-left: 5px; /* Align with the start of the grid */
+}

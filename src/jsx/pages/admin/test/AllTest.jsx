@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { TOKEN } from "../../../constant/Token";
+
 import {
   Row,
   Col,
@@ -63,39 +65,25 @@ const AllTest = () => {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(""); // Track search input
-
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const fetchTests = async (page = 1) => {
     setLoading(true);
     try {
       const response = await axios.get(API_URLS.GET_ALL_TEST, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${TOKEN}`,
         },
         params: {
-          page: page, // Add the currentPage here in the request
+          page: page,
         },
       });
 
       if (response.data.status) {
         const { data, current_page, last_page } = response.data.data;
         setTests(data);
-        setCurrentPage(current_page); // Update current page
-        setTotalPages(last_page); // Update total pages
+        setCurrentPage(current_page);
+        setTotalPages(last_page);
       } else {
         setError("Failed to fetch data: " + response.data.message);
       }
@@ -108,16 +96,16 @@ const AllTest = () => {
   };
 
   useEffect(() => {
-    if (token) {
+    if (TOKEN) {
       fetchTests(currentPage);
     } else {
       setLoading(false);
       setError("Authentication token not found.");
     }
-  }, [token, currentPage]);
+  }, [TOKEN, currentPage]);
 
   const handleDeleteTest = async (testId) => {
-    if (!token) {
+    if (!TOKEN) {
       alert("Authentication token is missing. Please log in again.");
       return;
     }
@@ -133,7 +121,7 @@ const AllTest = () => {
         { id: testId },
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${TOKEN}`,
           },
         }
       );
@@ -150,12 +138,10 @@ const AllTest = () => {
     }
   };
 
-  // Handle search input change
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  // Filter tests based on the search term
   const filteredTests = tests.filter(
     (test) =>
       test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -204,7 +190,7 @@ const AllTest = () => {
                       type="search"
                       placeholder="Search"
                       value={searchTerm}
-                      onChange={handleSearchChange} // Update search term
+                      onChange={handleSearchChange}
                     />
                   </InputGroup>
                 </div>
@@ -290,8 +276,8 @@ const AllTest = () => {
                   disabled={currentPage === 1}
                   onClick={() => {
                     const newPage = currentPage - 1;
-                    setCurrentPage(newPage); // Update currentPage
-                    fetchTests(newPage); // Fetch the new page data
+                    setCurrentPage(newPage);
+                    fetchTests(newPage);
                   }}
                 >
                   Prev
@@ -304,8 +290,8 @@ const AllTest = () => {
                   disabled={currentPage === totalPages}
                   onClick={() => {
                     const newPage = currentPage + 1;
-                    setCurrentPage(newPage); // Update currentPage
-                    fetchTests(newPage); // Fetch the new page data
+                    setCurrentPage(newPage);
+                    fetchTests(newPage);
                   }}
                 >
                   Next
