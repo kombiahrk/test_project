@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
 const EditConcept = () => {
-  const { id } = useParams(); // concept ID from URL
+  const { id } = useParams(); 
   const navigate = useNavigate();
 
   const [conceptName, setConceptName] = useState("");
