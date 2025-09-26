@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
+import { TOKEN } from "../../../constant/Token";
+
 import {
   FaRocket,
   FaSortAmountUp,
@@ -11,6 +13,7 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 
 const TestInfoCard = ({ icon, label, value }) => {
   return (
@@ -59,31 +62,18 @@ const ViewAllTest = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
   useEffect(() => {
     const fetchTestData = async () => {
       try {
         setLoading(true);
+
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/view-test",
+          API_URLS.VIEW_TEST,
           { id: id },
           {
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
           }
         );
@@ -150,7 +140,7 @@ const ViewAllTest = () => {
     };
 
     fetchTestData();
-  }, [id, token]);
+  }, [id, TOKEN]);
 
   const scrollToSection = (sectionLetter) => {
     const offset = 80;

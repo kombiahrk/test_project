@@ -7,6 +7,9 @@ import "./../chart.css";
 import "./../step.css";
 import "./../Abacus.css";
 import "./../editlocation.css";
+import "./../AllBooks.css";
+import "./../CreateBook.css";
+import "./../ViewBooks.css";
 
 /// Layout
 import Nav from "./../layouts/nav";
@@ -45,8 +48,13 @@ import EnterAttendance from "./../pages/attendance/EnterAttendance";
 import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import AttendanceHistory from "./../pages/attendance/AttendanceHistory";
 import EditAttendance from "./../pages/attendance/EditAttendance";
-import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry"; 
+import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
+
+//Books
+import AllBooks from "./../pages/admin/book/AllBooks";
+import CreateBook from "./../pages/admin/book/CreateBook";
+import ViewBooks from "./../pages/admin/book/ViewBooks";
 
 //Test
 import AllTest from "./../pages/admin/test/AllTest";
@@ -62,8 +70,6 @@ import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
 import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
 import EditRapidTest from "./../pages/admin/rapidtest/EditRapidTest";
 import ViewRapidTest from "./../pages/admin/rapidtest/ViewRapidTest";
-
-
 
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/admin/test/TestResults";
@@ -128,6 +134,7 @@ import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+import EditConcept from "./../pages/admin/concepts/EditConcept";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -259,10 +266,11 @@ const Markup = () => {
     { url: "view-attendance", component: <ViewAttendance /> },
     { url: "attendance/history/:userId", component: <AttendanceHistory /> },
     { url: "edit-attendance", component: <EditAttendance /> },
-    { url: "attendance/edit-entry/:attendanceId", component: <EditAttendanceEntry /> },
+    {
+      url: "attendance/edit-entry/:attendanceId",
+      component: <EditAttendanceEntry />,
+    },
     { url: "delete-attendance", component: <DeleteAttendance /> },
-
-
 
     //Test
 
@@ -275,16 +283,12 @@ const Markup = () => {
     { url: "edit-test/:id", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
 
-     //RapidTest
+    //RapidTest
 
     { url: "/get-all-rapid-test-data", component: <AllRapidTest /> },
-    { url: "create-rapid-test", component: <CreateRapidTest />},
-     { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
-     { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
-    
-     
-   
-    
+    { url: "create-rapid-test", component: <CreateRapidTest /> },
+    { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
+    { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
 
     //Course
     { url: "all-courses", component: <AllCourses /> },
@@ -297,8 +301,13 @@ const Markup = () => {
     { url: "Add-library", component: <AddLibrary /> },
     { url: "edit-library", component: <EditLibrary /> },
 
-    //Books
+    //Books-result
     { url: "book-results", component: <BookResults /> },
+
+    //Books
+    { url: "get-all-books", component: <AllBooks /> },
+    { url: "create-book", component: <CreateBook /> },
+    { url: "view-books/:book_id", component: <ViewBooks /> },
 
     //Test
     { url: "test-results", component: <TestResults /> },
@@ -346,7 +355,10 @@ const Markup = () => {
 
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
-    { url: "create-concepts", component: <CreateConcept /> },
+    { url: "create-concept", component: <CreateConcept /> },
+
+    { url: "edit-concept/:id", component: <EditConcept /> },
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },

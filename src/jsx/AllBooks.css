@@ -1,0 +1,136 @@
+/* AllBooks.module.css */
+
+.v-container {
+  font-family: Arial, sans-serif;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  padding: 20px;
+}
+ 
+.v-topNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  padding: 10px 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.v-pageTitle {
+  margin: 0;
+  font-size: 24px;
+  color: #343a40;
+}
+
+.v-topNavRight {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.v-breadcrumbSeparator {
+  margin: 0 5px;
+}
+
+.v-mainContent {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.v-allBooksHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.v-allBooksTitle {
+  margin: 0;
+  font-size: 20px;
+  color: #343a40;
+}
+
+.v-searchContainer {
+  flex-grow: 1;
+  margin: 0 20px;
+  max-width: 300px; /* Limit search input width */
+}
+
+.v-searchInput {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.v-createButton {
+  background-color: #28a745; /* Green color */
+  color: #fff;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.v-createButtonIcon {
+  font-size: 18px;
+  margin-right: 5px;
+}
+
+.v-tableContainer {
+  overflow-x: auto; /* For responsive tables */
+}
+
+.v-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+
+.v-th {
+  background-color: #f2f2f2;
+  text-align: left;
+  padding: 12px 15px;
+  border-bottom: 1px solid #dee2e6;
+  font-weight: bold;
+  color: #495057;
+}
+
+.v-td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: middle;
+  color: #495057;
+}
+
+.v-actionButtonView {
+  background-color: #007bff; /* Blue color */
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  margin-right: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.v-actionButtonPurple {
+  background-color: #6f42c1; /* Purple color */
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+}

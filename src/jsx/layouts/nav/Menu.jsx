@@ -100,22 +100,24 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
+    ],
+  },
+  // BookScreen
+  {
+    title: "Books",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-book" />, // Changed icon to a book
+    content: [
       {
-        title: "View Test",
-        to: "view-test",
+        title: "All Books",
+        to: "get-all-books", // Changed route
       },
       {
-        title: "Update Test",
-        to: "update-test",
-      },
-
-      {
-        title: "Delete Test",
-        to: "delete-test",
+        title: "Create Book",
+        to: "create-book", // Changed route
       },
     ],
   },
-
   // //Test Result
   // {
   //   title: "Test Results",
@@ -145,6 +147,54 @@ export const MenuList = [
   //Test Result
   {
     title: "Rapid Test Results",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+  //Website Admin
+  
+  {
+    title: "Banners",
+    to: "banners",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+  {
+    title: "Courses",
+    to: "coursess",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+  {
+    title: "Gallery",
+    to: "gallery",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Testimonials",
+    to: "testimonials",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Branch Address",
+    to: "branches",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  
+  {
+    title: "Social Media Links",
+    to: "social-media-links",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Contact Requests",
+    to: "contact-requests",
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
   },
@@ -383,7 +433,7 @@ export const MenuList = [
       },
       {
         title: "Create Concepts",
-        to: "create-concepts",
+        to: "create-concept",
       },
     ],
   },

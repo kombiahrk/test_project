@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { TOKEN } from "../../../constant/Token";
+
 import {
   Row,
   Col,
@@ -10,6 +12,7 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
@@ -62,34 +65,20 @@ const AllTest = () => {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(""); // Track search input
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
-  // Fetch tests with pagination
   const fetchTests = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data?page=${page}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.get(API_URLS.GET_ALL_TEST, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+        },
+        params: {
+          page: page,
+        },
+      });
+
       if (response.data.status) {
         const { data, current_page, last_page } = response.data.data;
         setTests(data);
@@ -107,16 +96,16 @@ const AllTest = () => {
   };
 
   useEffect(() => {
-    if (token) {
+    if (TOKEN) {
       fetchTests(currentPage);
     } else {
       setLoading(false);
       setError("Authentication token not found.");
     }
-  }, [token, currentPage]);
+  }, [TOKEN, currentPage]);
 
   const handleDeleteTest = async (testId) => {
-    if (!token) {
+    if (!TOKEN) {
       alert("Authentication token is missing. Please log in again.");
       return;
     }
@@ -128,11 +117,11 @@ const AllTest = () => {
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
+        API_URLS.DELETE_TEST,
         { id: testId },
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${TOKEN}`,
           },
         }
       );
@@ -149,12 +138,10 @@ const AllTest = () => {
     }
   };
 
-  // Handle search input change
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  // Filter tests based on the search term
   const filteredTests = tests.filter(
     (test) =>
       test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -203,7 +190,7 @@ const AllTest = () => {
                       type="search"
                       placeholder="Search"
                       value={searchTerm}
-                      onChange={handleSearchChange} // Update search term
+                      onChange={handleSearchChange}
                     />
                   </InputGroup>
                 </div>
@@ -287,7 +274,11 @@ const AllTest = () => {
                 <Button
                   size="sm"
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(currentPage - 1)}
+                  onClick={() => {
+                    const newPage = currentPage - 1;
+                    setCurrentPage(newPage);
+                    fetchTests(newPage);
+                  }}
                 >
                   Prev
                 </Button>
@@ -297,7 +288,11 @@ const AllTest = () => {
                 <Button
                   size="sm"
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(currentPage + 1)}
+                  onClick={() => {
+                    const newPage = currentPage + 1;
+                    setCurrentPage(newPage);
+                    fetchTests(newPage);
+                  }}
                 >
                   Next
                 </Button>
