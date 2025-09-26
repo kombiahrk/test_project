@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token"; 
 
 const CreateLocation = () => {
   const [locationName, setLocationName] = useState("");
@@ -16,7 +17,7 @@ const CreateLocation = () => {
     if (!locationName || !locationType) {
       Swal.fire({
         icon: "error",
-        title: "Already Location Created",
+        title: "Validation Error", 
         text: "Both Location Name and Location Type are required.",
       });
       return;
@@ -26,6 +27,15 @@ const CreateLocation = () => {
   };
 
   const createLocationAPICall = async () => {
+    if (!TOKEN) {
+      Swal.fire({
+        icon: "error",
+        title: "Authentication Error",
+        text: "Your session has expired. Please login again.",
+      });
+      return;
+    }
+
     Swal.fire({
       title: "Creating Location...",
       text: "Please wait.",
@@ -41,7 +51,11 @@ const CreateLocation = () => {
     };
 
     try {
-      const response = await axios.post(API_URLS.CREATE_LOCATION, payload);
+      const response = await axios.post(API_URLS.CREATE_LOCATION, payload, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`, 
+        },
+      });
 
       if (response.data && response.data.status === true) {
         Swal.fire({
