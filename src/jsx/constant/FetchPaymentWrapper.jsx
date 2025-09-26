@@ -9,56 +9,51 @@ function FetchPaymentWrapper({ children }) {
     paid: true,
     valid: false, 
     userType: localStorage.getItem("userType") || null,
+    endDate: null,
   });
 
-const fetchPaymentStatus = async () => {
-  try {
-    const res = await fetch(API_URLS.PAYMENTS_BY_USER, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${TOKEN}`,
-      },
-    });
-    if (!res.ok) {
-       console.warn("Payment API did not return 200");
+  const fetchPaymentStatus = async () => {
+    try {
+      const res = await fetch(API_URLS.PAYMENTS_BY_USER, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TOKEN}`,
+        },
+      });
+      if (!res.ok) {
         setPaymentStatus((prev) => ({
           ...prev,
           loading: false,
           paid: false,   
           valid: false, 
         }));
-      return;
-    }
-    const data = await res.json();
-    if (data) {
-      localStorage.setItem("userType", data?.payment?.user_type || "");
-    }
-    if (data.status !== undefined && data.paid !== undefined) {
+        return;
+      }
+
+      const data = await res.json();
+      if (data?.payment?.user_type) {
+        localStorage.setItem("userType", data.payment.user_type);
+      }
+
       setPaymentStatus({
         loading: false,
         paid: data.paid,
         valid: true,
         userType: data?.payment?.user_type || null,
+        endDate: data?.payment?.end_date || null,
       });
-    } else {
+
+    } catch (err) {
+      console.error("Payment API fetch failed:", err);
       setPaymentStatus((prev) => ({
         ...prev,
         loading: false,
-        paid: true,
+        paid: false,
         valid: false,
       }));
     }
-  } catch (err) {
-    console.error("Payment API fetch failed:", err);
-    setPaymentStatus((prev) => ({
-      ...prev,
-      loading: false,
-      paid: false,
-      valid: false,
-    }));
-  }
-};
+  };
 
   useEffect(() => {
     fetchPaymentStatus();
@@ -66,18 +61,15 @@ const fetchPaymentStatus = async () => {
     return () => clearInterval(interval);
   }, []);
 
-  const { loading, paid, valid } = paymentStatus;
+  const { loading, paid, valid, endDate } = paymentStatus;
 
   return (
     <div>
-     
-      {!loading && valid && paid == false && (
-        <Alert variant="danger" style={{ marginTop: "10px" }}>
-          ⚠️ Your payment has expired. Please renew to continue using the system.
-        </Alert>
-      )}
-
-     
+     {!loading && valid && paid === false && endDate !== null && (
+      <Alert variant="danger" style={{ marginTop: "10px" }}>
+        ⚠️ Your payment has expired <strong>{endDate}</strong>. Please renew to continue using the system.
+      </Alert>
+    )}
       {!loading && children}
     </div>
   );
