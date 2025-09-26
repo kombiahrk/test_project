@@ -141,7 +141,7 @@ const AssignedTests = ({ isActive }) => {
                     <h4 className="card-title">{test.name}</h4>
                     <div className="card-content">
                       <div className="sweetalert">
-                        {isDisabled ? ( 
+                        {/* {isDisabled ? ( 
                           <button className="btn btn-secondary" disabled style={{ cursor: 'not-allowed' }}>
                             Disable
                           </button>
@@ -149,7 +149,10 @@ const AssignedTests = ({ isActive }) => {
                           <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                             Take test
                           </Link>
-                        )}
+                        )} */}
+                        <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
+                            Take test
+                          </Link>
                       </div>
                     </div>
                   </div>
