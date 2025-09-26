@@ -124,6 +124,8 @@ import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";
 import BlockedUser from "./../pages/admin/users/BlockedUser";
 import DeletedUser from "./../pages/admin/users/DeletedUser";
+import ViewUser from "./../pages/admin/users/ViewUser";
+import EditUser from "./../pages/admin/users/EditUser";
 
 //Location
 import AllLocations from "./../pages/admin/location/AllLocation";
@@ -346,6 +348,8 @@ const Markup = () => {
     { url: "create-user", component: <CreateUser /> },
     { url: "blocked-user", component: <BlockedUser /> },
     { url: "deleted-user", component: <DeletedUser /> },
+     { url: "view-user/:id", component: <ViewUser /> },
+     { url: "edit-user/:id", component: <EditUser /> },
 
     //Location
     { url: "all-location", component: <AllLocations /> },
