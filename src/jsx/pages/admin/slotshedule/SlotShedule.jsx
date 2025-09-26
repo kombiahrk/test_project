@@ -4,6 +4,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
 import { TOKEN } from "../../../constant/Token"; 
 import { API_URLS } from "../../../constant/Constants";
+import Swal from "sweetalert2";
 
 const SlotSchedule = () => {
   const [selectedDay, setSelectedDay] = useState("All Days");
@@ -54,32 +55,36 @@ const SlotSchedule = () => {
     }
   };
 
-  const fetchSlots = async () => {
-    setLoading(true); 
-    try {
-      const response = await fetch(
-        API_URLS.SLOTS,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            location: null,
-            concept: null,
-          }),
-        }
-      );
-      const data = await response.json();
-      if (data?.status && data.staff_load_obj_help?.slots_by_concept) {
-        const slotsByConcept = data.staff_load_obj_help.slots_by_concept;
-        const transformedData = [];
-        Object.keys(slotsByConcept).forEach((conceptName) => {
-          const daysObj = slotsByConcept[conceptName].days;
-          Object.keys(daysObj).forEach((dayAbbr) => {
-            const daySlots = daysObj[dayAbbr];
-            Object.keys(daySlots).forEach((slotKey) => {
-              if (slotKey === "total_day_student") return;
-              const slot = daySlots[slotKey];
-              Object.values(slot.staffs).forEach((staff) => {
+const fetchSlots = async () => {
+  setLoading(true);
+  try {
+    const response = await fetch(API_URLS.SLOTS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        location: null,
+        concept: null,
+      }),
+    });
+    const data = await response.json();
+
+    if (data?.status && data.staff_load_obj_help?.slots_by_concept) {
+      const slotsByConcept = data.staff_load_obj_help.slots_by_concept;
+      const transformedData = [];
+
+      Object.keys(slotsByConcept).forEach((conceptName) => {
+        const daysObj = slotsByConcept[conceptName].days;
+        Object.keys(daysObj).forEach((dayAbbr) => {
+          const daySlots = daysObj[dayAbbr];
+          Object.keys(daySlots).forEach((slotKey) => {
+            if (slotKey === "total_day_student") return;
+
+            const slot = daySlots[slotKey];
+            const staffEntries = Object.values(slot.staffs);
+
+            if (staffEntries.length > 0) {
+              // Case: slot has staff(s)
+              staffEntries.forEach((staff) => {
                 transformedData.push({
                   concept: conceptName,
                   staff: staff.name,
@@ -87,26 +92,47 @@ const SlotSchedule = () => {
                   day: dayAbbr,
                   time: slot.formatted,
                   students: staff.students.length,
-                details: staff.students,
+                  details: staff.students,
                   slot_id: slot.slot_id,
+                  concept_id: slot.concept_id,
                   max_capacity: slot.max_capacity,
                   permanant_count: slot.permanant_count,
                   temporary_count: slot.temporary_count,
+                  leave_count: slot.leave_count,
                 });
               });
-            });
+            } else {
+              // Case: no staff at all → still push slot
+              transformedData.push({
+                concept: conceptName,
+                staff: "-", // or "No Staff"
+                location: "All",
+                day: dayAbbr,
+                time: slot.formatted,
+                students: 0,
+                details: [],
+                slot_id: slot.slot_id,
+                concept_id: slot.concept_id,
+                max_capacity: slot.max_capacity,
+                permanant_count: slot.permanant_count,
+                temporary_count: slot.temporary_count,
+                leave_count: slot.leave_count,
+              });
+            }
           });
         });
-        setTableData(transformedData);
-      } else {
-        setTableData([]);
-      }
-    } catch (error) {
-      console.error("Error fetching slots:", error);
+      });
+
+      setTableData(transformedData);
+    } else {
       setTableData([]);
     }
-    setLoading(false); 
-  };
+  } catch (error) {
+    console.error("Error fetching slots:", error);
+    setTableData([]);
+  }
+  setLoading(false);
+};
 
 const renderStudentNames = (students) => (
   <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
@@ -147,6 +173,182 @@ const [newCapacity, setNewCapacity] = useState(0);
     fetchSlots();
     setDaysOrder(getNext7Days());
   }, []);
+;
+
+const handleLeaveClick = async (slot) => {
+  try {
+    const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" ,
+         "Authorization": `Bearer ${TOKEN}`},
+      body: JSON.stringify({ slot_id: slot.slot_id }),
+    });
+
+    const data = await response.json();
+    const users = data.users || [];
+
+   const userListHTML = users.length
+  ? `<ul style="list-style:none; padding-left:0;">
+      ${users
+        .map(
+          (u, idx) => `<li style="margin-bottom: 0.5rem;">
+            <input type="radio" id="user_${idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
+            <label for="user_${idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
+              ${u.name}${u.leave_request ? "(Leave)" : ""}
+            </label>
+          </li>`
+        )
+        .join("")}
+    </ul>`
+  : "<p>No students found for this slot.</p>";
+
+
+    Swal.fire({
+      title: `${slot.day} ${slot.time}`,
+      html: userListHTML,
+      showCancelButton: true,
+      cancelButtonText: "Close",
+      showConfirmButton: true,
+      confirmButtonText: "Leave Apply",
+      confirmButtonColor: "#28a745",
+      preConfirm: async () => {
+        const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
+        if (!selectedUserId) {
+          Swal.showValidationMessage("⚠️ Please select a student.");
+          return;
+        }
+
+        try {
+          const leaveResponse = await fetch(API_URLS.LEAVE_REQUEST_ADD_BY_ADMIN, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
+            body: JSON.stringify({
+              concept_id: slot.concept_id, 
+              slot_id: slot.slot_id,
+              user_id: selectedUserId,
+            }),
+          });
+
+          const leaveData = await leaveResponse.json();
+
+          if (!leaveData.status) {
+            Swal.showValidationMessage(`⚠️ ${leaveData.message || "Leave request failed."}`);
+          }
+
+          return leaveData;
+        } catch (err) {
+          Swal.showValidationMessage(`⚠️ API request failed.`);
+        }
+      },
+    }).then((result) => {
+      if (result.isConfirmed && result.value) {
+        Swal.fire({
+          icon: "success",
+          title: "Leave applied successfully!",
+          confirmButtonColor: "#28a745",
+        }).then(() => {
+         fetchSlots();
+        });
+      }
+    });
+  } catch (err) {
+    console.error("Error fetching users:", err);
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Failed to fetch students.",
+      confirmButtonColor: "#dc3545",
+    });
+  }
+};
+const updatetemproryslot = async (slot) => {
+  try {
+    const response = await fetch(API_URLS.GET_USER_BY_CONCEPTS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" ,
+         "Authorization": `Bearer ${TOKEN}`},
+      body: JSON.stringify({ concept_id: slot.concept_id }),
+    });
+
+    const data = await response.json();
+    const users = data.users || [];
+
+   const userListHTML = users.length
+  ? `<ul style="list-style:none; padding-left:0;">
+      ${users
+        .map(
+          (u, idx) => `<li style="margin-bottom: 0.5rem;">
+            <input type="radio" id="user_${idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
+            <label for="user_${idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
+              ${u.name} ${u.leave_request ? "(Leave requested)" : ""}
+            </label>
+          </li>`
+        )
+        .join("")}
+    </ul>`
+  : "<p>No students found for this slot.</p>";
+
+
+    Swal.fire({
+      title: `${slot.time}`,
+      html: userListHTML,
+      showCancelButton: true,
+      cancelButtonText: "Close",
+      showConfirmButton: true,
+      confirmButtonText: "Slot Update",
+      confirmButtonColor: "#28a745",
+      preConfirm: async () => {
+        const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
+        if (!selectedUserId) {
+          Swal.showValidationMessage("⚠️ Please select a student.");
+          return;
+        }
+
+        try {
+          const leaveResponse = await fetch(API_URLS.TIME_SLOT_UPDATE_BY_ADMIN, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
+            body: JSON.stringify({
+              concept_id: slot.concept_id, 
+              slot_id: slot.slot_id,
+              user_id: selectedUserId,
+            }),
+          });
+
+          const leaveData = await leaveResponse.json();
+
+          if (!leaveData.status) {
+            Swal.showValidationMessage(`⚠️ ${leaveData.message || "failed."}`);
+          }
+
+          return leaveData;
+        } catch (err) {
+          Swal.showValidationMessage(`⚠️ API request failed.`);
+        }
+      },
+    }).then((result) => {
+      if (result.isConfirmed && result.value) {
+        Swal.fire({
+          icon: "success",
+          title: "Time Slot Changed successfully!",
+          confirmButtonColor: "#28a745",
+        }).then(() => {
+         fetchSlots();
+        });
+      }
+    });
+  } catch (err) {
+    console.error("Error fetching users:", err);
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Failed to fetch students.",
+      confirmButtonColor: "#dc3545",
+    });
+  }
+};
+
+
 
   const filteredData = tableData.filter((slot) => {
     const matchLocation = selectedLocation === "" || slot.location === selectedLocation || slot.location === "All";
@@ -348,28 +550,31 @@ const [newCapacity, setNewCapacity] = useState(0);
                                           gap: "8px",
                                         }}
                                       >
-                                    <div
-                                    style={{
-                                      display: "flex",
-                                      backgroundColor: "#ffb84d",
-                                      justifyContent: "space-between",
-                                      alignItems: "center",
-                                      marginBottom: "10px",
-                                      color: "#4680ff",
-                                      paddingRight: "7px",
-                                      paddingLeft: "7px",
-                                      paddingBottom: "3px",
-                                      paddingTop: "3px",
-                                      borderRadius: "4px",
-                                    }}
-                                  >
-                                    <span>{slot.staff}</span>
-                                    <div>
-                                    <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                          {slot.students}
-                                        </Badge>
+                                     {slot.staff != '' ? (
+                                      <div
+                                        style={{
+                                          display: "flex",
+                                          backgroundColor: "#ffb84d",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                          marginBottom: "10px",
+                                          color: "#4680ff",
+                                          paddingRight: "7px",
+                                          paddingLeft: "7px",
+                                          paddingBottom: "3px",
+                                          paddingTop: "3px",
+                                          borderRadius: "4px",
+                                        }}
+                                      >
+                                        <span>{slot.staff}</span>
+                                        <div>
+                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                            {slot.students}
+                                          </Badge>
+                                        </div>
                                       </div>
-                                    </div>
+                                    ) : null}
+
                                          <div style={{
                                           display: "flex",
                                           justifyContent: "space-between",
@@ -386,13 +591,40 @@ const [newCapacity, setNewCapacity] = useState(0);
                                           display: "flex",
                                           justifyContent: "space-between",
                                           alignItems: "center",
+                                          marginBottom: "10px",
+                                           cursor: "pointer" ,
                                            color: "black" 
-                                        }}>
+                                           
+                                        }}  onClick={() => updatetemproryslot(slot)} >
                                           <span>Temporary</span>
+                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                        <span style={{ fontWeight: "bold" }}>+</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                         {slot.temporary_count}
                                       </Badge>
+                                       </div>
                                         </div>
+                                      <div
+                                      style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        color: "black",
+                                        cursor: "pointer" 
+                                      }}
+                                      onClick={() => handleLeaveClick(slot)} 
+                                    >
+                                      <span>Leave</span>
+                                      <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                        <span style={{ fontWeight: "bold" }}>+</span>
+                                        <Badge
+                                          bg="secondary"
+                                          style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}
+                                        >
+                                          {slot.leave_count}
+                                        </Badge>
+                                      </div>
+                                    </div>
                                       </div>
                                     {slot.details && renderStudentNames(slot.details)}
                                   </div>
