@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { TOKEN } from "../../../constant/Token";
-import { API_URLS } from "../../../constant/Constants";
-
+// src/pages/concepts/AllConcepts.jsx
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
   Col,
@@ -11,7 +9,7 @@ import {
   Table,
   InputGroup,
 } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const useWindowSize = () => {
@@ -30,6 +28,7 @@ const useWindowSize = () => {
 const AllConcepts = () => {
   const { width } = useWindowSize();
   const isMobile = width <= 768;
+  const navigate = useNavigate();
 
   const styles = {
     headerContainer: {
@@ -49,34 +48,101 @@ const AllConcepts = () => {
     actionButtons: { display: "flex", gap: "0.5rem" },
   };
 
-  // State for concepts
+  // State
   const [concepts, setConcepts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  useEffect(() => {
-    const fetchConcepts = async () => {
+  const [search, setSearch] = useState("");
+
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
       try {
-        const response = await axios.get(API_URLS.GET_CONCEPTS, {
-          headers: {
-            Authorization: `Bearer ${TOKEN}`,
-          },
-        });
-
-        if (response.data.status) {
-          setConcepts(response.data.data);
-        } else {
-          setError("Failed to fetch concepts data.");
-        }
-      } catch (err) {
-        console.error("Error fetching concepts:", err);
-        setError("Error fetching data.");
-      } finally {
-        setLoading(false);
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails from localStorage", e);
+        return null;
       }
-    };
+    }
+    return null;
+  }, []);
 
+  // Fetch concepts
+  const fetchConcepts = async () => {
+    try {
+      const response = await axios.get(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/get-concepts",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (response.data.status) {
+        setConcepts(response.data.data);
+      } else {
+        setError("Failed to fetch concepts data.");
+      }
+    } catch (err) {
+      console.error("Error fetching concepts:", err);
+      setError("Error fetching data.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchConcepts();
   }, []);
+
+  // ⚙ Settings
+  const handleSettings = (id) => {
+    navigate(`/concept-settings/${id}`);
+  };
+
+  // ✏ Edit
+  const handleEdit = (id) => {
+    navigate(`/edit-concept/${id}`);
+  };
+
+  // 🗑 Delete
+  const handleDelete = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this concept?")) return;
+
+  const deleteUrl =
+    "https://darkviolet-sardine-199164.hostingersite.com/api/delete-concept";
+
+  try {
+    const res = await axios.post(
+      deleteUrl,
+      { id: id }, // 🔹 try { concept_id: id } if this fails
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log("Delete response:", res.data);
+
+    if (res.data?.status_code === 200) {
+      alert(res.data.message || "Concept deleted successfully.");
+      setConcepts((prev) => prev.filter((c) => c.id !== id));
+    } else {
+      alert(res.data?.message || "Delete failed.");
+    }
+  } catch (err) {
+    console.error("❌ Delete error:", err.response?.data || err.message);
+    alert("Delete failed. Check console logs for details.");
+  }
+};
+
+
+  // 🔎 Filter concepts based on search
+  const filteredConcepts = concepts.filter((concept) =>
+    concept.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
@@ -113,7 +179,12 @@ const AllConcepts = () => {
                     <InputGroup.Text>
                       <i className="bi bi-search"></i>
                     </InputGroup.Text>
-                    <Form.Control type="search" placeholder="Search" />
+                    <Form.Control
+                      type="search"
+                      placeholder="Search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
                   </InputGroup>
                 </div>
               </div>
@@ -129,32 +200,46 @@ const AllConcepts = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {concepts.map((concept, index) => (
-                    <tr key={concept.id}>
-                      <td>{concept.id}</td>
-                      <td>{concept.name}</td>
-                      <td>{concept.students}</td>
-                      <td>
-                        <div style={styles.actionButtons}>
-                          <Button variant="primary" size="sm">
-                            <i className="bi bi-gear-fill"></i>
-                          </Button>
-                          <Button
-                            size="sm"
-                            style={{
-                              backgroundColor: "#7E4BF4",
-                              borderColor: "#7E4BF4",
-                            }}
-                          >
-                            <i className="bi bi-pencil-fill"></i>
-                          </Button>
-                          <Button variant="danger" size="sm">
-                            <i className="bi bi-trash-fill"></i>
-                          </Button>
-                        </div>
+                  {filteredConcepts.length > 0 ? (
+                    filteredConcepts.map((concept) => (
+                      <tr key={concept.id}>
+                        <td>{concept.id}</td>
+                        <td>{concept.name}</td>
+                        <td>{concept.students}</td>
+                        <td>
+                          <div style={styles.actionButtons}>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleSettings(concept.id)}
+                            >
+                              <i className="bi bi-gear-fill"></i>
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => handleEdit(concept.id)}
+                            >
+                              <i className="bi bi-pencil-fill"></i>
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => handleDelete(concept.id)}
+                            >
+                              <i className="bi bi-trash-fill"></i>
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="4" className="text-center text-muted">
+                        No data found
                       </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </Table>
             </Card.Body>
@@ -165,4 +250,4 @@ const AllConcepts = () => {
   );
 };
 
-export default AllConcepts;
+export default AllConcepts;         

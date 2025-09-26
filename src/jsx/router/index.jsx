@@ -356,7 +356,9 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concept", component: <CreateConcept /> },
-    { url: "/edit-concept/:id", component: <EditConcept /> },
+
+    { url: "edit-concept/:id", component: <EditConcept /> },
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
