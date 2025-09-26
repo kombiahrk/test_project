@@ -6,6 +6,7 @@ import "./../index.css";
 import "./../chart.css";
 import "./../step.css";
 import "./../Abacus.css";
+import "./../editlocation.css";
 
 /// Layout
 import Nav from "./../layouts/nav";
@@ -20,7 +21,7 @@ import Home from "./../pages/dashboard/Home";
 import Dashboard2 from "./../pages/dashboard/Dashboard2";
 import Dashboard3 from "./../pages/dashboard/Dashboard3";
 import EmptyPage from "./../pages/dashboard/EmptyPage";
-import Dashboard from "./../pages/admin/dashboard";
+import Dashboard from "../pages/admin/dashboard/dashboard.jsx";
 
 import FetchPaymentWrapper from "./../constant/FetchPaymentWrapper"; // import wrapper
 
@@ -42,8 +43,15 @@ import TabView from "../pages/students/Dashboard";
 //Attendance
 import EnterAttendance from "./../pages/attendance/EnterAttendance";
 import ViewAttendance from "./../pages/attendance/ViewAttendance";
+import AttendanceHistory from "./../pages/attendance/AttendanceHistory";
 import EditAttendance from "./../pages/attendance/EditAttendance";
+import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry"; 
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
+
+//Books
+import AllBooks from "./../pages/admin/book/AllBooks";
+import CreateBook from "./../pages/admin/book/CreateBook";
+import ViewBooks from "./../pages/admin/book/ViewBooks";
 
 //Test
 import AllTest from "./../pages/admin/test/AllTest";
@@ -109,31 +117,7 @@ import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
 import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
 
 //Slot Shedule
-import SlotSchedule from "./../pages/slotshedule/SlotShedule";
-
-//Banners
-import Banners from "./../pages/banners/Banners";
-
-//Courses
-import Courses from "./../pages/coursess/Courses";
-
-
-//Gallery
-import Gallery from "./../pages/gallery/Gallery";
-
-//Branch
-import Branch from "./../pages/branch/Branch";
-
-//SocialMediaLinks
-import SocialMediaLinks from "./../pages/socialmedialinks/SocialMediaLinks";
-
-//Contact Requests
-import ContactRequests from "./../pages/contactrequests/ContactRequests";
-
-//Testimonials
-import Testimonials from "./../pages/testimonials/Testimonials";
-
-
+import SlotSchedule from "../pages/admin/slotshedule/SlotShedule.jsx";
 //Users
 import AllUsers from "./../pages/admin/users/AllUsers";
 import CreateUser from "./../pages/admin/users/CreateUser";
@@ -143,10 +127,13 @@ import DeletedUser from "./../pages/admin/users/DeletedUser";
 //Location
 import AllLocations from "./../pages/admin/location/AllLocation";
 import CreateLocation from "./../pages/admin/location/CreateLocation";
+import EditLocation from "./../pages/admin/location/EditLocation";
+import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+import EditConcept from "./../pages/admin/concepts/EditConcept";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -239,13 +226,7 @@ import BookDetail from "./../pages/students/BookDetail";
 import TestInstructions from "./../pages/students/TestInstructions.jsx";
 import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 
-
-import TestSubmissionSuccess from './../pages/students/TestSubmissionSuccess';
-
-
-
- 
-
+import TestSubmissionSuccess from "./../pages/students/TestSubmissionSuccess";
 
 const Markup = () => {
   const allroutes = [
@@ -282,8 +263,12 @@ const Markup = () => {
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
     { url: "view-attendance", component: <ViewAttendance /> },
+    { url: "attendance/history/:userId", component: <AttendanceHistory /> },
     { url: "edit-attendance", component: <EditAttendance /> },
+    { url: "attendance/edit-entry/:attendanceId", component: <EditAttendanceEntry /> },
     { url: "delete-attendance", component: <DeleteAttendance /> },
+
+
 
     //Test
 
@@ -293,7 +278,7 @@ const Markup = () => {
     { url: "view-test", component: <ViewTest /> },
     { url: "view-all-test/:id", component: <ViewAllTest /> },
     { url: "update-test", component: <UpdateTest /> },
-    { url: "edit-test", component: <EditTest /> },
+    { url: "edit-test/:id", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
 
      //RapidTest
@@ -318,8 +303,13 @@ const Markup = () => {
     { url: "Add-library", component: <AddLibrary /> },
     { url: "edit-library", component: <EditLibrary /> },
 
-    //Books
+    //Books-result
     { url: "book-results", component: <BookResults /> },
+
+    //Books
+    { url: "get-all-books", component: <AllBooks /> },
+    { url: "create-book", component: <CreateBook /> },
+    { url: "view-books/:book_id", component: <ViewBooks /> },
 
     //Test
     { url: "test-results", component: <TestResults /> },
@@ -346,35 +336,8 @@ const Markup = () => {
     { url: "add-fees", component: <AddFees /> },
     { url: "fees-receipt", component: <FeesReceipt /> },
 
-
     //Slot Shedule
     { url: "slot-shedule", component: <SlotSchedule /> },
-
-    //Banners
-    { url: "banners", component: <Banners /> },
-
-    //Couses
-    { url: "coursess", component: <Courses /> },
-
-    //Gallery
-    { url: "gallery", component: <Gallery /> },
-
-    //Branch
-    { url: "branches", component: <Branch /> },
-
-    //SocialMediaLinks
-     { url: "social-media-links", component: <SocialMediaLinks /> },
-
-     //Contact Requests
-     { url: "contact-requests", component: <ContactRequests /> },
-
-
-
-    
-    //Testimonials
-    { url: "testimonials", component: <Testimonials /> },
-
-
 
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
@@ -389,10 +352,13 @@ const Markup = () => {
     //Location
     { url: "all-location", component: <AllLocations /> },
     { url: "create-location", component: <CreateLocation /> },
+    { url: "edit-location/:id", component: <EditLocation /> },
+    { url: "concept-mapping/:id", component: <ConceptMapping /> },
 
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
-    { url: "create-concepts", component: <CreateConcept /> },
+    { url: "create-concept", component: <CreateConcept /> },
+    { url: "/edit-concept/:id", component: <EditConcept /> },
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
@@ -482,7 +448,7 @@ const Markup = () => {
     { url: "student/test/:testId/show", component: <TestInstructions /> },
     { url: "student/test/:id/start", component: <TestTakingPage /> },
     {
-      url: "student-panel/test-submitted",
+      url: "panel/test-submitted",
       component: <TestSubmissionSuccess />,
     },
   ];

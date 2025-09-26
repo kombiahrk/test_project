@@ -157,30 +157,28 @@ const AssignedBooks = ({ isActive }) => {
 
   return (
     <>
-      <Row>
-        {assignedBooks.length > 0 ? (
-          assignedBooks.map((book) => (
-            <div key={book.id} className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
-              <div className="card custom-card-height">
-                <div className="card-body shadow-lg bg-info-subtle">
-                  <h4 className="card-title">{book.name}</h4>
-                  {/* <p className="mb-2">Questions: {book.total_questions}</p> */}
-                  <div className="card-content">
-                    <div className="sweetalert">
-                      <Link to={`/student/book/${book.id}/show`} className="btn btn-info">
-                        Start Book
-                      </Link>
+`      <Row>
+          {assignedBooks.length > 0 ? (
+            assignedBooks.map((book) => (
+              <div key={book.id} className="col-xl-3 col-xxl-3 col-lg-3 col-md-6">
+                <div className="card custom-card-height">
+                  <div className="card-body shadow-lg bg-info-subtle">
+                    <h4 className="card-title">{book.name}</h4>
+                    <div className="card-content">
+                      <div className="sweetalert">
+                        <Link to={`/student/book/${book.id}/show`} className="btn btn-info">
+                          Start Book
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))
-        ) : (
-          !loading && <p>Books not assigned.</p>
-        )}
+            ))
+          ) : (
+        fetched && !loading && <p>Books not assigned.</p>
+      )}`
       </Row>
-
       {testInstruction.length > 0 && (
         <Row className="mt-4">
           <Col md={12}>

@@ -2059,9 +2059,9 @@ textarea.form-control-lg {
   font-size: 0.937rem;
   font-weight: 400;
   line-height: 1.5;
-  color: var(--bs-body-color);
+  /* color: var(--bs-body-color); */
   appearance: none;
-  background-color: var(--bs-body-bg);
+  /* background-color: var(--bs-body-bg); */
   background-image: var(--bs-form-select-bg-img), var(--bs-form-select-bg-icon, none);
   background-repeat: no-repeat;
   background-position: right 0.75rem center;

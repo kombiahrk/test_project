@@ -1,232 +1,117 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Row,
   Col,
   Card,
-  Form,
   Button,
   Table,
   InputGroup,
+  Form,
+  Spinner,
+  Alert,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { TOKEN } from "../../constant/Token";
+import { API_URLS } from "../../constant/Constants";
 
-const useWindowSize = () => {
-  const [windowSize, setWindowSize] = useState({ width: undefined });
+const useDebounce = (value, delay) => {
+  const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
-    function handleResize() {
-      setWindowSize({ width: window.innerWidth });
-    }
-    window.addEventListener("resize", handleResize);
-    handleResize();
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-  return windowSize;
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
 };
 
 const DeleteAttendance = () => {
-  const { width } = useWindowSize();
-  const isMobile = width <= 768;
+  const [entries, setEntries] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const styles = {
-    headerContainer: {
-      display: "flex",
-      flexDirection: isMobile ? "column" : "row",
-      alignItems: isMobile ? "stretch" : "center",
-      justifyContent: "space-between",
-      width: "100%",
-      gap: "1rem",
-    },
-    headerRightSection: {
-      display: "flex",
-      flexDirection: isMobile ? "column" : "row",
-      alignItems: isMobile ? "stretch" : "center",
-      gap: "0.5rem",
-    },
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 10;
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 500); 
+
+  const fetchDeletedData = useCallback(async () => {
+    setIsLoading(true);
+    setError("");
+
+    if (!TOKEN) {
+      setError("Login session not found. Please login again.");
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const url = new URL(API_URLS.GET_DELETED_ATTENDANCE_DATA);
+      url.searchParams.append("page", currentPage);
+      url.searchParams.append("limit", itemsPerPage);
+      if (debouncedSearchTerm) {
+        url.searchParams.append("search", debouncedSearchTerm);
+      }
+
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
+      });
+
+      if (!response.ok) throw new Error(`Server error: ${response.status}`);
+      const responseData = await response.json();
+
+      if (responseData.status) {
+        const entryList = responseData.data?.data || [];
+        const totalApiPages = responseData.data?.last_page || 1;
+
+         entryList.sort((a, b) => {
+          const nameA = a.user?.name?.toLowerCase() || ""; 
+          const nameB = b.user?.name?.toLowerCase() || "";
+          if (nameA < nameB) return -1;
+          if (nameA > nameB) return 1;
+          return 0;
+        });
+
+        setEntries(Array.isArray(entryList) ? entryList : []);
+        setTotalPages(totalApiPages);
+
+        if (entryList.length === 0) {
+          setError(
+            debouncedSearchTerm
+              ? `No results found for "${debouncedSearchTerm}"`
+              : "No deleted records found."
+          );
+        }
+      } else {
+        throw new Error(responseData.message || "Failed to fetch records.");
+      }
+    } catch (err) {
+      setError("Failed to fetch data. Please check your connection.");
+      setEntries([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentPage, debouncedSearchTerm]);
+
+  useEffect(() => {
+    fetchDeletedData();
+  }, [fetchDeletedData]);
+
+  useEffect(() => {
+    if (searchTerm !== "") {
+      setCurrentPage(1);
+    }
+  }, [debouncedSearchTerm]);
+
+  const paginate = (pageNumber) => {
+    if (pageNumber > 0 && pageNumber <= totalPages) {
+      setCurrentPage(pageNumber);
+    }
   };
-
-  const deletedEntries = [
-    {
-      id: "PR1000432NYTH",
-      roll: "PRODIGY 1000432",
-      name: "NYTHIKASHREE. MS",
-      concept: "ABACUS",
-      date: "2025-08-20",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1001063SAMI",
-      roll: "PRODIGY 1001063",
-      name: "SAMHITA TATIPALLI",
-      concept: "ABACUS",
-      date: "2025-08-19",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000512SHIV",
-      roll: "PRODIGY 1000512",
-      name: "SHIVSIDDHARTH. K",
-      concept: "ABACUS",
-      date: "2025-08-16",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000368AAYU",
-      roll: "PRODIGY 1000368",
-      name: "AAYUSH. S",
-      concept: "ABACUS",
-      date: "2025-08-14",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000410BIRA",
-      roll: "PRODIGY 1000410",
-      name: "BIRANATHI. B",
-      concept: "ABACUS",
-      date: "2025-08-13",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-
-    {
-      id: "PR1000432NYTH",
-      roll: "PRODIGY 1000432",
-      name: "NYTHIKASHREE. MS",
-      concept: "ABACUS",
-      date: "2025-08-20",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1001063SAMI",
-      roll: "PRODIGY 1001063",
-      name: "SAMHITA TATIPALLI",
-      concept: "ABACUS",
-      date: "2025-08-19",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000512SHIV",
-      roll: "PRODIGY 1000512",
-      name: "SHIVSIDDHARTH. K",
-      concept: "ABACUS",
-      date: "2025-08-16",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000368AAYU",
-      roll: "PRODIGY 1000368",
-      name: "AAYUSH. S",
-      concept: "ABACUS",
-      date: "2025-08-14",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000410BIRA",
-      roll: "PRODIGY 1000410",
-      name: "BIRANATHI. B",
-      concept: "ABACUS",
-      date: "2025-08-13",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000432NYTH",
-      roll: "PRODIGY 1000432",
-      name: "NYTHIKASHREE. MS",
-      concept: "ABACUS",
-      date: "2025-08-20",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1001063SAMI",
-      roll: "PRODIGY 1001063",
-      name: "SAMHITA TATIPALLI",
-      concept: "ABACUS",
-      date: "2025-08-19",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000512SHIV",
-      roll: "PRODIGY 1000512",
-      name: "SHIVSIDDHARTH. K",
-      concept: "ABACUS",
-      date: "2025-08-16",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000368AAYU",
-      roll: "PRODIGY 1000368",
-      name: "AAYUSH. S",
-      concept: "ABACUS",
-      date: "2025-08-14",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-    {
-      id: "PR1000410BIRA",
-      roll: "PRODIGY 1000410",
-      name: "BIRANATHI. B",
-      concept: "ABACUS",
-      date: "2025-08-13",
-      present: "Y",
-      time: "1",
-      hours: "1",
-      hw: "1",
-      score: "4",
-    },
-  ];
 
   return (
     <>
@@ -235,81 +120,166 @@ const DeleteAttendance = () => {
           <li className="breadcrumb-item">
             <Link to="/dashboard">Home</Link>
           </li>
-          <li className="breadcrumb-item">
-            <Link to="/view-attendance">Attendance</Link>
-          </li>
-          <li className="breadcrumb-item active">Deleted Entries</li>
+          <li className="breadcrumb-item"> <Link to="/view-attendance">Attendance</Link></li>
+          <li className="breadcrumb-item active">Deleted Records</li>
         </ol>
       </div>
 
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0">Deleted Entries</Card.Title>
-                <div style={styles.headerRightSection}>
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control type="search" placeholder="Search" />
-                  </InputGroup>
-                  <Link to="/view-attendance" className="btn btn-secondary">
-                    Attendance
-                  </Link>
-                  <Link to="/enter-attendance" className="btn btn-primary">
-                    <i className="bi bi-plus-lg me-1"></i>Enter Attendance
-                  </Link>
-                </div>
+            <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
+              <Card.Title className="mb-2 mb-md-0">
+                Deleted Attendance Records
+              </Card.Title>
+              <div className="d-flex align-items-center">
+                <InputGroup className="me-2" style={{ width: "250px" }}>
+                  <Form.Control
+                    type="search"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </InputGroup>
               </div>
             </Card.Header>
             <Card.Body>
-              <Table responsive striped>
-                <thead>
-                  <tr>
+              {error && !isLoading && entries.length === 0 && (
+                <Alert variant="info">{error}</Alert>
+              )}
+
+              <Table responsive striped hover>
+                <thead className="table-light">
+                  <tr className="text-center">
+                    <th className="text-start">Name</th>
                     <th>User ID</th>
                     <th>Roll Number</th>
-                    <th>Name</th>
                     <th>Concept</th>
                     <th>Date</th>
                     <th>Present</th>
-                    <th>Time</th>
                     <th>Hours</th>
-                    <th>HW</th>
                     <th>Score</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {deletedEntries.map((entry, index) => (
-                    <tr key={index}>
-                      <td>{entry.id}</td>
-                      <td>{entry.roll}</td>
-                      <td>{entry.name}</td>
-                      <td>{entry.concept}</td>
-                      <td>{entry.date}</td>
-                      <td>{entry.present}</td>
-                      <td>{entry.time}</td>
-                      <td>{entry.hours}</td>
-                      <td>{entry.hw}</td>
-                      <td>{entry.score}</td>
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan="8" className="text-center p-5">
+                        <Spinner animation="border" />
+                      </td>
                     </tr>
-                  ))}
+                  ) : entries.length > 0 ? (
+                    entries.map((entry) => (
+                      <tr key={entry.id} className="text-center">
+                        <td className="text-start">
+                          {entry.user?.name || "N/A"}
+                        </td>
+                        <td>{entry.user?.user_id || "N/A"}</td>
+                        <td>{entry.user?.roll_no || "N/A"}</td>
+                        <td>{entry.concept?.name || "N/A"}</td>
+                        <td>
+                          {new Date(entry.date).toLocaleDateString("en-GB")}
+                        </td>
+                        <td>{entry.present === "1" ? "Y" : entry.present}</td>
+                        <td>{entry.hours}</td>
+                        <td>{entry.score}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    !isLoading && (
+                      <tr>
+                        <td colSpan="8" className="text-center p-5">
+                          No matching records found.
+                        </td>
+                      </tr>
+                    )
+                  )}
                 </tbody>
               </Table>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0"></Card.Title>
-                <div style={styles.headerRightSection}>
-                  <InputGroup style={{ width: "250px" }}></InputGroup>
-                  <Link to="/view-attendance" className="btn btn-secondary">
-                    Attendance
-                  </Link>
-                  <Link to="/enter-attendance" className="btn btn-primary">
-                    <i className="bi bi-plus-lg me-1"></i>Enter Attendance
-                  </Link>
-                </div>
-              </div>
             </Card.Body>
+
+            {!isLoading && totalPages > 1 && (
+              <Card.Footer>
+                <div className="d-flex justify-content-center align-items-center">
+                  <Button
+                    variant="link"
+                    className="text-primary p-0"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    aria-label="Previous Page"
+                  >
+                    <i
+                      className="bi bi-chevron-left"
+                      style={{ fontSize: "1.5rem" }}
+                    ></i>
+                  </Button>
+
+                  {currentPage > 3 && (
+                    <>
+                      <Button
+                        variant="link"
+                        className="text-primary p-0 mx-1"
+                        onClick={() => paginate(1)}
+                        aria-label="Page 1"
+                      >
+                        1
+                      </Button>
+                      <span className="text-muted">...</span>
+                    </>
+                  )}
+
+                  {Array.from(
+                    { length: Math.min(totalPages, 5) },
+                    (_, index) => {
+                      const page =
+                        currentPage > 3 ? currentPage - 2 + index : index + 1;
+                      if (page <= totalPages) {
+                        return (
+                          <Button
+                            key={page}
+                            variant="link"
+                            className={`text-primary p-0 mx-1 ${
+                              page === currentPage ? "fw-bold" : ""
+                            }`}
+                            onClick={() => paginate(page)}
+                            aria-label={`Page ${page}`}
+                          >
+                            {page}
+                          </Button>
+                        );
+                      }
+                    }
+                  )}
+
+                  {currentPage < totalPages - 2 && (
+                    <>
+                      <span className="text-muted">...</span>
+                      <Button
+                        variant="link"
+                        className="text-primary p-0 mx-1"
+                        onClick={() => paginate(totalPages)}
+                        aria-label={`Page ${totalPages}`}
+                      >
+                        {totalPages}
+                      </Button>
+                    </>
+                  )}
+
+                  <Button
+                    variant="link"
+                    className="text-primary p-0"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    aria-label="Next Page"
+                  >
+                    <i
+                      className="bi bi-chevron-right"
+                      style={{ fontSize: "1.5rem" }}
+                    ></i>
+                  </Button>
+                </div>
+              </Card.Footer>
+            )}
           </Card>
         </Col>
       </Row>
