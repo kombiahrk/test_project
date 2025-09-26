@@ -42,7 +42,7 @@ const CreateReceipt = () => {
             console.log("✅ Students API Response:", data);
 
             if (data && data.status) {
-                setStudents(data.data.students);
+                 setStudents(data.data.students.map(st => ({ ...st })));
             } else {
                 setStudents([]);
             }
@@ -269,116 +269,158 @@ const CreateReceipt = () => {
                                                 <th>Release</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                       <tbody>
                                             {students.length > 0 ? students.map((s, i) => (
-                                               <tr key={`${s.id}-${s.concept_id}-${i}`}>
-                                                    <td>{i + 1}</td>
-                                                    <td>{s.location}<br/>{s.concept_name}</td>
-                                                    <td>
-                                                        {s.name}<br/>{s.roll_no}<br/>{s.contact_1}
-                                                    </td>
-                                                    <td>{s.level}</td>
-                                                    <td>{s.fees}</td>
-                                                     <td>{s.payment_status}</td>
-                                                    <td>
-                                                        <input
-                                                        type="date"
-                                                        className="form-control"
-                                                        value={s.receipt_date || new Date().toISOString().split('T')[0]} // default today
-                                                        onChange={(e) => {
-                                                            const newDate = e.target.value;
-                                                            setStudents(prev =>
-                                                            prev.map(st =>
-                                                                st.id === s.id ? { ...st, receipt_date: newDate } : st
-                                                            )
-                                                            );
-                                                        }}
-                                                        />
-                                                    </td>
-                                                    <td>
-                                                        <input type="number" className="form-control" style={{ minWidth: "100px" }}
-                                                            value={s.amount || ""}
-                                                            onChange={(e) => {
-                                                                const newAmount = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, amount: newAmount } : st
-                                                                ));
-                                                            }}
-                                                        />
-                                                    </td>
-                                                    <td>
-                                                        <select className="form-select"
-                                                            value={s.mode || ""}
-                                                            onChange={(e) => {
-                                                                const newMode = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, mode: newMode } : st
-                                                                ));
-                                                            }}
-                                                        >
-                                                            <option value="">Select</option>
-                                                            <option value="Cash">Cash</option>
-                                                            <option value="Card">Card</option>
-                                                            <option value="UPI">UPI</option>
-                                                            <option value="Bank Transfer">Bank Transfer</option>
-                                                        </select>
-                                                    </td>
-                                                    <td>
-                                                        <select className="form-select" value={s.plan_month || ""} style={{ minWidth: "100px" }}
-                                                            onChange={(e) => {
-                                                                const newPlan = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, plan_month: newPlan } : st
-                                                                ));
-                                                            }}>
-                                                            <option value="">Select</option>
-                                                            <option value="1">1</option>
-                                                            <option value="2">2</option>
-                                                            <option value="3">3</option>
-                                                        </select>
-                                                    </td>
-                                                    <td>
-                                                        <input type="date" className="form-control"
-                                                            value={
-                                                                s.start_date ||
-                                                                `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01` // default to first day of month
-                                                                }
-                                                            onChange={(e) => {
-                                                                const newDate = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, start_date: newDate } : st
-                                                                ));
-                                                            }}
-                                                        />
-                                                    </td>
-                                                    <td>
-                                                        <input type="date" className="form-control"
-                                                            value={s.end_date || ""}
-                                                            onChange={(e) => {
-                                                                const newDate = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, end_date: newDate } : st
-                                                                ));
-                                                            }}
-                                                        />
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" className="form-control" style={{ minWidth: "200px" }}
-                                                            value={s.notes || ""}
-                                                            onChange={(e) => {
-                                                                const newNote = e.target.value;
-                                                                setStudents(prev => prev.map(st =>
-                                                                    st.id === s.id ? { ...st, notes: newNote } : st
-                                                                ));
-                                                            }}
-                                                        />
-                                                    </td>
-                                                   <td className="text-center">
-                                                <button
+                                                <tr key={`${s.id}-${s.concept_id}-${i}`}>
+                                                <td>{i + 1}</td>
+                                                <td>{s.location}<br />{s.concept_name}</td>
+                                                <td>
+                                                    {s.name}<br />{s.roll_no}<br />{s.contact_1}
+                                                </td>
+                                                <td>{s.level}</td>
+                                                <td>{s.fees}</td>
+                                                <td>{s.payment_status}</td>
+
+                                                {/* Receipt Date */}
+                                                <td>
+                                                    <input
+                                                    type="date"
+                                                    className="form-control"
+                                                    value={s.receipt_date || new Date().toISOString().split('T')[0]}
+                                                    onChange={(e) => {
+                                                        const newDate = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, receipt_date: newDate } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    />
+                                                </td>
+
+                                                {/* Amount */}
+                                                <td>
+                                                    <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    style={{ minWidth: "100px" }}
+                                                    value={s.amount || ""}
+                                                    onChange={(e) => {
+                                                        const newAmount = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, amount: newAmount } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    />
+                                                </td>
+
+                                                {/* Payment Mode */}
+                                                <td>
+                                                    <select
+                                                    className="form-select"
+                                                    value={s.mode || ""}
+                                                    onChange={(e) => {
+                                                        const newMode = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, mode: newMode } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    >
+                                                    <option value="">Select</option>
+                                                    <option value="Cash">Cash</option>
+                                                    <option value="Card">Card</option>
+                                                    <option value="UPI">UPI</option>
+                                                    <option value="Bank Transfer">Bank Transfer</option>
+                                                    </select>
+                                                </td>
+
+                                                {/* Plan */}
+                                                <td>
+                                                    <select
+                                                    className="form-select"
+                                                    value={s.plan_month || ""}
+                                                    style={{ minWidth: "100px" }}
+                                                    onChange={(e) => {
+                                                        const newPlan = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, plan_month: newPlan } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    >
+                                                    <option value="">Select</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    </select>
+                                                </td>
+
+                                                {/* Start Date */}
+                                                <td>
+                                                    <input
+                                                    type="date"
+                                                    className="form-control"
+                                                    value={
+                                                        s.start_date ||
+                                                        `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`
+                                                    }
+                                                    onChange={(e) => {
+                                                        const newDate = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, start_date: newDate } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    />
+                                                </td>
+
+                                                {/* End Date */}
+                                                <td>
+                                                    <input
+                                                    type="date"
+                                                    className="form-control"
+                                                    value={s.end_date || ""}
+                                                    onChange={(e) => {
+                                                        const newDate = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, end_date: newDate } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    />
+                                                </td>
+
+                                                {/* Notes */}
+                                                <td>
+                                                    <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    style={{ minWidth: "200px" }}
+                                                    value={s.notes || ""}
+                                                    onChange={(e) => {
+                                                        const newNote = e.target.value;
+                                                        setStudents(prev =>
+                                                        prev.map((st, idx) =>
+                                                            idx === i ? { ...st, notes: newNote } : st
+                                                        )
+                                                        );
+                                                    }}
+                                                    />
+                                                </td>
+
+                                                {/* Release Button */}
+                                                <td className="text-center">
+                                                    <button
                                                     className="btn btn-success btn-sm"
-                                                    // disabled={s.release === 1} 
                                                     onClick={async () => {
-                                                    const payload = {
+                                                        const payload = {
                                                         payment_id: s.payment_id,
                                                         user_id: s.id,
                                                         concept_id: s.concept_id,
@@ -388,45 +430,44 @@ const CreateReceipt = () => {
                                                         mode_of_payment: s.mode,
                                                         plan_month: s.plan_month,
                                                         notes: s.notes,
-                                                        release: 1, 
-                                                    };
+                                                        release: 1,
+                                                        };
 
-                                                    try {
+                                                        try {
                                                         const response = await fetch(API_URLS.UPDATE_STUDENT_PAYMENT, {
-                                                        method: "POST",
-                                                        headers: {
+                                                            method: "POST",
+                                                            headers: {
                                                             "Content-Type": "application/json",
                                                             "Authorization": `Bearer ${TOKEN}`,
-                                                        },
-                                                        body: JSON.stringify(payload),
+                                                            },
+                                                            body: JSON.stringify(payload),
                                                         });
 
                                                         const data = await response.json();
 
                                                         if (!data.status) {
-                                                        alert(data.message || "Something went wrong");
+                                                            alert(data.message || "Something went wrong");
                                                         } else {
-                                                        alert(data.message || "Release status saved successfully!");
-                                                        fetchStudents();
+                                                            alert(data.message || "Release status saved successfully!");
+                                                            fetchStudents();
                                                         }
-                                                    } catch (err) {
+                                                        } catch (err) {
                                                         console.error(err);
                                                         alert("Error updating release status");
-                                                    }
+                                                        }
                                                     }}
-                                                >
-                                                    {/* {s.release === 1 ? "Released" : "Confirm"} */}
-                                                     {"Confirm"}
-                                                </button>
-                                                </td> 
-
+                                                    >
+                                                    Confirm
+                                                    </button>
+                                                </td>
                                                 </tr>
                                             )) : (
                                                 <tr>
-                                                    <td colSpan="13" className="text-center">No students found</td>
+                                                <td colSpan="13" className="text-center">No students found</td>
                                                 </tr>
                                             )}
-                                        </tbody>
+                                            </tbody>
+
                                     </Table>
                                 )}
                             </div>

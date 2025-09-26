@@ -48,11 +48,6 @@ import EditAttendance from "./../pages/attendance/EditAttendance";
 import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry"; 
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
-//Books
-import AllBooks from "./../pages/admin/book/AllBooks";
-import CreateBook from "./../pages/admin/book/CreateBook";
-import ViewBooks from "./../pages/admin/book/ViewBooks";
-
 //Test
 import AllTest from "./../pages/admin/test/AllTest";
 import ViewAllTest from "./../pages/admin/test/ViewAllTest";
@@ -133,7 +128,6 @@ import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
-import EditConcept from "./../pages/admin/concepts/EditConcept";
 
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
@@ -303,13 +297,8 @@ const Markup = () => {
     { url: "Add-library", component: <AddLibrary /> },
     { url: "edit-library", component: <EditLibrary /> },
 
-    //Books-result
-    { url: "book-results", component: <BookResults /> },
-
     //Books
-    { url: "get-all-books", component: <AllBooks /> },
-    { url: "create-book", component: <CreateBook /> },
-    { url: "view-books/:book_id", component: <ViewBooks /> },
+    { url: "book-results", component: <BookResults /> },
 
     //Test
     { url: "test-results", component: <TestResults /> },
@@ -357,8 +346,7 @@ const Markup = () => {
 
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
-    { url: "create-concept", component: <CreateConcept /> },
-    { url: "/edit-concept/:id", component: <EditConcept /> },
+    { url: "create-concepts", component: <CreateConcept /> },
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
