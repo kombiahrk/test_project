@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Card, Form, Button, Spinner } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const ConceptMapping = () => {
-  // --- States and Hooks ---
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -15,23 +15,9 @@ const ConceptMapping = () => {
   const [selectedConcepts, setSelectedConcepts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // --- Token Logic ---
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
   useEffect(() => {
     const fetchData = async () => {
-      if (!id || !token) {
+      if (!id || !TOKEN) {
         Swal.fire("Error", "Could not find Location ID or Token.", "error");
         setLoading(false);
         return;
@@ -39,11 +25,15 @@ const ConceptMapping = () => {
 
       try {
         const [locationRes, conceptsRes] = await Promise.all([
-          axios.get(`${API_URLS.GET_LOCATION_DETAILS}/${id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
+          axios.post(
+            API_URLS.GET_LOCATION_DETAILS,
+            { id: id },
+            {
+              headers: { Authorization: `Bearer ${TOKEN}` },
+            }
+          ),
           axios.get(API_URLS.GET_CONCEPTS, {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${TOKEN}` },
           }),
         ]);
 
@@ -66,7 +56,7 @@ const ConceptMapping = () => {
     };
 
     fetchData();
-  }, [id, token]);
+  }, [id]);
 
   const handleCheckboxChange = (conceptId) => {
     setSelectedConcepts((prevSelected) => {
@@ -82,13 +72,16 @@ const ConceptMapping = () => {
     e.preventDefault();
 
     try {
+      const payload = {
+        id: id,
+        concept_ids: selectedConcepts,
+      };
+
       const response = await axios.post(
-        `${API_URLS.MAP_CONCEPTS_TO_LOCATION}/${id}`,
+        API_URLS.MAP_CONCEPTS_TO_LOCATION,
+        payload,
         {
-          concept_ids: selectedConcepts,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${TOKEN}` },
         }
       );
 
@@ -112,9 +105,6 @@ const ConceptMapping = () => {
     }
   };
 
-  if (loading) {
-  }
-
   return (
     <div
       style={{
@@ -123,7 +113,6 @@ const ConceptMapping = () => {
         minHeight: "100vh",
       }}
     >
-      {/* Breadcrumb Header */}
       <div className="page-titles">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">

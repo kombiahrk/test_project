@@ -7,7 +7,6 @@ import "./../chart.css";
 import "./../step.css";
 import "./../Abacus.css";
 import "./../editlocation.css";
-import "./../editlocation.css";
 import "./../AllBooks.css";
 import "./../CreateBook.css";
 import "./../ViewBooks.css";
@@ -357,7 +356,9 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concept", component: <CreateConcept /> },
+
     { url: "edit-concept/:id", component: <EditConcept /> },
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },

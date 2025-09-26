@@ -1,6 +1,7 @@
 export const DOMAIN_URL = "https://darkviolet-sardine-199164.hostingersite.com";
 
 export const API_URLS = {
+  GET_DASHBOARD_DATA: `${DOMAIN_URL}/api/get-dashboard-details`,
   LOGIN: `${DOMAIN_URL}/api/login`,
   REGISTER: `${DOMAIN_URL}/api/register`,
   GET_HOMEWORK_DATA: `${DOMAIN_URL}/api/get-homework-data`,

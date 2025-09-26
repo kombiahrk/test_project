@@ -1,17 +1,18 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Row,
   Col,
   Card,
-  Form,
   Button,
   Table,
   InputGroup,
+  Form,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -37,22 +38,8 @@ const AllLocations = () => {
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
-        return null;
-      }
-    }
-    return null;
-  }, []);
-
-    const fetchLocations = useCallback(async () => {
-    if (!token) {
+  const fetchLocations = useCallback(async () => {
+    if (!TOKEN) {
       setLoading(false);
       return;
     }
@@ -62,7 +49,7 @@ const AllLocations = () => {
 
     try {
       const response = await axios.get(url, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${TOKEN}` },
       });
       const responseData = response.data.data;
       if (responseData && Array.isArray(responseData.data)) {
@@ -79,12 +66,11 @@ const AllLocations = () => {
     } finally {
       setLoading(false);
     }
-  }, [token, currentPage, debouncedSearchTerm]);
-
+  }, [currentPage, debouncedSearchTerm]);
 
   useEffect(() => {
     fetchLocations();
-  }, [fetchLocations]); 
+  }, [fetchLocations]);
 
   useEffect(() => {
     if (currentPage !== 1) {
@@ -104,10 +90,11 @@ const AllLocations = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await axios.delete(
-            `${API_URLS.DELETE_LOCATION}/${locationId}`,
+          const response = await axios.post(
+            API_URLS.DELETE_LOCATION,
+            { id: locationId },
             {
-              headers: { Authorization: `Bearer ${token}` },
+              headers: { Authorization: `Bearer ${TOKEN}` },
             }
           );
 
@@ -116,8 +103,8 @@ const AllLocations = () => {
               "Deleted!",
               "The location has been deleted permanently.",
               "success"
-            ) .then(() => {
-              fetchLocations(); 
+            ).then(() => {
+              fetchLocations();
             });
           } else {
             Swal.fire(
@@ -147,12 +134,10 @@ const AllLocations = () => {
 
   const renderPaginationItems = () => {
     if (!paginationData) return null;
-
     const totalPages = paginationData.last_page;
     const items = [];
     const maxPagesToShow = 5;
     let startPage, endPage;
-
     if (totalPages <= maxPagesToShow) {
       startPage = 1;
       endPage = totalPages;
@@ -168,7 +153,6 @@ const AllLocations = () => {
         endPage = currentPage + Math.floor(maxPagesToShow / 2);
       }
     }
-
     const paginationButtonStyle = {
       color: "#000",
       padding: "0.5rem 0.75rem",
@@ -180,7 +164,6 @@ const AllLocations = () => {
       padding: "0.5rem 0.75rem",
       textDecoration: "none",
     };
-
     items.push(
       <Button
         key="prev"
@@ -192,7 +175,6 @@ const AllLocations = () => {
         &laquo;
       </Button>
     );
-
     if (startPage > 1) {
       items.push(
         <Button
@@ -212,7 +194,6 @@ const AllLocations = () => {
         );
       }
     }
-
     for (let i = startPage; i <= endPage; i++) {
       items.push(
         <Button
@@ -229,7 +210,6 @@ const AllLocations = () => {
         </Button>
       );
     }
-
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) {
         items.push(
@@ -249,7 +229,6 @@ const AllLocations = () => {
         </Button>
       );
     }
-
     items.push(
       <Button
         key="next"
@@ -261,7 +240,6 @@ const AllLocations = () => {
         &raquo;
       </Button>
     );
-
     return items;
   };
 

@@ -1,8 +1,97 @@
-import React from "react";
-import { Card, Col, Row, Table, Form, Button } from "react-bootstrap";
+import React, { useState, useEffect } from "react";
+import { Card, Row, Table, Form, Button, Spinner } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import axios from "axios";
+
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const Dashboard = () => {
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredLocationDetails, setFilteredLocationDetails] = useState(null);
+
+
+  const fetchDashboardData = async () => {
+    if (!TOKEN) {
+      setError("User token not found. Please login again.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await axios.get(API_URLS.GET_DASHBOARD_DATA, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+        },
+      });
+
+      setDashboardData(response.data.data);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching dashboard data:", err);
+      setError("Failed to load dashboard data. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+   useEffect(() => {
+    if (dashboardData && dashboardData.location_details) {
+      if (searchTerm.trim() === "") {
+        setFilteredLocationDetails(dashboardData.location_details);
+      } else {
+        const filtered = Object.keys(dashboardData.location_details)
+          .filter(locationName => 
+            locationName.toLowerCase().includes(searchTerm.toLowerCase())
+          )
+          .reduce((obj, key) => {
+            obj[key] = dashboardData.location_details[key];
+            return obj;
+          }, {});
+        setFilteredLocationDetails(filtered);
+      }
+    }
+  }, [searchTerm, dashboardData]); 
+
+  if (loading) {
+    return (
+      <div
+        className="d-flex justify-content-center align-items-center"
+        style={{ height: "80vh" }}
+      >
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </Spinner>
+        <h4 className="ms-3">Loading Dashboard...</h4>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container-fluid mt-4">
+        <div className="alert alert-danger">{error}</div>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="container-fluid mt-4">
+        <div className="alert alert-warning">No dashboard data available.</div>
+      </div>
+    );
+  }
+
+  const { students, tests, location_details, total_books } = dashboardData;
+
   return (
     <div className="container-fluid mt-4">
       <div
@@ -16,7 +105,6 @@ const Dashboard = () => {
         <div className="dashboard-title">
           <h4 className="mb-0">Dashboard</h4>
         </div>
-
         <div className="breadcrumb-container">
           <nav aria-label="breadcrumb">
             <ol
@@ -72,13 +160,14 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-people-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">1195</h3>
+                  <h3 className="mb-0 text-white">
+                    {students?.all_users_count || 0}
+                  </h3>
                   <p className="mb-0">Total</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -92,13 +181,14 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-person-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">343</h3>
+                  <h3 className="mb-0 text-white">
+                    {students?.active_users_count || 0}
+                  </h3>
                   <p className="mb-0">Active</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -112,13 +202,14 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-slash-circle-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">849</h3>
+                  <h3 className="mb-0 text-white">
+                    {students?.blocked_users_count || 0}
+                  </h3>
                   <p className="mb-0">Blocked</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0"
@@ -132,7 +223,9 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-person-x-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">3</h3>
+                  <h3 className="mb-0 text-white">
+                    {students?.deleted_users_count || 0}
+                  </h3>
                   <p className="mb-0">Deleted</p>
                 </div>
               </Card.Body>
@@ -175,13 +268,12 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-book-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">120</h3>
+                  <h3 className="mb-0 text-white">{total_books || 0}</h3>
                   <p className="mb-0">Books</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0"
@@ -195,13 +287,12 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-rocket-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">38</h3>
+                  <h3 className="mb-0 text-white">{tests?.speed_tests || 0}</h3>
                   <p className="mb-0">Speed Tests</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0"
@@ -215,7 +306,9 @@ const Dashboard = () => {
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-file-earmark-text-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">23</h3>
+                  <h3 className="mb-0 text-white">
+                    {tests?.assessment_tests || 0}
+                  </h3>
                   <p className="mb-0">Assessment Tests</p>
                 </div>
               </Card.Body>
@@ -243,15 +336,14 @@ const Dashboard = () => {
           >
             Location Details
           </h5>
-          <Button
+          {/* <Button
             variant="primary"
             className="d-flex align-items-center"
             style={{ backgroundColor: "#007bff", borderColor: "#007bff" }}
           >
             <i className="bi bi-download me-2"></i> Download
-          </Button>
+          </Button> */}
         </div>
-
         <div className="d-flex justify-content-end mb-3">
           <Form className="d-flex">
             <Form.Control
@@ -260,13 +352,14 @@ const Dashboard = () => {
               className="me-2"
               aria-label="Search"
               style={{ width: "200px" }}
+                 value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
             <Button variant="outline-success" style={{ display: "none" }}>
               Search
-            </Button>{" "}
+            </Button>
           </Form>
         </div>
-
         <div className="table-responsive">
           <Table striped bordered hover className="mb-0">
             <thead>
@@ -277,9 +370,7 @@ const Dashboard = () => {
                 <th colSpan="11" className="text-center">
                   CALIBRE
                 </th>
-                <th colSpan="9" className="text-center">
-                  STATUS
-                </th>{" "}
+                <th colSpan="10" className="text-center"></th>
                 <th rowSpan="2" className="align-middle text-center">
                   Total
                 </th>
@@ -309,307 +400,37 @@ const Dashboard = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Madambakkam</td>
-                <td>187</td>
-                <td>28</td>
-                <td>36</td>
-                <td>25</td>
-                <td>13</td>
-                <td>9</td>
-                <td>7</td>
-                <td>9</td>
-                <td>4</td>
-                <td>4</td>
-                <td>5</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>327</td>
-              </tr>
-              <tr>
-                <td>Kamarajapuram</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>BLR - ADONAI</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>KYTE Pallavaram</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>VPS Selaiyur</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>Online</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>PREJANS</td>
-                <td>2</td>
-                <td>2</td>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>2</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>7</td>
-              </tr>
-              <tr>
-                <td>UNIHOMES</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>ADHI Global</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>STAFF</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>ADONAI - BLR</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr style={{ fontWeight: "bold", backgroundColor: "#f2f2f2" }}>
-                <td>Total</td>
-                <td>189</td>
-                <td>30</td>
-                <td>37</td>
-                <td>25</td>
-                <td>13</td>
-                <td>9</td>
-                <td>9</td>
-                <td>9</td>
-                <td>4</td>
-                <td>4</td>
-                <td>5</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>335</td>{" "}
-                {/* Updated total based on the sum of all calibre columns from image */}
-              </tr>
+              {filteredLocationDetails &&
+                Object.keys(filteredLocationDetails).map((locationName) => {
+                  const details = filteredLocationDetails[locationName];
+                  return (
+                    <tr key={locationName}>
+                      <td>{locationName}</td>
+                      <td>{details?.Nimble || 0}</td>
+                      <td>{details?.Winner || 0}</td>
+                      <td>{details?.Proficient || 0}</td>
+                      <td>{details?.Ace || 0}</td>
+                      <td>{details?.Master || 0}</td>
+                      <td>{details?.Adroit || 0}</td>
+                      <td>{details?.Wizard || 0}</td>
+                      <td>{details?.Virtuoso || 0}</td>
+                      <td>{details?.Adept || 0}</td>
+                      <td>{details?.Genius || 0}</td>
+                      <td>{details?.Prodigy || 0}</td>
+                      <td>{details["Seed (Primary)"] || 0}</td>
+                      <td>{details["Stem (Secondary)"] || 0}</td>
+                      <td>{details["Shoot (Middle)"] || 0}</td>
+                      <td>{details["Bloom (Advanced)"] || 0}</td>
+                      <td>{details?.Buds || 0}</td>
+                      <td>{details?.Roots || 0}</td>
+                      <td>{details["Shoots KS"] || 0}</td>
+                      <td>{details["Buds KS"] || 0}</td>
+                      <td>{details["Roots 1"] || 0}</td>
+                      <td>{details["Embark 1"] || 0}</td>
+                      <td>{details?.total || 0}</td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </Table>
         </div>
