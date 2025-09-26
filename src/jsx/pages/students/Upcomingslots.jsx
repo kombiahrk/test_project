@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Row, Col, Card } from "react-bootstrap";
+import { Row, Col, Card , Form} from "react-bootstrap";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -15,6 +15,8 @@ const Upcomingslots = ({ isActive }) => {
   const [loadingSlots, setLoadingSlots] = useState(true);
   const calendarRef = useRef(null);
   const activeDays = new Set(events.map(e => e.start.getDay()));
+   const [concepts, setConcepts] = useState([]);   // ✅ all concepts
+  const [selectedConcept, setSelectedConcept] = useState(null); // ✅ active filter
 
   const userType = localStorage.getItem("userType");
   const parseTime = (timeStr) => {
@@ -26,98 +28,119 @@ const Upcomingslots = ({ isActive }) => {
   };
 
   useEffect(() => {
-    if (isActive) {
-      const fetchUserSlots = async () => {
-        try {
-          const response = await axios.post(
-            API_URLS.CHECK_USER_SLOTS,
-            { concept_id: 1 },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
-
-          if (response.data.status) {
-            const slotsData = response.data.slots; 
-            const dayMap = {
-              Sun: 0, Mon: 1, Tue: 2, Wed: 3,
-              Thu: 4, Fri: 5, Sat: 6,
-            };
-
-            const mappedEvents = [];
-
-            Object.keys(slotsData).forEach((day) => {
-              slotsData[day].forEach((slot) => {
-                const today = new Date();
-                const todayDay = today.getDay();
-                const slotDay = dayMap[day];
-                let diff = slotDay - todayDay;
-                if (diff < 0) diff += 7; 
-
-                const slotDate = new Date(today);
-                slotDate.setDate(today.getDate() + diff);
-
-                const [startTimeStr, endTimeStr] = slot.time.split(" - ");
-                const start = new Date(slotDate);
-                const end = new Date(slotDate);
-                const startTime = parseTime(startTimeStr);
-                const endTime = parseTime(endTimeStr);
-
-                start.setHours(startTime.hours, startTime.minutes);
-                end.setHours(endTime.hours, endTime.minutes);
-
-                mappedEvents.push({
-                  id: slot.slot_id,
-                  title: slot.time,
-                  start,
-                  end,
-                  color: slot.on_leave 
-                  ? "#dc3545" 
-                  : slot.type === "temporary" 
-                    ? "#ffc107"
-                    : "#28a745", 
-                  textColor: "#fff",
-                  on_leave: slot.on_leave,
-                  booked: slot.booked,
-                   type: slot.type, 
-                });
-              });
-            });
-            setEvents(mappedEvents);
-          } else {
-            setEvents([]);
-          }
-        } catch (error) {
-          console.error("Error fetching user slots:", error);
-        }
-      };
-
-      fetchUserSlots();
-    }
-  }, [isActive]);
-   useEffect(() => {
-    const fetchSlots = async () => {
+    const fetchConcepts = async () => {
       try {
-        setLoadingSlots(true);
+        const response = await axios.get(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-user-concepts",
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+        if (response.data.status) {
+          setConcepts(response.data.concepts);
+          if (response.data.concepts.length > 0) {
+            setSelectedConcept(response.data.concepts[0].id); // default first
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching concepts:", error);
+      }
+    };
+    fetchConcepts();
+  }, []);
+
+
+ // Fetch user slots (events)
+useEffect(() => {
+  if (isActive && selectedConcept) {
+    const fetchUserSlots = async () => {
+      try {
         const response = await axios.post(
-           API_URLS.CHECK_AVAILABLE_SLOTS,
-          { concept_id: 1 },
+          API_URLS.CHECK_USER_SLOTS,
+          { concept_id: selectedConcept },  // <-- send concept_id
           { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
 
         if (response.data.status) {
-          setSlots(response.data.available_slots || {});
+          const slotsData = response.data.slots;
+          const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+          const mappedEvents = [];
+          Object.keys(slotsData).forEach((day) => {
+            slotsData[day].forEach((slot) => {
+              const today = new Date();
+              const todayDay = today.getDay();
+              const slotDay = dayMap[day];
+              let diff = slotDay - todayDay;
+              if (diff < 0) diff += 7;
+
+              const slotDate = new Date(today);
+              slotDate.setDate(today.getDate() + diff);
+
+              const [startTimeStr, endTimeStr] = slot.time.split(" - ");
+              const start = new Date(slotDate);
+              const end = new Date(slotDate);
+              const startTime = parseTime(startTimeStr);
+              const endTime = parseTime(endTimeStr);
+
+              start.setHours(startTime.hours, startTime.minutes);
+              end.setHours(endTime.hours, endTime.minutes);
+
+              mappedEvents.push({
+                id: slot.slot_id,
+                title: slot.time,
+                start,
+                end,
+                color: slot.on_leave
+                  ? "#dc3545"
+                  : slot.type === "temporary"
+                  ? "#ffc107"
+                  : "#28a745",
+                textColor: "#fff",
+                on_leave: slot.on_leave,
+                booked: slot.booked,
+                type: slot.type,
+              });
+            });
+          });
+          setEvents(mappedEvents);
         } else {
-          setSlots({});
+          setEvents([]);
         }
       } catch (error) {
-        console.error("Error fetching slots:", error);
-        setSlots({});
-      } finally {
-        setLoadingSlots(false);
+        console.error("Error fetching user slots:", error);
       }
     };
 
-    fetchSlots();
-  }, []);
+    fetchUserSlots();
+  }
+}, [isActive, selectedConcept]);
+
+useEffect(() => {
+  if (!selectedConcept) return;
+  const fetchSlots = async () => {
+    try {
+      setLoadingSlots(true);
+      const response = await axios.post(
+        API_URLS.CHECK_AVAILABLE_SLOTS,
+        { concept_id: selectedConcept },   // <-- send concept_id
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+
+      if (response.data.status) {
+        setSlots(response.data.available_slots || {});
+      } else {
+        setSlots({});
+      }
+    } catch (error) {
+      console.error("Error fetching slots:", error);
+      setSlots({});
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
+
+  fetchSlots();
+}, [selectedConcept]); 
+
 
   const eventClick = (eventClick) => {
     const userType = localStorage.getItem("userType");
@@ -280,6 +303,23 @@ const visibleDays = events.length
       <Col xl="12" lg="8" md="12">
         <Card>
           <Card.Body>
+             <Row className="mb-3" style={{justifyContent:"end"}}>
+              <Col md={4}>
+                <Form.Group>
+                  <Form.Label>Select Concept</Form.Label>
+                  <Form.Select
+                    value={selectedConcept || ""}
+                    onChange={(e) => setSelectedConcept(Number(e.target.value))}
+                  >
+                    {concepts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
             <div className="app-fullcalendar" id="calendar">
               <FullCalendar
                 ref={calendarRef}
