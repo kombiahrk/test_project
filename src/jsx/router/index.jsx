@@ -63,6 +63,9 @@ import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
 import EditRapidTest from "./../pages/admin/rapidtest/EditRapidTest";
 import ViewRapidTest from "./../pages/admin/rapidtest/ViewRapidTest";
 
+//Rapid Test Result
+import RapidTestResult from "../pages/admin/rapidtestresult/RapidTestResult.jsx";
+
 //website
 import Banners from "./../pages/admin/banners/Banners.jsx";
 
@@ -302,6 +305,9 @@ const Markup = () => {
     { url: "create-rapid-test", component: <CreateRapidTest />},
      { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
      { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
+
+     //Rapid Test Result
+     { url: "rapid-test-result", component: <RapidTestResult /> },
     
      //banners
      { url: "banners", component: <Banners /> },

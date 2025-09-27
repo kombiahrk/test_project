@@ -16,7 +16,7 @@ const tabData = [
   { name: "Assigned Rapid Tests", icon: "pen-alt", component: <AssignedRapidTests /> },
   { name: "Homework", icon: "building", component: <HomeWorkCalendar /> },
   { name: "Performance", icon: "tachometer-alt", component: <Performance /> },
-  { name: "Upcoming Slots", icon: "calendar-alt", component: <Upcomingslots /> },
+  { name: "Slots", icon: "calendar-alt", component: <Upcomingslots /> },
 ];
 
 const Dashboard = () => {
