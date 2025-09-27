@@ -148,6 +148,7 @@ export const MenuList = [
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
   },
+  
 
 
   //Attendance
@@ -327,6 +328,7 @@ export const MenuList = [
     iconStyle: <i class="fa-solid fa-calendar-day" />,
   },
 
+
   //Users
   {
     title: "Users",
@@ -386,6 +388,52 @@ export const MenuList = [
         to: "create-concepts",
       },
     ],
+  },
+
+  {
+    title: "Banners",
+    to: "banners",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+  {
+    title: "Courses",
+    to: "courses",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+
+  {
+    title: "Gallery",
+    to: "gallery",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Testimonials",
+    to: "testimonials",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Branch Address",
+    to: "branches",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  
+  {
+    title: "Social Media Links",
+    to: "social-media-links",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
+  },
+  {
+    title: "Contact Requests",
+    to: "contact-requests",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-list-alt" />,
   },
 
   //Apps

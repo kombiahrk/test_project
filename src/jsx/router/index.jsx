@@ -63,7 +63,26 @@ import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
 import EditRapidTest from "./../pages/admin/rapidtest/EditRapidTest";
 import ViewRapidTest from "./../pages/admin/rapidtest/ViewRapidTest";
 
+//website
+import Banners from "./../pages/admin/banners/Banners.jsx";
 
+//courses
+import Courses from "./../pages/admin/courses/Courses.jsx";
+
+//Gallery
+import Gallery from "./../pages/admin/gallery/Gallery.jsx";
+
+//Testimonials
+import Testimonials from "./../pages/admin/testimonials/Testimonials.jsx";
+
+//branches
+import Branches from "./../pages/admin/branches/Branches.jsx";
+
+//SocialMediaLinks
+import SocialMediaLinks from "./../pages/admin/socialmedialinks/SocialMediaLinks.jsx";
+
+//ContactRequests
+import ContactRequests from "./../pages/admin/contactrequests/ContactRequests";
 
 import BookResults from "../pages/books/BookResults";
 import TestResults from "../pages/admin/test/TestResults";
@@ -284,9 +303,28 @@ const Markup = () => {
      { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
      { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
     
-     
-   
-    
+     //banners
+     { url: "banners", component: <Banners /> },
+
+     //courses
+     { url: "courses", component: <Courses /> },
+
+     //Gallery
+     { url: "gallery", component: <Gallery /> },
+
+     //Testimonials
+     { url: "testimonials", component: <Testimonials /> },
+
+     //branches
+     { url: "branches", component: <Branches /> },
+
+     //SocialMediaLinks
+     { url: "social-media-links", component: <SocialMediaLinks /> },
+
+     //ContactRequests
+     { url: "contact-requests", component: <ContactRequests /> },
+
+
 
     //Course
     { url: "all-courses", component: <AllCourses /> },
