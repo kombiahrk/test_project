@@ -43,6 +43,7 @@
     "react-bootstrap-icons": "^1.11.6",
     "react-chartjs-2": "^5.2.0",
     "react-color": "^2.19.3",
+    "react-confetti": "^6.4.0",
     "react-datepicker": "^6.9.0",
     "react-dom": "^18.3.1",
     "react-dropzone-uploader": "^2.11.0",
