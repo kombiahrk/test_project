@@ -34,7 +34,7 @@ const EnterAttendance = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(0);
 
   const [isLoading, setIsLoading] = useState({
     page: true,
@@ -43,6 +43,7 @@ const EnterAttendance = () => {
     saving: false,
   });
   const [apiError, setApiError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const fetchInitialData = async () => {
@@ -121,7 +122,7 @@ const EnterAttendance = () => {
         : [];
       setFilteredStudents(filtered);
     }
-    setCurrentPage(1);
+    // setCurrentPage(1);
   }, [searchTerm, students]);
 
   const handleFilterChange = (e) => {
@@ -162,7 +163,7 @@ const EnterAttendance = () => {
     setStudents(updatedStudents);
   };
 
-  const handleSearch = async () => {
+  const handleSearch = async (page = 1) => {
     if (!filters.locationId || !filters.conceptId) {
       setApiError(
         "Please select at least Location and Concept before searching."
@@ -173,15 +174,18 @@ const EnterAttendance = () => {
     setApiError("");
     setStudents([]);
     setFilteredStudents([]);
+    setSuccessMessage("");
     let response;
     try {
-      if (filters.staffId) {
+      let isStaffSearch = !!filters.staffId;
+      if (isStaffSearch) {
+        const fetchURL = `${API_URLS.GET_ATTENDANCE_SEARCH_DETAILS}?page=${page}`;
         const searchPayload = {
           location_id: filters.locationId,
           concept_id: filters.conceptId,
           day: filters.day,
         };
-        response = await fetch(API_URLS.GET_ATTENDANCE_SEARCH_DETAILS, {
+        response = await fetch(fetchURL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -190,21 +194,36 @@ const EnterAttendance = () => {
           body: JSON.stringify(searchPayload),
         });
       } else {
-        const fetchURL = `${API_URLS.GET_STUDENTS_FOR_ATTENDANCE}?location_id=${filters.locationId}&concept_id=${filters.conceptId}`;
+        const fetchURL = `${API_URLS.GET_STUDENTS_FOR_ATTENDANCE}?page=${page}`;
         response = await fetch(fetchURL, {
           headers: { Authorization: `Bearer ${TOKEN}` },
         });
       }
       if (!response.ok) throw new Error(`Server error: ${response.status}`);
       const searchData = await response.json();
+
+      console.log("API Response:", JSON.stringify(searchData, null, 2));
+
       if (searchData.status) {
-        const studentList = filters.staffId
-          ? searchData.staffs
-          : searchData.data?.data ||
-            searchData.data?.users ||
-            searchData.data ||
-            [];
+        let studentList = [];
+        let paginationInfo = {};
+
+        if (isStaffSearch) {
+          paginationInfo = searchData.staffs;
+          studentList = paginationInfo?.data || [];
+        } else {
+          paginationInfo = searchData.data;
+          studentList = paginationInfo?.data || [];
+        }
         const dataArray = Array.isArray(studentList) ? studentList : [];
+
+        if (!Array.isArray(studentList)) {
+          console.error(
+            "The student list from API is not an array!",
+            studentList
+          );
+          throw new Error("Received invalid data from server.");
+        }
         const formattedStudents = dataArray.map((student) => ({
           id: student.id,
           roll_no: student.roll_no || "N/A",
@@ -220,8 +239,11 @@ const EnterAttendance = () => {
           score: 0,
         }));
         setStudents(formattedStudents);
+        setCurrentPage(paginationInfo.current_page);
+        setTotalPages(paginationInfo.last_page);
+
         setFilteredStudents(formattedStudents);
-        setCurrentPage(1);
+        // setCurrentPage(1);
         if (formattedStudents.length === 0) {
           setApiError("No students found for the selected criteria.");
         }
@@ -248,7 +270,7 @@ const EnterAttendance = () => {
     }
 
     setIsLoading((prev) => ({ ...prev, saving: true }));
-    setApiError(""); 
+    setApiError("");
 
     const attendancePayload = {
       date: filters.date.toISOString().split("T")[0],
@@ -300,21 +322,13 @@ const EnterAttendance = () => {
     }
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentStudents = Array.isArray(filteredStudents)
-    ? filteredStudents.slice(indexOfFirstItem, indexOfLastItem)
-    : [];
-  const totalPages = Array.isArray(filteredStudents)
-    ? Math.ceil(filteredStudents.length / itemsPerPage)
-    : 0;
-  const handleItemsPerPageChange = (e) => {
-    setItemsPerPage(Number(e.target.value));
-    setCurrentPage(1);
-  };
   const paginate = (pageNumber) => {
-    if (pageNumber > 0 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
+    if (
+      pageNumber > 0 &&
+      pageNumber <= totalPages &&
+      pageNumber !== currentPage
+    ) {
+      handleSearch(pageNumber);
     }
   };
 
@@ -438,7 +452,7 @@ const EnterAttendance = () => {
                   <Button
                     variant="primary"
                     className="me-2"
-                    onClick={handleSearch}
+                    onClick={() => handleSearch(1)}
                     disabled={isLoading.students}
                   >
                     {isLoading.students ? (
@@ -465,6 +479,17 @@ const EnterAttendance = () => {
                   </Button>
                 </div>
               </div>
+
+              {successMessage && !apiError && (
+                <Alert
+                  variant="success"
+                  className="mb-3"
+                  onClose={() => setSuccessMessage("")}
+                  dismissible
+                >
+                  {successMessage}
+                </Alert>
+              )}
 
               {apiError && (
                 <Alert
@@ -499,8 +524,8 @@ const EnterAttendance = () => {
                         <Spinner /> Fetching Students...
                       </td>
                     </tr>
-                  ) : currentStudents.length > 0 ? (
-                    currentStudents.map((student) => (
+                  ) : filteredStudents.length > 0 ? (
+                    filteredStudents.map((student) => (
                       <tr key={student.id}>
                         <td className="align-middle">{student.branch_name}</td>
                         <td className="align-middle">{student.roll_no}</td>
@@ -690,100 +715,112 @@ const EnterAttendance = () => {
                     </tr>
                   )}
                 </tbody>
-                
               </Table>
-                {!isLoading.students && students.length > 0 && (
+              {!isLoading.students && students.length > 0 && (
                 <div className="text-end mt-3">
                   <Button
-                      variant="warning"
-                      className="text-white"
-                      onClick={handleSave}
-                      disabled={isLoading.saving}
-                    >
-                      {isLoading.saving ? (
-                        <>
-                          <Spinner as="span" size="sm" /> Saving...
-                        </>
-                      ) : (
-                        "Save"
-                      )}
-                    </Button>
+                    variant="warning"
+                    className="text-white"
+                    onClick={handleSave}
+                    disabled={isLoading.saving}
+                  >
+                    {isLoading.saving ? (
+                      <>
+                        <Spinner as="span" size="sm" /> Saving...
+                      </>
+                    ) : (
+                      "Save"
+                    )}
+                  </Button>
                 </div>
               )}
-             
             </Card.Body>
-            {!isLoading && totalPages > 1 && (
-                         <Card.Footer>
-                           <div className="d-flex justify-content-center align-items-center">
-                             <Button
-                               variant="link"
-                               className="text-primary p-0"
-                               onClick={() => paginate(currentPage - 1)}
-                               disabled={currentPage === 1}
-                               aria-label="Previous Page"
-                             >
-                               <i className="bi bi-chevron-left" style={{ fontSize: "1.5rem" }}></i>
-                             </Button>
-           
-                             {currentPage > 3 && (
-                               <>
-                                 <Button
-                                   variant="link"
-                                   className="text-primary p-0 mx-1"
-                                   onClick={() => paginate(1)}
-                                   aria-label="Page 1"
-                                 >
-                                   1
-                                 </Button>
-                                 <span className="text-muted">...</span>
-                               </>
-                             )}
-           
-                             {Array.from({ length: Math.min(totalPages, 5) }, (_, index) => {
-                               const page = currentPage > 3 ? currentPage - 2 + index : index + 1;
-                               if (page <= totalPages) {
-                                 return (
-                                   <Button
-                                     key={page}
-                                     variant="link"
-                                     className={`text-primary p-0 mx-1 ${
-                                       page === currentPage ? "fw-bold" : ""
-                                     }`}
-                                     onClick={() => paginate(page)}
-                                     aria-label={`Page ${page}`}
-                                   >
-                                     {page}
-                                   </Button>
-                                 );
-                               }
-                             })}
-           
-                             {currentPage < totalPages - 2 && (
-                               <>
-                                 <span className="text-muted">...</span>
-                                 <Button
-                                   variant="link"
-                                   className="text-primary p-0 mx-1"
-                                   onClick={() => paginate(totalPages)}
-                                   aria-label={`Page ${totalPages}`}
-                                 >
-                                   {totalPages}
-                                 </Button>
-                               </>
-                             )}
-           
-                             <Button
-                               variant="link"
-                               className="text-primary p-0"
-                               onClick={() => paginate(currentPage + 1)}
-                               disabled={currentPage === totalPages}
-                               aria-label="Next Page"
-                             >
-                               <i className="bi bi-chevron-right" style={{ fontSize: "1.5rem" }}></i>
-                             </Button>
-                           </div>
-                         </Card.Footer>
-                       )}
+            {!isLoading.students && totalPages > 1 && (
+              <Card.Footer>
+                <div className="d-flex justify-content-center align-items-center">
+                  <Button
+                    variant="link"
+                    className="text-primary p-0"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    aria-label="Previous Page"
+                  >
+                    <i
+                      className="bi bi-chevron-left"
+                      style={{ fontSize: "1.5rem" }}
+                    ></i>
+                  </Button>
+
+                  {/* Logic to show first page and ellipsis */}
+                  {currentPage > 3 && (
+                    <>
+                      <Button
+                        variant="link"
+                        className="text-primary p-0 mx-1"
+                        onClick={() => paginate(1)}
+                        aria-label="Page 1"
+                      >
+                        1
+                      </Button>
+                      <span className="text-muted">...</span>
+                    </>
+                  )}
+
+                  {/* Logic to show page numbers */}
+                  {Array.from(
+                    { length: Math.min(totalPages, 5) },
+                    (_, index) => {
+                      const page =
+                        currentPage > 3 ? currentPage - 2 + index : index + 1;
+                      if (page > 0 && page <= totalPages) {
+                        return (
+                          <Button
+                            key={page}
+                            variant="link"
+                            className={`text-primary p-0 mx-1 ${
+                              page === currentPage ? "fw-bold" : ""
+                            }`}
+                            onClick={() => paginate(page)}
+                            aria-label={`Page ${page}`}
+                          >
+                            {page}
+                          </Button>
+                        );
+                      }
+                      return null;
+                    }
+                  )}
+
+                  {/* Logic to show last page and ellipsis */}
+                  {currentPage < totalPages - 2 && (
+                    <>
+                      <span className="text-muted">...</span>
+                      <Button
+                        variant="link"
+                        className="text-primary p-0 mx-1"
+                        onClick={() => paginate(totalPages)}
+                        aria-label={`Page ${totalPages}`}
+                      >
+                        {totalPages}
+                      </Button>
+                    </>
+                  )}
+
+                  <Button
+                    variant="link"
+                    className="text-primary p-0"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    aria-label="Next Page"
+                  >
+                    <i
+                      className="bi bi-chevron-right"
+                      style={{ fontSize: "1.5rem" }}
+                    ></i>
+                  </Button>
+                </div>
+              </Card.Footer>
+            )}
           </Card>
         </Col>
       </Row>
