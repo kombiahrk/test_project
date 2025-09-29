@@ -56,10 +56,26 @@ const TestSubmissionSuccess = () => {
             {/* Left and Right Balloons */}
             <div className="balloon left"></div>
             <div className="balloon right"></div>
+            <div className="balloon left-1"></div>
+            <div className="balloon right-1"></div>
+            <div className="balloon left-2"></div>
+            <div className="balloon right-2"></div>
+             <div className="balloon left-3"></div>
+            <div className="balloon right-3"></div>
+             <div className="balloon left-4"></div>
+            <div className="balloon right-4"></div>
+             <div className="balloon left-5"></div>
+            <div className="balloon right-5"></div>
+             <div className="balloon left-6"></div>
+            <div className="balloon right-6"></div>
+
+
+
+
 
             {/* Paper shot / confetti */}
             <div className="paper-container">
-                {Array.from({ length: 50 }).map((_, i) => (
+                {Array.from({ length: 200 }).map((_, i) => (
                     <div key={i} className="paper"></div>
                 ))}
             </div>

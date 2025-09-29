@@ -208,18 +208,18 @@ const BookDetail = () => {
                 if (Date.now() > end) return clearInterval(interval);
 
                 confetti({
-                  particleCount: 5,
+                  particleCount: 150,
                   angle: 60,
-                  spread: 55,
+                  spread: 70,
                   origin: { x: 0, y: 1 },
                   emojis: ["🎈", "🎉"],
                   scalar: 2,
                 });
 
                 confetti({
-                  particleCount: 5,
+                  particleCount: 150,
                   angle: 120,
-                  spread: 55,
+                  spread: 75,
                   origin: { x: 1, y: 1 },
                   emojis: ["🎈", "🎊"],
                   scalar: 2,
@@ -315,7 +315,9 @@ const BookDetail = () => {
                     height: "100%",
                     margin: 0,
                     padding: 0,
+                    
                   }}
+                  
                 >
                   <li
                     style={{
@@ -447,37 +449,44 @@ const BookDetail = () => {
                   margin: "0 auto",
                 }}
               >
-                <div className="col-md-6">
+                <div className="col-md-10">
                   <h4>Book Name: {bookName}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
                   <div>
-                    {/* CW buttons */}
-  {Object.keys(book.questions)
-    .filter((key) => key.startsWith("Cw"))
-    .map((cwKey) => (
-      <button
-        key={cwKey}
-        className="btn btn-outline-success btn-sm mx-1"
-        onClick={() => scrollToSection(`section-${cwKey}`)}
-      >
-        {cwKey}
-      </button>
-    ))}
-                    {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-                      <button
-                        key={letter}
-                        className="btn btn-outline-primary btn-sm mx-1"
-                        onClick={() => scrollToSection(`section-${letter}`)}
-                      >
-                        {letter}
-                      </button>
-                    ))}
-                    
-                  </div>
-                </div>
-                <div className="col-md-6 text-end">
+  <div className="my-3 d-flex flex-column">
+    <div className="d-flex flex-wrap gap-2 mb-2">
+      {/* CW buttons */}
+      {Object.keys(book.questions)
+        .filter((key) => key.startsWith("Cw"))
+        .map((cwKey) => (
+          <button
+            key={cwKey}
+            className="btn btn-outline-success btn-sm"
+            style={{ scrollMarginTop: "200px" }}
+            onClick={() => scrollToSection(`section-${cwKey}`)}
+          >
+            {cwKey}
+          </button>
+        ))}
+
+      {/* Alphabet buttons */}
+      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+        <button
+          key={letter}
+          style={{ scrollMarginTop: "300px" }}
+          className="btn btn-outline-success btn-sm"
+          onClick={() => scrollToSection(`section-${letter}`)}
+        >
+          {letter}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+</div>
+                <div className="col-md-2 text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -519,7 +528,7 @@ const BookDetail = () => {
 
                 {renderQuestions()}
 
-                <div className="text-end">
+                <div className="text-end" >
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
