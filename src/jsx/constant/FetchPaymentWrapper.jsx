@@ -35,6 +35,9 @@ function FetchPaymentWrapper({ children }) {
       if (data?.payment?.user_type) {
         localStorage.setItem("userType", data.payment.user_type);
       }
+  
+      localStorage.setItem("paid", data.paid ? "true" : "false");
+      localStorage.setItem("endDate", data?.payment?.end_date || "");
 
       setPaymentStatus({
         loading: false,

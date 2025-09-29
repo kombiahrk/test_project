@@ -143,17 +143,18 @@ const renderStudentNames = (students) => (
       } else if (student.assignment_type === "permanent") {
         bgColor = "#1E73FF"; 
       } else if (student.assignment_type === "temporary") {
-        bgColor = "#FFD700"; 
+        bgColor = "rgb(239 141 11)"; 
       }
 
       return (
         <div
           key={i}
           style={{
-            backgroundColor: bgColor,
-            color: "white",
+            backgroundColor: "white",
+            color: bgColor,
             padding: "4px 6px",
             borderRadius: "4px",
+            fontWeight: "600",
             marginBottom: "4px",
             fontSize: "13px",
           }}

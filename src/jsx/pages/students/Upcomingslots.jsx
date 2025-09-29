@@ -346,6 +346,10 @@ didOpen: () => {
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate()); 
+   const disableMonthEndDays = (date) => {
+    const day = date.getDate();
+    return day < 29; // only allow days 1–28
+  };
 
   return (
     <DatePicker
@@ -359,6 +363,8 @@ didOpen: () => {
       className="form-control"
       minDate={tomorrow} 
       maxDate={new Date(new Date().setDate(new Date().getDate() + 30))} 
+       
+      filterDate={disableMonthEndDays} 
     />
   );
 }
@@ -398,7 +404,7 @@ didOpen: () => {
             <div>
               <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
               <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
-                ${s.day} - ${s.slot} ${s.existing ? '(Already booked)' : ''}
+                ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
               </label>
             </div>
           `;
