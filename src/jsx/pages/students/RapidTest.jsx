@@ -191,7 +191,7 @@ const RapidTest = () => {
           }
         
           confetti({
-            particleCount: 5,
+            particleCount: 115,
             angle: 60,
             spread: 55,
             origin: { x: 0, y: 1 },
@@ -200,7 +200,7 @@ const RapidTest = () => {
           });
         
           confetti({
-            particleCount: 5,
+            particleCount: 115,
             angle: 120,
             spread: 55,
             origin: { x: 1, y: 1 }, 

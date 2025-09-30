@@ -25,7 +25,7 @@ const StudentSideBar = () => {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+              Authorization: Bearer ${token},
             },
           }
         );
@@ -129,7 +129,7 @@ const StudentSideBar = () => {
         <li className="list-group-item d-flex justify-content-between">
           <span className="mb-0">Payment Status</span>
           <strong
-            className={`text-${paymentStatus.paid ? "success" : "danger"}`}
+            className={text-${paymentStatus.paid ? "success" : "danger"}}
           >
             {paymentStatus.paid ? "Paid" : "Expired"}
           </strong>

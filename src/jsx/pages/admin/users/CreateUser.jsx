@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
   Col,
@@ -9,6 +9,8 @@ import {
   InputGroup,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
+
+import axios from "axios";
 
 const CourseAssignmentBox = ({ courseName, isActive, onToggle }) => {
   const boxStyle = {
@@ -99,12 +101,49 @@ const CourseAssignmentBox = ({ courseName, isActive, onToggle }) => {
 
 const CreateUser = () => {
   const [selectedLocation, setSelectedLocation] = useState("");
+  const [locations, setLocations] = useState([]); // 🔹 dynamic locations
   const [activeCourses, setActiveCourses] = useState({
     ABACUS: false,
     "KHUSHI SEEKH": false,
     "MATH CONCEPTS": false,
     "Vedic Maths": false,
   });
+  // ✅ Get token from localStorage
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+      }
+    }
+    return null;
+  }, []);
+
+  // ✅ Fetch locations dynamically
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const response = await axios.get(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-locations",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        if (response.data.status) {
+          setLocations(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching locations:", error);
+      } finally {
+        setLoadingLocations(false);
+      }
+    };
+
+    fetchLocations();
+  }, [token]);
 
   const handleLocationChange = (e) => setSelectedLocation(e.target.value);
 
@@ -191,17 +230,24 @@ const CreateUser = () => {
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>Location</Form.Label>
-                  <Form.Select
-                    onChange={handleLocationChange}
-                    value={selectedLocation}
-                  >
-                    <option value="">Select Location</option>
-                    <option value="Madambakkam">Madambakkam</option>
-                  </Form.Select>
-                </Form.Group>
-              </Col>
+  <Form.Group>
+    <Form.Label>
+      Location <span className="text-danger">*</span>
+    </Form.Label>
+    <Form.Select
+      onChange={handleLocationChange}
+      value={selectedLocation}
+    >
+      <option value="">Select Location</option>
+      {locations.map((loc) => (
+        <option key={loc.id} value={loc.name}>
+          {loc.name}
+        </option>
+      ))}
+    </Form.Select>
+  </Form.Group>
+</Col>
+
               <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>

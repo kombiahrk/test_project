@@ -28,7 +28,7 @@ const BookDetail = () => {
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
-  // Create a ref for answers to be accessed inside the interval
+  // keep answers updated in ref for autosave
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
@@ -54,10 +54,10 @@ const BookDetail = () => {
 
         if (rawBook) {
           const initialAnswers = rawBook.book_answers || {};
-          console.log("Initial answers from API:", initialAnswers);
           const questionsObj = responseData.data.questions || {};
           setBook({ ...rawBook, questions: questionsObj });
           setAnswers(initialAnswers);
+
           let count = 0;
           Object.values(initialAnswers).forEach((section) => {
             Object.values(section).forEach((answer) => {
@@ -76,15 +76,16 @@ const BookDetail = () => {
     fetchBookDetail();
   }, [id, token]);
 
+  // Auto submit every 60s
   useEffect(() => {
     const interval = setInterval(() => {
-      console.log("Auto-submitting answers...");
       handleSubmit(answersRef.current, true);
     }, 60000);
 
     return () => clearInterval(interval);
   }, []);
 
+  // Focus on first enabled input
   useEffect(() => {
     if (!loading && inputRefs.current.length > 0) {
       const firstEnabledInput = inputRefs.current.find(
@@ -113,6 +114,7 @@ const BookDetail = () => {
         });
       });
       setAnsweredCount(count);
+
       return newAnswers;
     });
   };
@@ -151,14 +153,12 @@ const BookDetail = () => {
         Object.keys(section.questions).forEach((qNo) => {
           const ans = currentAnswers[sectionKey]?.[qNo] || "";
           if (filledOnly) {
-            // ✅ push only if answered
             if (ans !== "") {
               payload.keys.push(sectionKey);
               payload.romans.push(Number(qNo));
               payload.answers.push(ans);
             }
           } else {
-            // manual submit -> include all
             payload.keys.push(sectionKey);
             payload.romans.push(Number(qNo));
             payload.answers.push(ans);
@@ -168,7 +168,6 @@ const BookDetail = () => {
     }
 
     if (payload.keys.length === 0) {
-      console.log("No answers to submit (skipping).");
       return;
     }
 
@@ -181,12 +180,13 @@ const BookDetail = () => {
         },
         body: JSON.stringify(payload),
       });
+
       const result = await response.json();
 
       if (response.ok) {
-        console.log("Submission successful!");
         const audio = new Audio(import.meta.env.BASE_URL + "sounds/success.mp3");
         audio.play();
+
         if (!filledOnly) {
           Swal.fire({
             icon: "success",
@@ -194,8 +194,8 @@ const BookDetail = () => {
             text: "Book answers stored successfully!",
             confirmButtonColor: "#3085d6",
             showClass: {
-            popup: "animate__animated animate__fadeInDown animate__faster",
-            backdrop: "animate__animated animate__fadeIn",
+              popup: "animate__animated animate__fadeInDown animate__faster",
+              backdrop: "animate__animated animate__fadeIn",
             },
             hideClass: {
               popup: "animate__animated animate__zoomOutUp animate__faster",
@@ -203,37 +203,34 @@ const BookDetail = () => {
             },
             backdrop: `rgba(0,0,0,0.5)`,
             didOpen: () => {
-              const end = Date.now() + 3 * 1000; 
+              const end = Date.now() + 3 * 1000;
               const interval = setInterval(function () {
-                if (Date.now() > end) {
-                  return clearInterval(interval);
-                }
+                if (Date.now() > end) return clearInterval(interval);
 
                 confetti({
-                  particleCount: 5,
+                  particleCount: 150,
                   angle: 60,
-                  spread: 55,
+                  spread: 70,
                   origin: { x: 0, y: 1 },
                   emojis: ["🎈", "🎉"],
                   scalar: 2,
                 });
 
                 confetti({
-                  particleCount: 5,
+                  particleCount: 150,
                   angle: 120,
-                  spread: 55,
+                  spread: 75,
                   origin: { x: 1, y: 1 },
                   emojis: ["🎈", "🎊"],
                   scalar: 2,
                 });
-            }, 250);
-          },
+              }, 250);
+            },
           }).then(() => {
             navigate("/dashboard");
           });
         }
       } else {
-        console.error("Submission failed:", result.message);
         if (!filledOnly) {
           Swal.fire({
             icon: "error",
@@ -265,129 +262,139 @@ const BookDetail = () => {
     );
   }, [book]);
 
+  // scroll helper
+  const scrollToSection = (id) => {
+    const section = document.getElementById(id);
+    if (section) {
+      const headerOffset = 140;
+      const elementPosition = section.getBoundingClientRect().top + window.scrollY;
+      const offsetPosition = elementPosition - headerOffset;
+
+      window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+    }
+  };
+
   const renderQuestions = () => {
     if (!book || !book.questions) return null;
     let inputIndex = 0;
+
     return Object.entries(book.questions).map(([sectionKey, section]) => (
       <React.Fragment key={sectionKey}>
-        <h2
-          id={`section-${sectionKey.charAt(0).toUpperCase()}`}
-          className="label label-primary"
-        >
-          {section.title}
-        </h2>
+        <h2 id={`section-${sectionKey}`}>
+  {section.title}
+</h2>
+
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
             const answerValue = answers[sectionKey]?.[qNo];
-
             const answerResult = book.answers?.[sectionKey]?.[qNo];
-            const inputStyle = {
-              textAlign: "center",
-            };
+
+            const inputStyle = { textAlign: "center" };
             if (answerResult && answerResult.user_answer !== null) {
               if (answerResult.is_correct) {
-                inputStyle.backgroundColor = "#0ae83eff";
+                inputStyle.backgroundColor = "#0ae83e";
               } else {
-                inputStyle.backgroundColor = "#f01a2cff";
-                inputStyle.color = "#f8f6f6ff";
+                inputStyle.backgroundColor = "#f01a2c";
+                inputStyle.color = "#fff";
               }
             }
 
             const inputId = `ans-input-${inputIndex}`;
-            inputRefs.current[inputIndex] =
-              inputRefs.current[inputIndex] || React.createRef();
             const currentInputIndex = inputIndex;
             inputIndex++;
 
             return (
-            <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
-              <ul
-                className="stu_book_ques"
-                style={{
-                  listStyleType: "none",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between", // push last li to bottom
-                  height: "100%", // make ul fill parent column
-                  margin: 0,
-                  padding: 0,
-                }}
-              >
-                <li
+              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
+                <ul
+                  className="stu_book_ques"
                   style={{
-                    textAlign: "center",
-                    marginBottom: "5px",
-                    fontWeight: "500",
-                    color: "black",
+                    listStyleType: "none",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    height: "100%",
+                    margin: 0,
+                    padding: 0,
+                    
                   }}
+                  
                 >
-                  <b>
-                    {sectionKey} - {qNo}
-                  </b>
-                </li>
-
-                {questionList.length === 1 ? (
                   <li
                     style={{
                       textAlign: "center",
-                      padding: "5px",
-                      height: "100%",
-                      border: "1px solid #B8B8B8",
+                      marginBottom: "5px",
+                      fontWeight: "500",
+                      color: "black",
                     }}
                   >
-                    {Number(questionList[0]) === 1 ? (
-                      <img
-                        src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                        alt="Abacus bead"
-                        style={{ width: "50px", height: "auto" }}
-                      />
-                    ) : Number(questionList[0]) > 1 ? (
-                      Array.from({ length: Number(questionList[0]) }).map((_, idx) => (
-                        <img
-                          key={idx}
-                          src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                          alt="Abacus bead"
-                          style={{ width: "50px", height: "auto", marginRight: "4px" }}
-                        />
-                      ))
-                    ) : (
-                      questionList[0]
-                    )}
+                    <b>
+                      {sectionKey} - {qNo}
+                    </b>
                   </li>
-                ) : (
-                  questionList.map((q, i) => (
+
+                  {questionList.length === 1 ? (
                     <li
-                      key={i}
                       style={{
-                        border: "1px solid #B8B8B8",
                         textAlign: "center",
                         padding: "5px",
+                        height: "100%",
+                        border: "1px solid #B8B8B8",
                       }}
                     >
-                      {q}
+                      {Number(questionList[0]) === 1 ? (
+                        <img
+                          src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
+                          alt="Abacus bead"
+                          style={{ width: "50px", height: "auto" }}
+                        />
+                      ) : Number(questionList[0]) > 1 ? (
+                        Array.from({ length: Number(questionList[0]) }).map((_, idx) => (
+                          <img
+                            key={idx}
+                            src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
+                            alt="Abacus bead"
+                            style={{ width: "50px", height: "auto", marginRight: "4px" }}
+                          />
+                        ))
+                      ) : (
+                        questionList[0]
+                      )}
                     </li>
-                  ))
-                )}
+                  ) : (
+                    questionList.map((q, i) => (
+                      <li
+                        key={i}
+                        style={{
+                          border: "1px solid #B8B8B8",
+                          textAlign: "center",
+                          padding: "5px",
+                          color:"black",
+                        }}
+                      >
+                        {q}
+                      </li>
+                    ))
+                  )}
 
-                {/* Input always at bottom */}
-                <li style={{ border: "1px solid" }}>
-                  <input
-                    type="text"
-                    name="answers[]"
-                    id={inputId}
-                    value={answerValue || ""}
-                    onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                    style={inputStyle}
-                    className="form-control"
-                    placeholder="Ans"
-                    autoComplete="off"
-                    disabled={answerResult && answerResult.user_answer !== null}
-                    ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                  />
-                </li>
-              </ul>
-            </div>
+                  {/* Input always at bottom */}
+                  <li style={{ border: "1px solid"  }}>
+                    <input
+                      type="text"
+                      name="answers[]"
+                      id={inputId}
+                      value={answerValue || ""}
+                      onChange={(e) => handleAnswerChange(sectionKey, qNo, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                      style={inputStyle}
+                      className="form-control"
+                      placeholder="Ans"
+                      autoComplete="off"
+                      disabled={answerResult && answerResult.user_answer !== null}
+                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                    />
+                  </li>
+                </ul>
+              </div>
             );
           })}
         </div>
@@ -425,13 +432,9 @@ const BookDetail = () => {
     >
       <div className="row ">
         <div className="col-lg-12">
-          <div
-            className="card stu-books-bk"
-            style={{
-              marginTop: "10px",
-            }}
-          >
+          <div className="card stu-books-bk" style={{ marginTop: "10px" }}>
             <div className="card-body p-20">
+              {/* Sticky Header */}
               <div
                 className="row sticky-header"
                 style={{
@@ -439,22 +442,51 @@ const BookDetail = () => {
                   top: "65px",
                   left: 0,
                   right: 0,
-                  width: "100%",
                   background: "#fff",
                   zIndex: 100,
                   padding: "10px 0",
                   borderBottom: "1px solid #ddd",
                   margin: "0 auto",
-                  width: "100%",
                 }}
               >
-                <div className="col-md-6">
+                <div className="col-md-10">
                   <h4>Book Name: {bookName}</h4>
                   <p>
                     Answered: {answeredCount}/{totalQuestions}
                   </p>
-                </div>
-                <div className="col-md-6 text-end">
+                  <div>
+  <div className="my-3 d-flex flex-column">
+    <div className="d-flex flex-wrap gap-2 mb-2">
+      {/* CW buttons */}
+      {Object.keys(book.questions)
+        .filter((key) => key.startsWith("Cw"))
+        .map((cwKey) => (
+          <button
+            key={cwKey}
+            className="btn btn-outline-success btn-sm"
+            style={{ scrollMarginTop: "200px" }}
+            onClick={() => scrollToSection(`section-${cwKey}`)}
+          >
+            {cwKey}
+          </button>
+        ))}
+
+      {/* Alphabet buttons */}
+      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+        <button
+          key={letter}
+          style={{ scrollMarginTop: "300px" }}
+          className="btn btn-outline-success btn-sm"
+          onClick={() => scrollToSection(`section-${letter}`)}
+        >
+          {letter}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+</div>
+                <div className="col-md-2 text-end">
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -466,6 +498,7 @@ const BookDetail = () => {
               </div>
 
               <div className="mt-4">
+                {/* Alphabet Nav */}
                 <div
                   className="alphabet-nav text-center"
                   style={{
@@ -475,57 +508,27 @@ const BookDetail = () => {
                     padding: "8px 0",
                   }}
                 >
-                  {/* Buttons A-Z */}
                   {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
                     <button
                       key={letter}
                       className="btn btn-outline-primary btn-sm mx-1"
-                      onClick={() => {
-                        const section = document.getElementById(
-                          `section-${letter}`
-                        );
-                        if (section) {
-                          const headerOffset = 140;
-                          const elementPosition =
-                            section.getBoundingClientRect().top +
-                            window.scrollY;
-                          const offsetPosition = elementPosition - headerOffset;
-
-                          window.scrollTo({
-                            top: offsetPosition,
-                            behavior: "smooth",
-                          });
-                        }
-                      }}
+                      onClick={() => scrollToSection(`section-${letter}`)}
                     >
                       {letter}
                     </button>
                   ))}
-
-                  {/* Separate button for Cw */}
                   <button
                     key="Cw"
                     className="btn btn-outline-primary btn-sm mx-1"
-                    onClick={() => {
-                      const section = document.getElementById(`section-Cw`);
-                      if (section) {
-                        const headerOffset = 140;
-                        const elementPosition =
-                          section.getBoundingClientRect().top + window.scrollY;
-                        const offsetPosition = elementPosition - headerOffset;
-
-                        window.scrollTo({
-                          top: offsetPosition,
-                          behavior: "smooth",
-                        });
-                      }
-                    }}
+                    onClick={() => scrollToSection("section-Cw")}
                   >
                     Cw
                   </button>
                 </div>
+
                 {renderQuestions()}
-                <div className="text-end">
+
+                <div className="text-end" >
                   <button
                     type="button"
                     className="btn btn-success btn-lg"
@@ -539,7 +542,10 @@ const BookDetail = () => {
           </div>
         </div>
       </div>
+
       <GoToTopButton />
+
+      {/* Abacus Toolkit */}
       {isAbacusToolkitVisible && (
         <div
           className="abacus-toolkit-wrapper"

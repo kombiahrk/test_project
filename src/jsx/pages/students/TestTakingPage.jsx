@@ -108,6 +108,17 @@ const CustomStyles = () => (
     `}
   </style>
 );
+// scroll helper function
+const scrollToSection = (id) => {
+  const element = document.getElementById(id);
+  if (element) {
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+};
+
 
 const transformQuestions = (apiQuestions) => {
   if (!Array.isArray(apiQuestions)) return {};
@@ -433,90 +444,105 @@ useEffect(() => {
     );
   }, [testData]);
 
-  const renderQuestions = () => {
-    if (!testData || !testData.questions) return null;
-    let inputIndex = 0;
-    return Object.entries(testData.questions).map(([sectionKey, section]) => (
-      <React.Fragment key={sectionKey}>
-        <h2 id={`section-${sectionKey}`}></h2>
-        <div className="row">
-          {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered =
-              answerValue !== null &&
-              answerValue !== undefined &&
-              answerValue.toString() !== "";
-            const currentInputIndex = inputIndex;
-            inputIndex++;
-            const cellId = `${sectionKey}-${qNo}`;
+ const renderQuestions = () => {
+  if (!testData || !testData.questions) return null;
+  let inputIndex = 0;
 
-            return (
-              <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
-                <ul
-                  className="stu_book_ques"
-                  style={{ listStyleType: "none", paddingLeft: 0 }}
+  return Object.entries(testData.questions).map(([sectionKey, section]) => (
+    <React.Fragment key={sectionKey}>
+      {/* Section Heading */}
+      <h2
+      id={`section-${sectionKey}`}
+      className="fw-bold mb-3"
+      style={{ scrollMarginTop: "200px" }} // header avoid overlap
+    >
+      
+    </h2>
+
+
+
+      <div className="row">
+        {Object.entries(section.questions).map(([qNo, questionList]) => {
+          const answerValue = answers[sectionKey]?.[qNo];
+          const isAnswered =
+            answerValue !== null &&
+            answerValue !== undefined &&
+            answerValue.toString() !== "";
+          const currentInputIndex = inputIndex;
+          inputIndex++;
+          const cellId = `${sectionKey}-${qNo}`;
+
+          return (
+            <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
+              <ul
+                className="stu_book_ques"
+                style={{ listStyleType: "none", paddingLeft: 0 }}
+              >
+                <li
+                  style={{
+                    textAlign: "center",
+                    marginBottom: "5px",
+                    fontWeight: "bold",
+                    color: "black",
+                    padding: "5px 0",
+                  }}
                 >
+                  {sectionKey}-{qNo}
+                </li>
+                {questionList.map((q, i) => (
                   <li
+                    key={i}
                     style={{
+                      borderTop: "1px solid #B8B8B8",
                       textAlign: "center",
-                      marginBottom: "5px",
-                      fontWeight: "bold",
+                      padding: "5px",
+                      minHeight: "30px",
                       color: "black",
-                      padding: "5px 0",
                     }}
                   >
-                    {sectionKey}-{qNo}
+                    {q}
                   </li>
-                  {questionList.map((q, i) => (
-                    <li
-                      key={i}
-                      style={{
-                        borderTop: "1px solid #B8B8B8",
-                        textAlign: "center",
-                        padding: "5px",
-                        minHeight: "30px",
-                      }}
-                    >
-                      {q}
-                    </li>
-                  ))}
-                  <li style={{ borderTop: "1px solid #B8B8B8" }}>
-                    <input
-                      type="text"
-                      value={answerValue || ""}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
-                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={{
-                        textAlign: "center",
-                        width: "100%",
-                        border: "none",
-                        height: "35px",
-                      }}
-                      className={`form-control ${
-                        isAnswered ? "correct-answer" : ""
-                      }`}
-                      placeholder="Ans"
-                      autoComplete="off"
-                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                      onBlur={() => lockCell(sectionKey, qNo)}
-                      disabled={
-                        !isTestStarted ||
-                        timeLeft <= 0 ||
-                        (isSpeedTest && lockedCells[cellId])
-                      }
-                    />
-                  </li>
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        <hr />
-      </React.Fragment>
-    ));
-  };
+                ))}
+                <li style={{ borderTop: "1px solid #B8B8B8" }}>
+                  <input
+                    type="text"
+                    value={answerValue || ""}
+                    onChange={(e) =>
+                      handleAnswerChange(sectionKey, qNo, e.target.value)
+                    }
+                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                    style={{
+                      textAlign: "center",
+                      width: "100%",
+                      border: "none",
+                      height: "35px",
+                    }}
+                    className={`form-control ${
+                      isAnswered ? "correct-answer" : ""
+                    }`}
+                    placeholder="Ans"
+                    autoComplete="off"
+                    ref={(el) =>
+                      (inputRefs.current[currentInputIndex] = el)
+                    }
+                    onBlur={() => lockCell(sectionKey, qNo)}
+                    disabled={
+                      !isTestStarted ||
+                      timeLeft <= 0 ||
+                      (isSpeedTest && lockedCells[cellId])
+                    }
+                  />
+                </li>
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      <hr />
+    </React.Fragment>
+  ));
+};
+
 
   if (loading) {
     return (
@@ -549,7 +575,7 @@ useEffect(() => {
             background: "#fff",
             zIndex: 100,
             padding: "10px 20px",
-            height: "80px",
+            height: "130px",
             margin: 0,
           }}
         >
@@ -558,6 +584,18 @@ useEffect(() => {
             <p className="mb-0 text-muted">
               Answered: {answeredCount}/{totalQuestions}
             </p>
+            <div className="d-flex flex-wrap gap-2 mb-3 justify-content-center">
+  {Object.entries(testData?.questions || {}).map(([sectionKey, section]) => (
+    <button
+      key={sectionKey}
+      className="btn btn-outline-success btn-sm"
+      onClick={() => scrollToSection(`section-${sectionKey}`)}
+    >
+      {sectionKey} {section.lessonName ? `(${section.lessonName})` : ""}
+    </button>
+  ))}
+</div>
+
           </div>
           <div className="col-md-4 text-center">
             <div className="timer-display">
@@ -596,7 +634,7 @@ useEffect(() => {
         </div>
          <GoToTopButton />
 
-        <Container fluid>
+        <Container fluid style={{margin:"70px"}}>
           <Row
             className="justify-content-center main-content-row"
             style={{ paddingTop: "100px" }}
