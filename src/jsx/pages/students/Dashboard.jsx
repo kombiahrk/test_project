@@ -20,31 +20,39 @@ const tabData = [
 ];
 
 const Dashboard = () => {
-  const [activeKey, setActiveKey] = useState(tabData[0].name.toLowerCase());
+  const [activeKey, setActiveKey] = useState(
+    () => localStorage.getItem("activeTab") || tabData[0].name.toLowerCase()
+  );
   const [tokenReady, setTokenReady] = useState(false);
 
- useEffect(() => {
-  const checkToken = () => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
+  useEffect(() => {
+    const checkToken = () => {
+      const tokenDetailsString = localStorage.getItem("userDetails");
 
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        const token = tokenDetails?.idToken;
+      if (tokenDetailsString) {
+        try {
+          const tokenDetails = JSON.parse(tokenDetailsString);
+          const token = tokenDetails?.idToken;
 
-        if (token) {
-          setTokenReady(true);
-          return;
+          if (token) {
+            setTokenReady(true);
+            return;
+          }
+        } catch (e) {
+          console.error("Error parsing userDetails from localStorage", e);
         }
-      } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
       }
-    }
-    window.location.reload(true);
-  };
-  checkToken();
-}, []);
+      window.location.reload(true);
+    };
+    checkToken();
+  }, []);
 
+  // ✅ whenever activeKey changes, persist it
+  useEffect(() => {
+    if (activeKey) {
+      localStorage.setItem("activeTab", activeKey);
+    }
+  }, [activeKey]);
 
   if (!tokenReady) {
     return (
@@ -101,4 +109,5 @@ const Dashboard = () => {
     </Fragment>
   );
 };
+
 export default Dashboard;

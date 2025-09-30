@@ -21,6 +21,21 @@ const Performance = () => {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [activeKey, setActiveKey] = useState(null);
   const { id } = useParams();
+  const [showRapidConfetti, setShowRapidConfetti] = useState(false);
+
+useEffect(() => {
+  if (activeKey === "4" && performanceData?.rapid_test_perf?.length > 0) {
+    const hasPerfectRapid = performanceData.rapid_test_perf.some(
+      (item) => Number(item.max_score) === 20
+    );
+
+    if (hasPerfectRapid) {
+      setShowRapidConfetti(true);
+      setTimeout(() => setShowRapidConfetti(false), 8000);
+    }
+  }
+}, [activeKey, performanceData]);
+
 
   // const token = useMemo(() => {
   //   const tokenDetailsString = localStorage.getItem("userDetails");
@@ -295,47 +310,77 @@ const Performance = () => {
 
             {/* Rapid Test Score */}
             {performanceData && performanceData.rapid_test_perf?.length > 0 && (
-              <Card className="mb-3">
-                <Accordion.Item eventKey="4">
-                  <Accordion.Header>Rapid Test Score</Accordion.Header>
-                  <Accordion.Body>
-                    <Table striped bordered hover responsive>
-                      <thead>
-                        <tr>
-                          <th>Test ID</th>
-                          <th>Rapid Test Name</th>
-                          <th>Frequency</th>
-                          <th>Max Score</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {performanceData.rapid_test_perf.map((item) => (
-                          <tr key={item.test_id}>
-                            <td>{item.test_id}</td>
-                            <td>{item.name}</td>
-                            <td>{item.frequency} seconds</td>
-                            <td>{item.max_score}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  </Accordion.Body>
-                </Accordion.Item>
-              </Card>
+              <Card className="mb-3 position-relative" ref={confettiContainerRef}>
+  <Accordion.Item eventKey="4">
+    <Accordion.Header>Rapid Test Score</Accordion.Header>
+    <Accordion.Body style={{ position: "relative" }}>
+      {showRapidConfetti && (
+        <Confetti
+          width={containerSize.width || window.innerWidth}
+          height={containerSize.height || 400}
+          recycle={false}
+          numberOfPieces={1000}
+          gravity={0.3} // slower fall
+          colors={["#f8b500", "#ff0000", "#00c853", "#2962ff"]}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            zIndex: 1050,
+            pointerEvents: "none", // allow clicks through confetti
+          }}
+        />
+      )}
+
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>Test ID</th>
+            <th>Rapid Test Name</th>
+            <th>Frequency</th>
+            <th>Max Score</th>
+          </tr>
+        </thead>
+        <tbody>
+  {performanceData.rapid_test_perf.map((item) => {
+    const isMax = Number(item.max_score) === 20;
+    const cellStyle = isMax
+      ? { backgroundColor: "#f4f7f9ff", fontWeight: "bold", borderRadius: "6px" }
+      : {};
+
+    return (
+      <tr key={item.test_id}>
+        <td style={cellStyle}>{item.test_id}</td>
+        <td style={cellStyle}>{item.name}</td>
+        <td style={cellStyle}>{item.frequency} seconds</td>
+        <td style={cellStyle}>{item.max_score}</td>
+      </tr>
+    );
+  })}
+</tbody>
+
+      </Table>
+    </Accordion.Body>
+  </Accordion.Item>
+</Card>
+
             )}
             
           </Accordion>
         </Col>
       </Row>
        <style>
-        {`
-          @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-          }
-        `}
-      </style>
+  {`
+    @keyframes colorPulse {
+      0%   { background-color: #ffeb3b; box-shadow: 0 0 5px #ffeb3b; }
+      25%  { background-color: #ff5722; box-shadow: 0 0 10px #ff5722; }
+      50%  { background-color: #4caf50; box-shadow: 0 0 20px #4caf50; }
+      75%  { background-color: #2196f3; box-shadow: 0 0 10px #2196f3; }
+      100% { background-color: #ffeb3b; box-shadow: 0 0 5px #ffeb3b; }
+    }
+  `}
+</style>
+
     </div>
   );
 };

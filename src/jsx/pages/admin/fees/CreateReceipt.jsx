@@ -19,8 +19,10 @@ const CreateReceipt = () => {
     const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1); 
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear()); 
     const [searchText, setSearchText] = useState("");
-    
     const [selectedDate, setSelectedDate] = useState(null);
+    const [selectedfromDate, setSelectedfromDate] = useState(null);
+    const [selectedtoDate, setSelectedtoDate] = useState(null);
+    const [totalAmount, setTotalAmount] = useState(0);
 
 
     const fetchStudents = async () => {
@@ -32,7 +34,8 @@ const CreateReceipt = () => {
                 search: searchText,
                 payment_status: selectedpaymentstatus,
                 payment_mode: selectedpaymentmode,
-                receipt_date: selectedDate,
+                receipt_from_date: selectedfromDate,
+                receipt_to_date: selectedtoDate,
             };
             if (selectedLocation) payload.location = selectedLocation;
             if (selectedConcept) payload.concept_id = selectedConcept;
@@ -43,6 +46,7 @@ const CreateReceipt = () => {
 
             if (data && data.status) {
                  setStudents(data.data.students.map(st => ({ ...st })));
+                 setTotalAmount(data.data.total_amount || 0);
             } else {
                 setStudents([]);
             }
@@ -93,7 +97,7 @@ const CreateReceipt = () => {
         }, 500); 
         return () => clearTimeout(delayDebounce);
     }, [selectedMonth, selectedYear, selectedLocation, selectedConcept,
-        searchText, selectedpaymentstatus, selectedpaymentmode, selectedDate]);
+        searchText, selectedpaymentstatus, selectedpaymentmode, selectedfromDate, selectedtoDate]);
     return (
         <>
             <div className="page-titles">
@@ -222,17 +226,38 @@ const CreateReceipt = () => {
                                         </Form.Group>
                                     </Col>
                                         <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                                        <Form.Group>
-                                            <Form.Label>Receipt Date</Form.Label>
-                                            <DatePicker
-                                            selected={selectedDate}
-                                            onChange={(date) => setSelectedDate(date)}
-                                            dateFormat="yyyy-MM-dd"
-                                            className="form-control"
-                                            placeholderText="Select a date"
-                                            />
-                                        </Form.Group>
-                                        </Col>
+                                            <Form.Group>
+                                                <Form.Label>Receipt From</Form.Label>
+                                                <DatePicker
+                                                selected={selectedfromDate}
+                                                onChange={(date) => setSelectedfromDate(date)}
+                                                dateFormat="yyyy-MM-dd"
+                                                className="form-control"
+                                                placeholderText="From date"
+                                                />
+                                            </Form.Group>
+                                            </Col>
+
+                                            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                                            <Form.Group>
+                                                <Form.Label>Receipt To</Form.Label>
+                                                <DatePicker
+                                                selected={selectedtoDate}
+                                                onChange={(date) => setSelectedtoDate(date)}
+                                                dateFormat="yyyy-MM-dd"
+                                                className="form-control"
+                                                placeholderText="To date"
+                                                />
+                                            </Form.Group>
+                                            </Col>
+                                             <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                                                <div>
+                                                    <div style={{ fontWeight: 'bold' }}>Total Amount:</div>
+                                                    <div style={{ fontSize: '1.2rem', marginTop: '0.25rem' }}>
+                                                    ₹{totalAmount.toLocaleString()}
+                                                    </div>
+                                                </div>
+                                            </Col>
                                     {/* Search */}
                                       <Col xl={3} lg={4} md={6} sm={12} className="mb-3 ms-auto" style={{ width: "30%" }}>
                                         <InputGroup>
@@ -261,6 +286,7 @@ const CreateReceipt = () => {
                                                 <th>Status</th>
                                                 <th>Receipt Date</th> 
                                                 <th>Amount</th>
+                                                <th>Balance Amount</th>
                                                 <th>Payment Mode</th>
                                                 <th>Plan</th>
                                                 <th>Start date</th>
@@ -313,6 +339,16 @@ const CreateReceipt = () => {
                                                         )
                                                         );
                                                     }}
+                                                    />
+                                                </td>
+
+                                                 <td>
+                                                    <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    style={{ minWidth: "100px" }}
+                                                    value={s.balance_amount || ""}
+                                                   
                                                     />
                                                 </td>
 

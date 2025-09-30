@@ -27,6 +27,17 @@ const Upcomingslots = ({ isActive }) => {
   const [concepts, setConcepts] = useState([]);  
   const [selectedConcept, setSelectedConcept] = useState(null); 
 
+    // pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.ceil(availableSlotsForConcept.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentSlots = availableSlotsForConcept.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+
   // const userType = localStorage.getItem("userType");
   const parseTime = (timeStr) => {
     let [time, modifier] = timeStr.split(" ");
@@ -93,6 +104,7 @@ const Upcomingslots = ({ isActive }) => {
       .filter(s => !s.on_leave && !s.booked && !s.existing);
 
     setAvailableSlotsForConcept(bookingslots);
+    setCurrentPage(1); 
   } catch (err) {
     console.error("Failed to fetch available slots:", err);
     setAvailableSlotsForConcept([]);
@@ -334,6 +346,10 @@ didOpen: () => {
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate()); 
+   const disableMonthEndDays = (date) => {
+    const day = date.getDate();
+    return day < 29; // only allow days 1–28
+  };
 
   return (
     <DatePicker
@@ -347,6 +363,8 @@ didOpen: () => {
       className="form-control"
       minDate={tomorrow} 
       maxDate={new Date(new Date().setDate(new Date().getDate() + 30))} 
+       
+      filterDate={disableMonthEndDays} 
     />
   );
 }
@@ -386,7 +404,7 @@ didOpen: () => {
             <div>
               <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
               <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
-                ${s.day} - ${s.slot} ${s.existing ? '(Already booked)' : ''}
+                ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
               </label>
             </div>
           `;
@@ -587,17 +605,17 @@ const visibleDays = events.length
                 </Card.Body>
               </Card>
             </Col>
-              <Col md={6}>
-                <Card>
-                  <Card.Body>
-                    <h5>Available Slots for Migration</h5>
-                    {availableSlotsForConcept.length === 0 ? (
-                      <p>No available slots for migration.</p>
-                    ) : (
+             <Col md={6}>
+            <Card>
+              <Card.Body>
+                <h5>Available Slots for Migration</h5>
+                {availableSlotsForConcept.length === 0 ? (
+                  <p>No available slots for migration.</p>
+                ) : (
+                  <>
                     <ul className="list-group">
-                      {availableSlotsForConcept.map((slot, idx) => {
+                      {currentSlots.map((slot, idx) => {
                         const isSelected = selectedAvailableSlot?.id === slot.id;
-
                         return (
                           <li
                             key={idx}
@@ -605,28 +623,55 @@ const visibleDays = events.length
                             onClick={() => setSelectedAvailableSlot(slot)}
                             style={{
                               cursor: "pointer",
-                              backgroundColor: isSelected ? "#d1e7dd" : "transparent",
-                              border: isSelected ? "2px solid #28a745" : "1px solid #dee2e6",
+                              backgroundColor: isSelected
+                                ? "#d1e7dd"
+                                : "transparent",
+                              border: isSelected
+                                ? "2px solid #28a745"
+                                : "1px solid #dee2e6",
                               borderRadius: "5px",
+                              marginBottom: "4px",
                             }}
                           >
-                            {slot.day} - {slot.slot} ({slot.slot_type})
+                            {slot.day} - {slot.slot}
                           </li>
                         );
                       })}
                     </ul>
-                    )}
-                    {selectedUserSlot && selectedAvailableSlot && (
+
+                    {/* Pagination Controls */}
+                    <div className="d-flex justify-content-between align-items-center mt-3">
                       <button
-                        className="btn btn-success mt-3"
-                        onClick={handleMigrateSlot}
+                        className="btn btn-outline-secondary btn-sm"
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage((p) => p - 1)}
                       >
-                      Permanent Slot Request
+                        Previous
                       </button>
-                    )}
-                  </Card.Body>
-                </Card>
-              </Col>
+                      <span>
+                        Page {currentPage} of {totalPages}
+                      </span>
+                      <button
+                        className="btn btn-outline-secondary btn-sm"
+                        disabled={currentPage === totalPages}
+                        onClick={() => setCurrentPage((p) => p + 1)}
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </>
+                )}
+                {selectedUserSlot && selectedAvailableSlot && (
+                  <button
+                    className="btn btn-success mt-3"
+                    onClick={handleMigrateSlot}
+                  >
+                    Permanent Slot Request
+                  </button>
+                )}
+              </Card.Body>
+            </Card>
+          </Col>
             </Row>
           
                 )}

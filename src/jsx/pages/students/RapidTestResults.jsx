@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
@@ -17,17 +17,16 @@ const RapidTestResults = () => {
       }
 
       try {
-        const res = await axios.get(
-          API_URLS.RAPID_TEST_RESULTS,
-          {
-            headers: { Authorization: `Bearer ${TOKEN}` },
-          }
-        );
+        const res = await axios.get(API_URLS.RAPID_TEST_RESULTS, {
+          headers: { Authorization: `Bearer ${TOKEN}` },
+        });
 
-        setUser(res.data.data.user);
-        setResults(res.data.data.results);
+        setUser(res.data?.data?.user || null);
+        // ✅ always set an array
+        setResults(Array.isArray(res.data?.data?.results) ? res.data.data.results : []);
       } catch (err) {
         console.error("API error:", err.response?.data || err);
+        setResults([]); // ✅ fallback
       } finally {
         setLoading(false);
       }
@@ -37,18 +36,18 @@ const RapidTestResults = () => {
   }, [TOKEN]);
 
   return (
-    
     <div className="container-fluid mt-3">
       {/* Page Title + Breadcrumb */} 
       <div className="d-flex justify-content-between align-items-center mb-3">
-         <h4>Rapid Test Results</h4> <nav aria-label="breadcrumb">
-           <ol className="breadcrumb mb-0"> 
-            <li className="breadcrumb-item"> 
-              <a href="/">Home</a> </li> 
-              <li className="breadcrumb-item active" aria-current="page"> Rapid Test Results </li>
-               </ol> 
-               </nav> 
-               </div>
+        <h4>Rapid Test Results</h4>
+        <nav aria-label="breadcrumb">
+          <ol className="breadcrumb mb-0"> 
+            <li className="breadcrumb-item"><a href="/">Home</a></li> 
+            <li className="breadcrumb-item active" aria-current="page">Rapid Test Results</li>
+          </ol> 
+        </nav> 
+      </div>
+
       {/* Cards */}
       {user && (
         <div className="row">
@@ -122,7 +121,7 @@ const RapidTestResults = () => {
                 </thead>
                 <tbody>
                   {results.map((item, index) => (
-                    <tr key={item.id}>
+                    <tr key={item.id || index}>
                       <td>{index + 1}</td>
                       <td>{item.test_name}</td>
                       <td>{item.rapid_test_date}</td>
