@@ -29,6 +29,9 @@ const StudentSideBar = () => {
       setLoading(false); // Skeletoan ah hide pannidunga
     }
     const fetchSidebarData = async () => {
+       if (!savedProfile) {
+        setLoading(true);
+      }
       try {
        const response = await fetch(
           `${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`,
@@ -46,10 +49,11 @@ const StudentSideBar = () => {
         }
 
         const responseData = await response.json();
-        console.log("Hii:", responseData);
+        
        if (responseData.data && responseData.data.user_detail) {
-           setUserDetail(responseData.data.user_detail);
-           localStorage.setItem("studentProfile", JSON.stringify(responseData.data.user_detail));
+          const freshData = responseData.data.user_detail;
+          setUserDetail(freshData);
+            localStorage.setItem("studentProfile", JSON.stringify(freshData));
         } else {
             setUserDetail(null);
         }
@@ -69,7 +73,7 @@ const StudentSideBar = () => {
   }, [token]); 
 
   // Handle file selection + upload
-  const handleFileChange = async (e) => {
+    const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       const imageURL = URL.createObjectURL(file);
@@ -79,42 +83,43 @@ const StudentSideBar = () => {
         const formData = new FormData();
         formData.append("photo", file);
 
-          const response = await fetch(
-          API_URLS.UPDATE_STUDENT_PHOTO,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`, 
-            },
-            body: formData,
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to upload photo");
-        }
+        const response = await fetch(API_URLS.UPDATE_STUDENT_PHOTO, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
 
         const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to upload photo");
+        }
+
         console.log("Upload success:", data);
 
- if (data.status && data.data && data.data.photo_url) {
+        if (data.status && data.data && data.data.photo_url) {
           
-          const newPhotoUrl = data.data.photo_url;
-          const newPhotoName = data.data.photo_name;
+          const currentProfileString = localStorage.getItem("studentProfile");
+          const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
 
-          const updatedProfile = {
-            ...userDetail,
-            photo_url: newPhotoUrl,
-            photo_name: newPhotoName,
+          const completeUpdatedProfile = {
+            ...currentProfile, 
+            photo_url: data.data.photo_url,
+            photo_name: data.data.photo_name,
           };
-
-          setUserDetail(updatedProfile);
-
-          localStorage.setItem("studentProfile", JSON.stringify(updatedProfile));
+          
+          setUserDetail(completeUpdatedProfile);
+          localStorage.setItem("studentProfile", JSON.stringify(completeUpdatedProfile));
+          
+        } else {
+          throw new Error(data.message || "Failed to process photo upload.");
         }
         
       } catch (err) {
         console.error("Error uploading profile photo:", err);
+        alert(err.message); 
         setPreview(null); 
       }
     }
