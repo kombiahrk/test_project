@@ -11,6 +11,52 @@ import {
 import { Link } from "react-router-dom";
 
 import axios from "axios";
+const handleSubmit = async (e) => {
+  e.preventDefault(); // prevent default form submit
+
+  const formData = new FormData();
+
+  // Add basic fields
+  formData.append("fullName", e.target.fullName.value);
+  formData.append("rollNumber", e.target.rollNumber.value);
+  formData.append("joiningDate", e.target.joiningDate.value);
+  formData.append("email", e.target.email.value);
+  formData.append("location", selectedLocation);
+  formData.append("userType", "Student");
+  formData.append("parentName", e.target.parentName.value);
+  formData.append("dob", e.target.dob.value);
+  formData.append("address", e.target.address.value);
+  formData.append("sex", e.target.sex.value);
+  formData.append("contact", e.target.contact.value);
+  formData.append("whatsapp", e.target.whatsapp.value);
+
+  // Add student photo
+  if (e.target.studentPhoto.files[0]) {
+    formData.append("studentPhoto", e.target.studentPhoto.files[0]);
+  }
+
+  // Add active courses
+  formData.append("courses", JSON.stringify(activeCourses));
+
+  try {
+    const res = await axios.post(
+      "https://darkviolet-sardine-199164.hostingersite.com/api/create-user",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    console.log("User created:", res.data);
+    alert("Student created successfully!");
+  } catch (err) {
+    console.error("Error creating user:", err.response || err);
+    alert("Failed to create student.");
+  }
+};
+
 
 const CourseAssignmentBox = ({ courseName, isActive, onToggle }) => {
   const boxStyle = {

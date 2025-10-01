@@ -1,4 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+
+const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
+const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
 
 const Gallery = () => {
   const [form, setForm] = useState({
@@ -10,53 +14,31 @@ const Gallery = () => {
     album: null,
   });
 
-  const [albums, setAlbums] = useState([
-    {
-      id: 1,
-      title: "Prodigies over the years",
-      subtitle: "",
-      album: "https://via.placeholder.com/120x80?text=Album1",
-      description: "A journey through time",
-      order: 1,
-    },
-    {
-      id: 2,
-      title: "Our Little Buds",
-      subtitle: "",
-      album: "https://via.placeholder.com/120x80?text=Album2",
-      description: "Cute moments",
-      order: 2,
-    },
-    {
-      id: 3,
-      title: "Awards 2025",
-      subtitle: "",
-      album: "https://via.placeholder.com/120x80?text=Album3",
-      description: "Celebrating success",
-      order: 3,
-    },
-    { id: 4, title: "Our Mentors", album: "https://via.placeholder.com/120x80?text=Album4", }, 
-    { id: 5, title: "Happy Moments", album: "https://via.placeholder.com/120x80?text=Album5", }, 
-    { id: 6, title: "Our Rockstars", album: "https://via.placeholder.com/120x80?text=Album6", }, 
-    { id: 7, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album7", }, 
-    { id: 8, title: "Procession 2025", album: "https://via.placeholder.com/120x80?text=Album8", }, 
-    { id: 9, title: "Mentor Speech", album: "https://via.placeholder.com/120x80?text=Album9", }, 
-    { id: 10, title: "Imminent Pr with Prodigies", album: "https://via.placeholder.com/120x80?text=Album10", },
-    { id: 11, title: "Parent's Feedback", album: "https://via.placeholder.com/120x80?text=Album11", },
-    { id: 12, title: "Pr 2025 @Rajakilpakkam", album: "https://via.placeholder.com/120x80?text=Album12", },
-    { id: 13, title: "Our Team", album: "https://via.placeholder.com/120x80?text=Album13", },
-    { id: 14, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album14", },
-    { id: 15, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album15", },
-    { id: 16, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album16", },
-    { id: 17, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album17", },
-    { id: 18, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album18", },
-    { id: 19, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album19", },
-    { id: 20, title: "Parent’s Feedback", album: "https://via.placeholder.com/120x80?text=Album20", },
-  ]);
-
+  const [albums, setAlbums] = useState([]);
   const [viewAlbum, setViewAlbum] = useState(null);
 
-  // ✅ Handle form input
+  const token = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."; // 🔑 your token
+
+  // Fetch albums from API
+  const fetchAlbums = async () => {
+    try {
+      const res = await axios.get(`${API_BASE}/get-all-gallery`, {
+        headers: { Authorization: token },
+      });
+      console.log("Albums API Response:", res.data);
+      if (res.data.status_code === 200) {
+        setAlbums(res.data.data.data); // albums array inside pagination
+      }
+    } catch (err) {
+      console.error("Error fetching albums:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlbums();
+  }, []);
+
+  // Handle form input
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     setForm((prev) => ({
@@ -65,75 +47,105 @@ const Gallery = () => {
     }));
   };
 
-  // ✅ Handle submit
-  const handleSubmit = (e) => {
+  // Save album (Add / Update)
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title) return alert("Please enter a title");
 
-    if (form.id) {
-      // Update
-      setAlbums((prev) =>
-        prev.map((a) =>
-          a.id === form.id
-            ? {
-                ...a,
-                title: form.title,
-                subtitle: form.subtitle,
-                description: form.description,
-                order: form.order,
-                album: form.album ? URL.createObjectURL(form.album) : a.album,
-              }
-            : a
-        )
-      );
-    } else {
-      // Add new
-      const newAlbum = {
-        id: albums.length + 1,
-        title: form.title,
-        subtitle: form.subtitle,
-        description: form.description,
-        order: form.order,
-        album: form.album ? URL.createObjectURL(form.album) : "",
-      };
-      setAlbums((prev) => [...prev, newAlbum]);
-    }
+    try {
+      const formData = new FormData();
+      if (form.id) formData.append("id", form.id);
+      formData.append("title", form.title);
+      formData.append("sub_title", form.subtitle);
+      formData.append("description", form.description);
+      formData.append("order_no", form.order);
 
-    // Reset
-    setForm({
-      id: null,
-      title: "",
-      subtitle: "",
-      description: "",
-      order: "",
-      album: null,
-    });
+      // Only append file if user selected a new one
+      if (form.album instanceof File) {
+        formData.append("banner_image", form.album);
+      }
+
+      const res = await axios.post(`${API_BASE}/save-gallery`, formData, {
+        headers: {
+          Authorization: token,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      console.log("Save Album Response:", res.data);
+
+      if (res.data.status_code === 200) {
+        alert(form.id ? "Album Updated Successfully ✅" : "Album Added Successfully ✅");
+        fetchAlbums(); // refresh list
+        setForm({ id: null, title: "", subtitle: "", description: "", order: "", album: null });
+
+        // Reset file input manually
+        const fileInput = document.querySelector('input[name="album"]');
+        if (fileInput) fileInput.value = null;
+      } else {
+        alert("Failed to save album. Check console for details.");
+      }
+    } catch (err) {
+      console.error("Error saving album:", err);
+      alert("Error saving album. Check console for details.");
+    }
   };
 
-  // ✅ Edit Album
+  // Edit Album
   const handleEdit = (album) => {
     setForm({
       id: album.id,
       title: album.title,
-      subtitle: album.subtitle || "",
+      subtitle: album.sub_title || "",
       description: album.description || "",
-      order: album.order || "",
-      album: null,
+      order: album.order_no || "",
+      album: null, // do not prefill file
     });
+
+    // Scroll to form
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // ✅ View Album
-  const handleView = (album) => {
-    setViewAlbum(viewAlbum?.id === album.id ? null : album);
+  // Enable / Disable album
+  const toggleAlbum = async (album) => {
+    try {
+      const res = await axios.post(
+        `${API_BASE}/enable-disable-gallery`,
+        { id: album.id },
+        { headers: { Authorization: token } }
+      );
+
+      if (res.data.status_code === 200) {
+        alert(`Album ${album.is_active ? "Disabled" : "Enabled"} Successfully`);
+        fetchAlbums();
+      }
+    } catch (err) {
+      console.error("Error toggling album:", err);
+    }
   };
 
-  // ✅ Add Images (for now just alert, can be expanded later)
-  const handleAddImages = (album) => {
-    alert(`Add images to album: ${album.title}`);
+  // View Album
+  const handleView = async (album) => {
+    if (viewAlbum?.id === album.id) {
+      setViewAlbum(null);
+      return;
+    }
+    try {
+      const res = await axios.post(
+        `${API_BASE}/view-gallery`,
+        { id: album.id },
+        { headers: { Authorization: token } }
+      );
+      if (res.data.status_code === 200) {
+        setViewAlbum({ ...album, details: res.data.data });
+      }
+    } catch (err) {
+      console.error("Error viewing album:", err);
+    }
   };
 
   return (
-    <div className=" mt-4">
+    <div className="mt-4">
       <div className="row">
         {/* Left Form */}
         <div className="col-md-4">
@@ -189,7 +201,7 @@ const Gallery = () => {
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Album</label>
+              <label className="form-label">Album Image</label>
               <input
                 type="file"
                 className="form-control"
@@ -210,10 +222,11 @@ const Gallery = () => {
             <table className="table table-bordered align-middle text-center bg-white shadow-sm">
               <thead className="table-light">
                 <tr>
-                  <th style={{ width: "25%" }}>Title</th>
-                  <th style={{ width: "25%" }}>Subtitle</th>
-                  <th style={{ width: "20%" }}>Album</th>
-                  <th style={{ width: "30%" }}>Options</th>
+                  <th>Title</th>
+                  <th>Subtitle</th>
+                  <th>Album</th>
+                  <th>Status</th>
+                  <th>Options</th>
                 </tr>
               </thead>
               <tbody>
@@ -221,11 +234,11 @@ const Gallery = () => {
                   <React.Fragment key={a.id}>
                     <tr>
                       <td>{a.title}</td>
-                      <td>{a.subtitle}</td>
+                      <td>{a.sub_title || "-"}</td>
                       <td>
-                        {a.album ? (
+                        {a.banner_image ? (
                           <img
-                            src={a.album}
+                            src={`${IMG_BASE}${a.banner_image}`}
                             alt="album"
                             style={{
                               width: "100px",
@@ -239,6 +252,13 @@ const Gallery = () => {
                         )}
                       </td>
                       <td>
+                        {a.is_active ? (
+                          <span className="badge bg-success">Active</span>
+                        ) : (
+                          <span className="badge bg-secondary">Inactive</span>
+                        )}
+                      </td>
+                      <td>
                         <button
                           className="btn btn-sm btn-outline-success me-2"
                           onClick={() => handleEdit(a)}
@@ -247,18 +267,18 @@ const Gallery = () => {
                         </button>
                         <button
                           className="btn btn-sm btn-outline-primary me-2"
-                          onClick={() => handleAddImages(a)}
-                        >
-                          <i className="bi bi-image"></i>
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-dark"
                           onClick={() => handleView(a)}
                         >
-                          {viewAlbum?.id === a.id ? (
-                            <i className="bi bi-eye-slash"></i>
+                          <i className="bi bi-eye"></i>
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-warning"
+                          onClick={() => toggleAlbum(a)}
+                        >
+                          {a.is_active ? (
+                            <i className="bi bi-toggle-off"></i>
                           ) : (
-                            <i className="bi bi-eye"></i>
+                            <i className="bi bi-toggle-on"></i>
                           )}
                         </button>
                       </td>
@@ -267,22 +287,22 @@ const Gallery = () => {
                     {/* Expanded row for View */}
                     {viewAlbum?.id === a.id && (
                       <tr>
-                        <td colSpan="4" className="bg-light text-start">
+                        <td colSpan="5" className="bg-light text-start">
                           <p>
                             <strong>Title:</strong> {a.title}
                           </p>
                           <p>
-                            <strong>Subtitle:</strong> {a.subtitle || "—"}
+                            <strong>Subtitle:</strong> {a.sub_title || "—"}
                           </p>
                           <p>
                             <strong>Description:</strong> {a.description || "—"}
                           </p>
                           <p>
-                            <strong>Order:</strong> {a.order || "—"}
+                            <strong>Order:</strong> {a.order_no || "—"}
                           </p>
-                          {a.album && (
+                          {a.banner_image && (
                             <img
-                              src={a.album}
+                              src={`${IMG_BASE}${a.banner_image}`}
                               alt="album"
                               style={{
                                 maxWidth: "100%",
