@@ -5,6 +5,8 @@ import { TOKEN } from "../../../constant/Token";
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "./FeesApi";
 import { API_URLS } from "../../../constant/Constants";
 import DatePicker from "react-datepicker";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
  
 const CreateReceipt = () => {
     const [students, setStudents] = useState([]);
@@ -293,6 +295,7 @@ const CreateReceipt = () => {
                                                 <th>End date</th>
                                                 <th>Note</th>
                                                 <th>Release</th>
+                                                 <th>WhatsApp</th>
                                             </tr>
                                         </thead>
                                        <tbody>
@@ -496,6 +499,30 @@ const CreateReceipt = () => {
                                                     Confirm
                                                     </button>
                                                 </td>
+                                                    <td className="text-center">
+                                                        {s.contact_1 ? (
+                                                            <a
+                                                            href={`https://wa.me/${s.contact_1.replace(/\D/g, "")}?text=${encodeURIComponent(
+                                                                `Hello ${s.name},\n\n` +
+                                                                `Here are your fee details:\n` +
+                                                                `- Roll No: ${s.roll_no}\n` +
+                                                                `- Location: ${s.location}\n` +
+                                                                `- Concept: ${s.concept_name}\n` +
+                                                                `- Fees: ₹${s.fees}\n` +
+                                                                `- Paid Status: ${s.payment_status}\n` +
+                                                                `- Balance: ₹${s.balance_amount || 0}\n` +
+                                                                `- Receipt Date: ${s.receipt_date || "-"}`
+                                                            )}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="btn btn-success btn-sm"
+                                                            >
+                                                            <i className="bi bi-whatsapp"></i>
+                                                            </a>
+                                                        ) : (
+                                                            <span>-</span>
+                                                        )}
+                                                        </td>
                                                 </tr>
                                             )) : (
                                                 <tr>
