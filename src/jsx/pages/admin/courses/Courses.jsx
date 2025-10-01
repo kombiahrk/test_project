@@ -1,62 +1,46 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import axios from "axios";
+
+const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
 const Courses = () => {
   const [form, setForm] = useState({
     id: null,
     title: "",
-    subtitle: "",
+    sub_title: "",
     description: "",
-    order: "",
-    image: null,
+    order_no: "",
+    course_image: null,
     preview: null,
   });
 
-  const [courses, setCourses] = useState([
-    {
-      id: 1,
-      title: "Abacus",
-      subtitle: "",
-      description: "",
-      order: 1,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-    {
-      id: 2,
-      title: "Math Concepts",
-      subtitle: "",
-      description: "",
-      order: 2,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-    {
-      id: 3,
-      title: "Khushi Seekh",
-      subtitle: "",
-      description: "",
-      order: 3,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-    {
-      id: 4,
-      title: "eGROWS",
-      subtitle: "Learn from Experts",
-      description: "",
-      order: 3,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-  ]);
+  const [courses, setCourses] = useState([]);
 
-  const [viewCourse, setViewCourse] = useState(null);
+  // ✅ Fetch all courses
+  useEffect(() => {
+    fetchCourses();
+  }, []);
 
-  // handle change
+  const fetchCourses = async () => {
+    try {
+      const res = await axios.get(`${API_BASE}/get-all-courses`);
+      if (res.data.status_code === 200) {
+        setCourses(res.data.data || []);
+      }
+    } catch (err) {
+      console.error("Error fetching courses:", err);
+    }
+  };
+
+  // ✅ handle input change
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (name === "image" && files.length > 0) {
+    if (name === "course_image" && files.length > 0) {
       setForm((prev) => ({
         ...prev,
-        image: files[0],
+        course_image: files[0],
         preview: URL.createObjectURL(files[0]),
       }));
     } else {
@@ -67,7 +51,7 @@ const Courses = () => {
     }
   };
 
-  // handle description for Quill
+  // ✅ handle description
   const handleDescriptionChange = (value) => {
     setForm((prev) => ({
       ...prev,
@@ -75,63 +59,88 @@ const Courses = () => {
     }));
   };
 
-  // submit
-  const handleSubmit = (e) => {
+  // ✅ Submit add/update
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title) return alert("Please enter a title");
 
+    const formData = new FormData();
+    formData.append("title", form.title);
+    formData.append("sub_title", form.sub_title);
+    formData.append("description", form.description);
+    formData.append("order_no", form.order_no);
+
+    if (form.course_image) {
+      formData.append("course_image", form.course_image);
+    }
     if (form.id) {
-      // update
-      setCourses((prev) =>
-        prev.map((c) =>
-          c.id === form.id
-            ? {
-                ...c,
-                title: form.title,
-                subtitle: form.subtitle,
-                description: form.description,
-                order: form.order,
-                image: form.image ? form.preview : c.image,
-              }
-            : c
-        )
-      );
-    } else {
-      // add new
-      const newCourse = {
-        id: courses.length + 1,
-        title: form.title,
-        subtitle: form.subtitle,
-        description: form.description,
-        order: form.order,
-        image: form.image ? form.preview : "",
-      };
-      setCourses((prev) => [...prev, newCourse]);
+      formData.append("id", form.id);
     }
 
-    // reset form
+    try {
+      if (form.id) {
+        await axios.post(`${API_BASE}/update-course`, formData);
+      } else {
+        await axios.post(`${API_BASE}/add-course`, formData);
+      }
+
+      fetchCourses();
+      resetForm();
+    } catch (err) {
+      console.error("Error saving course:", err);
+    }
+  };
+
+  // ✅ Reset form
+  const resetForm = () => {
     setForm({
       id: null,
       title: "",
-      subtitle: "",
+      sub_title: "",
       description: "",
-      order: "",
-      image: null,
+      order_no: "",
+      course_image: null,
       preview: null,
     });
   };
 
-  // edit
-  const handleEdit = (course) => {
-    setForm({
-      id: course.id,
-      title: course.title,
-      subtitle: course.subtitle,
-      description: course.description || "",
-      order: course.order || "",
-      image: null,
-      preview: course.image || null,
-    });
+  // ✅ Edit (View API)
+  const handleEdit = async (id) => {
+    try {
+      const formData = new FormData();
+      formData.append("id", id);
+      const res = await axios.post(`${API_BASE}/view-course`, formData);
+
+      if (res.data.status_code === 200) {
+        const c = res.data.data;
+        setForm({
+          id: c.id,
+          title: c.title || "",
+          sub_title: c.sub_title || "",
+          description: c.description || "",
+          order_no: c.order_no || "",
+          course_image: null,
+          preview: c.course_image
+            ? `${API_BASE}/images/${c.course_image}`
+            : null,
+        });
+      }
+    } catch (err) {
+      console.error("Error loading course:", err);
+    }
+  };
+
+  // ✅ Enable/Disable course
+  const handleToggle = async (id) => {
+    try {
+      const formData = new FormData();
+      formData.append("id", id);
+      await axios.post(`${API_BASE}/enable-disable-course`, formData);
+       console.log("Toggle Response:", res.data);
+      fetchCourses();
+    } catch (err) {
+      console.error("Error toggling course:", err);
+    }
   };
 
   return (
@@ -140,83 +149,71 @@ const Courses = () => {
         {/* Left Form */}
         <div className="col-md-4">
           <form onSubmit={handleSubmit}>
-            <h4 className="mb-3">
-              {form.id ? "Edit Course" : "Course"}
-            </h4>
+            <h4 className="mb-3">{form.id ? "Edit Course" : "Add Course"}</h4>
 
-            {/* Title */}
             <div className="mb-3">
               <label className="form-label">Title</label>
               <input
                 type="text"
                 className="form-control"
                 name="title"
-                placeholder="Enter title"
                 value={form.title}
                 onChange={handleChange}
               />
             </div>
 
-            {/* Subtitle */}
             <div className="mb-3">
               <label className="form-label">Subtitle</label>
               <input
                 type="text"
                 className="form-control"
-                name="subtitle"
-                placeholder="Enter subtitle"
-                value={form.subtitle}
+                name="sub_title"
+                value={form.sub_title}
                 onChange={handleChange}
               />
             </div>
 
-            {/* Description (Quill) */}
             <div className="mb-3">
-                  <label className="form-label fw-semibold">Description</label>
-                  <ReactQuill
-                    theme="snow"
-                    value={form.description}
-                    onChange={handleDescriptionChange}
-                    
-                  />
-                </div>
+              <label className="form-label">Description</label>
+              <ReactQuill
+                theme="snow"
+                value={form.description}
+                onChange={handleDescriptionChange}
+              />
+            </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Order#</label>
-                  <input
-                    type="number"
-                    name="order"
-                    value={form.order}
-                    onChange={handleChange}
-                    className="form-control"
-                    placeholder="Enter order no"
-                  />
-                </div>
+            <div className="mb-3">
+              <label className="form-label">Order No</label>
+              <input
+                type="number"
+                className="form-control"
+                name="order_no"
+                value={form.order_no}
+                onChange={handleChange}
+              />
+            </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Course Image</label>
-                  <input
-                    type="file"
-                    name="image"
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-              </div>
-            
+            <div className="mb-3">
+              <label className="form-label">Course Image</label>
+              <input
+                type="file"
+                className="form-control"
+                name="course_image"
+                onChange={handleChange}
+              />
+            </div>
 
-            {/* Preview */}
             {form.preview && (
               <div className="mb-3 text-center">
                 <img
                   src={form.preview}
                   alt="preview"
-                  className="img-fluid rounded"
                   style={{ height: "120px", objectFit: "cover" }}
+                  className="img-fluid rounded"
                 />
               </div>
             )}
 
-            {/* Submit */}
             <button type="submit" className="btn btn-primary w-30">
               {form.id ? "Update" : "Submit"}
             </button>
@@ -225,96 +222,69 @@ const Courses = () => {
 
         {/* Right Table */}
         <div className="col-md-8">
-          <div className="card-body">
-            <div className="table-responsive">
-              <table className="table table-bordered align-middle text-center mb-0 bg-white">
-                <thead className="table-light">
-                  <tr>
-                    <th style={{ width: "25%" }}>Title</th>
-                    <th style={{ width: "25%" }}>Subtitle</th>
-                    <th style={{ width: "25%" }}>Image</th>
-                    <th style={{ width: "25%" }}>Options</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {courses.map((c) => (
-                    <React.Fragment key={c.id}>
-                      <tr>
-                        <td>{c.title}</td>
-                        <td>{c.subtitle || "—"}</td>
-                        <td>
-                          {c.image ? (
-                            <img
-                              src={c.image}
-                              alt="course"
-                              style={{
-                                width: "60px",
-                                height: "40px",
-                                objectFit: "cover",
-                              }}
-                            />
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                        <td>
-                          <button
-                            className="btn btn-sm btn-outline-primary me-2"
-                            onClick={() => handleEdit(c)}
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-                          <button
-                            className="btn btn-sm btn-outline-secondary"
-                            onClick={() =>
-                              setViewCourse(viewCourse?.id === c.id ? null : c)
-                            }
-                          >
-                            {viewCourse?.id === c.id ? (
-                              <i className="bi bi-eye-slash"></i>
-                            ) : (
-                              <i className="bi bi-eye"></i>
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-
-                      {/* Expanded row */}
-                      {viewCourse?.id === c.id && (
-                        <tr>
-                          <td colSpan="4" className="bg-light text-start">
-                            <p>
-                              <strong>Title:</strong> {c.title}
-                            </p>
-                            <p>
-                              <strong>Subtitle:</strong> {c.subtitle || "—"}
-                            </p>
-                            <p>
-                              <strong>Description:</strong>{" "}
-                              {c.description || "—"}
-                            </p>
-                            <p>
-                              <strong>Order:</strong> {c.order || "—"}
-                            </p>
-                            {c.image && (
-                              <img
-                                src={c.image}
-                                alt="course"
-                                style={{
-                                  maxWidth: "100%",
-                                  maxHeight: "200px",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            )}
-                          </td>
-                        </tr>
+          <div className="table-responsive">
+            <table className="table table-bordered align-middle text-center mb-0 bg-white">
+              <thead className="table-light">
+                <tr>
+                  <th>Title</th>
+                  <th>Subtitle</th>
+                  <th>Image</th>
+                  <th>Status</th>
+                  <th>Options</th>
+                </tr>
+              </thead>
+              <tbody>
+                {courses.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.title}</td>
+                    <td>{c.sub_title || "—"}</td>
+                    <td>
+                      {c.course_image ? (
+                        <img
+                          src={`${API_BASE}/images/${c.course_image}`}
+                          alt="course"
+                          style={{
+                            width: "60px",
+                            height: "40px",
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        "-"
                       )}
-                    </React.Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          c.is_active ? "bg-success" : "bg-danger"
+                        }`}
+                      >
+                        {c.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="btn btn-sm btn-outline-primary me-2"
+                        onClick={() => handleEdit(c.id)}
+                      >
+                        <i className="bi bi-pencil"></i>
+                      </button>
+                      <button
+                        className="btn btn-sm btn-outline-warning me-2"
+                        onClick={() => handleToggle(c.id)}
+                      >
+                        {c.is_active ? "Disable" : "Enable"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {courses.length === 0 && (
+                  <tr>
+                    <td colSpan="5">No courses found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
