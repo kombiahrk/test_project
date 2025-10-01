@@ -280,9 +280,13 @@ const BookDetail = () => {
 
     return Object.entries(book.questions).map(([sectionKey, section]) => (
       <React.Fragment key={sectionKey}>
-        <h2 id={`section-${sectionKey}`}>
+        <h6
+  id={`section-${sectionKey}`}
+  className="bg-success text-white px-3 py-1 rounded d-inline-block"
+>
   {section.title}
-</h2>
+</h6>
+
 
         <div className="row">
           {Object.entries(section.questions).map(([qNo, questionList]) => {
@@ -315,6 +319,7 @@ const BookDetail = () => {
                     height: "100%",
                     margin: 0,
                     padding: 0,
+                    top: 65,
                     
                   }}
                   
@@ -430,10 +435,10 @@ const BookDetail = () => {
       className="container-fluid"
       style={{ paddingTop: "125px", padding: "30px 25px" }}
     >
-      <div className="row ">
-        <div className="col-lg-12">
-          <div className="card stu-books-bk" style={{ marginTop: "10px" }}>
-            <div className="card-body p-20">
+      <div className="row " style={{padding:"100px", marginTop:"30px"}}>
+        <div className="col-lg-">
+          <div className="card stu-books-bk">
+            <div className="card-body p-20" >
               {/* Sticky Header */}
               <div
                 className="row sticky-header"
@@ -464,7 +469,7 @@ const BookDetail = () => {
           <button
             key={cwKey}
             className="btn btn-outline-success btn-sm"
-            style={{ scrollMarginTop: "200px" }}
+            style={{ scrollMarginTop: "50px" }}
             onClick={() => scrollToSection(`section-${cwKey}`)}
           >
             {cwKey}
@@ -475,7 +480,7 @@ const BookDetail = () => {
       {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
         <button
           key={letter}
-          style={{ scrollMarginTop: "300px" }}
+          style={{ scrollMarginTop: "500px" }}
           className="btn btn-outline-success btn-sm"
           onClick={() => scrollToSection(`section-${letter}`)}
         >
@@ -508,22 +513,8 @@ const BookDetail = () => {
                     padding: "8px 0",
                   }}
                 >
-                  {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-                    <button
-                      key={letter}
-                      className="btn btn-outline-primary btn-sm mx-1"
-                      onClick={() => scrollToSection(`section-${letter}`)}
-                    >
-                      {letter}
-                    </button>
-                  ))}
-                  <button
-                    key="Cw"
-                    className="btn btn-outline-primary btn-sm mx-1"
-                    onClick={() => scrollToSection("section-Cw")}
-                  >
-                    Cw
-                  </button>
+                  
+                  
                 </div>
 
                 {renderQuestions()}
