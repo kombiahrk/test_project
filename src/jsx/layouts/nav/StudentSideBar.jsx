@@ -3,7 +3,8 @@ import { Col, Row, Alert } from "react-bootstrap";
 import Skeleton from "@mui/material/Skeleton";
 import { IMAGES } from "../../constant/theme";
 import { Link } from "react-router-dom";
-import { FaCamera } from "react-icons/fa"; // camera icon
+import { FaCamera, FaPen } from "react-icons/fa";
+import { API_URLS } from "../../constant/Constants";
 
 const StudentSideBar = () => {
   const [userDetail, setUserDetail] = useState(null);
@@ -16,14 +17,21 @@ const StudentSideBar = () => {
   const [preview, setPreview] = useState(null); // ✅ added
 
   const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
+  const tokenDetails = tokenDetailsString
+    ? JSON.parse(tokenDetailsString)
+    : null;
   const token = tokenDetails ? tokenDetails.idToken : null;
 
   useEffect(() => {
+    const savedProfile = localStorage.getItem("studentProfile");
+    if (savedProfile) {
+      setUserDetail(JSON.parse(savedProfile));
+      setLoading(false); // Skeletoan ah hide pannidunga
+    }
     const fetchSidebarData = async () => {
       try {
-        const response = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/student-sidebar",
+       const response = await fetch(
+          `${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`,
           {
             method: "GET",
             headers: {
@@ -38,20 +46,27 @@ const StudentSideBar = () => {
         }
 
         const responseData = await response.json();
-        setUserDetail(responseData.data.user_detail || null);
+        console.log("Hii:", responseData);
+       if (responseData.data && responseData.data.user_detail) {
+           setUserDetail(responseData.data.user_detail);
+           localStorage.setItem("studentProfile", JSON.stringify(responseData.data.user_detail));
+        } else {
+            setUserDetail(null);
+        }
 
-        localStorage.setItem(
-          "studentProfile",
-          JSON.stringify(responseData.data.user_detail)
-        );
       } catch (error) {
         console.error("Error fetching student sidebar:", error);
       } finally {
         setLoading(false);
       }
     };
-    if (token) fetchSidebarData();
-  }, [token]);
+
+    if (token) {
+      fetchSidebarData();
+    } else {
+      setLoading(false); 
+    }
+  }, [token]); 
 
   // Handle file selection + upload
   const handleFileChange = async (e) => {
@@ -62,14 +77,14 @@ const StudentSideBar = () => {
 
       try {
         const formData = new FormData();
-        formData.append("profile_photo", file);
+        formData.append("photo", file);
 
-        const response = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/upload-profile-photo",
+          const response = await fetch(
+          API_URLS.UPDATE_STUDENT_PHOTO,
           {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${token}`, // don't set content-type manually
+              Authorization: `Bearer ${token}`, 
             },
             body: formData,
           }
@@ -82,22 +97,25 @@ const StudentSideBar = () => {
         const data = await response.json();
         console.log("Upload success:", data);
 
-        if (data.photo_url) {
-          setUserDetail((prev) => ({
-            ...prev,
-            photo_url: data.photo_url,
-          }));
+ if (data.status && data.data && data.data.photo_url) {
+          
+          const newPhotoUrl = data.data.photo_url;
+          const newPhotoName = data.data.photo_name;
 
-          localStorage.setItem(
-            "studentProfile",
-            JSON.stringify({
-              ...userDetail,
-              photo_url: data.photo_url,
-            })
-          );
+          const updatedProfile = {
+            ...userDetail,
+            photo_url: newPhotoUrl,
+            photo_name: newPhotoName,
+          };
+
+          setUserDetail(updatedProfile);
+
+          localStorage.setItem("studentProfile", JSON.stringify(updatedProfile));
         }
+        
       } catch (err) {
         console.error("Error uploading profile photo:", err);
+        setPreview(null); 
       }
     }
   };
@@ -107,7 +125,12 @@ const StudentSideBar = () => {
       <div className="card overflow-hidden">
         <div className="text-center p-3 overlay-box">
           <div className="profile-photo">
-            <Skeleton variant="circular" width={100} height={100} animation="wave" />
+            <Skeleton
+              variant="circular"
+              width={100}
+              height={100}
+              animation="wave"
+            />
           </div>
           <h3 className="mt-3 mb-1 text-white">
             <Skeleton width={160} animation="wave" />
@@ -149,7 +172,11 @@ const StudentSideBar = () => {
             style={{ cursor: "pointer" }}
             onClick={() => fileInputRef.current.click()}
           >
-            <FaCamera className="text-white" />
+               {userDetail && userDetail.photo_name ? (
+              <FaPen className="text-white" />
+            ) : (
+              <FaCamera className="text-white" />
+            )}
           </div>
 
           {/* Hidden file input */}
@@ -181,7 +208,9 @@ const StudentSideBar = () => {
         </li>
         <li className="list-group-item d-flex justify-content-between">
           <span className="mb-0">Payment Status</span>
-          <strong className={`text-${paymentStatus.paid ? "success" : "danger"}`}>
+          <strong
+            className={`text-${paymentStatus.paid ? "success" : "danger"}`}
+          >
             {paymentStatus.paid ? "Paid" : "Expired"}
           </strong>
         </li>
@@ -191,6 +220,15 @@ const StudentSideBar = () => {
             {paymentStatus.endDate || "N/A"}
           </strong>
         </li>
+        {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
+    
+          <li className="list-group-item d-flex justify-content-between">
+          <span className="mb-0">🏆 Number of Century</span>
+          <strong className={ "text-dark"}>
+           {userDetail.perfect_speed_tests.length}
+          </strong>
+        </li>
+      )}
       </ul>
     </div>
   );
