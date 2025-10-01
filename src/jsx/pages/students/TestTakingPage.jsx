@@ -2,7 +2,7 @@ import React, {
   useEffect,
   useState,
   useRef,
-  useMemo, 
+  useMemo,
   useCallback,
 } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -11,7 +11,9 @@ import Swal from "sweetalert2";
 import { Container, Row, Col } from "react-bootstrap";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
-import GoToTopButton from "../../components/GoToTopButton"; 
+import GoToTopButton from "../../components/GoToTopButton";
+import pauseIcon from "../../../assets/images/pause.png";
+import resumeIcon from "../../../assets/images/resume.png";
 
 const CustomStyles = () => (
   <style type="text/css">
@@ -41,7 +43,7 @@ const CustomStyles = () => (
       box-shadow: 0 8px 15px rgba(0,0,0,0.1);
     }
     .stu_book_ques input.form-control.correct-answer {
-      background-color: grey100;
+      background-color: #f0f0f0;
       font-weight: 600;
     }
     .timer-display h3 {
@@ -56,38 +58,38 @@ const CustomStyles = () => (
 
     @media (max-width: 767px) {
       .sticky-header {
-        flex-direction: column; 
-        height: auto !important; 
+        flex-direction: column;
+        height: auto !important;
         padding-top: 10px !important;
         padding-bottom: 10px !important;
       }
-      .sticky-header > div { 
+      .sticky-header > div {
         width: 100%;
-        text-align: center !important; 
+        text-align: center !important;
       }
       .sticky-header .text-end {
-         text-align: center !important; 
+         text-align: center !important;
       }
       .timer-display {
          margin: 10px 0;
       }
       .sticky-header h4 {
-        font-size: 1.1rem; 
+        font-size: 1.1rem;
       }
       .sticky-header .btn-lg {
-         width: 80%; 
+         width: 80%;
          margin-top: 10px;
          font-size: 1rem;
       }
-      
-      
+
+
       .test-content-area {
-        padding: 1rem; 
+        padding: 1rem;
       }
 
 
       .main-content-row {
-        padding-top: 220px !important; 
+        padding-top: 220px !important;
       }
     }
 
@@ -118,7 +120,6 @@ const scrollToSection = (id) => {
     });
   }
 };
-
 
 const transformQuestions = (apiQuestions) => {
   if (!Array.isArray(apiQuestions)) return {};
@@ -165,7 +166,17 @@ const TestTakingPage = () => {
     [testName]
   );
 
+  const [testData, setTestData] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [answeredCount, setAnsweredCount] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [previousAnswers, setPreviousAnswers] = useState({});
+  const startTime = useMemo(() => new Date(), []);
+  const inputRefs = useRef([]);
 
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
 
   const lockCell = (sectionKey, qNo) => {
     if (isSpeedTest && answers[sectionKey]?.[qNo]) {
@@ -173,18 +184,6 @@ const TestTakingPage = () => {
       setLockedCells((prev) => ({ ...prev, [cellId]: true }));
     }
   };
-
-
-  const [testData, setTestData] = useState(null);
-  const [answers, setAnswers] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [answeredCount, setAnsweredCount] = useState(0);
-
-  const startTime = useMemo(() => new Date(), []);
-  const inputRefs = useRef([]);
-
-  const answersRef = useRef(answers);
-  answersRef.current = answers;
 
   const formatTimeForPayload = (d) => {
     const hours = String(d.getHours()).padStart(2, "0");
@@ -194,7 +193,10 @@ const TestTakingPage = () => {
   };
 
   const handleSubmit = useCallback(
-    async (currentAnswers, isAutoSubmit = false) => {
+    async (currentAnswers, isAutoSubmit = false, isPause = false) => {
+      if (!isPause) {
+        console.log("Submitting test...");
+      }
       const endTime = new Date();
       const payload = {
         test_id: Number(id),
@@ -238,7 +240,7 @@ const TestTakingPage = () => {
             localStorage.setItem(`speedTestAttempt_${id}`, today);
           }
 
-          if (!isAutoSubmit) {
+          if (!isPause && !isAutoSubmit) {
             localStorage.setItem("lastTestResult", JSON.stringify(result.data));
             const submissions =
               JSON.parse(localStorage.getItem("testSubmissions")) || [];
@@ -257,16 +259,16 @@ const TestTakingPage = () => {
             navigate("/panel/test-submitted", {
               state: { answeredCount: result.data.answered },
             });
-          } else {
-            if (!isAutoSubmit) {
-              Swal.fire({
-                icon: "error",
-                title: "Submission Failed",
-                text: result.message || "An unknown error occurred.",
-                confirmButtonColor: "#d33",
-              });
-            }
+          } else if (isPause) {
+            console.log("Test progress saved on pause.");
           }
+        } else if (!isPause) {
+          Swal.fire({
+            icon: "error",
+            title: "Submission Failed",
+            text: result.message || "An unknown error occurred.",
+            confirmButtonColor: "#d33",
+          });
         }
       } catch (err) {
         console.error("Error during submission:", err);
@@ -275,66 +277,83 @@ const TestTakingPage = () => {
     [id, TOKEN, startTime, testData, navigate, timeLeft, isSpeedTest]
   );
 
-useEffect(() => {
-  const fetchTestData = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(API_URLS.ASSIGNED_TEST_DATA, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${TOKEN}`,
-        },
-        body: JSON.stringify({ test_id: id }),
-      });
-
-      if (!response.ok) throw new Error("Failed to fetch test details");
-
-      const responseData = await response.json();
-      if (responseData.status && responseData.data) {
-        const rawTest = responseData.data;
-
-        setTestName(rawTest.test.name);
-        const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
-        setTimeLeft(durationInSeconds);
-
-        const transformedQuestions = transformQuestions(rawTest.questions);
-        setTestData({ ...rawTest, questions: transformedQuestions });
-        const initialAnswers = {};
-        if (rawTest.question_wise_answers && Array.isArray(rawTest.question_wise_answers)) {
-          rawTest.question_wise_answers.forEach((q, sectionIndex) => {
-            const sectionKey = String.fromCharCode(65 + sectionIndex); 
-            if (!initialAnswers[sectionKey]) initialAnswers[sectionKey] = {};
-            if (Array.isArray(q.question_data)) {
-              q.question_data.forEach((row, rowIndex) => {
-                const rowAnswer = row.length > 0 ? row[row.length - 1] : "";
-                initialAnswers[sectionKey][rowIndex + 1] = rowAnswer;
-              });
-            } else {
-              const answer = q.answer ?? "";
-              initialAnswers[sectionKey][q.question_index] = answer;
-            }
-          });
-        }
-
-        setAnswers(initialAnswers);
-        let count = 0;
-        Object.values(initialAnswers).forEach((section) => {
-          Object.values(section).forEach((answer) => {
-            if (answer !== null && answer !== "") count++;
-          });
-        });
-        setAnsweredCount(count);
-      }
-    } catch (error) {
-      console.error("Error fetching test detail:", error);
-    } finally {
-      setLoading(false);
-    }
+  const handlePause = () => {
+    setIsPaused(true);
+    handleSubmit(answers, false, true);
   };
-  fetchTestData();
-}, [id, TOKEN]);
 
+  useEffect(() => {
+    const fetchTestData = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(API_URLS.ASSIGNED_TEST_DATA, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify({ test_id: id }),
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch test details");
+
+        const responseData = await response.json();
+        if (responseData.status && responseData.data) {
+          const rawTest = responseData.data;
+
+          setTestName(rawTest.test.name);
+          if (rawTest.remainingTime !== null) {
+            setTimeLeft(rawTest.remainingTime);
+          } else {
+            const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
+            setTimeLeft(durationInSeconds);
+          }
+
+          const transformedQuestions = transformQuestions(rawTest.questions);
+          setTestData({ ...rawTest, questions: transformedQuestions });
+
+          const initialAnswers = {};
+          const savedPreviousAnswers = {};
+
+          if (rawTest.answers && Array.isArray(rawTest.answers)) {
+            let answerIndex = 0;
+            Object.entries(transformedQuestions).forEach(
+              ([sectionKey, sectionData]) => {
+                initialAnswers[sectionKey] = {};
+                savedPreviousAnswers[sectionKey] = {};
+                Object.keys(sectionData.questions).forEach((qNo) => {
+                  if (rawTest.answers[answerIndex]) {
+                    const userAnswer = rawTest.answers[answerIndex].user_answer;
+                    initialAnswers[sectionKey][qNo] = userAnswer || "";
+                    if (userAnswer !== null && userAnswer !== "") {
+                      savedPreviousAnswers[sectionKey][qNo] = true;
+                    }
+                  }
+                  answerIndex++;
+                });
+              }
+            );
+          }
+
+          setAnswers(initialAnswers);
+          setPreviousAnswers(savedPreviousAnswers);
+
+          let count = 0;
+          Object.values(initialAnswers).forEach((section) => {
+            Object.values(section).forEach((answer) => {
+              if (answer !== null && answer !== "") count++;
+            });
+          });
+          setAnsweredCount(count);
+        }
+      } catch (error) {
+        console.error("Error fetching test detail:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTestData();
+  }, [id, TOKEN]);
 
   useEffect(() => {
     if (loading) return;
@@ -353,9 +372,7 @@ useEffect(() => {
 
     if (timeLeft === 0 && !isTimeUpAlertShown) {
       setIsTimeUpAlertShown(true);
-
-      handleSubmit(answersRef.current, false);
-
+      handleSubmit(answersRef.current, true, false);
       Swal.fire({
         title: "Time's Up!",
         text: "Your answers have been automatically submitted.",
@@ -366,27 +383,36 @@ useEffect(() => {
       }).then(() => {
         navigate("/panel/test-submitted");
       });
-
       return;
     }
 
     if (timeLeft <= 0) return;
 
     const intervalId = setInterval(() => {
-      setTimeLeft((prevTime) => (prevTime > 0 ? prevTime - 1 : 0));
+      if (!isPaused) {
+        setTimeLeft((prevTime) => (prevTime > 0 ? prevTime - 1 : 0));
+      }
     }, 1000);
 
     return () => clearInterval(intervalId);
-  }, [timeLeft, isTestStarted, handleSubmit, isTimeUpAlertShown, navigate]);
+  }, [
+    timeLeft,
+    isTestStarted,
+    isPaused,
+    handleSubmit,
+    isTimeUpAlertShown,
+    navigate,
+  ]);
 
   useEffect(() => {
+    if (isPaused) return;
     const interval = setInterval(() => {
       if (answersRef.current && Object.keys(answersRef.current).length > 0) {
-        handleSubmit(answersRef.current, true);
+        handleSubmit(answersRef.current, true, true);
       }
     }, 60000);
     return () => clearInterval(interval);
-  }, [handleSubmit]);
+  }, [handleSubmit, isPaused]);
 
   useEffect(() => {
     if (!loading && isTestStarted && inputRefs.current.length > 0) {
@@ -444,105 +470,98 @@ useEffect(() => {
     );
   }, [testData]);
 
- const renderQuestions = () => {
-  if (!testData || !testData.questions) return null;
-  let inputIndex = 0;
+  const renderQuestions = () => {
+    if (!testData || !testData.questions) return null;
+    let inputIndex = 0;
 
-  return Object.entries(testData.questions).map(([sectionKey, section]) => (
-    <React.Fragment key={sectionKey}>
-      {/* Section Heading */}
-      <h2
-      id={`section-${sectionKey}`}
-      className="fw-bold mb-3"
-      style={{ scrollMarginTop: "200px" }} // header avoid overlap
-    >
-      
-    </h2>
+    return Object.entries(testData.questions).map(([sectionKey, section]) => (
+      <React.Fragment key={sectionKey}>
+        <h2
+          id={`section-${sectionKey}`}
+          className="fw-bold mb-3"
+          style={{ scrollMarginTop: "200px" }}
+        ></h2>
 
+        <div className="row">
+          {Object.entries(section.questions).map(([qNo, questionList]) => {
+            const answerValue = answers[sectionKey]?.[qNo];
+            const isAnswered =
+              answerValue !== null &&
+              answerValue !== undefined &&
+              answerValue.toString() !== "";
+            const currentInputIndex = inputIndex;
+            inputIndex++;
+            const cellId = `${sectionKey}-${qNo}`;
 
-
-      <div className="row">
-        {Object.entries(section.questions).map(([qNo, questionList]) => {
-          const answerValue = answers[sectionKey]?.[qNo];
-          const isAnswered =
-            answerValue !== null &&
-            answerValue !== undefined &&
-            answerValue.toString() !== "";
-          const currentInputIndex = inputIndex;
-          inputIndex++;
-          const cellId = `${sectionKey}-${qNo}`;
-
-          return (
-            <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
-              <ul
-                className="stu_book_ques"
-                style={{ listStyleType: "none", paddingLeft: 0 }}
-              >
-                <li
-                  style={{
-                    textAlign: "center",
-                    marginBottom: "5px",
-                    fontWeight: "bold",
-                    color: "black",
-                    padding: "5px 0",
-                  }}
+            return (
+              <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
+                <ul
+                  className="stu_book_ques"
+                  style={{ listStyleType: "none", paddingLeft: 0 }}
                 >
-                  {sectionKey}-{qNo}
-                </li>
-                {questionList.map((q, i) => (
                   <li
-                    key={i}
                     style={{
-                      borderTop: "1px solid #B8B8B8",
                       textAlign: "center",
-                      padding: "5px",
-                      minHeight: "30px",
+                      marginBottom: "5px",
+                      fontWeight: "bold",
                       color: "black",
+                      padding: "5px 0",
                     }}
                   >
-                    {q}
+                    {sectionKey}-{qNo}
                   </li>
-                ))}
-                <li style={{ borderTop: "1px solid #B8B8B8" }}>
-                  <input
-                    type="text"
-                    value={answerValue || ""}
-                    onChange={(e) =>
-                      handleAnswerChange(sectionKey, qNo, e.target.value)
-                    }
-                    onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                    style={{
-                      textAlign: "center",
-                      width: "100%",
-                      border: "none",
-                      height: "35px",
-                    }}
-                    className={`form-control ${
-                      isAnswered ? "correct-answer" : ""
-                    }`}
-                    placeholder="Ans"
-                    autoComplete="off"
-                    ref={(el) =>
-                      (inputRefs.current[currentInputIndex] = el)
-                    }
-                    onBlur={() => lockCell(sectionKey, qNo)}
-                    disabled={
-                      !isTestStarted ||
-                      timeLeft <= 0 ||
-                      (isSpeedTest && lockedCells[cellId])
-                    }
-                  />
-                </li>
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-      <hr />
-    </React.Fragment>
-  ));
-};
-
+                  {questionList.map((q, i) => (
+                    <li
+                      key={i}
+                      style={{
+                        borderTop: "1px solid #B8B8B8",
+                        textAlign: "center",
+                        padding: "5px",
+                        minHeight: "30px",
+                        color: "black",
+                      }}
+                    >
+                      {q}
+                    </li>
+                  ))}
+                  <li style={{ borderTop: "1px solid #B8B8B8" }}>
+                    <input
+                      type="text"
+                      value={answerValue || ""}
+                      onChange={(e) =>
+                        handleAnswerChange(sectionKey, qNo, e.target.value)
+                      }
+                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                      style={{
+                        textAlign: "center",
+                        width: "100%",
+                        border: "none",
+                        height: "35px",
+                      }}
+                      className={`form-control ${
+                        isAnswered ? "correct-answer" : ""
+                      }`}
+                      placeholder="Ans"
+                      autoComplete="off"
+                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                      onBlur={() => lockCell(sectionKey, qNo)}
+                      disabled={
+                        isPaused ||
+                        !isTestStarted ||
+                        timeLeft <= 0 ||
+                        (isSpeedTest && lockedCells[cellId])
+                      }
+                    />
+                  </li>
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <hr />
+      </React.Fragment>
+    ));
+  };
 
   if (loading) {
     return (
@@ -584,7 +603,20 @@ useEffect(() => {
             <p className="mb-0 text-muted">
               Answered: {answeredCount}/{totalQuestions}
             </p>
-            
+            <div className="d-flex flex-wrap gap-2 mb-3 justify-content-center">
+              {Object.entries(testData?.questions || {}).map(
+                ([sectionKey, section]) => (
+                  <button
+                    key={sectionKey}
+                    className="btn btn-outline-success btn-sm"
+                    onClick={() => scrollToSection(`section-${sectionKey}`)}
+                  >
+                    {sectionKey}{" "}
+                    {section.lessonName ? `(${section.lessonName})` : ""}
+                  </button>
+                )
+              )}
+            </div>
 
           </div>
           <div className="col-md-4 text-center">
@@ -611,7 +643,26 @@ useEffect(() => {
               )}
             </div>
           </div>
-          <div className="col-md-4 text-end">
+          <div className="col-md-4 text-end d-flex align-items-center justify-content-end">
+            {!isSpeedTest && isTestStarted && (
+              <button
+                className="btn btn-link p-0 me-3"
+                onClick={isPaused ? () => setIsPaused(false) : handlePause}
+                style={{ border: "none", background: "none" }}
+                title={isPaused ? "Resume Test" : "Pause Test"}
+                disabled={timeLeft <= 0}
+              >
+                <img
+                  src={isPaused ? resumeIcon : pauseIcon}
+                  alt={isPaused ? "Resume" : "Pause"}
+                  style={{
+                    width: "50px",
+                    height: "50px",
+                    cursor: "pointer",
+                  }}
+                />
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-success btn-lg"
@@ -633,10 +684,9 @@ useEffect(() => {
   ))}
 </div>
         </div>
-        
-         <GoToTopButton />
+        <GoToTopButton />
 
-        <Container fluid style={{margin:"70px"}}>
+        <Container fluid style={{ margin: "70px" }}>
           <Row
             className="justify-content-center main-content-row"
             style={{ paddingTop: "100px" }}
