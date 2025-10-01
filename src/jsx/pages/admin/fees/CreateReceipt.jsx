@@ -7,7 +7,7 @@ import { API_URLS } from "../../../constant/Constants";
 import DatePicker from "react-datepicker";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
- 
+  
 const CreateReceipt = () => {
     const [students, setStudents] = useState([]);
     const [locations, setLocations] = useState([]);
