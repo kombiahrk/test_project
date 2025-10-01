@@ -101,14 +101,20 @@ const CourseAssignmentBox = ({ courseName, isActive, onToggle }) => {
 
 const CreateUser = () => {
   const [selectedLocation, setSelectedLocation] = useState("");
-  const [locations, setLocations] = useState([]); // 🔹 dynamic locations
+  const [locations, setLocations] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
+
+  const [speedTests, setSpeedTests] = useState([]);
+  const [assessmentTests, setAssessmentTests] = useState([]);
+  const [rapidTests, setRapidTests] = useState([]);
+
   const [activeCourses, setActiveCourses] = useState({
     ABACUS: false,
     "KHUSHI SEEKH": false,
     "MATH CONCEPTS": false,
     "Vedic Maths": false,
   });
-  // ✅ Get token from localStorage
+
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
     if (tokenDetailsString) {
@@ -120,6 +126,24 @@ const CreateUser = () => {
       }
     }
     return null;
+  }, []);
+// Fetch tests
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [speedRes, assessRes, rapidRes] = await Promise.all([
+          axios.get("https://darkviolet-sardine-199164.hostingersite.com/api/get-all-speedtest"),
+          axios.get("https://darkviolet-sardine-199164.hostingersite.com/api/get-all-assessmenttest"),
+          axios.get("https://darkviolet-sardine-199164.hostingersite.com/api/get-all-rapidtest"),
+        ]);
+        setSpeedTests(speedRes.data.data || []);
+        setAssessmentTests(assessRes.data.data || []);
+        setRapidTests(rapidRes.data.data || []);
+      } catch (err) {
+        console.error("Error fetching tests:", err);
+      }
+    };
+    fetchData();
   }, []);
 
   // ✅ Fetch locations dynamically
@@ -155,10 +179,9 @@ const CreateUser = () => {
   };
 
   // Dummy data
-  const speedTests = ["Speed - Nimble - Test1", "Speed - Winner - Test1"];
-  const assessmentTests = ["Assessment - Nimble - Test1", "Championship 2022"];
+ 
   const books = ["Speed - Virtuoso - Book", "Speed - Nimble - Book"];
-  const rapidTests = ["Rapid 1D 15R", "Rapid 2D 8R"];
+  
   const courseNames = [
     "ABACUS",
     "KHUSHI SEEKH",
@@ -271,13 +294,14 @@ const CreateUser = () => {
                     Speed Tests
                   </Dropdown.Toggle>
                   <Dropdown.Menu
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                    style={{ maxHeight: "500px", overflowY: "auto" }}
                   >
-                    {speedTests.map((t) => (
-                      <Dropdown.Item as="div" key={t}>
-                        <Form.Check type="checkbox" label={t} />
-                      </Dropdown.Item>
-                    ))}
+                   {speedTests.map((t) => (
+  <Dropdown.Item as="div" key={t.id}>
+    <Form.Check type="checkbox" label={t.name || t.test_name || t.title} />
+  </Dropdown.Item>
+))}
+
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
@@ -291,13 +315,17 @@ const CreateUser = () => {
                     Assessments Tests
                   </Dropdown.Toggle>
                   <Dropdown.Menu
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                    style={{ maxHeight: "500px", overflowY: "auto" }}
                   >
                     {assessmentTests.map((t) => (
-                      <Dropdown.Item as="div" key={t}>
-                        <Form.Check type="checkbox" label={t} />
-                      </Dropdown.Item>
-                    ))}
+  <Dropdown.Item as="div" key={t.id}>
+    <Form.Check 
+      type="checkbox" 
+      label={t.name || t.test_name || t.title || `Assessment ${t.id}`} 
+    />
+  </Dropdown.Item>
+))}
+
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
@@ -328,16 +356,14 @@ const CreateUser = () => {
                   </Dropdown.Toggle>
                   <Dropdown.Menu className="p-2">
                     {rapidTests.map((t) => (
-                      <div key={t} className="mb-2">
-                        <Form.Check type="checkbox" label={t} />
-                        <Form.Label className="mt-1 small">
-                          Rapid Duration
-                        </Form.Label>
-                        <Form.Select size="sm">
-                          <option>Select</option>
-                        </Form.Select>
-                      </div>
-                    ))}
+  <Dropdown.Item as="div" key={t.id}>
+    <Form.Check 
+      type="checkbox" 
+      label={t.name || t.test_name || t.title || `Rapid ${t.id}`} 
+    />
+  </Dropdown.Item>
+))}
+
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
