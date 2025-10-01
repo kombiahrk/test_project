@@ -1,215 +1,214 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { Card, Form, Button, Spinner } from "react-bootstrap";
+import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const ConceptMapping = () => {
-  const [concepts, setConcepts] = useState({
-    abacus: false,
-    egrows: false,
-    khushiSeekh: false,
-    mathConcepts: false,
-    vedicMaths: false,
-  });
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const handleCheckboxChange = (e) => {
-    const { name, checked } = e.target;
-    setConcepts((prevConcepts) => ({
-      ...prevConcepts,
-      [name]: checked,
-    }));
+  const [locationName, setLocationName] = useState("");
+  const [allConcepts, setAllConcepts] = useState([]);
+  const [selectedConcepts, setSelectedConcepts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!id || !TOKEN) {
+        Swal.fire("Error", "Could not find Location ID or Token.", "error");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const [locationRes, conceptsRes] = await Promise.all([
+          axios.post(
+            API_URLS.GET_LOCATION_DETAILS,
+            { id: id },
+            {
+              headers: { Authorization: `Bearer ${TOKEN}` },
+            }
+          ),
+          axios.get(API_URLS.GET_CONCEPTS, {
+            headers: { Authorization: `Bearer ${TOKEN}` },
+          }),
+        ]);
+
+        if (locationRes.data && locationRes.data.status) {
+          setLocationName(locationRes.data.data.name);
+          const initiallySelected = locationRes.data.data.concepts.map(
+            (concept) => concept.id
+          );
+          setSelectedConcepts(initiallySelected);
+        }
+
+        if (conceptsRes.data && conceptsRes.data.status) {
+          setAllConcepts(conceptsRes.data.data);
+        }
+      } catch (err) {
+        Swal.fire("Error", "Failed to fetch initial data.", "error");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [id]);
+
+  const handleCheckboxChange = (conceptId) => {
+    setSelectedConcepts((prevSelected) => {
+      if (prevSelected.includes(conceptId)) {
+        return prevSelected.filter((cid) => cid !== conceptId);
+      } else {
+        return [...prevSelected, conceptId];
+      }
+    });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Selected Concepts:", concepts);
-    alert("Form Submitted! Check console for values.");
+
+    try {
+      const payload = {
+        id: id,
+        concept_ids: selectedConcepts,
+      };
+
+      const response = await axios.post(
+        API_URLS.MAP_CONCEPTS_TO_LOCATION,
+        payload,
+        {
+          headers: { Authorization: `Bearer ${TOKEN}` },
+        }
+      );
+
+      if (response.data && response.data.status) {
+        Swal.fire(
+          "Success!",
+          "Concept mapping updated successfully!",
+          "success"
+        ).then(() => navigate("/all-location"));
+      } else {
+        Swal.fire(
+          "Failed!",
+          response.data.message || "Could not update mapping.",
+          "error"
+        );
+      }
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message || "An error occurred during update.";
+      Swal.fire("Error!", errorMessage, "error");
+    }
   };
 
   return (
-    <div className="concept-mapping-container">
-      {/* Inline CSS styling */}
-      <style>
-        {`
-          .concept-mapping-container {
-            padding: 20px;
-            background-color: #f9f9f9;
-            min-height: 100vh; /* Ensure it takes full height */
-          }
-
-          .header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            background-color: #fff;
-            border-bottom: 1px solid #eee;
-            border-radius: 8px 8px 0 0;
-            margin-bottom: 20px; /* Space between header and content card */
-          }
-
-          .header-title {
-            margin: 0;
-            font-size: 1.5rem;
-            color: #333;
-          }
-
-          .breadcrumb {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 0px
-          }
-
-          .card {
-            padding: 20px;
-            border-radius: 8px;
-            background-color: #fff;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Optional: subtle shadow */
-          }
-
-          .form-group {
-            margin-bottom: 20px;
-          }
-
-          .label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 10px;
-            color: #555;
-          }
-
-          .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px; /* Increased gap for better spacing */
-          }
-
-          .checkbox-label {
-            display: flex;
-            align-items: center;
-            font-size: 15px; /* Slightly larger font */
-            cursor: pointer;
-          }
-
-          .checkbox-label input {
-            margin-right: 8px;
-            transform: scale(1.1); /* Slightly larger checkboxes */
-          }
-
-          .card-footer {
-            margin-top: 30px; /* More space above buttons */
-            text-align: right;
-            padding-top: 20px;
-            border-top: 1px solid #eee; /* Separator for footer */
-          }
-
-          .button {
-            padding: 10px 22px; /* Adjusted padding */
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 15px;
-            transition: background-color 0.2s ease;
-          }
-
-          .button-secondary {
-            background-color: #7e4bf4;
-            color: white;
-            margin-right: 15px; /* Increased margin */
-          }
-          .button-secondary:hover {
-            background-color: #6a3ddc;
-          }
-
-          .button-primary {
-            background-color: #0d9e81;
-            color: white;
-          }
-          .button-primary:hover {
-            background-color: #0a846c;
-          }
-        `}
-      </style>
-
-      <div className="header-container">
-        <h2 className="header-title">Concept Mappings</h2>
-        <div className="breadcrumb">
-          <span>Home</span> &gt; <span>Locations</span> &gt;{" "}
-          <span>Concept Mappings</span>
-        </div>
+    <div
+      style={{
+        padding: "20px",
+        backgroundColor: "#f9f9f9",
+        minHeight: "100vh",
+      }}
+    >
+      <div className="page-titles">
+        <ol className="breadcrumb">
+          <li className="breadcrumb-item">
+            <Link to="/dashboard">Home</Link>
+          </li>
+          <li className="breadcrumb-item">
+            <Link to="/all-location">Locations</Link>
+          </li>
+          <li className="breadcrumb-item active">Concept Mappings</li>
+        </ol>
       </div>
 
-      {/* Main content card */}
-      <div className="card">
-        <form onSubmit={handleSubmit}>
-          <h4>Concept Mappings / AnnaNagar </h4>
-          <div style={{ marginBottom: "1rem" }}></div>
-          <div className="form-group">
-            <div>
-              <span style={{ color: "black" }}>Concepts</span>{" "}
-              <span style={{ color: "red" }}>*</span>
-            </div>
-            <div style={{ marginBottom: "1rem" }}></div>
-
-            <div className="checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="abacus"
-                  checked={concepts.abacus}
-                  onChange={handleCheckboxChange}
-                />
-                ABACUS
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="egrows"
-                  checked={concepts.egrows}
-                  onChange={handleCheckboxChange}
-                />
-                eGROWS
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="khushiSeekh"
-                  checked={concepts.khushiSeekh}
-                  onChange={handleCheckboxChange}
-                />
-                KHUSHI SEEKH
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="mathConcepts"
-                  checked={concepts.mathConcepts}
-                  onChange={handleCheckboxChange}
-                />
-                MATH CONCEPTS
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="vedicMaths"
-                  checked={concepts.vedicMaths}
-                  onChange={handleCheckboxChange}
-                />
-                Vedic Maths
-              </label>
-            </div>
-          </div>
-
-          <div className="card-footer">
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => alert("Navigating to Locations")}
+      <div className="row justify-content-center">
+        <div className="col-xl-8 col-lg-10">
+          <Card>
+            <Card.Header
+              style={{
+                backgroundColor: "#fff",
+                borderBottom: "1px solid #eee",
+              }}
             >
-              Locations
-            </button>
-            <button type="submit" className="button button-primary">
-              Submit
-            </button>
-          </div>
-        </form>
+              <Card.Title>Concept Mappings / {locationName}</Card.Title>
+            </Card.Header>
+            <Form onSubmit={handleSubmit}>
+              <Card.Body>
+                {loading ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      minHeight: "200px",
+                    }}
+                  >
+                    <Spinner animation="border" />
+                  </div>
+                ) : (
+                  <Form.Group>
+                    <Form.Label
+                      style={{
+                        fontWeight: "600",
+                        marginBottom: "16px",
+                        display: "block",
+                      }}
+                    >
+                      Concepts <span className="text-danger">*</span>
+                    </Form.Label>
+                    <div
+                      style={{ display: "flex", flexWrap: "wrap", gap: "20px" }}
+                    >
+                      {allConcepts.map((concept) => (
+                        <Form.Check
+                          key={concept.id}
+                          type="checkbox"
+                          id={`concept-${concept.id}`}
+                          label={concept.name.toUpperCase()}
+                          checked={selectedConcepts.includes(concept.id)}
+                          onChange={() => handleCheckboxChange(concept.id)}
+                        />
+                      ))}
+                    </div>
+                  </Form.Group>
+                )}
+              </Card.Body>
+              <Card.Footer
+                style={{
+                  textAlign: "right",
+                  backgroundColor: "#fff",
+                  borderTop: "1px solid #eee",
+                }}
+              >
+                <Link
+                  to="/all-location"
+                  className="btn me-2"
+                  style={{
+                    backgroundColor: "#5a6268",
+                    borderColor: "#5a6268",
+                    color: "white",
+                  }}
+                >
+                  Back
+                </Link>
+                <Button
+                  type="submit"
+                  style={{
+                    backgroundColor: "#0D9E81",
+                    color: "white",
+                    borderColor: "#0D9E81",
+                  }}
+                >
+                  Submit
+                </Button>
+              </Card.Footer>
+            </Form>
+          </Card>
+        </div>
       </div>
     </div>
   );
