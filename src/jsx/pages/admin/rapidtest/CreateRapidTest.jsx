@@ -11,36 +11,37 @@ const CreateRapidTest = () => {
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
-  const token = localStorage.getItem("token"); // ✅ Get token
+  // Use your provided token here
+  const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5MzkzMjc3LCJleHAiOjE3NTkzOTY4NzcsIm5iZiI6MTc1OTM5MzI3NywianRpIjoiblBJM0FrSFRTc2NXU1N2eiIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.czX821yqxkzVSTorZxeIf3GwgiDAgARTWHl0rzTEgV0";
+
+  const API_URL =
+    "https://darkviolet-sardine-199164.hostingersite.com/api/create-rapid-test";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!rapidTestFile) {
-      alert("Please select a file.");
+      alert("Please select a CSV file.");
       return;
     }
 
-    const formData = new FormData();
-    formData.append("rapidTestNo", rapidTestNo);
-    formData.append("rapidTestName", rapidTestName);
-    formData.append("rapidTestFile", rapidTestFile);
-
     try {
       setLoading(true);
-      const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/create-rapid-test",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${token}`, // ✅ Auth
-          },
-        }
-      );
 
-      alert("Rapid Test Created Successfully!");
-      console.log(response.data);
+      const formData = new FormData();
+      formData.append("rapid_test_name", rapidTestName);
+      formData.append("rapid_test_no", rapidTestNo);
+      formData.append("rapid_test_lesson", rapidTestFile);
+
+      const response = await axios.post(API_URL, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      alert(response.data.message || "Rapid Test Created Successfully!");
+      console.log("Server Response:", response.data);
 
       // Reset form
       setRapidTestNo("Rapid-");
@@ -48,10 +49,15 @@ const CreateRapidTest = () => {
       setRapidTestFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
-      navigate("/get-all-test-data"); // ✅ Redirect back to list
+      // Redirect to list
+      navigate("/get-all-test-data");
     } catch (error) {
-      console.error("Error submitting rapid test:", error);
-      alert("Failed to submit rapid test.");
+      console.error("Full error:", error);
+      console.error("Server response:", error.response?.data);
+      alert(
+        error.response?.data?.message ||
+          "Something went wrong. Check console for details."
+      );
     } finally {
       setLoading(false);
     }
@@ -72,7 +78,7 @@ const CreateRapidTest = () => {
       </div>
 
       {/* Form */}
-      <div className=" col-lg-12">
+      <div className="col-lg-12">
         <h3>Create Rapid Test</h3>
         <form
           onSubmit={handleSubmit}
@@ -84,7 +90,6 @@ const CreateRapidTest = () => {
             <input
               type="text"
               className="form-control"
-              name="rapidTestNo"
               value={rapidTestNo}
               onChange={(e) => setRapidTestNo(e.target.value)}
               required
@@ -97,7 +102,6 @@ const CreateRapidTest = () => {
             <input
               type="text"
               className="form-control"
-              name="rapidTestName"
               placeholder="Rapid Test Name"
               value={rapidTestName}
               onChange={(e) => setRapidTestName(e.target.value)}
@@ -105,13 +109,13 @@ const CreateRapidTest = () => {
             />
           </div>
 
-          {/* Rapid Test Lessons (File Upload) */}
+          {/* CSV Upload */}
           <div className="mb-3">
-            <label className="form-label">Rapid Test Lessons *</label>
+            <label className="form-label">Rapid Test Lessons (CSV) *</label>
             <input
               type="file"
+              accept=".csv"
               className="form-control"
-              name="rapidTestFile"
               ref={fileInputRef}
               onChange={(e) => setRapidTestFile(e.target.files[0])}
               required
