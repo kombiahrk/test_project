@@ -4,6 +4,7 @@ import "react-quill/dist/quill.snow.css";
 import axios from "axios";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
+const TOKEN = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5MjAxNzczLCJleHAiOjE3NTkyMDUzNzMsIm5iZiI6MTc1OTIwMTc3MywianRpIjoiUnBZQUZXTWlvbklUTjhzOSIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.36djXTn2b-d_Od-Zk6UyuFm30tJaa3Z_5MOvaHN96ug";
 
 const Courses = () => {
   const [form, setForm] = useState({
@@ -14,27 +15,26 @@ const Courses = () => {
     order_no: "",
     course_image: null,
     preview: null,
+    old_course_image: null,
   });
 
   const [courses, setCourses] = useState([]);
 
-  // ✅ Fetch all courses
   useEffect(() => {
     fetchCourses();
   }, []);
 
   const fetchCourses = async () => {
     try {
-      const res = await axios.get(`${API_BASE}/get-all-courses`);
-      if (res.data.status_code === 200) {
-        setCourses(res.data.data || []);
-      }
+      const res = await axios.get(`${API_BASE}/get-all-courses`, {
+        headers: { Authorization: TOKEN },
+      });
+      if (res.data.status_code === 200) setCourses(res.data.data || []);
     } catch (err) {
-      console.error("Error fetching courses:", err);
+      console.error("Fetch courses error:", err);
     }
   };
 
-  // ✅ handle input change
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     if (name === "course_image" && files.length > 0) {
@@ -44,54 +44,62 @@ const Courses = () => {
         preview: URL.createObjectURL(files[0]),
       }));
     } else {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
+      setForm((prev) => ({ ...prev, [name]: value }));
     }
   };
 
-  // ✅ handle description
   const handleDescriptionChange = (value) => {
-    setForm((prev) => ({
-      ...prev,
-      description: value,
-    }));
+    setForm((prev) => ({ ...prev, description: value }));
   };
 
-  // ✅ Submit add/update
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title) return alert("Please enter a title");
+
+    if (!form.title.trim()) return alert("Title is required");
+    if (!form.description.trim()) return alert("Description is required");
+    if (!form.course_image && !form.id) return alert("Course image is required");
 
     const formData = new FormData();
+    if (form.id) formData.append("id", form.id);
     formData.append("title", form.title);
     formData.append("sub_title", form.sub_title);
     formData.append("description", form.description);
-    formData.append("order_no", form.order_no);
+    formData.append("order_no", form.order_no || 0);
 
-    if (form.course_image) {
-      formData.append("course_image", form.course_image);
-    }
-    if (form.id) {
-      formData.append("id", form.id);
-    }
+    if (form.course_image) formData.append("banner_image", form.course_image);
+    else if (form.old_course_image) formData.append("old_course_image", form.old_course_image);
+
+    // Debug
+    for (let [key, val] of formData.entries()) console.log(key, val);
 
     try {
-      if (form.id) {
-        await axios.post(`${API_BASE}/update-course`, formData);
-      } else {
-        await axios.post(`${API_BASE}/add-course`, formData);
-      }
+      const res = await axios.post(`${API_BASE}/save-course`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: TOKEN,
+        },
+      });
 
-      fetchCourses();
-      resetForm();
+      if (res.data.status_code === 200) {
+        fetchCourses();
+        resetForm();
+      } else {
+        alert("Save failed: " + (res.data.message || JSON.stringify(res.data)));
+      }
     } catch (err) {
-      console.error("Error saving course:", err);
+      if (err.response) {
+        console.error("Server responded with error:", err.response.status, err.response.data);
+        alert("Server error: " + JSON.stringify(err.response.data));
+      } else if (err.request) {
+        console.error("No response received:", err.request);
+        alert("No response from server. Check network or CORS.");
+      } else {
+        console.error("Axios error:", err.message);
+        alert("Axios error: " + err.message);
+      }
     }
   };
 
-  // ✅ Reset form
   const resetForm = () => {
     setForm({
       id: null,
@@ -101,15 +109,17 @@ const Courses = () => {
       order_no: "",
       course_image: null,
       preview: null,
+      old_course_image: null,
     });
   };
 
-  // ✅ Edit (View API)
   const handleEdit = async (id) => {
     try {
       const formData = new FormData();
       formData.append("id", id);
-      const res = await axios.post(`${API_BASE}/view-course`, formData);
+      const res = await axios.post(`${API_BASE}/view-course`, formData, {
+        headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
+      });
 
       if (res.data.status_code === 200) {
         const c = res.data.data;
@@ -120,110 +130,86 @@ const Courses = () => {
           description: c.description || "",
           order_no: c.order_no || "",
           course_image: null,
-          preview: c.course_image
-            ? `${API_BASE}/images/${c.course_image}`
-            : null,
+          preview: c.course_image ? `${API_BASE}/images/${c.course_image}` : null,
+          old_course_image: c.course_image || null,
         });
+      } else {
+        alert("Failed to load course: " + (res.data.message || JSON.stringify(res.data)));
       }
     } catch (err) {
-      console.error("Error loading course:", err);
+      console.error("View-course error:", err);
     }
   };
 
-  // ✅ Enable/Disable course
   const handleToggle = async (id) => {
     try {
       const formData = new FormData();
       formData.append("id", id);
-      await axios.post(`${API_BASE}/enable-disable-course`, formData);
-       console.log("Toggle Response:", res.data);
-      fetchCourses();
+      const res = await axios.post(`${API_BASE}/enable-disable-course`, formData, {
+        headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
+      });
+
+      if (res.data.status_code === 200) {
+        setCourses((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, is_active: c.is_active ? 0 : 1 } : c))
+        );
+      } else {
+        alert("Toggle failed: " + (res.data.message || JSON.stringify(res.data)));
+      }
     } catch (err) {
-      console.error("Error toggling course:", err);
+      console.error("Enable-disable error:", err);
     }
   };
 
   return (
     <div className="mt-4">
       <div className="row">
-        {/* Left Form */}
+        {/* Form */}
         <div className="col-md-4">
           <form onSubmit={handleSubmit}>
-            <h4 className="mb-3">{form.id ? "Edit Course" : "Add Course"}</h4>
+            <h4>{form.id ? "Edit Course" : "Add Course"}</h4>
 
             <div className="mb-3">
-              <label className="form-label">Title</label>
-              <input
-                type="text"
-                className="form-control"
-                name="title"
-                value={form.title}
-                onChange={handleChange}
-              />
+              <label>Title</label>
+              <input type="text" className="form-control" name="title" value={form.title} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Subtitle</label>
-              <input
-                type="text"
-                className="form-control"
-                name="sub_title"
-                value={form.sub_title}
-                onChange={handleChange}
-              />
+              <label>Subtitle</label>
+              <input type="text" className="form-control" name="sub_title" value={form.sub_title} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Description</label>
-              <ReactQuill
-                theme="snow"
-                value={form.description}
-                onChange={handleDescriptionChange}
-              />
+              <label>Description</label>
+              <ReactQuill value={form.description} onChange={handleDescriptionChange} />
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Order No</label>
-              <input
-                type="number"
-                className="form-control"
-                name="order_no"
-                value={form.order_no}
-                onChange={handleChange}
-              />
+              <label>Order No</label>
+              <input type="number" className="form-control" name="order_no" value={form.order_no} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Course Image</label>
-              <input
-                type="file"
-                className="form-control"
-                name="course_image"
-                onChange={handleChange}
-              />
+              <label>Course Image</label>
+              <input type="file" className="form-control" name="course_image" onChange={handleChange} />
             </div>
 
             {form.preview && (
-              <div className="mb-3 text-center">
-                <img
-                  src={form.preview}
-                  alt="preview"
-                  style={{ height: "120px", objectFit: "cover" }}
-                  className="img-fluid rounded"
-                />
+              <div className="mb-3">
+                <img src={form.preview} alt="preview" style={{ height: "120px", objectFit: "cover" }} className="img-fluid rounded" />
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary w-30">
-              {form.id ? "Update" : "Submit"}
+            <button type="submit" className="btn btn-primary w-50">
+              {form.id ? "Update Course" : "Add Course"}
             </button>
           </form>
         </div>
 
-        {/* Right Table */}
+        {/* Table */}
         <div className="col-md-8">
           <div className="table-responsive">
-            <table className="table table-bordered align-middle text-center mb-0 bg-white">
+            <table className="table table-bordered text-center align-middle">
               <thead className="table-light">
                 <tr>
                   <th>Title</th>
@@ -234,51 +220,37 @@ const Courses = () => {
                 </tr>
               </thead>
               <tbody>
-                {courses.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.title}</td>
-                    <td>{c.sub_title || "—"}</td>
-                    <td>
-                      {c.course_image ? (
-                        <img
-                          src={`${API_BASE}/images/${c.course_image}`}
-                          alt="course"
-                          style={{
-                            width: "60px",
-                            height: "40px",
-                            objectFit: "cover",
-                          }}
-                        />
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td>
-                      <span
-                        className={`badge ${
-                          c.is_active ? "bg-success" : "bg-danger"
-                        }`}
-                      >
-                        {c.is_active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="btn btn-sm btn-outline-primary me-2"
-                        onClick={() => handleEdit(c.id)}
-                      >
-                        <i className="bi bi-pencil"></i>
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline-warning me-2"
-                        onClick={() => handleToggle(c.id)}
-                      >
-                        {c.is_active ? "Disable" : "Enable"}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {courses.length === 0 && (
+                {courses.length > 0 ? (
+                  courses.map((c) => (
+                    <tr key={c.id}>
+                      <td>{c.title}</td>
+                      <td>{c.sub_title || "—"}</td>
+                      <td>
+                        {c.course_image ? (
+                          <img src={`${API_BASE}/images/${c.course_image}`} alt="" style={{ width: "60px", height: "40px", objectFit: "cover" }} />
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                      <td>
+                        <span className={`badge ${c.is_active ? "bg-success" : "bg-danger"}`}>
+                          {c.is_active ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td>
+                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => handleEdit(c.id)}><i className="bi bi-pencil"></i></button>
+                        <button
+  className="btn btn-sm btn-outline-warning"
+  onClick={() => handleToggle(c.id)}
+>
+  {c.is_active ? "" : ""}{" "}
+  <i className={`bi ${c.is_active ? "bi-eye-slash" : "bi-eye"}`}></i>
+</button>
+
+                      </td>
+                    </tr>
+                  ))
+                ) : (
                   <tr>
                     <td colSpan="5">No courses found</td>
                   </tr>
