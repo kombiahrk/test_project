@@ -116,12 +116,21 @@ export const MenuList = [
     ],
   },
 
+  
+
   // //Test Result
   // {
   //   title: "Test Results",
   //   classsChange: "mm-collapse",
   //   iconStyle: <i className="fa fa-list-alt" />,
   // },
+
+  {
+    title: "Books Issue",
+    to: "book-issue",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-book" />,
+  },
 
    //rapid Test
   {

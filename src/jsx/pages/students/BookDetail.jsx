@@ -407,7 +407,7 @@ const BookDetail = () => {
           style={{
             height: "1px",
             background: "#999",
-            margin: "5px 0 10px 0",
+            margin: "55px 0 10px 0",
           }}
         ></div>
       </React.Fragment>
@@ -433,9 +433,9 @@ const BookDetail = () => {
   return (
     <div
       className="container-fluid"
-      style={{ paddingTop: "125px", padding: "30px 25px" }}
+      style={{ paddingTop: "10px", width:"1500px" }}
     >
-      <div className="row " style={{padding:"100px", marginTop:"30px"}}>
+      <div className="row " style={{padding:"50px", marginTop:"30px"}}>
         <div className="col-lg-">
           <div className="card stu-books-bk">
             <div className="card-body p-20" >
@@ -469,7 +469,7 @@ const BookDetail = () => {
           <button
             key={cwKey}
             className="btn btn-outline-success btn-sm"
-            style={{ scrollMarginTop: "50px" }}
+            style={{ scrollMarginTop: "350px" }}
             onClick={() => scrollToSection(`section-${cwKey}`)}
           >
             {cwKey}

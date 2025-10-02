@@ -57,6 +57,9 @@ import UpdateTest from "./../pages/admin/test/UpdateTest";
 import EditTest from "./../pages/admin/test/EditTest";
 import DeleteTest from "./../pages/admin/test/DeleteTest";
 
+//Book Issue
+import BookIssue from "../pages/admin/book/BookIssue.jsx";
+
 //rapid test
 import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
 import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
@@ -298,6 +301,9 @@ const Markup = () => {
     { url: "update-test", component: <UpdateTest /> },
     { url: "edit-test/:id", component: <EditTest /> },
     { url: "delete-test", component: <DeleteTest /> },
+
+    //Book Issue
+     { url: "book-issue", component: <BookIssue /> },
 
      //RapidTest
 
