@@ -6,16 +6,19 @@ const ContactRequests = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 7; // 
+
   useEffect(() => {
-    // API Call
     const fetchContacts = async () => {
       try {
         const response = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-contact-request?" // 🔴 உங்கள் API URL இங்கே இடுங்க
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-contact-request"
         );
 
         if (response.data.status) {
-          setRequests(response.data.data); // backend-ல "data" arrayல தான் contacts இருக்கு
+          setRequests(response.data.data);
         } else {
           setError("No data found");
         }
@@ -29,6 +32,13 @@ const ContactRequests = () => {
 
     fetchContacts();
   }, []);
+
+  // Pagination logic
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = requests.slice(indexOfFirstItem, indexOfLastItem);
+
+  const totalPages = Math.ceil(requests.length / itemsPerPage);
 
   return (
     <div className="mt-4">
@@ -52,7 +62,7 @@ const ContactRequests = () => {
                 </tr>
               </thead>
               <tbody>
-                {requests.map((req) => (
+                {currentItems.map((req) => (
                   <tr key={req.id}>
                     <td>{req.name}</td>
                     <td>{req.place}</td>
@@ -67,6 +77,29 @@ const ContactRequests = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Pagination controls - Centered */}
+          <div className="d-flex justify-content-center align-items-center mt-3 gap-2">
+            <button
+              className="btn btn-sm btn-outline-primary"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((prev) => prev - 1)}
+            >
+              Previous
+            </button>
+
+            <span>
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              className="btn btn-sm btn-outline-primary"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((prev) => prev + 1)}
+            >
+              Next
+            </button>
           </div>
         </div>
       )}

@@ -3,7 +3,7 @@ import axios from "axios";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
-const TOKEN = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5MzIyMDY3LCJleHAiOjE3NTkzMjU2NjcsIm5iZiI6MTc1OTMyMjA2NywianRpIjoiVXR2Q014cDBabXU1UWR4WSIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.7z8s8BjsRSk5-TrAD48dqwVxRXbogvb_6c4pXszh3tk"; // keep your token
+const TOKEN = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5NDA4NDYzLCJleHAiOjE3NTk0MTIwNjMsIm5iZiI6MTc1OTQwODQ2MywianRpIjoid3lqVnh6U2hhNFR3bkp3TSIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.FCnhq7O2AP7j5Bj7dDvP35-T14d9poVZVymti7LmClo"; // keep your token
 
 const SocialMediaLinks = () => {
   const [form, setForm] = useState({ id: null, socialmedia: "", link: "", order_no: "" });
