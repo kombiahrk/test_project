@@ -603,21 +603,6 @@ const TestTakingPage = () => {
             <p className="mb-0 text-muted">
               Answered: {answeredCount}/{totalQuestions}
             </p>
-            <div className="d-flex flex-wrap gap-2 mb-3 justify-content-center">
-              {Object.entries(testData?.questions || {}).map(
-                ([sectionKey, section]) => (
-                  <button
-                    key={sectionKey}
-                    className="btn btn-outline-success btn-sm"
-                    onClick={() => scrollToSection(`section-${sectionKey}`)}
-                  >
-                    {sectionKey}{" "}
-                    {section.lessonName ? `(${section.lessonName})` : ""}
-                  </button>
-                )
-              )}
-            </div>
-
           </div>
           <div className="col-md-4 text-center">
             <div className="timer-display">
