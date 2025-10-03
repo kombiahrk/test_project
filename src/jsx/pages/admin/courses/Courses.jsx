@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import axios from "axios";
@@ -21,7 +21,8 @@ const Courses = () => {
   });
 
   const [courses, setCourses] = useState([]);
-  const [errors, setErrors] = useState({}); // <-- inline validation errors
+  const [errors, setErrors] = useState({});
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     fetchCourses();
@@ -59,18 +60,14 @@ const Courses = () => {
     e.preventDefault();
     let tempErrors = {};
 
-    // Inline validation
     if (!form.title.trim()) tempErrors.title = "Title is required";
     if (!form.sub_title.trim()) tempErrors.sub_title = "Subtitle is required";
-
-    
     if (!form.course_image && !form.id)
       tempErrors.course_image = "Course image is required";
 
     setErrors(tempErrors);
     if (Object.keys(tempErrors).length > 0) return;
 
-    // Submit form
     const formData = new FormData();
     if (form.id) formData.append("id", form.id);
     formData.append("title", form.title);
@@ -91,6 +88,8 @@ const Courses = () => {
         fetchCourses();
         resetForm();
         setErrors({});
+        setSuccessMessage(form.id ? "Course updated successfully" : "Course added successfully");
+        setTimeout(() => setSuccessMessage(""), 3000); // message disappears after 3s
       } else {
         setErrors({ submit: res.data.message || "Save failed" });
       }
@@ -165,6 +164,46 @@ const Courses = () => {
     }
   };
 
+  // useMemo to optimize table rendering
+  const courseTable = useMemo(() => {
+    return courses.length > 0 ? (
+      courses.map((c) => (
+        <tr key={c.id}>
+          <td>{c.title}</td>
+          <td>{c.sub_title || "—"}</td>
+          <td>
+            {c.course_image ? (
+              <img
+                src={`${c.course_image}`}
+                alt=""
+                style={{ width: "60px", height: "40px", objectFit: "cover" }}
+              />
+            ) : (
+              "-"
+            )}
+          </td>
+          <td>
+            <span className={`badge ${c.is_active ? "bg-success" : "bg-danger"}`}>
+              {c.is_active ? "Active" : "Inactive"}
+            </span>
+          </td>
+          <td>
+            <button className="btn btn-sm btn-outline-primary me-2" onClick={() => handleEdit(c.id)}>
+              <i className="bi bi-pencil"></i>
+            </button>
+            <button className="btn btn-sm btn-outline-warning" onClick={() => handleToggle(c.id)}>
+              <i className={`bi ${c.is_active ? "bi-eye-slash" : "bi-eye"}`}></i>
+            </button>
+          </td>
+        </tr>
+      ))
+    ) : (
+      <tr>
+        <td colSpan="5">No courses found</td>
+      </tr>
+    );
+  }, [courses]);
+
   return (
     <div className="mt-4">
       <div className="row">
@@ -172,6 +211,8 @@ const Courses = () => {
         <div className="col-md-4">
           <form onSubmit={handleSubmit}>
             <h4>{form.id ? "Edit Course" : "Add Course"}</h4>
+
+            {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
             <div className="mb-3">
               <label>Title</label>
@@ -182,24 +223,20 @@ const Courses = () => {
                 value={form.title}
                 onChange={handleChange}
               />
-              {errors.title && (
-                <div className="invalid-feedback">{errors.title}</div>
-              )}
+              {errors.title && <div className="invalid-feedback">{errors.title}</div>}
             </div>
 
             <div className="mb-3">
-  <label>Subtitle</label>
-  <input
-    type="text"
-    className={`form-control ${errors.sub_title ? "is-invalid" : ""}`}
-    name="sub_title"
-    value={form.sub_title}
-    onChange={handleChange}
-  />
-  {errors.sub_title && (
-    <div className="invalid-feedback">{errors.sub_title}</div>
-  )}
-</div>
+              <label>Subtitle</label>
+              <input
+                type="text"
+                className={`form-control ${errors.sub_title ? "is-invalid" : ""}`}
+                name="sub_title"
+                value={form.sub_title}
+                onChange={handleChange}
+              />
+              {errors.sub_title && <div className="invalid-feedback">{errors.sub_title}</div>}
+            </div>
 
             <div className="mb-3">
               <label>Description</label>
@@ -208,9 +245,7 @@ const Courses = () => {
                 onChange={handleDescriptionChange}
                 className={errors.description ? "border border-danger" : ""}
               />
-              {errors.description && (
-                <small className="text-danger">{errors.description}</small>
-              )}
+              {errors.description && <small className="text-danger">{errors.description}</small>}
             </div>
 
             <div className="mb-3">
@@ -228,15 +263,11 @@ const Courses = () => {
               <label>Course Image</label>
               <input
                 type="file"
-                className={`form-control ${
-                  errors.course_image ? "is-invalid" : ""
-                }`}
+                className={`form-control ${errors.course_image ? "is-invalid" : ""}`}
                 name="course_image"
                 onChange={handleChange}
               />
-              {errors.course_image && (
-                <div className="invalid-feedback">{errors.course_image}</div>
-              )}
+              {errors.course_image && <div className="invalid-feedback">{errors.course_image}</div>}
             </div>
 
             {form.preview && (
@@ -250,9 +281,7 @@ const Courses = () => {
               </div>
             )}
 
-            {errors.submit && (
-              <div className="text-danger mb-2">{errors.submit}</div>
-            )}
+            {errors.submit && <div className="text-danger mb-2">{errors.submit}</div>}
 
             <button type="submit" className="btn btn-primary w-50">
               {form.id ? "Update Course" : "Add Course"}
@@ -273,62 +302,7 @@ const Courses = () => {
                   <th>Options</th>
                 </tr>
               </thead>
-              <tbody>
-                {courses.length > 0 ? (
-                  courses.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.title}</td>
-                      <td>{c.sub_title || "—"}</td>
-                      <td>
-                        {c.course_image ? (
-                          <img
-                            src={`${c.course_image}`}
-                            alt=""
-                            style={{
-                              width: "60px",
-                              height: "40px",
-                              objectFit: "cover",
-                            }}
-                          />
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                      <td>
-                        <span
-                          className={`badge ${
-                            c.is_active ? "bg-success" : "bg-danger"
-                          }`}
-                        >
-                          {c.is_active ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-outline-primary me-2"
-                          onClick={() => handleEdit(c.id)}
-                        >
-                          <i className="bi bi-pencil"></i>
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-warning"
-                          onClick={() => handleToggle(c.id)}
-                        >
-                          <i
-                            className={`bi ${
-                              c.is_active ? "bi-eye-slash" : "bi-eye"
-                            }`}
-                          ></i>
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="5">No courses found</td>
-                  </tr>
-                )}
-              </tbody>
+              <tbody>{courseTable}</tbody>
             </table>
           </div>
         </div>

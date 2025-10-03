@@ -15,8 +15,8 @@ const Banners = () => {
   const [errors, setErrors] = useState({});
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState(""); // ✅ added
 
-  // ✅ Get token dynamically from localStorage
   const token = useMemo(() => {
     const userDetailsString = localStorage.getItem("userDetails");
     if (!userDetailsString) return null;
@@ -29,7 +29,6 @@ const Banners = () => {
     }
   }, []);
 
-  // Fetch All Banners
   const fetchBanners = async () => {
     if (!token) return;
     try {
@@ -51,17 +50,15 @@ const Banners = () => {
     fetchBanners();
   }, [token]);
 
-  // Handle Input
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     setForm((prev) => ({
       ...prev,
       [name]: files ? files[0] : value,
     }));
-    setErrors((prev) => ({ ...prev, [name]: "" })); // Clear error on change
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  // Reset Form
   const resetForm = () => {
     setForm({
       id: null,
@@ -74,21 +71,18 @@ const Banners = () => {
     setErrors({});
   };
 
-  // Validate form
   const validate = () => {
     const newErrors = {};
-   
-    if (!form.banner_image && !form.id) newErrors.banner_image = "Banner image is required";
+    if (!form.banner_image && !form.id)
+      newErrors.banner_image = "Banner image is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // Add / Update Banner
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!token) return;
-
-    if (!validate()) return; // ✅ Stop submit if errors
+    if (!validate()) return;
 
     try {
       const formData = new FormData();
@@ -97,7 +91,8 @@ const Banners = () => {
       formData.append("sub_title", form.sub_title);
       formData.append("description", form.description);
       formData.append("order_no", form.order_no);
-      if (form.banner_image instanceof File) formData.append("banner_image", form.banner_image);
+      if (form.banner_image instanceof File)
+        formData.append("banner_image", form.banner_image);
 
       await axios.post(`${API_BASE}/save-banners`, formData, {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
@@ -105,12 +100,15 @@ const Banners = () => {
 
       fetchBanners();
       resetForm();
+
+      // ✅ show success message
+      setSuccessMessage(form.id ? "Banner updated successfully!" : "Banner saved successfully!");
+      setTimeout(() => setSuccessMessage(""), 3000); // hide after 3 sec
     } catch (err) {
       console.error("Error saving banner", err);
     }
   };
 
-  // Edit Banner
   const handleEdit = async (id) => {
     if (!token) return;
     try {
@@ -138,7 +136,6 @@ const Banners = () => {
     }
   };
 
-  // Enable / Disable Banner
   const handleToggle = async (id, currentStatus) => {
     if (!token) return;
     try {
@@ -160,10 +157,12 @@ const Banners = () => {
   return (
     <div className="mt-4">
       <div className="row">
-        {/* Left Form */}
         <div className="col-md-4">
           <form onSubmit={handleSubmit}>
             <h4 className="mb-3">{form.id ? "Edit Banner" : "Add Banner"}</h4>
+
+            {/* ✅ success message */}
+            {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
 
             <div className="mb-3">
               <label className="form-label">Title</label>
@@ -239,7 +238,7 @@ const Banners = () => {
           </form>
         </div>
 
-        {/* Right Table */}
+        {/* Right table unchanged */}
         <div className="col-md-8">
           <div className="card-body">
             {loading ? (
@@ -292,9 +291,7 @@ const Banners = () => {
                               onClick={() => handleToggle(b.id, b.is_active)}
                               title={b.is_active ? "Disable" : "Enable"}
                             >
-                              <i
-                                className={`bi ${b.is_active ? "bi-eye-slash" : "bi-eye"}`}
-                              ></i>
+                              <i className={`bi ${b.is_active ? "bi-eye-slash" : "bi-eye"}`}></i>
                             </button>
                           </div>
                         </td>

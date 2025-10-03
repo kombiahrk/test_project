@@ -1,4 +1,3 @@
-// src/jsx/pages/SocialMediaLinks.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -15,6 +14,7 @@ const SocialMediaLinks = () => {
   });
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState(""); // ✅ Success message
 
   // ---------------- Token ----------------
   const TOKEN = useMemo(() => {
@@ -60,9 +60,6 @@ const SocialMediaLinks = () => {
       const res = await axios.get(`${API_BASE}/get-socialmedia`, {
         headers: { Authorization: TOKEN },
       });
-      console.log("API Response:", res.data);
-
-      // Assuming API returns { status: true, data: [...] }
       if (res.data.status && Array.isArray(res.data.data)) {
         setLinks(res.data.data);
       } else {
@@ -102,6 +99,10 @@ const SocialMediaLinks = () => {
       if (res.data.status) {
         setForm({ id: null, socialmedia: "", link: "", order_no: "" });
         fetchLinks();
+
+        // ✅ Show success message
+        setSuccessMessage(form.id ? "Link updated successfully!" : "Link added successfully!");
+        setTimeout(() => setSuccessMessage(""), 3000); // disappear after 3s
       } else {
         console.error("Save failed response:", res.data);
         alert("Failed to save link. Check console/network tab.");
@@ -146,6 +147,9 @@ const SocialMediaLinks = () => {
         <div className="col-md-4">
           <form onSubmit={handleSubmit}>
             <h4 className="mb-3">{form.id ? "Edit Social Media" : "Add Social Media Link"}</h4>
+
+            {/* ✅ Success message */}
+            {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
             <div className="mb-3">
               <label className="form-label">Social Media</label>
