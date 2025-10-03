@@ -69,11 +69,9 @@ const DeleteAttendance = () => {
         const totalApiPages = responseData.data?.last_page || 1;
 
          entryList.sort((a, b) => {
-          const nameA = a.user?.name?.toLowerCase() || ""; 
-          const nameB = b.user?.name?.toLowerCase() || "";
-          if (nameA < nameB) return -1;
-          if (nameA > nameB) return 1;
-          return 0;
+          const dateA = new Date(a.deleted_at || 0); 
+          const dateB = new Date(b.deleted_at || 0);
+          return dateB - dateA; 
         });
 
         setEntries(Array.isArray(entryList) ? entryList : []);

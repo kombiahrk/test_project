@@ -186,6 +186,23 @@ export const MenuList = [
     ],
   },
 
+  //Books
+  {
+    title: "Books",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-book" />,
+    content: [
+      {
+        title: "All Books",
+        to: "all-books",
+      },
+      {
+        title: "Create Book",
+        to: "create-book",
+      },
+    ],
+  },
+
   // //Courses
   // {
   //   title: "Courses",

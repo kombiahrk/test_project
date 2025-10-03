@@ -159,6 +159,13 @@ import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
 
+
+//Books
+import AllBooks from "./../pages/admin/book/AllBooks.jsx";
+import CreateBook from "./../pages/admin/book/CreateBook.jsx";
+import EditBook from "./../pages/admin/book/EditBook.jsx";
+import ViewOneBook from "./../pages/admin/book/ViewOneBook.jsx";
+
 /// App
 import AppProfile from "./../pages/apps/AppProfile";
 import PostDetails from "./../pages/apps/PostDetails";
@@ -292,8 +299,8 @@ const Markup = () => {
     { url: "attendance/edit-entry/:attendanceId", component: <EditAttendanceEntry /> },
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
-
-
+ 
+    
     //Test
 
     { url: "get-all-test-data", component: <AllTest /> },
@@ -406,6 +413,13 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concepts", component: <CreateConcept /> },
+
+    //Books
+    { url: "all-books", component: <AllBooks/> },
+    { url: "create-book", component: <CreateBook /> },
+    { url: "edit-book/:id", component: <EditBook /> },
+      { url: "admin/books/show/:id", component: <ViewOneBook /> }, 
+
 
     /// Apps
     { url: "app-profile", component: <AppProfile /> },
