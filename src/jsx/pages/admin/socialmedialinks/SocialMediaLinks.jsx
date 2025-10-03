@@ -1,47 +1,73 @@
-import React, { useState, useEffect } from "react";
+// src/jsx/pages/SocialMediaLinks.jsx
+import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
-const TOKEN = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5NDA4NDYzLCJleHAiOjE3NTk0MTIwNjMsIm5iZiI6MTc1OTQwODQ2MywianRpIjoid3lqVnh6U2hhNFR3bkp3TSIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.FCnhq7O2AP7j5Bj7dDvP35-T14d9poVZVymti7LmClo"; // keep your token
 
 const SocialMediaLinks = () => {
-  const [form, setForm] = useState({ id: null, socialmedia: "", link: "", order_no: "" });
+  // ---------------- State ----------------
+  const [form, setForm] = useState({
+    id: null,
+    socialmedia: "",
+    link: "",
+    order_no: "",
+  });
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // support both "instagram" and "fa-instagram" etc.
+  // ---------------- Token ----------------
+  const TOKEN = useMemo(() => {
+    const userDetailsString = localStorage.getItem("userDetails");
+    if (!userDetailsString) return "";
+    try {
+      const userDetails = JSON.parse(userDetailsString);
+      return userDetails?.idToken ? `Bearer ${userDetails.idToken}` : "";
+    } catch (err) {
+      console.error("Error parsing userDetails:", err);
+      return "";
+    }
+  }, []);
+
+  // ---------------- Icon Map ----------------
   const iconMap = {
-    "fa-facebook": "bi-facebook", facebook: "bi-facebook",
-    "fa-instagram": "bi-instagram", instagram: "bi-instagram",
-    "fa-youtube": "bi-youtube", youtube: "bi-youtube",
-    "fa-twitter": "bi-twitter", twitter: "bi-twitter",
-    "fa-linkedin": "bi-linkedin", linkedin: "bi-linkedin",
+    "fa-facebook": "bi-facebook",
+    facebook: "bi-facebook",
+    "fa-instagram": "bi-instagram",
+    instagram: "bi-instagram",
+    "fa-youtube": "bi-youtube",
+    youtube: "bi-youtube",
+    "fa-twitter": "bi-twitter",
+    twitter: "bi-twitter",
+    "fa-linkedin": "bi-linkedin",
+    linkedin: "bi-linkedin",
   };
 
-  // Normalize whatever response shape your API returns
-  const normalizeList = (res) => {
-    const payload = res?.data?.data ?? res?.data ?? null;
-    if (!payload) return [];
-    if (Array.isArray(payload)) return payload;
-    if (Array.isArray(payload.socialmedias)) return payload.socialmedias;
-    if (Array.isArray(payload.socialmedia)) return payload.socialmedia;
-    if (payload.socialmedia && typeof payload.socialmedia === "object") return [payload.socialmedia];
-    // fallback: check if payload itself looks like an item
-    if (payload.id && payload.socialmedia) return [payload];
-    return [];
+  const resolveIconClass = (val) => {
+    const key = (val || "").toLowerCase();
+    return iconMap[val] || iconMap[key] || "bi-link-45deg";
   };
 
-  // Fetch list
+  // ---------------- Fetch Links ----------------
   const fetchLinks = async () => {
+    if (!TOKEN) {
+      console.error("No token found. Please login.");
+      setLinks([]);
+      return;
+    }
     try {
       setLoading(true);
       const res = await axios.get(`${API_BASE}/get-socialmedia`, {
         headers: { Authorization: TOKEN },
       });
-      const list = normalizeList(res);
-      setLinks(list);
-      console.debug("fetched links:", list);
+      console.log("API Response:", res.data);
+
+      // Assuming API returns { status: true, data: [...] }
+      if (res.data.status && Array.isArray(res.data.data)) {
+        setLinks(res.data.data);
+      } else {
+        setLinks([]);
+      }
     } catch (err) {
       console.error("Error fetching links:", err);
       setLinks([]);
@@ -52,18 +78,17 @@ const SocialMediaLinks = () => {
 
   useEffect(() => {
     fetchLinks();
-  }, []);
+  }, [TOKEN]);
 
+  // ---------------- Form Handlers ----------------
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((p) => ({ ...p, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Submit for both create and update -> use save-socialmedia (pass id when updating)
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.socialmedia || !form.link) return alert("Fill all fields");
-
     try {
       const payload = {
         ...(form.id ? { id: form.id } : {}),
@@ -71,18 +96,14 @@ const SocialMediaLinks = () => {
         link: form.link,
         order_no: Number(form.order_no) || 0,
       };
-
-      // IMPORTANT: many backends expect "save" for both create & update if id present.
       const res = await axios.post(`${API_BASE}/save-socialmedia`, payload, {
         headers: { Authorization: TOKEN },
       });
-
-      if (res?.data?.status) {
-       
+      if (res.data.status) {
         setForm({ id: null, socialmedia: "", link: "", order_no: "" });
         fetchLinks();
       } else {
-        console.error("Save failed response:", res?.data);
+        console.error("Save failed response:", res.data);
         alert("Failed to save link. Check console/network tab.");
       }
     } catch (err) {
@@ -91,45 +112,17 @@ const SocialMediaLinks = () => {
     }
   };
 
-  // Populate form for editing - prefer fetching single item from API if available
-  const handleEdit = async (item) => {
-    try {
-      // if item already contains full fields, use it directly
-      if (item && item.socialmedia && item.link) {
-        setForm({
-          id: item.id,
-          socialmedia: item.socialmedia,
-          link: item.link,
-          order_no: item.order_no ?? "",
-        });
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      // otherwise fetch from server (your screenshot shows /edit-socialmedia returns the item)
-      const res = await axios.post(
-        `${API_BASE}/edit-socialmedia`,
-        { id: item.id },
-        { headers: { Authorization: TOKEN } }
-      );
-
-      const single = res?.data?.data?.socialmedia ?? res?.data?.data ?? res?.data;
-      if (!single || !single.id) throw new Error("No item returned from edit-socialmedia");
-
-      setForm({
-        id: single.id,
-        socialmedia: single.socialmedia,
-        link: single.link,
-        order_no: single.order_no ?? "",
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err) {
-      console.error("Error loading item for edit:", err.response || err);
-      alert("Failed to load item for edit. See console/network tab.");
-    }
+  const handleEdit = (item) => {
+    if (!item) return;
+    setForm({
+      id: item.id,
+      socialmedia: item.socialmedia,
+      link: item.link,
+      order_no: item.order_no ?? "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Toggle active (unchanged)
   const handleToggle = async (item) => {
     try {
       const res = await axios.post(
@@ -137,7 +130,7 @@ const SocialMediaLinks = () => {
         { id: item.id },
         { headers: { Authorization: TOKEN } }
       );
-      if (res?.data?.status) fetchLinks();
+      if (res.data.status) fetchLinks();
       else alert("Failed to toggle link. See console.");
     } catch (err) {
       console.error("Error toggling link:", err.response || err);
@@ -145,11 +138,7 @@ const SocialMediaLinks = () => {
     }
   };
 
-  const resolveIconClass = (val) => {
-    const key = (val || "").toString().toLowerCase();
-    return iconMap[val] || iconMap[key] || "bi-link-45deg";
-  };
-
+  // ---------------- Render ----------------
   return (
     <div className="mt-4">
       <div className="row">
@@ -173,7 +162,6 @@ const SocialMediaLinks = () => {
                 <option value="youtube">YouTube</option>
                 <option value="twitter">Twitter</option>
                 <option value="linkedin">LinkedIn</option>
-                {/* keep the fa- variants if your backend stores them */}
                 <option value="fa-facebook">fa-facebook</option>
                 <option value="fa-instagram">fa-instagram</option>
                 <option value="fa-youtube">fa-youtube</option>
@@ -210,8 +198,6 @@ const SocialMediaLinks = () => {
             <button type="submit" className="btn btn-primary w-50">
               {form.id ? "Update" : "Add"}
             </button>
-
-            
           </form>
         </div>
 
@@ -234,13 +220,11 @@ const SocialMediaLinks = () => {
                     <td colSpan="5">Loading...</td>
                   </tr>
                 )}
-
                 {!loading && links.length === 0 && (
                   <tr>
                     <td colSpan="5">No links found</td>
                   </tr>
                 )}
-
                 {!loading &&
                   links.map((item) => (
                     <tr key={item.id}>
@@ -255,10 +239,16 @@ const SocialMediaLinks = () => {
                       <td>{item.order_no ?? "-"}</td>
                       <td>{item.is_active ? "Active" : "Inactive"}</td>
                       <td>
-                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => handleEdit(item)}>
+                        <button
+                          className="btn btn-sm btn-outline-primary me-2"
+                          onClick={() => handleEdit(item)}
+                        >
                           <i className="bi bi-pencil"></i>
                         </button>
-                        <button className="btn btn-sm btn-outline-warning" onClick={() => handleToggle(item)}>
+                        <button
+                          className="btn btn-sm btn-outline-warning"
+                          onClick={() => handleToggle(item)}
+                        >
                           <i className={item.is_active ? "bi bi-eye-slash" : "bi bi-eye"}></i>
                         </button>
                       </td>

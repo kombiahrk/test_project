@@ -1,5 +1,5 @@
 // src/jsx/pages/ViewBookIssue.jsx
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Card,
   Row,
@@ -18,12 +18,16 @@ import "react-datepicker/dist/react-datepicker.css";
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
 const ViewBookIssue = () => {
-  const { id } = useParams(); // fetch student id from URL
+  const { id } = useParams();
+
   const [student, setStudent] = useState(null);
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const [calibreLevels, setCalibreLevels] = useState([]);
+  const [levelsLoading, setLevelsLoading] = useState(true);
 
   // Dynamic token from localStorage
   const token = useMemo(() => {
@@ -38,52 +42,91 @@ const ViewBookIssue = () => {
     }
   }, []);
 
-  // Helper to capitalize status
-  const capitalize = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : str);
+  const capitalize = (str) =>
+    str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
 
   // Fetch student & assessments
-  useEffect(() => {
+  const fetchData = useCallback(async () => {
     if (!token) {
       setError("No token found. Please login.");
       setLoading(false);
       return;
     }
+    try {
+      const res = await axios.post(
+        `${API_BASE}/show-book-issue`,
+        { user_id: id },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-    const fetchData = async () => {
+      if (res.data.status) {
+        const userData = res.data.user;
+
+        const answers = (res.data.answers || []).map((a) => ({
+          ...a,
+          status: a.payment?.status
+            ? capitalize(a.payment.status)
+            : "Unpaid",
+          amount: a.payment?.amount || "",
+        }));
+
+        setStudent({
+          ...userData,
+          new_level_id: userData.level_id || "",
+        });
+        setAssessments(answers);
+      } else {
+        setError(res.data.message || "Failed to fetch data");
+      }
+    } catch (err) {
+      console.error("Fetch error:", err.response || err.message);
+      setError("Network or server error");
+    } finally {
+      setLoading(false);
+    }
+  }, [id, token]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Fetch calibre levels
+  useEffect(() => {
+    if (!token) return;
+
+    const fetchLevels = async () => {
       try {
-        const res = await axios.post(
-          `${API_BASE}/show-book-issue`,
-          { user_id: id },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        const res = await axios.get(`${API_BASE}/get-calibre`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
         if (res.data.status) {
-          const userData = res.data.user;
+          setCalibreLevels(res.data.data || []);
 
-          // Map answers and extract status/amount from payment
-          const answers = (res.data.answers || []).map((a) => ({
-            ...a,
-            status: a.payment?.status ? capitalize(a.payment.status) : "Unpaid",
-            amount: a.payment?.amount || "",
-          }));
-
-          setStudent(userData);
-          setAssessments(answers);
-        } else {
-          setError(res.data.message || "Failed to fetch data");
+          // Pre-select student’s current level if not already set
+          setStudent((prev) =>
+            prev && !prev.new_level_id
+              ? { ...prev, new_level_id: prev.level_id }
+              : prev
+          );
         }
       } catch (err) {
-        console.error("Fetch error:", err.response || err.message);
-        setError("Network or server error");
+        console.error("Failed to fetch calibre levels:", err);
       } finally {
-        setLoading(false);
+        setLevelsLoading(false);
       }
     };
 
-    fetchData();
-  }, [id, token]);
+    fetchLevels();
+  }, [token]);
 
-  // Update assessment row functions
+  // Assessment update handlers
+  const handleReceiptDateChange = (index, date) => {
+    const updated = [...assessments];
+    updated[index].receipt_date = date?.toISOString().split("T")[0];
+    setAssessments(updated);
+  };
+
   const handleStatusChange = (index, value) => {
     const updated = [...assessments];
     updated[index].status = value;
@@ -98,7 +141,7 @@ const ViewBookIssue = () => {
 
   const handleBookIssueDateChange = (index, date) => {
     const updated = [...assessments];
-    updated[index].book_issue_date = date.toISOString().split("T")[0];
+    updated[index].book_issue_date = date?.toISOString().split("T")[0];
     setAssessments(updated);
   };
 
@@ -121,7 +164,8 @@ const ViewBookIssue = () => {
           answer_id: String(a.id),
           result: String(a.score),
           book_issue_date: a.book_issue_date,
-          new_level_id: String(student.level_id || 0),
+          new_level_id: String(student.new_level_id || student.level_id || 0),
+          receipt_date: a.receipt_date || null,
           status: a.status,
           amount: a.amount,
         };
@@ -139,6 +183,7 @@ const ViewBookIssue = () => {
       }
 
       alert("Book Issue Updated Successfully!");
+      fetchData();
     } catch (err) {
       console.error("Submit error:", err.response?.data || err.message);
       alert("Failed to update Book Issue. Check console for details.");
@@ -214,7 +259,37 @@ const ViewBookIssue = () => {
           {/* Assessments Table */}
           <Card>
             <Card.Body>
-              <h6>Assessment Results</h6>
+              <h4>Assessment Results</h4>
+
+              {/* New Calibre Dropdown */}
+              <Row className="mb-3 justify-content-end">
+                <Col md={4}>
+                  <Form.Group controlId="newLevel">
+                    <Form.Label>New Calibre</Form.Label>
+                    {levelsLoading ? (
+                      <Spinner animation="border" size="sm" />
+                    ) : (
+                      <Form.Select
+                        value={student?.new_level_id || ""}
+                        onChange={(e) =>
+                          setStudent((prev) => ({
+                            ...prev,
+                            new_level_id: e.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">Select</option>
+                        {calibreLevels.map((level) => (
+                          <option key={level.id} value={level.id}>
+                            {level.name}
+                          </option>
+                        ))}
+                      </Form.Select>
+                    )}
+                  </Form.Group>
+                </Col>
+              </Row>
+
               <Table bordered hover responsive>
                 <thead>
                   <tr>
@@ -240,7 +315,19 @@ const ViewBookIssue = () => {
                         <td>
                           {a.score} / {a.total_score}
                         </td>
-                        <td>{a.book_issue_date || "Not Issued"}</td>
+                        <td>
+                          <DatePicker
+                            selected={
+                              a.receipt_date ? new Date(a.receipt_date) : null
+                            }
+                            onChange={(date) =>
+                              handleReceiptDateChange(index, date)
+                            }
+                            dateFormat="yyyy-MM-dd"
+                            placeholderText="Select receipt date"
+                            className="form-control"
+                          />
+                        </td>
                         <td>
                           <Form.Select
                             value={a.status || "Unpaid"}
@@ -273,11 +360,11 @@ const ViewBookIssue = () => {
                               handleBookIssueDateChange(index, date)
                             }
                             dateFormat="yyyy-MM-dd"
-                            placeholderText="Select date"
+                            placeholderText="Select book issue date"
                             className="form-control"
                           />
                         </td>
-                      </tr>
+                      </tr>                    
                     ))
                   ) : (
                     <tr>
