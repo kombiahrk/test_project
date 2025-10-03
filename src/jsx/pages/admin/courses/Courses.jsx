@@ -61,8 +61,9 @@ const Courses = () => {
 
     // Inline validation
     if (!form.title.trim()) tempErrors.title = "Title is required";
-    if (!form.description.trim())
-      tempErrors.description = "Description is required";
+    if (!form.sub_title.trim()) tempErrors.sub_title = "Subtitle is required";
+
+    
     if (!form.course_image && !form.id)
       tempErrors.course_image = "Course image is required";
 
@@ -187,15 +188,18 @@ const Courses = () => {
             </div>
 
             <div className="mb-3">
-              <label>Subtitle</label>
-              <input
-                type="text"
-                className="form-control"
-                name="sub_title"
-                value={form.sub_title}
-                onChange={handleChange}
-              />
-            </div>
+  <label>Subtitle</label>
+  <input
+    type="text"
+    className={`form-control ${errors.sub_title ? "is-invalid" : ""}`}
+    name="sub_title"
+    value={form.sub_title}
+    onChange={handleChange}
+  />
+  {errors.sub_title && (
+    <div className="invalid-feedback">{errors.sub_title}</div>
+  )}
+</div>
 
             <div className="mb-3">
               <label>Description</label>

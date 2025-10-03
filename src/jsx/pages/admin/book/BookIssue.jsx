@@ -158,7 +158,7 @@ const BookIssue = () => {
           </Row>
 
           {loading ? (
-            <p className="mt-3">Loading students...</p>
+            <p className="mt-3">Loading Book Issue...</p>
           ) : (
             <>
               <Table striped bordered hover responsive className="mt-3">
