@@ -9,31 +9,37 @@ import { API_URLS } from "../../constant/Constants";
 const StudentSideBar = () => {
   const [userDetail, setUserDetail] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [paymentStatus, setPaymentStatus] = useState({
-    paid: localStorage.getItem("paid") === "true",
-    endDate: localStorage.getItem("endDate") || null,
-  });
-  const fileInputRef = useRef(null); // ✅ added
-  const [preview, setPreview] = useState(null); // ✅ added
+
+  // start with null — so we DON'T show "Expired" until API or fallback decides.
+  const [paymentStatus, setPaymentStatus] = useState(null);
+  const [paymentLoading, setPaymentLoading] = useState(true);
+
+  const fileInputRef = useRef(null);
+  const [preview, setPreview] = useState(null);
 
   const tokenDetailsString = localStorage.getItem("userDetails");
-  const tokenDetails = tokenDetailsString
-    ? JSON.parse(tokenDetailsString)
-    : null;
+  const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
   const token = tokenDetails ? tokenDetails.idToken : null;
 
   useEffect(() => {
     const savedProfile = localStorage.getItem("studentProfile");
     if (savedProfile) {
       setUserDetail(JSON.parse(savedProfile));
-      setLoading(false); // Skeletoan ah hide pannidunga
+      // keep overall loading false when we have cached profile,
+      // but still fetch fresh payment info
+      setLoading(false);
     }
+
+    let isMounted = true;
+    let attempts = 0;
+    const maxAttempts = 4;
+
     const fetchSidebarData = async () => {
-       if (!savedProfile) {
-        setLoading(true);
-      }
+      if (!isMounted) return;
+      if (!savedProfile) setLoading(true);
+
       try {
-       const response = await fetch(
+        const response = await fetch(
           `${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`,
           {
             method: "GET",
@@ -49,31 +55,118 @@ const StudentSideBar = () => {
         }
 
         const responseData = await response.json();
-        
-       if (responseData.data && responseData.data.user_detail) {
+
+        // update user detail if returned
+        if (responseData?.data?.user_detail) {
           const freshData = responseData.data.user_detail;
-          setUserDetail(freshData);
+          if (isMounted) {
+            setUserDetail(freshData);
             localStorage.setItem("studentProfile", JSON.stringify(freshData));
-        } else {
-            setUserDetail(null);
+          }
         }
 
-      } catch (error) {
-        console.error("Error fetching student sidebar:", error);
+        // Try to locate payment info in response (flexible)
+        const paymentFromResponse =
+          responseData?.data?.payment_status ||
+          responseData?.data?.user_detail?.payment_status ||
+          responseData?.data?.user_detail?.paid !== undefined
+            ? {
+                paid:
+                  !!(responseData?.data?.payment_status?.paid ||
+                    responseData?.data?.user_detail?.paid),
+                endDate:
+                  responseData?.data?.payment_status?.endDate ||
+                  responseData?.data?.user_detail?.endDate ||
+                  null,
+              }
+            : null;
+
+        if (paymentFromResponse) {
+          if (isMounted) {
+            setPaymentStatus(paymentFromResponse);
+            // persist to localStorage (store booleans as strings)
+            localStorage.setItem("paid", paymentFromResponse.paid ? "true" : "false");
+            localStorage.setItem("endDate", paymentFromResponse.endDate || "");
+            setPaymentLoading(false);
+          }
+        } else {
+          // payment info not present — retry a few times
+          attempts++;
+          if (attempts <= maxAttempts) {
+            // wait 2s and try again
+            setTimeout(fetchSidebarData, 2000);
+          } else {
+            // after retries, fallback to cached localStorage (if any) or empty
+            const savedPaid = localStorage.getItem("paid");
+            const savedEndDate = localStorage.getItem("endDate");
+            if (isMounted) {
+              if (savedPaid !== null || savedEndDate) {
+                setPaymentStatus({
+                  paid: savedPaid === "true",
+                  endDate: savedEndDate || null,
+                });
+              } else {
+                // fallback: keep null -> will render "N/A" but only after retries
+                setPaymentStatus({ paid: false, endDate: null });
+              }
+              setPaymentLoading(false);
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching student sidebar:", err);
+        attempts++;
+        if (attempts <= maxAttempts) {
+          setTimeout(fetchSidebarData, 2000);
+        } else {
+          // on repeated error fallback to cache / stop loading
+          const savedPaid = localStorage.getItem("paid");
+          const savedEndDate = localStorage.getItem("endDate");
+          if (isMounted) {
+            if (savedPaid !== null || savedEndDate) {
+              setPaymentStatus({
+                paid: savedPaid === "true",
+                endDate: savedEndDate || null,
+              });
+            } else {
+              setPaymentStatus({ paid: false, endDate: null });
+            }
+            setPaymentLoading(false);
+          }
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
     if (token) {
+      // reset paymentLoading each time we start fetching
+      setPaymentLoading(true);
       fetchSidebarData();
     } else {
-      setLoading(false); 
+      // no token -> show fallback from cache (if any)
+      const savedPaid = localStorage.getItem("paid");
+      const savedEndDate = localStorage.getItem("endDate");
+      if (savedPaid !== null || savedEndDate) {
+        setPaymentStatus({
+          paid: savedPaid === "true",
+          endDate: savedEndDate || null,
+        });
+      } else {
+        setPaymentStatus({ paid: false, endDate: null });
+      }
+      setPaymentLoading(false);
+      setLoading(false);
     }
-  }, [token]); 
+
+    return () => {
+      isMounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   // Handle file selection + upload
-    const handleFileChange = async (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       const imageURL = URL.createObjectURL(file);
@@ -97,30 +190,25 @@ const StudentSideBar = () => {
           throw new Error(data.message || "Failed to upload photo");
         }
 
-        console.log("Upload success:", data);
-
         if (data.status && data.data && data.data.photo_url) {
-          
           const currentProfileString = localStorage.getItem("studentProfile");
           const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
 
           const completeUpdatedProfile = {
-            ...currentProfile, 
+            ...currentProfile,
             photo_url: data.data.photo_url,
             photo_name: data.data.photo_name,
           };
-          
+
           setUserDetail(completeUpdatedProfile);
           localStorage.setItem("studentProfile", JSON.stringify(completeUpdatedProfile));
-          
         } else {
           throw new Error(data.message || "Failed to process photo upload.");
         }
-        
       } catch (err) {
         console.error("Error uploading profile photo:", err);
-        alert(err.message); 
-        setPreview(null); 
+        alert(err.message);
+        setPreview(null);
       }
     }
   };
@@ -130,12 +218,7 @@ const StudentSideBar = () => {
       <div className="card overflow-hidden">
         <div className="text-center p-3 overlay-box">
           <div className="profile-photo">
-            <Skeleton
-              variant="circular"
-              width={100}
-              height={100}
-              animation="wave"
-            />
+            <Skeleton variant="circular" width={100} height={100} animation="wave" />
           </div>
           <h3 className="mt-3 mb-1 text-white">
             <Skeleton width={160} animation="wave" />
@@ -157,9 +240,7 @@ const StudentSideBar = () => {
       <div
         className="text-center p-3 overlay-box"
         style={{
-          backgroundImage: `url(${
-            userDetail.photo_url ? userDetail.photo_url : IMAGES.BigImg
-          })`,
+          backgroundImage: `url(${userDetail.photo_url ? userDetail.photo_url : IMAGES.BigImg})`,
         }}
       >
         <div className="profile-photo position-relative d-inline-block">
@@ -177,21 +258,11 @@ const StudentSideBar = () => {
             style={{ cursor: "pointer" }}
             onClick={() => fileInputRef.current.click()}
           >
-               {userDetail && userDetail.photo_name ? (
-              <FaPen className="text-white" />
-            ) : (
-              <FaCamera className="text-white" />
-            )}
+            {userDetail && userDetail.photo_name ? <FaPen className="text-white" /> : <FaCamera className="text-white" />}
           </div>
 
           {/* Hidden file input */}
-          <input
-            type="file"
-            accept="image/*"
-            ref={fileInputRef}
-            style={{ display: "none" }}
-            onChange={handleFileChange}
-          />
+          <input type="file" accept="image/*" ref={fileInputRef} style={{ display: "none" }} onChange={handleFileChange} />
         </div>
 
         <h3 className="mt-3 mb-1 text-white">{userDetail.name}</h3>
@@ -211,29 +282,43 @@ const StudentSideBar = () => {
           <span className="mb-0">User ID</span>
           <strong className="text-muted">{userDetail.user_id}</strong>
         </li>
-        <li className="list-group-item d-flex justify-content-between">
+
+        {/* Payment Status */}
+        <li className="list-group-item d-flex justify-content-between align-items-center">
           <span className="mb-0">Payment Status</span>
-          <strong
-            className={`text-${paymentStatus.paid ? "success" : "danger"}`}
-          >
-            {paymentStatus.paid ? "Paid" : "Expired"}
-          </strong>
+          <div>
+            {paymentLoading ? (
+              <Skeleton variant="text" width={80} />
+            ) : paymentStatus ? (
+              <strong className={`text-${paymentStatus.paid ? "success" : "danger"}`}>
+                {paymentStatus.paid ? "Paid" : "Expired"}
+              </strong>
+            ) : (
+              <strong className="text-danger">Expired</strong>
+            )}
+          </div>
         </li>
-        <li className="list-group-item d-flex justify-content-between">
+
+        {/* Paid upto */}
+        <li className="list-group-item d-flex justify-content-between align-items-center">
           <span className="mb-0">Paid upto</span>
-          <strong className={paymentStatus.paid ? "text-dark" : "text-danger"}>
-            {paymentStatus.endDate || "N/A"}
-          </strong>
+          <div>
+            {paymentLoading ? (
+              <Skeleton variant="text" width={100} />
+            ) : paymentStatus && paymentStatus.endDate ? (
+              <strong className={paymentStatus.paid ? "text-dark" : "text-danger"}>{paymentStatus.endDate}</strong>
+            ) : (
+              <strong className="text-danger">N/A</strong>
+            )}
+          </div>
         </li>
+
         {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
-    
           <li className="list-group-item d-flex justify-content-between">
-          <span className="mb-0">🏆 Number of Century</span>
-          <strong className={ "text-dark"}>
-           {userDetail.perfect_speed_tests.length}
-          </strong>
-        </li>
-      )}
+            <span className="mb-0">🏆 Number of Century</span>
+            <strong className={"text-dark"}>{userDetail.perfect_speed_tests.length}</strong>
+          </li>
+        )}
       </ul>
     </div>
   );
