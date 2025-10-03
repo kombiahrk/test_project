@@ -22,7 +22,6 @@ const CourseAssignmentBox = ({
   isActive,
   onToggle,
   onSlotChange,
-  onCalibreChange,
   allStaffs,
   allTimeslots,
 }) => {
@@ -38,8 +37,9 @@ const CourseAssignmentBox = ({
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
+    { day: "", fullSlot: "", from: "", to: "", faculty: "" },
   ]);
-  const [selectedCalibre, setSelectedCalibre] = useState("");
+
   const getFilteredTimeslots = (day) => {
     if (!day) return [];
     return course.timeslots.filter((ts) => ts.day === day);
@@ -51,31 +51,17 @@ const CourseAssignmentBox = ({
     return uniqueDays;
   }, [course.timeslots]);
 
-  useEffect(() => {
-    if (course.levels && course.levels.length > 0 && !selectedCalibre) {
-      setSelectedCalibre(course.levels[0].name);
-      onCalibreChange(course.name, course.levels[0].name);
-    }
-  }, [course.levels, selectedCalibre, course.name, onCalibreChange]);
-
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
       ? course.staffs
       : allStaffs;
   }, [course.staffs, allStaffs]);
 
-  // Handle changes to the faculty selection
   const handleFacultyChange = (index, value) => {
     const updatedSlots = [...slotSelections];
     updatedSlots[index].faculty = value;
     setSlotSelections(updatedSlots);
     onSlotChange(course.name, index, updatedSlots[index]);
-  };
-
-  // Handle calibre selection for the course
-  const handleCalibreSelection = (e) => {
-    setSelectedCalibre(e.target.value);
-    onCalibreChange(course.name, e.target.value);
   };
 
   const handleDayChange = (index, dayValue) => {
@@ -84,7 +70,6 @@ const CourseAssignmentBox = ({
     updatedSlots[index].fullSlot = ""; // Reset time slot when day changes
     updatedSlots[index].from = "";
     updatedSlots[index].to = "";
-    // No need to reset faculty here, as it might be independent of day/time
     setSlotSelections(updatedSlots);
     onSlotChange(course.name, index, updatedSlots[index]);
   };
@@ -177,21 +162,21 @@ const CourseAssignmentBox = ({
   );
 };
 
-// CreateUser Component
 const CreateUser = () => {
   const [formData, setFormData] = useState({
-    fullName: "",
-    rollNo: "",
-    dateOfJoining: "",
+    name: "",
+    roll_no: "",
+    doj: "",
     email: "",
     location: "",
-    userType: "Student", // Default to Student
-    parentName: "",
+    type: "Student",
+    parent: "",
     dob: "",
     address: "",
     sex: "",
-    contact: "",
-    whatsapp: "",
+    contact_1: "",
+    contact_2: "",
+    password: "",
     accessToDownloads: [],
     studentPhoto: null,
     selectedTests: {
@@ -199,6 +184,8 @@ const CreateUser = () => {
       assessment: [],
       rapid: [],
     },
+    selectedBooks: [],
+    allowedRapidTestsTime: "",
     courseDetails: {},
   });
 
@@ -240,19 +227,13 @@ const CreateUser = () => {
           const data = formCreationRes.data.data;
           setLocations(data.locations || []);
           setBooks(data.books || []);
+          setConcepts(data.concepts || []);
           setAllStaffs(data.staffs || []);
           setAllTimeslots(data.timeslots || []);
           setRollNoFromServer(data.roll_no || "PRODIGY XXX");
 
-          // Filter the concepts based on the selected location
-          const filteredConcepts = data.concepts.filter((concept) =>
-            concept.locations.some((loc) => loc.name === formData.location)
-          );
-          setConcepts(filteredConcepts);
-
-          // Initialize course details based on filtered concepts
           const initialActiveCourses = {};
-          filteredConcepts.forEach((concept) => {
+          data.concepts.forEach((concept) => {
             initialActiveCourses[concept.name] = {
               isActive: false,
               slots: concept.timeslots.map(() => ({
@@ -262,13 +243,16 @@ const CreateUser = () => {
                 to: "",
                 faculty: "",
               })),
-              calibre: "",
+              calibre:
+                concept.levels && concept.levels.length > 0
+                  ? concept.levels[0].id // This sets a default ID if levels exist
+                  : null,
+              fees: 500,
             };
           });
-
           setFormData((prev) => ({
             ...prev,
-            rollNo: data.roll_no || "PRODIGY XXX",
+            roll_no: data.roll_no || "PRODIGY XXX",
             courseDetails: initialActiveCourses,
           }));
         }
@@ -301,12 +285,10 @@ const CreateUser = () => {
     if (token) {
       fetchInitialData();
     }
-  }, [token, formData.location]);
+  }, [token]);
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
-
-    // Handle different types of inputs
     if (type === "checkbox") {
       setFormData((prev) => ({
         ...prev,
@@ -324,13 +306,6 @@ const CreateUser = () => {
         ...prev,
         [name]: value,
       }));
-    }
-
-    if (name === "location") {
-      const filteredConcepts = concepts.filter((concept) =>
-        concept.locations.some((loc) => loc.name === value)
-      );
-      setConcepts(filteredConcepts);
     }
   };
 
@@ -351,43 +326,52 @@ const CreateUser = () => {
   };
 
   const handleCourseToggle = (courseName) => {
-    setFormData((prev) => ({
-      ...prev,
-      courseDetails: {
-        ...prev.courseDetails,
-        [courseName]: {
-          ...prev.courseDetails[courseName],
-          isActive: !prev.courseDetails[courseName]?.isActive,
+    setFormData((prev) => {
+      const currentCourseDetails = prev.courseDetails[courseName] || {};
+      const newIsActive = !currentCourseDetails.isActive;
+      let newCalibre = currentCourseDetails.calibre;
+
+      // If activating and calibre is not set, try to set a default from the first level
+      if (newIsActive && (newCalibre === null || newCalibre === undefined)) {
+        const concept = concepts.find((c) => c.name === courseName);
+        if (concept && concept.levels && concept.levels.length > 0) {
+          newCalibre = concept.levels[0].id; // Set to the first available level ID
+        }
+      }
+
+      return {
+        ...prev,
+        courseDetails: {
+          ...prev.courseDetails,
+          [courseName]: {
+            ...currentCourseDetails,
+            isActive: newIsActive,
+            calibre: newCalibre,
+          },
         },
-      },
-    }));
+      };
+    });
   };
 
   const handleSlotChange = useCallback((courseName, slotIndex, slotData) => {
     setFormData((prev) => {
       const course = prev.courseDetails[courseName] || {};
-      const slots = Array.isArray(course.slots)
-        ? [...course.slots]
-        : [
-            { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-            { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-            { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-          ];
-      slots[slotIndex] = slotData;
+      const updatedSlots = [...(course.slots || [])];
+      updatedSlots[slotIndex] = slotData;
       return {
         ...prev,
         courseDetails: {
           ...prev.courseDetails,
           [courseName]: {
             ...course,
-            slots: slots,
+            slots: updatedSlots,
           },
         },
       };
     });
   }, []);
 
-  const handleCalibreChange = useCallback((courseName, calibreValue) => {
+  const handleCalibreChange = (courseName, calibreIdString) => {
     setFormData((prev) => {
       const course = prev.courseDetails[courseName] || {};
       return {
@@ -396,44 +380,177 @@ const CreateUser = () => {
           ...prev.courseDetails,
           [courseName]: {
             ...course,
-            calibre: calibreValue,
+            // Convert to Number, if it's an empty string, set to null
+            calibre: calibreIdString === "" ? null : Number(calibreIdString),
           },
         },
       };
     });
-  }, []);
+  };
+
+  const handleBookSelection = (bookId) => {
+    setFormData((prev) => {
+      const currentBooks = prev.selectedBooks;
+      const updatedBooks = currentBooks.includes(bookId)
+        ? currentBooks.filter((id) => id !== bookId)
+        : [...currentBooks, bookId];
+      return {
+        ...prev,
+        selectedBooks: updatedBooks,
+      };
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form Data Submitted:", formData);
+    console.log("Form Data STATE Submitted:", formData);
+    if (!formData.name || !formData.email || !rollNoFromServer) {
+      // Changed this line
+      alert("Name, Email, and Roll No are required fields.");
+      return;
+    }
+
+    if (!formData.location) {
+      alert("Location is a required field.");
+      return;
+    }
+
+    // Check if the roll_no already exists (this check might be redundant if the backend generates it, but good to keep if it's user-inputtable)
+    if (rollNoFromServer === "PRODIGY XXX") {
+      // Added this specific check
+      alert("Roll number is not properly generated. Please try again.");
+      return;
+    }
 
     const submitData = new FormData();
-    submitData.append("fullName", formData.fullName);
-    submitData.append("rollNo", formData.rollNo);
-    submitData.append("dateOfJoining", formData.dateOfJoining);
+
+    submitData.append("name", formData.name);
+    submitData.append("roll_no", rollNoFromServer);
+    submitData.append("doj", formData.doj);
     submitData.append("email", formData.email);
     submitData.append("location", formData.location);
-    submitData.append("userType", formData.userType);
-    submitData.append("parentName", formData.parentName);
+    submitData.append("type", formData.type);
+    submitData.append("parent", formData.parent);
     submitData.append("dob", formData.dob);
     submitData.append("address", formData.address);
     submitData.append("sex", formData.sex);
-    submitData.append("contact", formData.contact);
-    submitData.append("whatsapp", formData.whatsapp);
-    submitData.append(
-      "accessToDownloads",
-      JSON.stringify(formData.accessToDownloads)
-    );
-    submitData.append("selectedTests", JSON.stringify(formData.selectedTests));
-    submitData.append("courseDetails", JSON.stringify(formData.courseDetails));
+    submitData.append("contact_1", formData.contact_1);
+    submitData.append("contact_2", formData.contact_2);
+    submitData.append("password", formData.password);
 
-    if (formData.studentPhoto) {
-      submitData.append("studentPhoto", formData.studentPhoto);
+    submitData.append(
+      "access_to_downloads",
+      formData.accessToDownloads.includes("access1") ? "1" : "0"
+    );
+    submitData.append(
+      "access_to_downloads2",
+      formData.accessToDownloads.includes("access2") ? "1" : "0"
+    );
+    submitData.append(
+      "access_to_downloads3",
+      formData.accessToDownloads.includes("access3") ? "1" : "0"
+    );
+
+    const combinedAllowedTests = [
+      ...formData.selectedTests.speed,
+      ...formData.selectedTests.assessment,
+    ];
+    submitData.append(
+      "allowed_tests",
+      combinedAllowedTests.join(",") || "" // Ensure empty string if no tests
+    );
+    submitData.append(
+      "allowed_rapid_tests",
+      formData.selectedTests.rapid.join(",") || "" // Ensure empty string if no rapid tests
+    );
+    submitData.append("allowed_books", formData.selectedBooks.join(",") || "");
+    submitData.append(
+      "allowed_rapid_tests_time",
+      String(formData.allowedRapidTestsTime || "") // Ensures "" if value is 0 or null/undefined
+    );
+    const activeConceptIds = [];
+    let mainLevelIdForUser = null; // Initialize here, will try to set from an active course
+
+    for (const courseName in formData.courseDetails) {
+      const courseDetail = formData.courseDetails[courseName];
+      const concept = concepts.find((c) => c.name === courseName);
+
+      if (courseDetail.isActive && concept) {
+        activeConceptIds.push(concept.id);
+
+        submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
+
+        // CRITICAL VALIDATION: Ensure calibre is selected for active courses
+        if (
+          courseDetail.calibre === null ||
+          isNaN(Number(courseDetail.calibre))
+        ) {
+          alert(
+            `Please select a Calibre (Level) for the active course: ${concept.name}`
+          );
+          return; // Stop submission if validation fails
+        }
+        submitData.append(
+          `level_id${concept.id}`,
+          String(courseDetail.calibre)
+        );
+
+        // Set the mainLevelIdForUser from the *first active course with a valid calibre*
+        // This ensures at least one level_id is captured if multiple courses are active
+        if (mainLevelIdForUser === null && courseDetail.calibre !== null) {
+          mainLevelIdForUser = courseDetail.calibre;
+        }
+
+        let staffAssignedForConcept = "";
+        const slotsForThisConcept = courseDetail.slots || [];
+        for (let i = 0; i < 4; i++) {
+          const slot = slotsForThisConcept[i];
+          if (slot && slot.day && slot.fullSlot && slot.faculty) {
+            submitData.append(`slot_${concept.id}`, slot.fullSlot);
+            if (!staffAssignedForConcept) {
+              staffAssignedForConcept = slot.faculty;
+            }
+          } else {
+            submitData.append(`slot__${concept.id}`, "");
+          }
+        }
+
+        submitData.append(
+          `staff_assigned${concept.id}`,
+          staffAssignedForConcept || ""
+        );
+      }
+    }
+    activeConceptIds.forEach((conceptId) => {
+      submitData.append("chkConcept[]", String(conceptId));
+    });
+
+    if (formData.studentPhoto instanceof File) {
+      submitData.append("student_photo", formData.studentPhoto);
+    } else if (formData.studentPhoto) {
+      console.warn(
+        "formData.studentPhoto is not a File object but is present:",
+        formData.studentPhoto
+      );
+    }
+    console.log("FormData contents being sent:");
+    for (let pair of submitData.entries()) {
+      console.log(pair[0] + ": " + pair[1]);
+    }
+
+    if (mainLevelIdForUser !== null) {
+      submitData.append("level_id", String(mainLevelIdForUser)); // Append once, with the correct parameter name
+    } else {
+      // If no active course with a valid calibre was found, this means no overall level_id could be set
+      alert(
+        "An overall Level/Calibre must be selected for the user via at least one active course. Please activate at least one course and select its Calibre."
+      );
+      return;
     }
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/create-user",
+        "https://darkviolet-sardine-199164.hostingersite.com/api/save-user",
         submitData,
         {
           headers: {
@@ -443,10 +560,21 @@ const CreateUser = () => {
         }
       );
       console.log("API Response:", response.data);
-      alert("User created successfully!");
+      alert("User created and saved successfully!");
+      // Optionally, reset form or redirect
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("Failed to create user. Please check console for details.");
+      if (error.response) {
+        console.error("Error response data:", error.response.data);
+        alert(
+          `Failed to create user: ${
+            error.response.data.message || "Unknown error"
+          }. Details: ${error.response.data.error || ""}`
+        );
+      } else {
+        console.error("Error with request:", error.message);
+        alert("Request error: " + error.message);
+      }
     }
   };
 
@@ -504,8 +632,8 @@ const CreateUser = () => {
                   </Form.Label>
                   <Form.Control
                     type="text"
-                    name="fullName"
-                    value={formData.fullName}
+                    name="name"
+                    value={formData.name}
                     onChange={handleChange}
                     required
                   />
@@ -518,7 +646,7 @@ const CreateUser = () => {
                   </Form.Label>
                   <Form.Control
                     type="text"
-                    name="rollNo"
+                    name="roll_no"
                     value={rollNoFromServer}
                     readOnly
                   />
@@ -531,8 +659,8 @@ const CreateUser = () => {
                   </Form.Label>
                   <Form.Control
                     type="date"
-                    name="dateOfJoining"
-                    value={formData.dateOfJoining}
+                    name="doj"
+                    value={formData.doj}
                     onChange={handleChange}
                     required
                   />
@@ -546,6 +674,20 @@ const CreateUser = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Password <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
                   />
                 </Form.Group>
               </Col>
@@ -575,8 +717,8 @@ const CreateUser = () => {
                     User Type <span className="text-danger">*</span>
                   </Form.Label>
                   <Form.Select
-                    name="userType"
-                    value={formData.userType}
+                    name="type"
+                    value={formData.type}
                     onChange={handleChange}
                     required
                   >
@@ -651,7 +793,12 @@ const CreateUser = () => {
                   >
                     {books.map((b) => (
                       <Dropdown.Item as="div" key={b.id}>
-                        <Form.Check type="checkbox" label={b.name} />
+                        <Form.Check
+                          type="checkbox"
+                          label={b.name}
+                          checked={formData.selectedBooks.includes(b.id)}
+                          onChange={() => handleBookSelection(b.id)}
+                        />
                       </Dropdown.Item>
                     ))}
                   </Dropdown.Menu>
@@ -682,6 +829,17 @@ const CreateUser = () => {
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Rapid Test Time (e.g., in minutes)</Form.Label>
+                  <Form.Control
+                    type="number"
+                    name="allowedRapidTestsTime"
+                    value={formData.allowedRapidTestsTime}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
             </Row>
 
             <Row>
@@ -690,8 +848,8 @@ const CreateUser = () => {
                   <Form.Label>Parent's Name</Form.Label>
                   <Form.Control
                     type="text"
-                    name="parentName"
-                    value={formData.parentName}
+                    name="parent"
+                    value={formData.parent}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -756,8 +914,8 @@ const CreateUser = () => {
                   <Form.Label>Contact</Form.Label>
                   <Form.Control
                     type="tel"
-                    name="contact"
-                    value={formData.contact}
+                    name="contact_1"
+                    value={formData.contact_1}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -767,8 +925,8 @@ const CreateUser = () => {
                   <Form.Label>Whatsapp</Form.Label>
                   <Form.Control
                     type="tel"
-                    name="whatsapp"
-                    value={formData.whatsapp}
+                    name="contact_2"
+                    value={formData.contact_2}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -835,6 +993,31 @@ const CreateUser = () => {
                         onSlotChange={handleSlotChange}
                         onCalibreChange={handleCalibreChange}
                       />
+
+                      {formData.courseDetails[concept.name]?.isActive && (
+                        <Form.Group className="mb-3">
+                          <Form.Label>Select Calibre (Level)</Form.Label>
+                          <Form.Select
+                            value={
+                              formData.courseDetails[concept.name]?.calibre ||
+                              ""
+                            }
+                            onChange={(e) =>
+                              handleCalibreChange(concept.name, e.target.value)
+                            }
+                            required={
+                              formData.courseDetails[concept.name]?.isActive
+                            } // <--- ADD THIS
+                          >
+                            <option value="">Select Level</option>
+                            {concept.levels.map((level) => (
+                              <option key={level.id} value={level.id}>
+                                {level.name}
+                              </option>
+                            ))}
+                          </Form.Select>
+                        </Form.Group>
+                      )}
                     </Col>
                   ))}
                 </Row>

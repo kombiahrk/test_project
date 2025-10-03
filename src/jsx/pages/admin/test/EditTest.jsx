@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button } from "react-bootstrap";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom"; // Import useNavigate
 import axios from "axios";
+import Swal from "sweetalert2"; // For better alerts
 
 const EditTest = () => {
   const { id } = useParams();
+  const navigate = useNavigate(); // Initialize useNavigate hook
   const [calibre, setCalibre] = useState("");
   const [testType, setTestType] = useState("");
   const [testMode, setTestMode] = useState("");
@@ -63,14 +65,13 @@ const EditTest = () => {
           const testData = response.data.data.test;
 
           const foundCalibre = calibreOptions.find(
-            (option) => option.id === testData.level_id
+            (option) => option.id === testData.level_id.toString() // Ensure comparison is string to string
           );
           if (foundCalibre) {
             setCalibre(foundCalibre.name);
           }
 
           setTestType(testData.type);
-
           setTestMode(
             testData.action === "editable" ? "Editable" : "Not-Editable"
           );
@@ -90,27 +91,80 @@ const EditTest = () => {
         setTestTypes(fetchedTestTypes);
       } catch (error) {
         console.error("Error fetching test data:", error);
+        Swal.fire("Error", "Failed to fetch test data.", "error");
       }
     };
 
     fetchTestData();
   }, [id, token]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log({
-      id,
-      calibre,
-      testType,
-      testMode: testMode === "Editable" ? "editable" : "non-editable",
-      testName,
-      testDuration,
-      byListening,
-      bySeeing,
-      byAbacus,
-      selectedFile: selectedFile || fileNameFromAPI,
-    });
-    alert("Form Submitted! Check console for data.");
+
+    const formData = new FormData();
+    formData.append("id", id);
+
+    // Find the calibre ID based on the selected name
+    const selectedCalibreOption = calibreOptions.find(
+      (option) => option.name === calibre
+    );
+    if (selectedCalibreOption) {
+      formData.append("test_level", selectedCalibreOption.id);
+    } else {
+      // Handle case where calibre is not found (e.g., show an error)
+      Swal.fire("Error", "Please select a valid Calibre.", "error");
+      return;
+    }
+
+    formData.append("test_type", testType);
+    formData.append(
+      "test_mode",
+      testMode === "Editable" ? "editable" : "non-editable"
+    );
+    formData.append("test_name", testName);
+    formData.append("test_duration", testDuration);
+    formData.append("by_listening", byListening);
+    formData.append("by_seeing", bySeeing);
+    formData.append("by_abacus", byAbacus);
+
+    if (selectedFile) {
+      formData.append("test", selectedFile); // Append the new file if selected
+    } else if (fileNameFromAPI) {
+      // If no new file is selected, but there was an existing one, send its name
+      // This might depend on your API. If API expects the actual file, you might need to re-upload the existing one or handle it differently on backend.
+      formData.append("test_questions_filename", fileNameFromAPI);
+    }
+
+    try {
+      const response = await axios.post(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/update-test",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data", // Important for FormData
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.data.status) {
+        Swal.fire("Success", response.data.message, "success");
+        // Navigate back to the tests list or a success page
+      } else {
+        Swal.fire(
+          "Error",
+          response.data.message || "Failed to update test.",
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error updating test:", error);
+      Swal.fire(
+        "Error",
+        error.response?.data?.message || "An error occurred during update.",
+        "error"
+      );
+    }
   };
 
   const handleFileChange = (e) => {
@@ -301,7 +355,11 @@ const EditTest = () => {
                 </Form.Group>
 
                 <div className="d-flex justify-content-end">
-                  <Button variant="outline-secondary" className="me-2">
+                  <Button
+                    variant="outline-secondary"
+                    className="me-2"
+                    onClick={() => navigate("/tests")}
+                  >
                     <i className="ri-list-check me-1"></i> Tests
                   </Button>
                   <Button variant="primary" type="submit">
