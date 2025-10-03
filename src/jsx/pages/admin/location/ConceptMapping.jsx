@@ -85,12 +85,14 @@ const ConceptMapping = () => {
         }
       );
 
-      if (response.data && response.data.status) {
+     if (response.data && response.data.status) {
         Swal.fire(
           "Success!",
           "Concept mapping updated successfully!",
           "success"
-        ).then(() => navigate("/all-location"));
+        ).then(() => {
+          navigate("/all-location", { state: { refresh: true } });
+        });
       } else {
         Swal.fire(
           "Failed!",

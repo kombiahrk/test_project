@@ -8,7 +8,7 @@ import {
   InputGroup,
   Form,
 } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link,useLocation, useNavigate  } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
@@ -37,6 +37,8 @@ const AllLocations = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const fetchLocations = useCallback(async () => {
     if (!TOKEN) {
@@ -69,14 +71,22 @@ const AllLocations = () => {
   }, [currentPage, debouncedSearchTerm]);
 
   useEffect(() => {
-    fetchLocations();
-  }, [fetchLocations]);
+    fetchLocations(currentPage);
+  }, [fetchLocations,currentPage]);
 
   useEffect(() => {
-    if (currentPage !== 1) {
+    if (debouncedSearchTerm) {
       setCurrentPage(1);
     }
   }, [debouncedSearchTerm]);
+
+ useEffect(() => {
+    if (location.state && location.state.refresh) {
+      console.log("Refresh signal received! Refetching locations...");
+      fetchLocations();
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, fetchLocations, navigate, currentPage]);
 
   const handleDelete = (locationId, locationName) => {
     Swal.fire({
@@ -327,7 +337,7 @@ const AllLocations = () => {
                         <td>{loc.name}</td>
                         <td>{loc.type}</td>
                         <td>{loc.students_count}</td>
-                        <td>{loc.concepts ? loc.concepts.length : 0}</td>
+                       <td>{loc.concepts_count}</td>
                         <td>
                           <div style={{ display: "flex", gap: "0.5rem" }}>
                             <Link to={`/edit-location/${loc.id}`}>
