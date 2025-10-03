@@ -77,10 +77,7 @@ const Banners = () => {
   // Validate form
   const validate = () => {
     const newErrors = {};
-    if (!form.title.trim()) newErrors.title = "Title is required";
-    if (!form.sub_title.trim()) newErrors.sub_title = "Subtitle is required";
-    if (!form.description.trim()) newErrors.description = "Description is required";
-    if (!form.order_no) newErrors.order_no = "Order# is required";
+   
     if (!form.banner_image && !form.id) newErrors.banner_image = "Banner image is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
