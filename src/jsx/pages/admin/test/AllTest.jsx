@@ -170,7 +170,7 @@ const AllTest = () => {
       <div className="page-titles">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
-            <Link to="/dashboard">Home</Link>
+            <Link to="/admin-dashboard">Home</Link>
           </li>
           <li className="breadcrumb-item active">
             <Link to="/get-all-test-data">All Tests</Link>
