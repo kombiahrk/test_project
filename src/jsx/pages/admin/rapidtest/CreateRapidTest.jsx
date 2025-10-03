@@ -1,5 +1,5 @@
 // src/pages/admin/rapidtest/CreateRapidTest.jsx
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -11,8 +11,17 @@ const CreateRapidTest = () => {
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
-  // Use your provided token here
-  const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5MzkzMjc3LCJleHAiOjE3NTkzOTY4NzcsIm5iZiI6MTc1OTM5MzI3NywianRpIjoiblBJM0FrSFRTc2NXU1N2eiIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.czX821yqxkzVSTorZxeIf3GwgiDAgARTWHl0rzTEgV0";
+  // Dynamic token from localStorage
+  const token = useMemo(() => {
+    const userDetails = localStorage.getItem("userDetails");
+    if (!userDetails) return null;
+    try {
+      return JSON.parse(userDetails)?.idToken || null;
+    } catch (err) {
+      console.error("Error parsing userDetails:", err);
+      return null;
+    }
+  }, []);
 
   const API_URL =
     "https://darkviolet-sardine-199164.hostingersite.com/api/create-rapid-test";
@@ -20,28 +29,25 @@ const CreateRapidTest = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!rapidTestFile) {
-      alert("Please select a CSV file.");
-      return;
-    }
+    if (!rapidTestFile) return alert("Please select a CSV file.");
+    if (!token) return alert("Token not found. Please login.");
 
+    setLoading(true);
     try {
-      setLoading(true);
-
       const formData = new FormData();
       formData.append("rapid_test_name", rapidTestName);
       formData.append("rapid_test_no", rapidTestNo);
       formData.append("rapid_test_lesson", rapidTestFile);
 
-      const response = await axios.post(API_URL, formData, {
+      const res = await axios.post(API_URL, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
         },
       });
 
-      alert(response.data.message || "Rapid Test Created Successfully!");
-      console.log("Server Response:", response.data);
+      alert(res.data.message || "Rapid Test Created Successfully!");
+      console.log("Server Response:", res.data);
 
       // Reset form
       setRapidTestNo("Rapid-");
@@ -49,13 +55,12 @@ const CreateRapidTest = () => {
       setRapidTestFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
-      // Redirect to list
+      // Navigate to rapid test list
       navigate("/get-all-test-data");
-    } catch (error) {
-      console.error("Full error:", error);
-      console.error("Server response:", error.response?.data);
+    } catch (err) {
+      console.error("Full error:", err);
       alert(
-        error.response?.data?.message ||
+        err.response?.data?.message ||
           "Something went wrong. Check console for details."
       );
     } finally {

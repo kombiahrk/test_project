@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+// src/jsx/pages/ViewBookIssue.jsx
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Card,
   Row,
@@ -9,39 +10,70 @@ import {
   Spinner,
   Alert,
 } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import axios from "axios";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
-const API_URL = "https://darkviolet-sardine-199164.hostingersite.com/api/show-book-issue";
-
-const TOKEN =
-  "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5NDU1NjYzLCJleHAiOjE3NTk0NTkyNjMsIm5iZiI6MTc1OTQ1NTY2MywianRpIjoiM2NjQXZ0MmRBUmkyaWtCeiIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.6eWJwC20z4caijKEsJ654IkGyKERoZpXJ_lx2y8Bekc";
+const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
 const ViewBookIssue = () => {
+  const { id } = useParams(); // fetch student id from URL
   const [student, setStudent] = useState(null);
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
+  // Dynamic token from localStorage
+  const token = useMemo(() => {
+    const userDetailsString = localStorage.getItem("userDetails");
+    if (!userDetailsString) return null;
+    try {
+      const userDetails = JSON.parse(userDetailsString);
+      return userDetails?.idToken || null;
+    } catch (err) {
+      console.error("Error parsing userDetails:", err);
+      return null;
+    }
+  }, []);
+
+  // Helper to capitalize status
+  const capitalize = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : str);
+
+  // Fetch student & assessments
   useEffect(() => {
+    if (!token) {
+      setError("No token found. Please login.");
+      setLoading(false);
+      return;
+    }
+
     const fetchData = async () => {
       try {
-        const res = await axios.get(API_URL, {
-          headers: {
-            Authorization: `Bearer ${TOKEN}`,
-            Accept: "application/json",
-          },
-        });
-        // console.log("API Response:", res.data);
+        const res = await axios.post(
+          `${API_BASE}/show-book-issue`,
+          { user_id: id },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
 
         if (res.data.status) {
-          setStudent(res.data.user);
-          setAssessments(res.data.answers || []);
+          const userData = res.data.user;
+
+          // Map answers and extract status/amount from payment
+          const answers = (res.data.answers || []).map((a) => ({
+            ...a,
+            status: a.payment?.status ? capitalize(a.payment.status) : "Unpaid",
+            amount: a.payment?.amount || "",
+          }));
+
+          setStudent(userData);
+          setAssessments(answers);
         } else {
           setError(res.data.message || "Failed to fetch data");
         }
       } catch (err) {
-        console.error("Error in fetchData:", err);
+        console.error("Fetch error:", err.response || err.message);
         setError("Network or server error");
       } finally {
         setLoading(false);
@@ -49,7 +81,71 @@ const ViewBookIssue = () => {
     };
 
     fetchData();
-  }, []);
+  }, [id, token]);
+
+  // Update assessment row functions
+  const handleStatusChange = (index, value) => {
+    const updated = [...assessments];
+    updated[index].status = value;
+    setAssessments(updated);
+  };
+
+  const handleAmountChange = (index, value) => {
+    const updated = [...assessments];
+    updated[index].amount = value;
+    setAssessments(updated);
+  };
+
+  const handleBookIssueDateChange = (index, date) => {
+    const updated = [...assessments];
+    updated[index].book_issue_date = date.toISOString().split("T")[0];
+    setAssessments(updated);
+  };
+
+  // Submit updated book issue
+  const handleSubmit = async () => {
+    if (!student || assessments.length === 0) return;
+    if (!token) {
+      alert("No token found. Please login.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      for (let a of assessments) {
+        if (!a.book_issue_date || a.score == null) continue;
+
+        const payload = {
+          user_id: String(student.id),
+          answer_id: String(a.id),
+          result: String(a.score),
+          book_issue_date: a.book_issue_date,
+          new_level_id: String(student.level_id || 0),
+          status: a.status,
+          amount: a.amount,
+        };
+
+        const res = await axios.post(`${API_BASE}/update-book-issue`, payload, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!res.data.status) {
+          throw new Error(res.data.message || "API returned failure");
+        }
+      }
+
+      alert("Book Issue Updated Successfully!");
+    } catch (err) {
+      console.error("Submit error:", err.response?.data || err.message);
+      alert("Failed to update Book Issue. Check console for details.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -69,11 +165,10 @@ const ViewBookIssue = () => {
 
   return (
     <div className="container mt-3">
-      {/* Header */}
       <div className="mb-3">
         <h5>
-          <Link to="/">Home</Link> / <Link to="/students">Students</Link> /{" "}
-          <span>Book Issue</span>
+          <Link to="/">Home</Link> / <Link to="/book-issue">Book Issue</Link> /{" "}
+          <span>{student?.name || "Student"}</span>
         </h5>
       </div>
 
@@ -116,27 +211,10 @@ const ViewBookIssue = () => {
             </Col>
           </Row>
 
-          {/* Assessment Results */}
+          {/* Assessments Table */}
           <Card>
             <Card.Body>
               <h6>Assessment Results</h6>
-
-              {/* You can insert a dropdown or filter if needed */}
-              <Row className="mb-3">
-                <Col md={3} className="ms-auto">
-                  <Form.Select disabled>
-                    <option>Select</option>
-                    <option>Calibre 1</option>
-                    <option>Calibre 2</option>
-                  </Form.Select>
-                </Col>
-                <Col md="auto">
-                  <Button variant="success" disabled>
-                    Submit
-                  </Button>
-                </Col>
-              </Row>
-
               <Table bordered hover responsive>
                 <thead>
                   <tr>
@@ -144,37 +222,66 @@ const ViewBookIssue = () => {
                     <th>Test Name</th>
                     <th>Test Date & Time</th>
                     <th>Score</th>
-                    <th>Result</th>
+                    <th>Receipt Date</th>
+                    <th>Status</th>
+                    <th>Amount</th>
                     <th>Book Issue Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   {assessments.length > 0 ? (
-                    assessments.map((a, index) => {
-                      return (
-                        <tr key={a.id}>
-                          <td>{index + 1}</td>
-                          <td>{a.test_name}</td>
-                          <td>
-                            {a.test_start_date} {a.test_start_time}
-                          </td>
-                          <td>
-                            {a.score} / {a.total_score}
-                          </td>
-                          <td>
-                            {a.result != null
-                              ? a.result
-                              : "Pending"}
-                          </td>
-                          <td>
-                            {a.book_issue_date || "Not Issued"}
-                          </td>
-                        </tr>
-                      );
-                    })
+                    assessments.map((a, index) => (
+                      <tr key={a.id}>
+                        <td>{index + 1}</td>
+                        <td>{a.test_name}</td>
+                        <td>
+                          {a.test_start_date} {a.test_start_time}
+                        </td>
+                        <td>
+                          {a.score} / {a.total_score}
+                        </td>
+                        <td>{a.book_issue_date || "Not Issued"}</td>
+                        <td>
+                          <Form.Select
+                            value={a.status || "Unpaid"}
+                            onChange={(e) =>
+                              handleStatusChange(index, e.target.value)
+                            }
+                          >
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                          </Form.Select>
+                        </td>
+                        <td>
+                          <Form.Control
+                            type="number"
+                            value={a.amount || ""}
+                            placeholder="Enter amount"
+                            onChange={(e) =>
+                              handleAmountChange(index, e.target.value)
+                            }
+                          />
+                        </td>
+                        <td>
+                          <DatePicker
+                            selected={
+                              a.book_issue_date
+                                ? new Date(a.book_issue_date)
+                                : null
+                            }
+                            onChange={(date) =>
+                              handleBookIssueDateChange(index, date)
+                            }
+                            dateFormat="yyyy-MM-dd"
+                            placeholderText="Select date"
+                            className="form-control"
+                          />
+                        </td>
+                      </tr>
+                    ))
                   ) : (
                     <tr>
-                      <td colSpan="6" className="text-center text-muted">
+                      <td colSpan="8" className="text-center text-muted">
                         No Assessment Tests Taken Yet.
                       </td>
                     </tr>
@@ -183,11 +290,17 @@ const ViewBookIssue = () => {
               </Table>
 
               <div className="d-flex justify-content-end">
-                <Button variant="secondary" className="me-2">
-                  Back
-                </Button>
-                <Button variant="success" disabled>
-                  Submit
+                <Link to="/book-issue">
+                  <Button variant="secondary" className="me-2">
+                    Back
+                  </Button>
+                </Link>
+                <Button
+                  variant="success"
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                >
+                  {submitting ? "Submitting..." : "Submit"}
                 </Button>
               </div>
             </Card.Body>
