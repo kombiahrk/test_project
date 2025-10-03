@@ -311,6 +311,10 @@ const EnterAttendance = () => {
           (s) => !savedStudentIds.includes(s.id)
         );
         setStudents(remainingStudents);
+        const remainingFilteredStudents = filteredStudents.filter(
+          (s) => !savedStudentIds.includes(s.id)
+        );
+        setFilteredStudents(remainingFilteredStudents);
         setSearchTerm("");
       } else {
         throw new Error(responseData.message || "Failed to save attendance.");

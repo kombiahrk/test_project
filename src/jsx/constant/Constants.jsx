@@ -63,4 +63,9 @@ export const API_URLS = {
   UPDATE_LOCATION: `${DOMAIN_URL}/api/update-location`,
   MAP_CONCEPTS_TO_LOCATION: `${DOMAIN_URL}/api/map-concepts-to-location`,
   DELETE_LOCATION: `${DOMAIN_URL}/api/delete-location`,
+  GET_ALL_BOOKS: `${DOMAIN_URL}/api/get-all-books-data`,
+   CREATE_BOOK: `${DOMAIN_URL}/api/create-book`,     
+  GET_ONE_BOOK: `${DOMAIN_URL}/api/view-book`,    
+  UPDATE_BOOK: `${DOMAIN_URL}/api/update-book`, 
+   GET_CALIBRE: `${DOMAIN_URL}/api/get-calibre`,
 };

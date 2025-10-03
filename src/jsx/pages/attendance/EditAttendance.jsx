@@ -130,12 +130,16 @@ const EditAttendance = () => {
     try {
       const payload = {
         date: filters.searchDate.toISOString().split("T")[0],
-        concept_id: filters.conceptId,
-        location_id: filters.locationId
+        concept_id: Number(filters.conceptId),
+        location_id: Number(filters.locationId),
       };
+
       if (filters.staffId) {
-        payload.staff_id = filters.staffId;
+        payload.staff_id = Number(filters.staffId);
       }
+
+      console.log("Sending payload to API:", payload);
+
       const res = await fetch(API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT, {
         method: "POST",
         headers: {
@@ -144,24 +148,27 @@ const EditAttendance = () => {
         },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
-      const data = await res.json();
-      if (data.status) {
-        const dataArray = data.data || [];
-        setAttendanceData(dataArray);
 
-        if (dataArray.length > 0) {
-          console.log("First Attendance Item:", dataArray[0]);
-          console.log(
-            "First Item's Location ID:",
-            dataArray[0].location_id,
-            "Type:",
-            typeof dataArray[0].location_id
-          );
-        }
+      if (!res.ok) {
+        throw new Error(`Server error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      console.log("API Response Data:", data);
+
+      if (data.status) {
+        const dataArray =
+          data.data && Array.isArray(data.data.data) ? data.data.data : [];
+
+        setAttendanceData(dataArray);
         setCurrentPage(1);
-        if (dataArray.length === 0)
+
+        if (dataArray.length === 0) {
           setError("No records found for this criteria.");
+        } else {
+          setError("");
+        }
+
         const dayName = filters.searchDate.toLocaleDateString("en-US", {
           weekday: "long",
         });
@@ -171,6 +178,7 @@ const EditAttendance = () => {
       }
     } catch (err) {
       setError(err.message);
+      console.error("Fetch attendance failed:", err);
     } finally {
       setIsLoading((prev) => ({ ...prev, students: false }));
     }
@@ -291,7 +299,8 @@ const EditAttendance = () => {
     }
   };
 
-    const selectedBranchName = locations.find(loc => loc.id == filters.locationId)?.name || "N/A";
+  const selectedBranchName =
+    locations.find((loc) => loc.id == filters.locationId)?.name || "N/A";
 
   if (isLoading.page) {
     return (
@@ -497,7 +506,7 @@ const EditAttendance = () => {
                 currentItems.map((item) => (
                   <tr key={item.id}>
                     <td>
-                          <td>{selectedBranchName}</td>
+                      <td>{selectedBranchName}</td>
                     </td>{" "}
                     <td>{item.user?.roll_no || "N/A"}</td>
                     <td>{item.student_name}</td>
@@ -546,13 +555,16 @@ const EditAttendance = () => {
           <Card.Footer className="bg-white">
             <div className="d-flex justify-content-center align-items-center">
               <Button
-                variant="light"
-                className="btn-icon"
+                variant="link"
+                className="text-primary p-0"
                 onClick={() => paginate(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label="Previous Page"
               >
-                <i className="bi bi-chevron-left"></i>
+                <i
+                  className="bi bi-chevron-left"
+                  style={{ fontSize: "1.5rem" }}
+                ></i>
               </Button>
 
               {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -581,25 +593,31 @@ const EditAttendance = () => {
                     return null;
                   }
                   return (
-                    <Button
-                      key={page}
-                      variant={page === currentPage ? "primary" : "light"}
-                      className="btn-icon mx-1"
-                      onClick={() => paginate(page)}
-                    >
-                      {page}
-                    </Button>
+                    <>
+                      <Button
+                        variant="link"
+                        className="text-primary p-0 mx-1"
+                        onClick={() => paginate(1)}
+                        aria-label="Page 1"
+                      >
+                        1
+                      </Button>
+                      <span className="text-muted">...</span>
+                    </>
                   );
                 })}
 
               <Button
-                variant="light"
-                className="btn-icon"
+                variant="link"
+                className="text-primary p-0"
                 onClick={() => paginate(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 aria-label="Next Page"
               >
-                <i className="bi bi-chevron-right"></i>
+                <i
+                  className="bi bi-chevron-right"
+                  style={{ fontSize: "1.5rem" }}
+                ></i>
               </Button>
             </div>
           </Card.Footer>

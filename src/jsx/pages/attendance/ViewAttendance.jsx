@@ -139,15 +139,16 @@ const ViewAttendance = () => {
           if (!response.ok) throw new Error("Failed to delete the record.");
           const responseData = await response.json();
 
-          if (responseData.status || responseData.success) {
+           if (responseData.status || responseData.success) {
             Swal.fire(
               "Deleted!",
               responseData.message || "The record has been deleted.",
               "success"
-            ).then(() => {
-              fetchStudents();
-            });
-          } else {
+            );
+            setStudents(currentStudents => 
+                currentStudents.filter(student => student.id !== studentId)
+            );
+          }else {
             throw new Error(responseData.message || "Deletion failed.");
           }
         } catch (err) {
