@@ -74,7 +74,7 @@ const DeleteAttendance = () => {
           return dateB - dateA; 
         });
 
-        setEntries(Array.isArray(entryList) ? entryList : []);
+      setEntries(Array.isArray(entryList) ? entryList : []);
         setTotalPages(totalApiPages);
 
         if (entryList.length === 0) {

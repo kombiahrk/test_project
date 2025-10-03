@@ -115,48 +115,48 @@ const ViewAttendance = () => {
     }
   }, [debouncedSearchTerm, searchTerm]);
 
-  const handleDelete = (studentId) => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          const response = await fetch(API_URLS.DELETE_ATTENDANCE, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${TOKEN}`,
-            },
-            body: JSON.stringify({ id: studentId }),
-          });
+  // const handleDelete = (studentId) => {
+  //   Swal.fire({
+  //     title: "Are you sure?",
+  //     text: "You won't be able to revert this!",
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonColor: "#3085d6",
+  //     cancelButtonColor: "#d33",
+  //     confirmButtonText: "Yes, delete it!",
+  //   }).then(async (result) => {
+  //     if (result.isConfirmed) {
+  //       try {
+  //         const response = await fetch(API_URLS.DELETE_ATTENDANCE, {
+  //           method: "POST",
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //             Authorization: `Bearer ${TOKEN}`,
+  //           },
+  //           body: JSON.stringify({ id: studentId }),
+  //         });
 
-          if (!response.ok) throw new Error("Failed to delete the record.");
-          const responseData = await response.json();
+  //         if (!response.ok) throw new Error("Failed to delete the record.");
+  //         const responseData = await response.json();
 
-           if (responseData.status || responseData.success) {
-            Swal.fire(
-              "Deleted!",
-              responseData.message || "The record has been deleted.",
-              "success"
-            );
-            setStudents(currentStudents => 
-                currentStudents.filter(student => student.id !== studentId)
-            );
-          }else {
-            throw new Error(responseData.message || "Deletion failed.");
-          }
-        } catch (err) {
-          Swal.fire("Error!", err.message || "Something went wrong.", "error");
-        }
-      }
-    });
-  };
+  //          if (responseData.status || responseData.success) {
+  //           Swal.fire(
+  //             "Deleted!",
+  //             responseData.message || "The record has been deleted.",
+  //             "success"
+  //           );
+  //           setStudents(currentStudents => 
+  //               currentStudents.filter(student => student.id !== studentId)
+  //           );
+  //         }else {
+  //           throw new Error(responseData.message || "Deletion failed.");
+  //         }
+  //       } catch (err) {
+  //         Swal.fire("Error!", err.message || "Something went wrong.", "error");
+  //       }
+  //     }
+  //   });
+  // };
 
   const paginate = (pageNumber) => {
     if (pageNumber > 0 && pageNumber <= totalPages) {
@@ -234,14 +234,14 @@ const ViewAttendance = () => {
                               <i className="bi bi-eye-fill"></i>
                             </Button>
                           </Link>
-                          <Button
+                          {/* <Button
                             variant="danger"
                             size="sm"
                             onClick={() => handleDelete(student.id)}
                             title="Delete"
                           >
                             <i className="fa-solid fa-trash"></i>
-                          </Button>
+                          </Button> */}
                         </td>
                       </tr>
                     ))

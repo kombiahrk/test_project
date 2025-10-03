@@ -16,6 +16,14 @@ import { API_URLS } from "../../constant/Constants";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
+const formatDateForAPI = (date) => {
+  if (!date) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0'); 
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 const EnterAttendance = () => {
   // Page states
   const [locations, setLocations] = useState([]);
@@ -194,8 +202,12 @@ const EnterAttendance = () => {
           body: JSON.stringify(searchPayload),
         });
       } else {
-        const fetchURL = `${API_URLS.GET_STUDENTS_FOR_ATTENDANCE}?page=${page}`;
-        response = await fetch(fetchURL, {
+         const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE);
+        url.searchParams.append("page", page);
+
+        url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
+
+        response = await fetch(url, {
           headers: { Authorization: `Bearer ${TOKEN}` },
         });
       }
@@ -273,7 +285,7 @@ const EnterAttendance = () => {
     setApiError("");
 
     const attendancePayload = {
-      date: filters.date.toISOString().split("T")[0],
+      date: formatDateForAPI(filters.date),
       attendances: studentsToSave.map((s) => ({
         user_id: parseInt(s.id, 10),
         concept_id: parseInt(filters.conceptId, 10),
@@ -306,15 +318,16 @@ const EnterAttendance = () => {
           showConfirmButton: false,
         });
 
-        const savedStudentIds = studentsToSave.map((s) => s.id);
-        const remainingStudents = students.filter(
-          (s) => !savedStudentIds.includes(s.id)
-        );
-        setStudents(remainingStudents);
-        const remainingFilteredStudents = filteredStudents.filter(
-          (s) => !savedStudentIds.includes(s.id)
-        );
-        setFilteredStudents(remainingFilteredStudents);
+        // const savedStudentIds = studentsToSave.map((s) => s.id);
+        // const remainingStudents = students.filter(
+        //   (s) => !savedStudentIds.includes(s.id)
+        // );
+        // setStudents(remainingStudents);
+        // const remainingFilteredStudents = filteredStudents.filter(
+        //   (s) => !savedStudentIds.includes(s.id)
+        // );
+        // setFilteredStudents(remainingFilteredStudents);
+            handleSearch(currentPage);
         setSearchTerm("");
       } else {
         throw new Error(responseData.message || "Failed to save attendance.");

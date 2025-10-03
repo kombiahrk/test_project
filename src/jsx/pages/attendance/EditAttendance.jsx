@@ -16,6 +16,14 @@ import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
+const formatDateForAPI = (date) => {
+  if (!date) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months 0-index la irukum
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 const EditAttendance = () => {
   const [locations, setLocations] = useState([]);
   const [concepts, setConcepts] = useState([]);
@@ -23,7 +31,7 @@ const EditAttendance = () => {
   const [attendanceData, setAttendanceData] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+   const [totalPages, setTotalPages] = useState(1);
 
   const [isLoading, setIsLoading] = useState({
     page: true,
@@ -118,7 +126,7 @@ const EditAttendance = () => {
     fetchConcepts();
   }, [filters.locationId, filters.topLocationId]);
 
-  const fetchAttendanceData = async () => {
+  const fetchAttendanceData = async (page = 1) => {
     if (!filters.searchDate || !filters.conceptId) {
       setError("Please select a Search Date and Concept.");
       return;
@@ -129,7 +137,7 @@ const EditAttendance = () => {
 
     try {
       const payload = {
-        date: filters.searchDate.toISOString().split("T")[0],
+         date: formatDateForAPI(filters.searchDate),
         concept_id: Number(filters.conceptId),
         location_id: Number(filters.locationId),
       };
@@ -138,14 +146,9 @@ const EditAttendance = () => {
         payload.staff_id = Number(filters.staffId);
       }
 
-      console.log("Sending payload to API:", payload);
-
-      const res = await fetch(API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT, {
+       const res = await fetch(`${API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT}?page=${page}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${TOKEN}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
         body: JSON.stringify(payload),
       });
 
@@ -154,25 +157,23 @@ const EditAttendance = () => {
       }
 
       const data = await res.json();
-      console.log("API Response Data:", data);
 
       if (data.status) {
-        const dataArray =
-          data.data && Array.isArray(data.data.data) ? data.data.data : [];
+        const apiResponse = data.data; 
+        const dataArray = Array.isArray(apiResponse.data) ? apiResponse.data : [];
 
         setAttendanceData(dataArray);
-        setCurrentPage(1);
+       setCurrentPage(apiResponse.current_page);
+        setTotalPages(apiResponse.last_page);
 
         if (dataArray.length === 0) {
-          setError("No records found for this criteria.");
+          setError("No records found.");
         } else {
           setError("");
         }
 
-        const dayName = filters.searchDate.toLocaleDateString("en-US", {
-          weekday: "long",
-        });
-        setDayInfo({ day: dayName, totalEntries: dataArray.length });
+          const dayName = filters.searchDate.toLocaleDateString("en-US", { weekday: "long" });
+        setDayInfo({ day: dayName, totalEntries: apiResponse.total || 0 });
       } else {
         throw new Error(data.message || "Failed to fetch records.");
       }
@@ -216,6 +217,7 @@ const EditAttendance = () => {
       if (result.isConfirmed) performDelete(attendanceId);
     });
   };
+
   const performDelete = async (attendanceId) => {
     try {
       const response = await fetch(API_URLS.DELETE_ATTENDANCE, {
@@ -243,10 +245,12 @@ const EditAttendance = () => {
       );
     }
   };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    fetchAttendanceData();
+    fetchAttendanceData(1);
   };
+
   const handleDownload = async () => {
     if (!filters.dateFrom || !filters.dateTo || !filters.topConceptId) {
       Swal.fire(
@@ -289,13 +293,9 @@ const EditAttendance = () => {
     }
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = attendanceData.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(attendanceData.length / itemsPerPage);
   const paginate = (pageNumber) => {
-    if (pageNumber > 0 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
+    if (pageNumber > 0 && pageNumber <= totalPages && pageNumber !== currentPage) {
+      fetchAttendanceData(pageNumber);
     }
   };
 
@@ -502,8 +502,8 @@ const EditAttendance = () => {
                     <Spinner size="sm" /> Searching...
                   </td>
                 </tr>
-              ) : currentItems.length > 0 ? (
-                currentItems.map((item) => (
+              ) : attendanceData.length > 0 ? (
+                 attendanceData.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <td>{selectedBranchName}</td>
@@ -551,77 +551,35 @@ const EditAttendance = () => {
           </div>
         </Card.Body>
 
-        {!isLoading.students && attendanceData.length > 0 && (
-          <Card.Footer className="bg-white">
-            <div className="d-flex justify-content-center align-items-center">
-              <Button
-                variant="link"
-                className="text-primary p-0"
-                onClick={() => paginate(currentPage - 1)}
-                disabled={currentPage === 1}
-                aria-label="Previous Page"
-              >
-                <i
-                  className="bi bi-chevron-left"
-                  style={{ fontSize: "1.5rem" }}
-                ></i>
-              </Button>
+    {!isLoading.students && totalPages > 1 && (
+        <Card.Footer className="bg-white">
+          <div className="d-flex justify-content-center align-items-center">
+            <Button variant="link" className="text-primary p-0" onClick={() => paginate(currentPage - 1)} disabled={currentPage === 1}>
+              <i className="bi bi-chevron-left" style={{ fontSize: "1.5rem" }}></i>
+            </Button>
 
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  if (totalPages <= 5) return true;
-                  if (page === 1 || page === totalPages) return true;
-                  if (page >= currentPage - 1 && page <= currentPage + 1)
-                    return true;
-                  if (page === currentPage - 2 || page === currentPage + 2)
-                    return "ellipsis";
-                  return false;
-                })
-                .map((page, index, arr) => {
-                  const prevPage = arr[index - 1];
-                  if (page === "ellipsis") {
-                    if (prevPage !== "ellipsis") {
-                      return (
-                        <span
-                          key={`ellipsis-${index}`}
-                          className="mx-2 text-muted"
-                        >
-                          ...
-                        </span>
-                      );
-                    }
-                    return null;
-                  }
-                  return (
-                    <>
-                      <Button
-                        variant="link"
-                        className="text-primary p-0 mx-1"
-                        onClick={() => paginate(1)}
-                        aria-label="Page 1"
-                      >
-                        1
-                      </Button>
-                      <span className="text-muted">...</span>
-                    </>
-                  );
-                })}
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(page => {
+                if (totalPages <= 7) return true;
+                if (page === 1 || page === totalPages) return true;
+                if (page >= currentPage - 2 && page <= currentPage + 2) return true;
+                return false;
+              })
+              .map((page, index, array) => (
+                <React.Fragment key={page}>
+                  {index > 0 && array[index - 1] + 1 !== page && <span className="text-muted mx-2">...</span>}
+                  <Button variant="link" className={`text-primary p-0 mx-2 ${page === currentPage ? "fw-bold" : ""}`} onClick={() => paginate(page)}>
+                    {page}
+                  </Button>
+                </React.Fragment>
+              ))}
 
-              <Button
-                variant="link"
-                className="text-primary p-0"
-                onClick={() => paginate(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                aria-label="Next Page"
-              >
-                <i
-                  className="bi bi-chevron-right"
-                  style={{ fontSize: "1.5rem" }}
-                ></i>
-              </Button>
-            </div>
-          </Card.Footer>
-        )}
+            <Button variant="link" className="text-primary p-0" onClick={() => paginate(currentPage + 1)} disabled={currentPage === totalPages}>
+              <i className="bi bi-chevron-right" style={{ fontSize: "1.5rem" }}></i>
+            </Button>
+          </div>
+        </Card.Footer>
+      )}
       </Card>
     </>
   );
