@@ -59,6 +59,9 @@ import DeleteTest from "./../pages/admin/test/DeleteTest";
 
 //Book Issue
 import BookIssue from "../pages/admin/book/BookIssue.jsx";
+import ViewBookIssue from "../pages/admin/book/ViewBookIssue";
+
+
 
 //rapid test
 import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
@@ -304,6 +307,8 @@ const Markup = () => {
 
     //Book Issue
      { url: "book-issue", component: <BookIssue /> },
+     { url: "view-book-issue/:id", component: <ViewBookIssue /> },
+     
 
      //RapidTest
 
