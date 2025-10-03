@@ -266,38 +266,99 @@ const updatetemproryslot = async (slot) => {
   try {
     const response = await fetch(API_URLS.GET_USER_BY_CONCEPTS, {
       method: "POST",
-      headers: { "Content-Type": "application/json" ,
-         "Authorization": `Bearer ${TOKEN}`},
-      body: JSON.stringify({ concept_id: slot.concept_id }),
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${TOKEN}`
+      },
+      body: JSON.stringify({ concept_id: slot.concept_id, slot_id: slot.slot_id,}),
     });
 
     const data = await response.json();
-    const users = data.users || [];
+    let users = data.users || [];
 
-   const userListHTML = users.length
-  ? `<ul style="list-style:none; padding-left:0;">
-      ${users
-        .map(
-          (u, idx) => `<li style="margin-bottom: 0.5rem;">
-            <input type="radio" id="user_${idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
-            <label for="user_${idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
-              ${u.name} ${u.leave_request ? "(Leave requested)" : ""}
-            </label>
-          </li>`
-        )
-        .join("")}
-    </ul>`
-  : "<p>No students found for this slot.</p>";
+    // Pagination settings
+    let currentPage = 1;
+    const pageSize = 5; 
+    let searchQuery = "";
 
+    // Function to render only the list + pagination
+    const renderUserList = () => {
+      const filtered = users.filter(u =>
+        u.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
 
+      const totalPages = Math.ceil(filtered.length / pageSize);
+      const start = (currentPage - 1) * pageSize;
+      const paginated = filtered.slice(start, start + pageSize);
+
+      const listHTML = paginated.length
+        ? `<ul style="list-style:none; padding-left:0;">
+            ${paginated
+              .map(
+                (u, idx) => `<li style="margin-bottom: 0.5rem;">
+                  <input type="radio" id="user_${start + idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
+                  <label for="user_${start + idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
+                    ${u.name} ${u.leave_request ? "(Leave requested)" : ""}
+                  </label>
+                </li>`
+              )
+              .join("")}
+          </ul>`
+        : "<p>No students found.</p>";
+
+      // Pagination buttons
+      // Pagination buttons
+let paginationHTML = "";
+if (totalPages > 1) {
+  paginationHTML = `
+    <div style="margin-top:10px; text-align:center;">
+      <button type="button" id="prevPage" 
+        style="background:#007bff; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-right:8px;" 
+        ${currentPage === 1 ? "disabled style='opacity:0.5; cursor:not-allowed; background:#007bff; color:#fff; border:none; padding:6px 12px; border-radius:4px;'" : ""}>
+        ⬅ Prev
+      </button>
+      <span style="margin:0 10px; font-weight:bold;">Page ${currentPage} of ${totalPages}</span>
+      <button type="button" id="nextPage" 
+        style="background:#28a745; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-left:8px;" 
+        ${currentPage === totalPages ? "disabled style='opacity:0.5; cursor:not-allowed; background:#28a745; color:#fff; border:none; padding:6px 12px; border-radius:4px;'" : ""}>
+        Next ➡
+      </button>
+    </div>`;
+}
+
+      document.getElementById("userListContainer").innerHTML = listHTML + paginationHTML;
+
+      // Attach pagination events after rendering
+      const prevBtn = document.getElementById("prevPage");
+      const nextBtn = document.getElementById("nextPage");
+      if (prevBtn) prevBtn.addEventListener("click", () => { currentPage--; renderUserList(); });
+      if (nextBtn) nextBtn.addEventListener("click", () => { currentPage++; renderUserList(); });
+    };
+
+    // Initial Swal with a static search input + container for list
     Swal.fire({
       title: `${slot.time}`,
-      html: userListHTML,
+      html: `
+        <input type="text" id="userSearch" placeholder="🔍 Search student..." 
+          style="width:100%; padding:6px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
+        <div id="userListContainer"></div>
+      `,
       showCancelButton: true,
       cancelButtonText: "Close",
       showConfirmButton: true,
       confirmButtonText: "Slot Update",
       confirmButtonColor: "#28a745",
+      didRender: () => {
+        // First render
+        renderUserList();
+
+        // Search listener (doesn't destroy the input anymore)
+        document.getElementById("userSearch").addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          currentPage = 1; // reset to first page on new search
+          renderUserList();
+        });
+      },
       preConfirm: async () => {
         const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
         if (!selectedUserId) {
@@ -308,20 +369,21 @@ const updatetemproryslot = async (slot) => {
         try {
           const leaveResponse = await fetch(API_URLS.TIME_SLOT_UPDATE_BY_ADMIN, {
             method: "POST",
-            headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
+            headers: { 
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${TOKEN}`
+            },
             body: JSON.stringify({
-              concept_id: slot.concept_id, 
+              concept_id: slot.concept_id,
               slot_id: slot.slot_id,
               user_id: selectedUserId,
             }),
           });
 
           const leaveData = await leaveResponse.json();
-
           if (!leaveData.status) {
             Swal.showValidationMessage(`⚠️ ${leaveData.message || "failed."}`);
           }
-
           return leaveData;
         } catch (err) {
           Swal.showValidationMessage(`⚠️ API request failed.`);
@@ -334,10 +396,11 @@ const updatetemproryslot = async (slot) => {
           title: "Time Slot Changed successfully!",
           confirmButtonColor: "#28a745",
         }).then(() => {
-         fetchSlots();
+          fetchSlots();
         });
       }
     });
+
   } catch (err) {
     console.error("Error fetching users:", err);
     Swal.fire({
@@ -348,6 +411,8 @@ const updatetemproryslot = async (slot) => {
     });
   }
 };
+
+
 
 
 
