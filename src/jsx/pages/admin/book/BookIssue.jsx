@@ -14,8 +14,6 @@ import {
 import { FaDownload, FaEye } from "react-icons/fa";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
@@ -23,8 +21,6 @@ const BookIssue = () => {
   const [search, setSearch] = useState("");
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10); // Show 10 students per page
@@ -96,38 +92,25 @@ const BookIssue = () => {
     }
   };
 
-  // Export Excel by date
+  // Export Excel file
   const handleExport = async () => {
-    if (!fromDate || !toDate) {
-      alert("Please select both From and To dates");
-      return;
-    }
-
     try {
-      const res = await axios.post(
-        `${API_BASE}/export-student-by-book-issue`,
-        { start_date: fromDate, end_date: toDate },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          responseType: "blob",
-        }
-      );
+      const res = await axios.get(`${API_BASE}/export-book-issue`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: "blob", // important for file download
+      });
 
+      // Create blob download link
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute(
-        "download",
-        `book_issues_${fromDate}_to_${toDate}.xlsx`
-      );
+      link.setAttribute("download", "book_issue.xlsx");
       document.body.appendChild(link);
       link.click();
       link.remove();
     } catch (err) {
-      console.error("Export error:", err);
+      console.error("Error downloading Excel:", err);
+      alert("Failed to download file.");
     }
   };
 
@@ -156,36 +139,10 @@ const BookIssue = () => {
         <Card.Body>
           <h5 className="mb-3">All Students</h5>
 
-          <Row className="mb-3">
-            <Col md={3}>
-              <Form.Label>From</Form.Label>
-              <DatePicker
-                selected={fromDate}
-                onChange={(date) => setFromDate(date)}
-                dateFormat="yyyy-MM-dd"
-                className="form-control"
-                placeholderText="Select From Date"
-              />
-            </Col>
+          <Row>
+            
 
-            <Col md={3}>
-              <Form.Label>To</Form.Label>
-              <DatePicker
-                selected={toDate}
-                onChange={(date) => setToDate(date)}
-                dateFormat="yyyy-MM-dd"
-                className="form-control"
-                placeholderText="Select To Date"
-              />
-            </Col>
-
-            <Col md={2} className="mt-4">
-              <Button variant="primary" className="w-100" onClick={handleExport}>
-                <FaDownload className="me-2" /> Download
-              </Button>
-            </Col>
-
-            <Col md={4} className="mt-4">
+            <Col md={{ span: 4, offset: 6 }} className="mt-2">
               <InputGroup>
                 <InputGroup.Text>
                   <i className="bi bi-search"></i>
@@ -201,10 +158,10 @@ const BookIssue = () => {
           </Row>
 
           {loading ? (
-            <p>Loading students...</p>
+            <p className="mt-3">Loading students...</p>
           ) : (
             <>
-              <Table striped bordered hover responsive>
+              <Table striped bordered hover responsive className="mt-3">
                 <thead>
                   <tr>
                     <th>Branch</th>
@@ -243,33 +200,32 @@ const BookIssue = () => {
 
               {/* Pagination controls */}
               <Row className="mt-3">
-  <Col className="d-flex justify-content-center align-items-center">
-    <Button
-      variant="secondary"
-      size="sm"
-      className="me-2"
-      disabled={currentPage === 1}
-      onClick={() => setCurrentPage(currentPage - 1)}
-    >
-      &lt; {/* Left arrow */}
-    </Button>
+                <Col className="d-flex justify-content-center align-items-center">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="me-2"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage(currentPage - 1)}
+                  >
+                    &lt;
+                  </Button>
 
-    <span className="mx-2">
-      Page {currentPage} of {totalPages}
-    </span>
+                  <span className="mx-2">
+                    Page {currentPage} of {totalPages}
+                  </span>
 
-    <Button
-      variant="secondary"
-      size="sm"
-      className="ms-2"
-      disabled={currentPage === totalPages || totalPages === 0}
-      onClick={() => setCurrentPage(currentPage + 1)}
-    >
-      &gt; {/* Right arrow */}
-    </Button>
-  </Col>
-</Row>
-
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="ms-2"
+                    disabled={currentPage === totalPages || totalPages === 0}
+                    onClick={() => setCurrentPage(currentPage + 1)}
+                  >
+                    &gt;
+                  </Button>
+                </Col>
+              </Row>
             </>
           )}
         </Card.Body>
