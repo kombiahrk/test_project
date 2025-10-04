@@ -70,7 +70,7 @@
     "redux-thunk": "^3.1.0",
     "rsuite": "^5.59.1",
     "sweetalert": "^2.1.2",
-    "sweetalert2": "^11.10.7",
+    "sweetalert2": "^11.23.0",
     "swiper": "^11.0.5",
     "yup": "^1.4.0"
   },

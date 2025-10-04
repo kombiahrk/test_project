@@ -10,6 +10,7 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
@@ -62,7 +63,7 @@ const AllTest = () => {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchTerm, setSearchTerm] = useState(""); // Track search input
+  const [searchTerm, setSearchTerm] = useState("");
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -78,7 +79,6 @@ const AllTest = () => {
     return null;
   }, []);
 
-  // Fetch tests with pagination
   const fetchTests = async (page = 1) => {
     setLoading(true);
     try {
@@ -117,44 +117,67 @@ const AllTest = () => {
 
   const handleDeleteTest = async (testId) => {
     if (!token) {
-      alert("Authentication token is missing. Please log in again.");
+      Swal.fire({
+        icon: "error",
+        title: "Authentication Error",
+        text: "Authentication token is missing. Please log in again.",
+      });
       return;
     }
 
-    const isConfirmed = window.confirm(
-      "Are you sure you want to delete this test?"
-    );
-    if (!isConfirmed) return;
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
+    });
 
-    try {
-      const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
-        { id: testId },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+    if (result.isConfirmed) {
+      try {
+        const response = await axios.post(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
+          { id: testId },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (response.data.status) {
+          Swal.fire(
+            "Deleted!",
+            response.data.message || "Your test has been deleted.",
+            "success"
+          );
+          setTests((prevTests) =>
+            prevTests.filter((test) => test.id !== testId)
+          );
+        } else {
+          Swal.fire(
+            "Error!",
+            response.data.message || "Error deleting test.",
+            "error"
+          );
         }
-      );
-
-      if (response.data.status) {
-        alert(response.data.message);
-        setTests((prevTests) => prevTests.filter((test) => test.id !== testId));
-      } else {
-        alert("Error deleting test: " + response.data.message);
+      } catch (error) {
+        console.error("Error deleting the test:", error);
+        Swal.fire(
+          "Error!",
+          "Failed to delete test. Please try again.",
+          "error"
+        );
       }
-    } catch (error) {
-      console.error("Error deleting the test:", error);
-      alert("Failed to delete test. Please try again.");
     }
   };
 
-  // Handle search input change
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  // Filter tests based on the search term
   const filteredTests = tests.filter(
     (test) =>
       test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -203,7 +226,7 @@ const AllTest = () => {
                       type="search"
                       placeholder="Search"
                       value={searchTerm}
-                      onChange={handleSearchChange} // Update search term
+                      onChange={handleSearchChange}
                     />
                   </InputGroup>
                 </div>
@@ -218,14 +241,14 @@ const AllTest = () => {
                 <Table responsive striped>
                   <thead>
                     <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Type</th>
-                      <th>Category</th>
-                      <th>Calibre</th>
-                      <th>Questions</th>
-                      <th>Duration</th>
-                      <th>Actions</th>
+                      <th style={{ border: "1px solid #ddd" }}>#</th>
+                      <th style={{ border: "1px solid #ddd" }}>Name</th>
+                      <th style={{ border: "1px solid #ddd" }}>Type</th>
+                      <th style={{ border: "1px solid #ddd" }}>Category</th>
+                      <th style={{ border: "1px solid #ddd" }}>Calibre</th>
+                      <th style={{ border: "1px solid #ddd" }}>Questions</th>
+                      <th style={{ border: "1px solid #ddd" }}>Duration</th>
+                      <th style={{ border: "1px solid #ddd" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -238,14 +261,28 @@ const AllTest = () => {
                     ) : (
                       filteredTests.map((test) => (
                         <tr key={test.id}>
-                          <td>{test.id}</td>
-                          <td>{test.name}</td>
-                          <td>{test.type}</td>
-                          <td>{test.action}</td>
-                          <td>{test.level_name}</td>
-                          <td>{test.total_questions}</td>
-                          <td>{test.duration} mins</td>
-                          <td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.id}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.name}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.type}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.action}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.level_name}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.total_questions}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.duration} mins
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
                             <div style={styles.actionButtons}>
                               <Link
                                 to={`/view-all-test/${test.id}`}
@@ -282,7 +319,6 @@ const AllTest = () => {
                 </Table>
               )}
 
-              {/* Pagination */}
               <div className="d-flex justify-content-center align-items-center">
                 <Button
                   size="sm"
