@@ -1,70 +1,59 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const Branches = () => {
   const [form, setForm] = useState({
     id: null,
-    businessName: "",
-    repName: "",
+    business_name: "",
+    rep_name: "",
     address: "",
     landmark: "",
     email: "",
-    contactNo: "",
-    directionLink: "",
-    order: "",
-    image: null,
+    contact_no: "",
+    direction_link: "",
+    order_no: "",
+    banner_image: null,
     preview: null,
   });
 
-  const [branches, setBranches] = useState([
-    {
-      id: 1,
-      businessName: "Madambakkam - Chennai",
-      repName: "Rep A",
-      address:
-        "58, Chairman Thambiah Reddy Colony, Madambakkam, Chennai – 600 126",
-      landmark: "Landmark A",
-      email: "test1@mail.com",
-      contactNo: "9876543210",
-      directionLink: "https://maps.google.com",
-      order: 1,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-    {
-      id: 2,
-      businessName: "Rajakilpakkam - Chennai",
-      repName: "Rep B",
-      address: "No. 2, Krishna Nagar 1st Main Road, Rajakilpakkam, Chennai 600073",
-      landmark: "Landmark B",
-      email: "test2@mail.com",
-      contactNo: "9876543211",
-      directionLink: "",
-      order: 2,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-    {
-      id: 3,
-      businessName: "BANGALORE",
-      repName: "Rep C",
-      address:
-        "No. 14, ADONAI, Dominic Layout 3rd Main, Seegehalli, Bangalore 560049",
-      landmark: "Landmark C",
-      email: "test3@mail.com",
-      contactNo: "9876543212",
-      directionLink: "",
-      order: 3,
-      image: "https://via.placeholder.com/120x80?text=Album20",
-    },
-  ]);
-
+  const [branches, setBranches] = useState([]);
   const [viewBranch, setViewBranch] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // handle change
+  const fetchBranches = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(API_URLS.GET_ALL_BRANCHES, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
+      });
+      if (response.data.status && Array.isArray(response.data.branches)) {
+        setBranches(response.data.branches);
+      } else {
+        setBranches([]);
+      }
+    } catch (error) {
+      console.error("Error fetching branches:", error);
+      Swal.fire("Error!", "Could not fetch branches.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (TOKEN) {
+      fetchBranches();
+    }
+  }, []);
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (name === "image" && files.length > 0) {
+    if (name === "banner_image" && files.length > 0) {
       setForm((prev) => ({
         ...prev,
-        image: files[0],
+        banner_image: files[0],
         preview: URL.createObjectURL(files[0]),
       }));
     } else {
@@ -75,57 +64,160 @@ const Branches = () => {
     }
   };
 
-  // submit
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.businessName) return alert("Please enter Business Name");
-
-    if (form.id) {
-      // update
-      setBranches((prev) =>
-        prev.map((b) =>
-          b.id === form.id
-            ? {
-                ...b,
-                ...form,
-                image: form.image ? form.preview : b.image,
-              }
-            : b
-        )
+    if (!form.business_name)
+      return Swal.fire(
+        "Validation Error",
+        "Please enter Business Name",
+        "warning"
       );
-    } else {
-      // add new
-      const newBranch = {
-        id: branches.length + 1,
-        ...form,
-        image: form.image ? form.preview : "",
-      };
-      setBranches((prev) => [...prev, newBranch]);
+
+    const formData = new FormData();
+    if (form.id) formData.append("id", form.id);
+    formData.append("business_name", form.business_name);
+    formData.append("rep_name", form.rep_name);
+    formData.append("address", form.address);
+    formData.append("landmark", form.landmark);
+    formData.append("email", form.email);
+    formData.append("contact_no", form.contact_no);
+    formData.append("direction_link", form.direction_link);
+    formData.append("order_no", form.order_no);
+    if (form.banner_image) {
+      formData.append("banner_image", form.banner_image);
     }
 
-    // reset form
+    try {
+      const response = await axios.post(API_URLS.SAVE_BRANCH, formData, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (response.data.status) {
+        Swal.fire(
+          "Success!",
+          `Branch ${form.id ? "updated" : "saved"} successfully.`,
+          "success"
+        );
+        fetchBranches();
+        resetForm();
+      } else {
+        Swal.fire(
+          "Error!",
+          response.data.message || "Could not save branch.",
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error saving branch:", error);
+      Swal.fire(
+        "Error!",
+        "An error occurred while saving the branch.",
+        "error"
+      );
+    }
+  };
+
+  const resetForm = () => {
     setForm({
       id: null,
-      businessName: "",
-      repName: "",
+      business_name: "",
+      rep_name: "",
       address: "",
       landmark: "",
       email: "",
-      contactNo: "",
-      directionLink: "",
-      order: "",
-      image: null,
+      contact_no: "",
+      direction_link: "",
+      order_no: "",
+      banner_image: null,
       preview: null,
     });
+    const fileInput = document.querySelector('input[name="banner_image"]');
+    if (fileInput) {
+      fileInput.value = "";
+    }
   };
 
-  // edit
   const handleEdit = (branch) => {
     setForm({
-      ...branch,
       id: branch.id,
-      image: null,
-      preview: branch.image,
+      business_name: branch.business_name || "",
+      rep_name: branch.rep_name || "",
+      address: branch.address || "",
+      landmark: branch.landmark || "",
+      email: branch.email_id || "",
+      contact_no: branch.contact_no || "",
+      direction_link: branch.direction_link || "",
+      order_no: branch.order_no || "",
+      banner_image: null,
+      preview: branch.banner_image || null,
+    });
+    window.scrollTo(0, 0);
+  };
+
+  const handleView = async (branchId) => {
+    if (viewBranch?.id === branchId) {
+      setViewBranch(null);
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        API_URLS.VIEW_BRANCH,
+        { id: branchId },
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+      if (response.data.status) {
+        setViewBranch(response.data.branch);
+      } else {
+        Swal.fire(
+          "Error!",
+          response.data.message || "Could not view branch details.",
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error viewing branch:", error);
+      Swal.fire(
+        "Error!",
+        "An error occurred while fetching branch details.",
+        "error"
+      );
+    }
+  };
+
+  const handleToggleStatus = (branchId, currentStatus) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: `Do you want to ${
+        currentStatus ? "disable" : "enable"
+      } this branch?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: `Yes, ${currentStatus ? "disable" : "enable"} it!`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const response = await axios.post(
+            API_URLS.ENABLE_DISABLE_BRANCH,
+            { id: branchId },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
+          if (response.data.status) {
+            Swal.fire("Success!", response.data.message, "success");
+            fetchBranches();
+          } else {
+            Swal.fire("Error!", response.data.message, "error");
+          }
+        } catch (error) {
+          console.error("Error toggling status:", error);
+          Swal.fire("Error!", "An error occurred.", "error");
+        }
+      }
     });
   };
 
@@ -139,41 +231,46 @@ const Branches = () => {
               {form.id ? "Edit Branch" : "Branch Contact"}
             </h4>
 
+            {/* Business Name */}
             <div className="mb-3">
               <label className="form-label">Business Name</label>
               <input
                 type="text"
                 className="form-control"
-                name="businessName"
+                name="business_name"
                 placeholder="Enter Business Name"
-                value={form.businessName}
+                value={form.business_name}
                 onChange={handleChange}
               />
             </div>
 
+            {/* Rep Name */}
             <div className="mb-3">
               <label className="form-label">Rep Name</label>
               <input
                 type="text"
                 className="form-control"
-                name="repName"
+                name="rep_name"
                 placeholder="Enter Rep Name"
-                value={form.repName}
+                value={form.rep_name}
                 onChange={handleChange}
               />
             </div>
 
+            {/* Address */}
             <div className="mb-3">
               <label className="form-label">Address</label>
               <textarea
                 className="form-control"
                 name="address"
+                rows="3"
                 placeholder="Enter Address"
                 value={form.address}
                 onChange={handleChange}
               ></textarea>
             </div>
 
+            {/* Landmark */}
             <div className="mb-3">
               <label className="form-label">Landmark</label>
               <input
@@ -186,6 +283,7 @@ const Branches = () => {
               />
             </div>
 
+            {/* Email */}
             <div className="mb-3">
               <label className="form-label">Email</label>
               <input
@@ -198,56 +296,58 @@ const Branches = () => {
               />
             </div>
 
+            {/* Contact No */}
             <div className="mb-3">
               <label className="form-label">Contact No</label>
               <input
                 type="text"
                 className="form-control"
-                name="contactNo"
+                name="contact_no"
                 placeholder="Enter Contact No"
-                value={form.contactNo}
+                value={form.contact_no}
                 onChange={handleChange}
               />
             </div>
 
+            {/* Direction Link */}
             <div className="mb-3">
               <label className="form-label">Direction Link</label>
               <input
                 type="text"
                 className="form-control"
-                name="directionLink"
+                name="direction_link"
                 placeholder="Enter Direction Link"
-                value={form.directionLink}
+                value={form.direction_link}
                 onChange={handleChange}
               />
             </div>
 
+            {/* Order and Image */}
             <div className="row mb-3">
-  <div className="col-12">
-    <label className="form-label">Order#</label>
-    <input
-      type="number"
-      className="form-control"
-      name="order"
-      placeholder="Enter Order"
-      value={form.order}
-      onChange={handleChange}
-    />
-  </div>
+              <div className="col-12">
+                <label className="form-label">Order#</label>
+                <input
+                  type="number"
+                  className="form-control"
+                  name="order_no"
+                  placeholder="Enter Order"
+                  value={form.order_no}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="col-12 mt-3">
+                <label className="form-label">Image</label>
+                <input
+                  type="file"
+                  className="form-control"
+                  name="banner_image"
+                  accept="image/*"
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
 
-  <div className="col-12 mt-3">
-    <label className="form-label">Image</label>
-    <input
-      type="file"
-      className="form-control"
-      name="image"
-      onChange={handleChange}
-    />
-  </div>
-</div>
-
-            
-
+            {/* Image Preview */}
             {form.preview && (
               <div className="mb-3 text-center">
                 <img
@@ -259,8 +359,16 @@ const Branches = () => {
               </div>
             )}
 
-            <button type="submit" className="btn btn-success w-30">
+            {/* Buttons */}
+            <button type="submit" className="btn btn-success me-2">
               {form.id ? "Update" : "Submit"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={resetForm}
+            >
+              Cancel
             </button>
           </form>
         </div>
@@ -280,104 +388,135 @@ const Branches = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {branches.map((b) => (
-                    <React.Fragment key={b.id}>
-                      <tr>
-                        <td>{b.businessName}</td>
-                        <td>{b.address}</td>
-                        <td>{b.order}</td>
-                        <td>
-                          {b.image ? (
-                            <img
-                              src={b.image}
-                              alt="branch"
-                              style={{
-                                width: "60px",
-                                height: "40px",
-                                objectFit: "cover",
-                              }}
-                            />
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                        <td>
-                          <button
-                            className="btn btn-sm btn-outline-primary me-2"
-                            onClick={() => handleEdit(b)}
-                          >
-                            <i className="bi bi-pencil"></i>
-                          </button>
-                          <button
-                            className="btn btn-sm btn-outline-secondary"
-                            onClick={() =>
-                              setViewBranch(viewBranch?.id === b.id ? null : b)
-                            }
-                          >
-                            {viewBranch?.id === b.id ? (
-                              <i className="bi bi-eye-slash"></i>
-                            ) : (
-                              <i className="bi bi-eye"></i>
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-
-                      {/* Expanded Row */}
-                      {viewBranch?.id === b.id && (
+                  {loading ? (
+                    <tr>
+                      <td colSpan="5">Loading...</td>
+                    </tr>
+                  ) : branches.length > 0 ? (
+                    branches.map((b) => (
+                      <React.Fragment key={b.id}>
                         <tr>
-                          <td colSpan="5" className="bg-light text-start">
-                            <p>
-                              <strong>Business Name:</strong> {b.businessName}
-                            </p>
-                            <p>
-                              <strong>Rep Name:</strong> {b.repName}
-                            </p>
-                            <p>
-                              <strong>Address:</strong> {b.address}
-                            </p>
-                            <p>
-                              <strong>Landmark:</strong> {b.landmark}
-                            </p>
-                            <p>
-                              <strong>Email:</strong> {b.email}
-                            </p>
-                            <p>
-                              <strong>Contact No:</strong> {b.contactNo}
-                            </p>
-                            <p>
-                              <strong>Direction Link:</strong>{" "}
-                              {b.directionLink ? (
-                                <a
-                                  href={b.directionLink}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  View Map
-                                </a>
-                              ) : (
-                                "—"
-                              )}
-                            </p>
-                            <p>
-                              <strong>Order:</strong> {b.order}
-                            </p>
-                            {b.image && (
+                          <td>{b.business_name || "-"}</td>
+                          <td>{b.address || "-"}</td>
+                          <td>{b.order_no || "-"}</td>
+                          <td>
+                            {b.banner_image ? (
                               <img
-                                src={b.image}
+                                src={b.banner_image}
                                 alt="branch"
                                 style={{
-                                  maxWidth: "100%",
-                                  maxHeight: "200px",
+                                  width: "60px",
+                                  height: "40px",
                                   objectFit: "cover",
                                 }}
                               />
+                            ) : (
+                              "-"
                             )}
                           </td>
+                          <td>
+                            <button
+                              className="btn btn-sm btn-outline-primary me-2"
+                              title="Edit"
+                              onClick={() => handleEdit(b)}
+                            >
+                              <i className="bi bi-pencil"></i>
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline-secondary me-2"
+                              title="View"
+                              onClick={() => handleView(b.id)}
+                            >
+                              {viewBranch?.id === b.id ? (
+                                <i className="bi bi-eye-slash"></i>
+                              ) : (
+                                <i className="bi bi-eye"></i>
+                              )}
+                            </button>
+                            <button
+                              className={`btn btn-sm btn-outline-${
+                                b.is_active ? "danger" : "success"
+                              }`}
+                              title={b.is_active ? "Disable" : "Enable"}
+                              onClick={() =>
+                                handleToggleStatus(b.id, b.is_active)
+                              }
+                            >
+                              <i
+                                className={`bi ${
+                                  b.is_active
+                                    ? "bi-x-circle"
+                                    : "bi-check-circle"
+                                }`}
+                              ></i>
+                            </button>
+                          </td>
                         </tr>
-                      )}
-                    </React.Fragment>
-                  ))}
+
+                        {/* Expanded Row for View */}
+                        {viewBranch?.id === b.id && (
+                          <tr>
+                            <td colSpan="5" className="bg-light text-start p-3">
+                              <p>
+                                <strong>Business Name:</strong>{" "}
+                                {viewBranch.business_name || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Rep Name:</strong>{" "}
+                                {viewBranch.rep_name || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Address:</strong>{" "}
+                                {viewBranch.address || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Landmark:</strong>{" "}
+                                {viewBranch.landmark || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Email:</strong>{" "}
+                                {viewBranch.email_id || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Contact No:</strong>{" "}
+                                {viewBranch.contact_no || "N/A"}
+                              </p>
+                              <p>
+                                <strong>Direction Link:</strong>{" "}
+                                {viewBranch.direction_link ? (
+                                  <a
+                                    href={viewBranch.direction_link}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    View Map
+                                  </a>
+                                ) : (
+                                  "—"
+                                )}
+                              </p>
+                              <p>
+                                <strong>Order:</strong>{" "}
+                                {viewBranch.order_no || "N/A"}
+                              </p>
+                              {viewBranch.banner_image && (
+                                <img
+                                  src={viewBranch.banner_image}
+                                  alt="branch"
+                                  className="img-fluid rounded mt-2"
+                                  style={{ maxHeight: "200px" }}
+                                />
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="5">No branches found.</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

@@ -158,6 +158,9 @@ import ConceptMapping from "./../pages/admin/location/ConceptMapping";
 //Concepts
 import AllConcepts from "./../pages/admin/concepts/AllConcepts.jsx";
 import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
+import EditConcept from "./../pages/admin/concepts/EditConcepts";
+import ManageConceptLevels from "./../pages/admin/concepts/ManageConceptLevels";
+import EditConceptLevel from "./../pages/admin/concepts/EditConceptLevel";
 
 
 //Books
@@ -413,6 +416,9 @@ const Markup = () => {
     //Concepts
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concepts", component: <CreateConcept /> },
+    { url: "edit-concept/:id", component: <EditConcept /> },
+    { url: "manage-concept-levels/:conceptId", component: <ManageConceptLevels /> },
+    { url: "edit-concept-level/:levelId", component: <EditConceptLevel /> },
 
     //Books
     { url: "all-books", component: <AllBooks/> },
