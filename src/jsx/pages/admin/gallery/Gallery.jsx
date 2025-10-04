@@ -15,6 +15,8 @@ const Gallery = () => {
   });
   const [albums, setAlbums] = useState([]);
   const [viewAlbum, setViewAlbum] = useState(null);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
   const fileInputRef = useRef(null);
 
   const token = useMemo(() => {
@@ -35,28 +37,43 @@ const Gallery = () => {
         headers: { Authorization: token },
       });
       if (res.data?.status_code === 200) {
-        setAlbums(res.data?.data?.data || []); // safe access
+        setAlbums(res.data?.data?.data || []);
       }
     } catch (err) {
       console.error("Error fetching albums:", err);
     }
   };
 
-  useEffect(() => { fetchAlbums(); }, [token]);
+  useEffect(() => {
+    fetchAlbums();
+  }, [token]);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    setForm(prev => ({ ...prev, [name]: files ? files[0] : value }));
+    setForm((prev) => ({ ...prev, [name]: files ? files[0] : value }));
   };
 
   const resetForm = () => {
-    setForm({ id: null, title: "", subtitle: "", description: "", order: "", album: null });
+    setForm({
+      id: null,
+      title: "",
+      subtitle: "",
+      description: "",
+      order: "",
+      album: null,
+    });
     if (fileInputRef.current) fileInputRef.current.value = null;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return alert("Please enter a title");
+    setSuccess("");
+    setError("");
+
+    if (!form.title.trim()) {
+      setError("⚠️ Please enter a title");
+      return;
+    }
 
     try {
       const formData = new FormData();
@@ -72,15 +89,16 @@ const Gallery = () => {
       });
 
       if (res.data?.status_code === 200) {
-        alert(form.id ? "Album Updated ✅" : "Album Added ✅");
+        setSuccess(form.id ? "✅ Album updated successfully!" : "✅ Album added successfully!");
         fetchAlbums();
         resetForm();
+        setTimeout(() => setSuccess(""), 3000); // auto-hide
       } else {
-        alert("Failed to save album. Check console.");
+        setError("❌ Failed to save album. Try again.");
       }
     } catch (err) {
       console.error("Error saving album:", err);
-      alert("Error saving album. Check console.");
+      setError("❌ Error saving album. Check console.");
     }
   };
 
@@ -98,21 +116,31 @@ const Gallery = () => {
 
   const toggleAlbum = async (album) => {
     if (!token) return;
-    // Optimistic UI
-    setAlbums(prev => prev.map(a => a.id === album.id ? { ...a, is_active: !a.is_active } : a));
+    setAlbums((prev) =>
+      prev.map((a) => (a.id === album.id ? { ...a, is_active: !a.is_active } : a))
+    );
     try {
-      await axios.post(`${API_BASE}/enable-disable-gallery`, { id: album.id }, { headers: { Authorization: token } });
+      await axios.post(
+        `${API_BASE}/enable-disable-gallery`,
+        { id: album.id },
+        { headers: { Authorization: token } }
+      );
     } catch (err) {
       console.error("Error toggling album:", err);
-      fetchAlbums(); // revert on failure
+      fetchAlbums();
     }
   };
 
   const handleView = async (album) => {
     if (viewAlbum?.id === album.id) return setViewAlbum(null);
     try {
-      const res = await axios.post(`${API_BASE}/view-gallery`, { id: album.id }, { headers: { Authorization: token } });
-      if (res.data?.status_code === 200) setViewAlbum({ ...album, details: res.data.data });
+      const res = await axios.post(
+        `${API_BASE}/view-gallery`,
+        { id: album.id },
+        { headers: { Authorization: token } }
+      );
+      if (res.data?.status_code === 200)
+        setViewAlbum({ ...album, details: res.data.data });
     } catch (err) {
       console.error("Error viewing album:", err);
     }
@@ -124,21 +152,50 @@ const Gallery = () => {
       <div className="col-md-4">
         <form onSubmit={handleSubmit}>
           <h4 className="mb-3">{form.id ? "Edit Album" : "Add Album"}</h4>
-          {["title","subtitle","description","order"].map(f => (
+
+          {/* Success / Error messages */}
+          {success && <div className="alert alert-success">{success}</div>}
+          {error && <div className="alert alert-danger">{error}</div>}
+
+          {["title", "subtitle", "description", "order"].map((f) => (
             <div className="mb-3" key={f}>
-              <label className="form-label">{f.replace("_"," ").toUpperCase()}</label>
-              {f==="description" ? (
-                <textarea className="form-control" name={f} value={form[f]} onChange={handleChange} rows="2" />
+              <label className="form-label">
+                {f.replace("_", " ").toUpperCase()}
+              </label>
+              {f === "description" ? (
+                <textarea
+                  className="form-control"
+                  name={f}
+                  value={form[f]}
+                  onChange={handleChange}
+                  rows="2"
+                />
               ) : (
-                <input className="form-control" type={f==="order"?"number":"text"} name={f} value={form[f]} onChange={handleChange} />
+                <input
+                  className="form-control"
+                  type={f === "order" ? "number" : "text"}
+                  name={f}
+                  value={form[f]}
+                  onChange={handleChange}
+                />
               )}
             </div>
           ))}
+
           <div className="mb-3">
             <label className="form-label">Album Image</label>
-            <input type="file" className="form-control" name="album" ref={fileInputRef} onChange={handleChange} />
+            <input
+              type="file"
+              className="form-control"
+              name="album"
+              ref={fileInputRef}
+              onChange={handleChange}
+            />
           </div>
-          <button type="submit" className="btn btn-success">{form.id ? "Update" : "Submit"}</button>
+
+          <button type="submit" className="btn btn-success">
+            {form.id ? "Update" : "Submit"}
+          </button>
         </form>
       </div>
 
@@ -156,28 +213,93 @@ const Gallery = () => {
               </tr>
             </thead>
             <tbody>
-              {albums.map(a => (
+              {albums.map((a) => (
                 <React.Fragment key={a.id}>
                   <tr>
                     <td>{a.title}</td>
                     <td>{a.sub_title || "-"}</td>
-                    <td>{a.album_image ? <img src={`${a.album_image}`} alt="album" style={{ width: 100, height: 70, objectFit: "cover", borderRadius: 4 }} /> : "-"}</td>
-                    <td><span className={`badge ${a.is_active?"bg-success":"bg-secondary"}`}>{a.is_active?"Active":"Inactive"}</span></td>
                     <td>
-                      <button className="btn btn-sm btn-outline-success me-2" onClick={()=>handleEdit(a)}><i className="bi bi-pencil"></i></button>
-                      <button className="btn btn-sm btn-outline-primary me-2" onClick={()=>handleView(a)}><i className="bi bi-eye"></i></button>
-                      <button className="btn btn-sm btn-outline-warning" onClick={()=>toggleAlbum(a)}>{a.is_active?<i className="bi bi-toggle-off"></i>:<i className="bi bi-toggle-on"></i>}</button>
+                      {a.album_image ? (
+                        <img
+                          src={`${a.album_image}`}
+                          alt="album"
+                          style={{
+                            width: 100,
+                            height: 70,
+                            objectFit: "cover",
+                            borderRadius: 4,
+                          }}
+                        />
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          a.is_active ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
+                        {a.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="btn btn-sm btn-outline-success me-2"
+                        onClick={() => handleEdit(a)}
+                      >
+                        <i className="bi bi-pencil"></i>
+                      </button>
+                      <button
+                        className="btn btn-sm btn-outline-primary me-2"
+                        onClick={() => handleView(a)}
+                      >
+                        <i className="bi bi-eye"></i>
+                      </button>
+                      <button
+                        className="btn btn-sm btn-outline-warning"
+                        onClick={() => toggleAlbum(a)}
+                      >
+                        {a.is_active ? (
+                          <i className="bi bi-toggle-off"></i>
+                        ) : (
+                          <i className="bi bi-toggle-on"></i>
+                        )}
+                      </button>
                     </td>
                   </tr>
 
                   {viewAlbum?.id === a.id && (
                     <tr>
                       <td colSpan={5} className="bg-light text-start">
-                        <p><strong>Title:</strong> {viewAlbum.details?.title || "—"}</p>
-                        <p><strong>Subtitle:</strong> {viewAlbum.details?.sub_title || "—"}</p>
-                        <p><strong>Description:</strong> {viewAlbum.details?.description || "—"}</p>
-                        <p><strong>Order:</strong> {viewAlbum.details?.order_no || "—"}</p>
-                        {viewAlbum.details?.album_image && <img src={`${IMG_BASE}${viewAlbum.details.album_image}`} alt="album" style={{ maxWidth: "100%", maxHeight: 200, objectFit: "cover", borderRadius: 6 }} />}
+                        <p>
+                          <strong>Title:</strong>{" "}
+                          {viewAlbum.details?.title || "—"}
+                        </p>
+                        <p>
+                          <strong>Subtitle:</strong>{" "}
+                          {viewAlbum.details?.sub_title || "—"}
+                        </p>
+                        <p>
+                          <strong>Description:</strong>{" "}
+                          {viewAlbum.details?.description || "—"}
+                        </p>
+                        <p>
+                          <strong>Order:</strong>{" "}
+                          {viewAlbum.details?.order_no || "—"}
+                        </p>
+                        {viewAlbum.details?.album_image && (
+                          <img
+                            src={`${IMG_BASE}${viewAlbum.details.album_image}`}
+                            alt="album"
+                            style={{
+                              maxWidth: "100%",
+                              maxHeight: 200,
+                              objectFit: "cover",
+                              borderRadius: 6,
+                            }}
+                          />
+                        )}
                       </td>
                     </tr>
                   )}
