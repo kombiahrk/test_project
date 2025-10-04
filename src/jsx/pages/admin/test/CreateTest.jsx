@@ -2,12 +2,13 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 const CreateTest = () => {
   const [formData, setFormData] = useState({
-    testLevel: "", // Will store the name now
-    testType: "", // Will store the name now
-    testMode: "", // Will store the name now
+    testLevel: "",
+    testType: "",
+    testMode: "",
     testDuration: "",
     testName: "",
     listening: "",
@@ -44,7 +45,6 @@ const CreateTest = () => {
     const fetchAllOptions = async () => {
       setIsOptionsLoading(true);
       try {
-        // Fetch Calibres
         const calibreResponse = await axios.get(
           "https://darkviolet-sardine-199164.hostingersite.com/api/get-calibre"
         );
@@ -54,15 +54,13 @@ const CreateTest = () => {
             calibres: calibreResponse.data.data,
           }));
         } else {
-          setMessage({
-            type: "danger",
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
             text: calibreResponse.data.message || "Failed to fetch calibres.",
           });
         }
 
-        // --- IMPORTANT: Replace with actual API calls for Test Types and Test Modes if available ---
-        // If these are dynamic and come from your backend, fetch them similarly to calibres.
-        // If they are static, you can keep them hardcoded.
         const fetchedTestTypes = [
           { id: 1, name: "Assessment" },
           { id: 2, name: "Speed" },
@@ -77,12 +75,12 @@ const CreateTest = () => {
           testTypes: fetchedTestTypes,
           testModes: fetchedTestModes,
         }));
-        // --- END IMPORTANT ---
       } catch (error) {
         console.error("Error fetching options:", error);
-        setMessage({
-          type: "danger",
-          text: "Error occurred while fetching initial options (Calibres, Test Types, Test Modes). Please check network.",
+        Swal.fire({
+          icon: "error",
+          title: "Network Error",
+          text: "Error occurred while fetching initial options. Please check your network.",
         });
       } finally {
         setIsOptionsLoading(false);
@@ -105,7 +103,6 @@ const CreateTest = () => {
       name === "testType" ||
       name === "testMode"
     ) {
-      // Find the corresponding name for the selected ID
       let selectedName = "";
       let collection = [];
 
@@ -120,7 +117,7 @@ const CreateTest = () => {
 
       setFormData((prevState) => ({
         ...prevState,
-        [name]: selectedName, // Store the name, not the ID
+        [name]: selectedName,
       }));
     } else {
       setFormData((prevState) => ({
@@ -133,11 +130,12 @@ const CreateTest = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage(null); // Clear previous messages
+    setMessage(null);
 
     if (!token) {
-      setMessage({
-        type: "danger",
+      Swal.fire({
+        icon: "error",
+        title: "Authentication Error",
         text: "Authentication token not found. Please log in again.",
       });
       setIsLoading(false);
@@ -145,7 +143,6 @@ const CreateTest = () => {
     }
 
     const form = new FormData();
-    // Append all form data, using the names for testLevel, testType, testMode
     form.append("test_level", formData.testLevel || "");
     form.append("test_type", formData.testType || "");
     form.append("test_mode", formData.testMode || "");
@@ -155,12 +152,12 @@ const CreateTest = () => {
     form.append("seeing", formData.seeing || "");
     form.append("abacus", formData.abacus || "");
 
-    // Only append the file if it exists
     if (formData.testFile) {
       form.append("test", formData.testFile);
     } else {
-      setMessage({
-        type: "danger",
+      Swal.fire({
+        icon: "warning",
+        title: "Missing File",
         text: "Please select a test questions file.",
       });
       setIsLoading(false);
@@ -180,11 +177,14 @@ const CreateTest = () => {
       );
 
       if (response.data.status) {
-        setMessage({
-          type: "success",
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
           text: response.data.message || "Test created successfully!",
+          showConfirmButton: false,
+          timer: 2000,
         });
-        // Optionally clear form here:
+
         setFormData({
           testLevel: "",
           testType: "",
@@ -196,14 +196,13 @@ const CreateTest = () => {
           abacus: "",
           testFile: null,
         });
-        // Clear the file input visually as well
         if (e.target.elements.testFile) {
           e.target.elements.testFile.value = "";
         }
       } else {
-        // If the server returns a 'status: false' with a custom message
-        setMessage({
-          type: "danger",
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
           text:
             response.data.message ||
             "Something went wrong on the server. Please try again.",
@@ -211,33 +210,23 @@ const CreateTest = () => {
       }
     } catch (error) {
       console.error("Error submitting form:", error);
+      let errorMessage = "An unexpected error occurred.";
       if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
-        console.error("Error data:", error.response.data);
-        console.error("Error status:", error.response.status);
-        console.error("Error headers:", error.response.headers);
-        setMessage({
-          type: "danger",
-          text:
-            error.response.data.message ||
-            `Server Error: ${error.response.status} - Please check server logs.`,
-        });
+        errorMessage =
+          error.response.data.message ||
+          `Server Error: ${error.response.status} - Please check server logs.`;
       } else if (error.request) {
-        // The request was made but no response was received
-        console.error("Error request:", error.request);
-        setMessage({
-          type: "danger",
-          text: "No response from server. Please check your network connection or server status.",
-        });
+        errorMessage =
+          "No response from server. Please check your network connection or server status.";
       } else {
-        // Something happened in setting up the request that triggered an Error
-        console.error("Error message:", error.message);
-        setMessage({
-          type: "danger",
-          text: `Request setup failed: ${error.message}`,
-        });
+        errorMessage = `Request setup failed: ${error.message}`;
       }
+
+      Swal.fire({
+        icon: "error",
+        title: "Submission Failed",
+        text: errorMessage,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -249,7 +238,7 @@ const CreateTest = () => {
         <Col lg={12}>
           <Card>
             <Card.Body>
-              <Alert variant="info">Loading test options...</Alert>
+              <Alert style={{ color: "black" }}>Loading test options...</Alert>
             </Card.Body>
           </Card>
         </Col>
@@ -264,7 +253,10 @@ const CreateTest = () => {
           <Card.Header className="d-flex justify-content-between align-items-center">
             <Card.Title>Create Test</Card.Title>
             <div>
-              <Link to="/all-test" className="btn btn-primary btn-sm me-2">
+              <Link
+                to="/get-all-test-data"
+                className="btn btn-primary btn-sm me-2"
+              >
                 All Tests
               </Link>
               <Button
@@ -291,7 +283,6 @@ const CreateTest = () => {
                     <Form.Label>Calibre</Form.Label>
                     <Form.Select
                       name="testLevel"
-                      // Set value to the ID temporarily for the select, but formData.testLevel will store the name
                       value={
                         options.calibres.find(
                           (c) => c.name === formData.testLevel
@@ -313,7 +304,6 @@ const CreateTest = () => {
                     <Form.Label>Test Type *</Form.Label>
                     <Form.Select
                       name="testType"
-                      // Set value to the ID temporarily for the select, but formData.testType will store the name
                       value={
                         options.testTypes.find(
                           (t) => t.name === formData.testType
@@ -336,7 +326,6 @@ const CreateTest = () => {
                     <Form.Label>Test Mode</Form.Label>
                     <Form.Select
                       name="testMode"
-                      // Set value to the ID temporarily for the select, but formData.testMode will store the name
                       value={
                         options.testModes.find(
                           (m) => m.name === formData.testMode

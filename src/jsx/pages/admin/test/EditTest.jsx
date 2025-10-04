@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button } from "react-bootstrap";
-import { Link, useParams, useNavigate } from "react-router-dom"; // Import useNavigate
+import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import Swal from "sweetalert2"; // For better alerts
+import Swal from "sweetalert2";
 
 const EditTest = () => {
   const { id } = useParams();
-  const navigate = useNavigate(); // Initialize useNavigate hook
+  const navigate = useNavigate();
   const [calibre, setCalibre] = useState("");
   const [testType, setTestType] = useState("");
   const [testMode, setTestMode] = useState("");
@@ -15,8 +15,8 @@ const EditTest = () => {
   const [byListening, setByListening] = useState("");
   const [bySeeing, setBySeeing] = useState("");
   const [byAbacus, setByAbacus] = useState("");
-  const [selectedFile, setSelectedFile] = useState(null); // For new file upload
-  const [fileNameFromAPI, setFileNameFromAPI] = useState(""); // To display existing file name from API
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [fileNameFromAPI, setFileNameFromAPI] = useState("");
 
   const calibreOptions = [
     { id: "1", name: "Nimble" },
@@ -65,7 +65,7 @@ const EditTest = () => {
           const testData = response.data.data.test;
 
           const foundCalibre = calibreOptions.find(
-            (option) => option.id === testData.level_id.toString() // Ensure comparison is string to string
+            (option) => option.id === testData.level_id.toString()
           );
           if (foundCalibre) {
             setCalibre(foundCalibre.name);
@@ -104,14 +104,12 @@ const EditTest = () => {
     const formData = new FormData();
     formData.append("id", id);
 
-    // Find the calibre ID based on the selected name
     const selectedCalibreOption = calibreOptions.find(
       (option) => option.name === calibre
     );
     if (selectedCalibreOption) {
       formData.append("test_level", selectedCalibreOption.id);
     } else {
-      // Handle case where calibre is not found (e.g., show an error)
       Swal.fire("Error", "Please select a valid Calibre.", "error");
       return;
     }
@@ -128,10 +126,8 @@ const EditTest = () => {
     formData.append("by_abacus", byAbacus);
 
     if (selectedFile) {
-      formData.append("test", selectedFile); // Append the new file if selected
+      formData.append("test", selectedFile);
     } else if (fileNameFromAPI) {
-      // If no new file is selected, but there was an existing one, send its name
-      // This might depend on your API. If API expects the actual file, you might need to re-upload the existing one or handle it differently on backend.
       formData.append("test_questions_filename", fileNameFromAPI);
     }
 
@@ -141,7 +137,7 @@ const EditTest = () => {
         formData,
         {
           headers: {
-            "Content-Type": "multipart/form-data", // Important for FormData
+            "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${token}`,
           },
         }
@@ -149,7 +145,7 @@ const EditTest = () => {
 
       if (response.data.status) {
         Swal.fire("Success", response.data.message, "success");
-        // Navigate back to the tests list or a success page
+        navigate("/get-all-test-data");
       } else {
         Swal.fire(
           "Error",
@@ -171,7 +167,6 @@ const EditTest = () => {
     setSelectedFile(e.target.files[0]);
   };
 
-  // Determine the text to display for the file input
   const displayFileName = selectedFile
     ? selectedFile.name
     : fileNameFromAPI || "No file chosen";
@@ -186,12 +181,18 @@ const EditTest = () => {
               <Col>
                 <div className="d-flex justify-content-end align-items-center">
                   <nav aria-label="breadcrumb">
-                    <ol className="breadcrumb bg-transparent mb-0">
+                    <ol
+                      className="breadcrumb bg-transparent mb-0"
+                      style={{
+                        padding: "0.25rem 0.5rem",
+                        fontSize: "15px",
+                      }}
+                    >
                       <li className="breadcrumb-item">
-                        <Link to="/">Home</Link>
+                        <Link to="/admin-dashboard">Home</Link>
                       </li>
                       <li className="breadcrumb-item">
-                        <Link to="/tests">Tests</Link>
+                        <Link to="/get-all-test-data">Tests</Link>
                       </li>
                       <li
                         className="breadcrumb-item active"
@@ -358,12 +359,12 @@ const EditTest = () => {
                   <Button
                     variant="outline-secondary"
                     className="me-2"
-                    onClick={() => navigate("/tests")}
+                    onClick={() => navigate("/get-all-test-data")}
                   >
                     <i className="ri-list-check me-1"></i> Tests
                   </Button>
                   <Button variant="primary" type="submit">
-                    <i className="ri-save-line me-1"></i> Submit
+                    <i className="ri-save-line me-1"></i> Update
                   </Button>
                 </div>
               </Form>

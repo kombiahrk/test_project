@@ -50,7 +50,6 @@ const TestInfoCard = ({ icon, label, value }) => {
   );
 };
 
-// ViewAllTest component
 const ViewAllTest = () => {
   const { id } = useParams();
   const [testDetails, setTestDetails] = useState(null);
@@ -259,21 +258,23 @@ const ViewAllTest = () => {
       className="container-fluid bg-lite min-vh-100"
       style={{ backgroundColor: "#f8f9fa" }}
     >
-      {/* Navbar */}
       <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
         <div className="container">
           <span className="text-secondary" style={{ fontSize: "24px" }}>
             Test Details
           </span>
           <div className="ml-auto">
-            <ol className="breadcrumb bg-white mb-0">
+            <ol
+              className="breadcrumb bg-white mb-0"
+              style={{ fontSize: "15px" }}
+            >
               <li className="breadcrumb-item">
-                <Link to="#" className="text-decoration-none">
+                <Link to="/admin-dashboard" className="text-decoration-none">
                   Home
                 </Link>
               </li>
               <li className="breadcrumb-item">
-                <Link to="#" className="text-decoration-none">
+                <Link to="/get-all-test-data" className="text-decoration-none">
                   Tests
                 </Link>
               </li>
@@ -310,12 +311,14 @@ const ViewAllTest = () => {
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h4 className="mb-0">Q & A : {testDetails.alias}</h4>
             <div>
-              <button
-                className="btn btn-outline-secondary btn-sm mr-2"
-                style={{ marginRight: "10px" }}
-              >
-                <FaInfoCircle className="mr-1" /> Tests
-              </button>
+              <Link to={"/get-all-test-data"}>
+                <button
+                  className="btn btn-outline-secondary btn-sm mr-2"
+                  style={{ marginRight: "10px" }}
+                >
+                  <FaInfoCircle className="mr-1" /> Tests
+                </button>
+              </Link>
               <Link to={`/edit-test/${testDetails.id}`}>
                 <button className="btn btn-primary btn-sm">
                   <i className="fas fa-edit mr-1"></i> Edit
@@ -403,7 +406,7 @@ const ViewAllTest = () => {
                   ))}
                 </div>
                 <hr style={{ borderColor: "grey", margin: "1.5rem 0" }} />
-                <div style={{ marginBottom: "2rem" }}></div> {/* Extra space */}
+                <div style={{ marginBottom: "2rem" }}></div>
               </div>
             )
           )}

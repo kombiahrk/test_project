@@ -100,23 +100,8 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
-      {
-        title: "View Test",
-        to: "view-test",
-      },
-      {
-        title: "Update Test",
-        to: "update-test",
-      },
-
-      {
-        title: "Delete Test",
-        to: "delete-test",
-      },
     ],
   },
-
-  
 
   // //Test Result
   // {
@@ -132,7 +117,7 @@ export const MenuList = [
     iconStyle: <i className="fa fa-book" />,
   },
 
-   //rapid Test
+  //rapid Test
   {
     title: "Rapid Tests",
 
@@ -147,7 +132,6 @@ export const MenuList = [
         title: "Create Rapid Test",
         to: "create-rapid-test",
       },
-      
     ],
   },
 
@@ -158,8 +142,6 @@ export const MenuList = [
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
   },
-  
-
 
   //Attendance
   {
@@ -355,7 +337,6 @@ export const MenuList = [
     iconStyle: <i class="fa-solid fa-calendar-day" />,
   },
 
-
   //Users
   {
     title: "Users",
@@ -449,7 +430,7 @@ export const MenuList = [
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
   },
-  
+
   {
     title: "Social Media Links",
     to: "social-media-links",
