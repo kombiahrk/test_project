@@ -264,7 +264,7 @@ const Banners = () => {
                         <td>
                           {b.banner_image ? (
                             <img
-                              src={`${API_BASE.replace("/api", "")}/uploads/banners/${b.banner_image}`}
+                              src={`${b.banner_image}`}
                               alt="banner"
                               style={{ width: "60px", height: "40px", objectFit: "cover" }}
                             />

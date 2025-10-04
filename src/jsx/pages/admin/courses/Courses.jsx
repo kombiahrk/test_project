@@ -282,7 +282,7 @@ const Courses = () => {
                       <td>
                         {c.course_image ? (
                           <img
-                            src={`${API_BASE}/images/${c.course_image}`}
+                            src={`${c.course_image}`}
                             alt=""
                             style={{
                               width: "60px",

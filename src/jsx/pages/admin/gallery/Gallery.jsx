@@ -161,7 +161,7 @@ const Gallery = () => {
                   <tr>
                     <td>{a.title}</td>
                     <td>{a.sub_title || "-"}</td>
-                    <td>{a.album_image ? <img src={`${IMG_BASE}${a.album_image}`} alt="album" style={{ width: 100, height: 70, objectFit: "cover", borderRadius: 4 }} /> : "-"}</td>
+                    <td>{a.album_image ? <img src={`${a.album_image}`} alt="album" style={{ width: 100, height: 70, objectFit: "cover", borderRadius: 4 }} /> : "-"}</td>
                     <td><span className={`badge ${a.is_active?"bg-success":"bg-secondary"}`}>{a.is_active?"Active":"Inactive"}</span></td>
                     <td>
                       <button className="btn btn-sm btn-outline-success me-2" onClick={()=>handleEdit(a)}><i className="bi bi-pencil"></i></button>
