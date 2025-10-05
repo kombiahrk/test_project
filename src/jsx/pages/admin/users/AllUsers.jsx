@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { Row, Col, Card, Form, Button, Table, Badge, Spinner } from "react-bootstrap";
+import React, { useEffect, useState, useMemo } from "react";
+import {
+  Row,
+  Col,
+  Card,
+  Form,
+  Button,
+  Table,
+  Badge,
+  Spinner,
+} from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2"; // Import SweetAlert2
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
@@ -14,7 +24,13 @@ const AllUsers = () => {
     const fetchUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-users?a"
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-users",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
         );
 
         if (res.data.status_code === 200 && Array.isArray(res.data.data)) {
@@ -47,6 +63,101 @@ const AllUsers = () => {
 
     fetchUsers();
   }, []);
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+      }
+    }
+    return null;
+  }, []);
+
+  // Function to block a user
+  const blockUser = async (userId) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this action!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, block it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const res = await axios.post(
+            `https://darkviolet-sardine-199164.hostingersite.com/api/block-user`,
+            { id: userId },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+
+          if (res.data.status === true) {
+            Swal.fire("Blocked!", res.data.message, "success");
+            // Filter out the blocked user from the current users state
+            setUsers((prevUsers) =>
+              prevUsers.filter((user) => user.id !== userId)
+            );
+          } else {
+            Swal.fire("Failed!", res.data.message, "error");
+          }
+        } catch (error) {
+          console.error("Error blocking user:", error);
+          Swal.fire("Error!", "Failed to block the user.", "error");
+        }
+      }
+    });
+  };
+
+  // --- START OF NEW CHANGES (Delete Function) ---
+  const deleteUser = async (userId) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this action!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, delete it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const res = await axios.post(
+            `https://darkviolet-sardine-199164.hostingersite.com/api/delete-user`, // Your delete API endpoint
+            { id: userId }, // Sending the user ID in the request body
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+
+          if (res.data.status === true) {
+            Swal.fire("Deleted!", res.data.message, "success");
+            // Remove the deleted user from the current users state
+            setUsers((prevUsers) =>
+              prevUsers.filter((user) => user.id !== userId)
+            );
+          } else {
+            Swal.fire("Failed!", res.data.message, "error");
+          }
+        } catch (error) {
+          console.error("Error deleting user:", error);
+          Swal.fire("Error!", "Failed to delete the user.", "error");
+        }
+      }
+    });
+  };
+  // --- END OF NEW CHANGES (Delete Function) ---
 
   // Filter users
   const filteredUsers = users.filter((u) => {
@@ -173,53 +284,53 @@ const AllUsers = () => {
                             <td>{user.doj}</td>
                             <td>{user.branch}</td>
                             <td>
-                              
-                                {user.actions.includes("view") && (
-  <Link to={`/view-user/${user.id}`}>
-    <Button variant="primary" size="sm" className="me-1">
-      <i className="bi bi-eye-fill"></i>
-    </Button>
-  </Link>
-)}
-
-                              
-                              {user.actions.includes("edit") && (
-                                <Link to={`/edit-user/${user.id}`}>
-                                
-                                <Button
-                                  style={{
-                                    backgroundColor: "#7E4BF4",
-                                    borderColor: "#7E4BF4",
-                                  }}
-                                  size="sm"
-                                  className="me-1"
-                                >
-                                  <i className="bi bi-pencil-fill text-white"></i>
-                                </Button>
+                              {user.actions.includes("view") && (
+                                <Link to={`/view-user/${user.id}`}>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    className="me-1"
+                                  >
+                                    <i className="bi bi-eye-fill"></i>
+                                  </Button>
                                 </Link>
                               )}
-                              {user.actions.includes("key") && (
-                                <Button variant="dark" size="sm" className="me-1">
-                                  <i className="bi bi-key-fill"></i>
-                                </Button>
+
+                              {user.actions.includes("edit") && (
+                                <Link to={`/edit-user/${user.id}`}>
+                                  <Button
+                                    style={{
+                                      backgroundColor: "#7E4BF4",
+                                      borderColor: "#7E4BF4",
+                                    }}
+                                    size="sm"
+                                    className="me-1"
+                                  >
+                                    <i className="bi bi-pencil-fill text-white"></i>
+                                  </Button>
+                                </Link>
                               )}
                               {user.actions.includes("block") && (
                                 <Button
                                   variant="warning"
                                   size="sm"
                                   className="me-1"
+                                  onClick={() => blockUser(user.id)} // Block user on click
                                 >
                                   <i className="bi bi-slash-circle-fill text-white"></i>
                                 </Button>
                               )}
                               {user.actions.includes("delete") && (
+                                // --- START OF CHANGE ---
                                 <Button
                                   variant="danger"
                                   size="sm"
                                   className="me-1"
+                                  onClick={() => deleteUser(user.id)} // Call deleteUser function
                                 >
                                   <i className="bi bi-trash-fill"></i>
                                 </Button>
+                                // --- END OF CHANGE ---
                               )}
                             </td>
                           </tr>

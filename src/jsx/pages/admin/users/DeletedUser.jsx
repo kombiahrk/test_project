@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
   Col,
@@ -40,6 +40,18 @@ const DeletedUser = () => {
   const [deletedUsers, setDeletedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+      }
+    }
+    return null;
+  }, []);
 
   const styles = {
     headerContainer: {
@@ -73,7 +85,12 @@ const DeletedUser = () => {
     const fetchDeletedUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-deleted-users"
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-deleted-users",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
         if (res.data.status_code === 200) {
           setDeletedUsers(res.data.data);
@@ -98,6 +115,33 @@ const DeletedUser = () => {
       user.location?.toLowerCase().includes(term)
     );
   });
+
+  // 🔹 Restore user function
+  const restoreUser = async (userId) => {
+    try {
+      const res = await axios.post(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/restore-user",
+        { id: userId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (res.data.status === true) {
+        alert(res.data.message); // Show success message
+        // Reload the list of deleted users
+        const updatedUsers = deletedUsers.filter((user) => user.id !== userId);
+        setDeletedUsers(updatedUsers);
+      } else {
+        alert(res.data.message); // Show error message
+      }
+    } catch (error) {
+      console.error("Error restoring user:", error);
+      alert("Failed to restore the user.");
+    }
+  };
 
   return (
     <>
@@ -169,7 +213,13 @@ const DeletedUser = () => {
                               <Button variant="primary" size="sm">
                                 <i className="bi bi-eye-fill"></i>
                               </Button>
-                              <Button variant="info" size="sm">Restore</Button>
+                              <Button
+                                variant="info"
+                                size="sm"
+                                onClick={() => restoreUser(user.id)} // Call restoreUser function
+                              >
+                                Restore
+                              </Button>
                             </div>
                           </td>
                         </tr>

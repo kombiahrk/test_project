@@ -10,52 +10,6 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
-const handleSubmit = async (e) => {
-  e.preventDefault(); // prevent default form submit
-
-  const formData = new FormData();
-
-  // Add basic fields
-  formData.append("fullName", e.target.fullName.value);
-  formData.append("rollNumber", e.target.rollNumber.value);
-  formData.append("joiningDate", e.target.joiningDate.value);
-  formData.append("email", e.target.email.value);
-  formData.append("location", selectedLocation);
-  formData.append("userType", "Student");
-  formData.append("parentName", e.target.parentName.value);
-  formData.append("dob", e.target.dob.value);
-  formData.append("address", e.target.address.value);
-  formData.append("sex", e.target.sex.value);
-  formData.append("contact", e.target.contact.value);
-  formData.append("whatsapp", e.target.whatsapp.value);
-
-  // Add student photo
-  if (e.target.studentPhoto.files[0]) {
-    formData.append("studentPhoto", e.target.studentPhoto.files[0]);
-  }
-
-  // Add active courses
-  formData.append("courses", JSON.stringify(activeCourses));
-
-  try {
-    const res = await axios.post(
-      "https://darkviolet-sardine-199164.hostingersite.com/api/create-user",
-      formData,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
-    console.log("User created:", res.data);
-    alert("Student created successfully!");
-  } catch (err) {
-    console.error("Error creating user:", err.response || err);
-    alert("Failed to create student.");
-  }
-};
-
 
 const parseSlotTimes = (fullSlot) => {
   if (!fullSlot) return { from: "", to: "" };
@@ -123,9 +77,17 @@ const CourseAssignmentBox = ({
   const handleTimeChange = (index, fullSlotValue) => {
     const updatedSlots = [...slotSelections];
     updatedSlots[index].fullSlot = fullSlotValue;
+
+    // Ensure valid time slots
     const { from, to } = parseSlotTimes(fullSlotValue);
     updatedSlots[index].from = from;
     updatedSlots[index].to = to;
+
+    // If the slot is empty or invalid, clear the value
+    if (!fullSlotValue || fullSlotValue === "Default Slot") {
+      updatedSlots[index].fullSlot = "";
+    }
+
     setSlotSelections(updatedSlots);
     onSlotChange(course.name, index, updatedSlots[index]);
   };
@@ -195,7 +157,7 @@ const CourseAssignmentBox = ({
               >
                 <option value="">Select Faculty</option>
                 {filteredStaffsForCourse.map((staff) => (
-                  <option key={staff.id} value={staff.name}>
+                  <option key={staff.id} value={staff.id}>
                     {staff.name}
                   </option>
                 ))}
@@ -551,16 +513,25 @@ const CreateUser = () => {
         const slotsForThisConcept = courseDetail.slots || [];
         for (let i = 0; i < 4; i++) {
           const slot = slotsForThisConcept[i];
-          if (slot && slot.day && slot.fullSlot && slot.faculty) {
-            submitData.append(`slot_${concept.id}`, slot.fullSlot);
+
+          // Check if slot.fullSlot is valid
+          if (
+            slot &&
+            slot.day &&
+            slot.fullSlot &&
+            slot.faculty &&
+            slot.fullSlot !== "Default Slot"
+          ) {
+            submitData.append(`slot_${i + 1}`, slot.fullSlot);
             if (!staffAssignedForConcept) {
               staffAssignedForConcept = slot.faculty;
             }
           } else {
-            submitData.append(`slot__${concept.id}`, "");
+            submitData.append(`slot_${i + 1}`, "");
           }
         }
 
+        // Ensure staff is assigned properly
         submitData.append(
           `staff_assigned${concept.id}`,
           staffAssignedForConcept || ""
@@ -587,7 +558,6 @@ const CreateUser = () => {
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser)); // Append once, with the correct parameter name
     } else {
-      // If no active course with a valid calibre was found, this means no overall level_id could be set
       alert(
         "An overall Level/Calibre must be selected for the user via at least one active course. Please activate at least one course and select its Calibre."
       );
