@@ -1,5 +1,4 @@
-// src/pages/users/BlockedUser.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
   Col,
@@ -12,6 +11,8 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { TOKEN } from "../../../constant/Token";
+import Swal from "sweetalert2"; // Import SweetAlert2
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -67,7 +68,13 @@ const BlockedUser = () => {
     const fetchBlockedUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-blocked-users"
+          "https://darkviolet-sardine-199164.hostingersite.com/api/get-blocked-users",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
         );
         if (res.data && res.data.status_code === 200) {
           setBlockedUsers(res.data.data);
@@ -88,6 +95,58 @@ const BlockedUser = () => {
       user.roll_no?.toLowerCase().includes(search.toLowerCase()) ||
       user.location?.toLowerCase().includes(search.toLowerCase())
   );
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+      }
+    }
+    return null;
+  }, []);
+
+  // Function to unblock a user
+  const unblockUser = (userId) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You want to unblock this user!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, unblock it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const res = await axios.post(
+            "https://darkviolet-sardine-199164.hostingersite.com/api/unblock-user",
+            { id: userId },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (res.data.status === true) {
+            Swal.fire("Unblocked!", res.data.message, "success");
+            setBlockedUsers((prevUsers) =>
+              prevUsers.filter((user) => user.id !== userId)
+            );
+          } else {
+            Swal.fire("Failed!", res.data.message, "error");
+          }
+        } catch (error) {
+          console.error("Error unblocking user:", error);
+          Swal.fire("Error!", "Failed to unblock the user.", "error");
+        }
+      }
+    });
+  };
 
   return (
     <>
@@ -161,7 +220,11 @@ const BlockedUser = () => {
                                 <Button variant="primary" size="sm">
                                   <i className="bi bi-eye-fill"></i>
                                 </Button>
-                                <Button variant="success" size="sm">
+                                <Button
+                                  variant="success"
+                                  size="sm"
+                                  onClick={() => unblockUser(user.id)} // Unblock user on click
+                                >
                                   <i className="bi bi-unlock-fill"></i>
                                 </Button>
                                 <Button variant="danger" size="sm">
@@ -181,16 +244,15 @@ const BlockedUser = () => {
                     </tbody>
                   </Table>
 
-                  {/* 🔹 Footer Buttons */}
-<div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem", marginTop: "1rem" }}>
-  <Link to="/all-user" className="btn btn-primary">
-    Users
-  </Link>
-  <Link to="/deleted-user" className="btn btn-danger">
-    Deleted Users
-  </Link>
-</div>
-
+                  {/* Footer Buttons */}
+                  <div style={styles.footerButtons}>
+                    <Link to="/all-user" className="btn btn-primary">
+                      Users
+                    </Link>
+                    <Link to="/deleted-user" className="btn btn-danger">
+                      Deleted Users
+                    </Link>
+                  </div>
                 </>
               )}
             </Card.Body>
