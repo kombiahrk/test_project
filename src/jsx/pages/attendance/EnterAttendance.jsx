@@ -202,7 +202,7 @@ const EnterAttendance = () => {
           body: JSON.stringify(searchPayload),
         });
       } else {
-         const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE);
+         const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
         url.searchParams.append("page", page);
 
         url.searchParams.append("date", filters.date.toISOString().split("T")[0]);

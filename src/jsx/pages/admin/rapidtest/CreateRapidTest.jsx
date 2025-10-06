@@ -137,7 +137,7 @@ const CreateRapidTest = () => {
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => navigate("/get-all-test-data")}
+              onClick={() => navigate("/get-all-rapid-test-data")}
             >
               ← Rapid Tests
             </button>

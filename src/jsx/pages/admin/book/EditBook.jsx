@@ -289,31 +289,11 @@ const EditBook = () => {
                         {errors.book}
                       </Form.Control.Feedback>
                       <Form.Text className="text-muted">
-                        If you want to replace the existing questions, upload a
-                        new file. Otherwise, leave this empty.
                       </Form.Text>
                     </Form.Group>
                   </Col>
                 </Row>
-                <Row className="mb-4">
-                  <Col>
-                    <Form.Check
-                      type="switch"
-                      id="show-beads"
-                      name="show_beads"
-                      checked={formData.show_beads === 1}
-                      onChange={handleChange}
-                    >
-                      <Form.Check.Input
-                        type="checkbox"
-                        style={{ marginRight: "10px" }}
-                      />
-                      <Form.Check.Label>
-                        Show Beads in this book
-                      </Form.Check.Label>
-                    </Form.Check>
-                  </Col>
-                </Row>
+
                 <div className="text-end">
                   <Button
                     variant="secondary"
