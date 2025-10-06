@@ -56,7 +56,7 @@ const CreateRapidTest = () => {
       if (fileInputRef.current) fileInputRef.current.value = "";
 
       // Navigate to rapid test list
-      navigate("/get-all-test-data");
+      navigate("/get-all-rapid-test-data");
     } catch (err) {
       console.error("Full error:", err);
       alert(
@@ -77,7 +77,7 @@ const CreateRapidTest = () => {
             <Link to="/dashboard">Home</Link>
           </li>
           <li className="breadcrumb-item active">
-            <Link to="/get-all-test-data">Create Rapid Tests</Link>
+            <Link to="/get-all-rapid-test-data">Create Rapid Tests</Link>
           </li>
         </ol>
       </div>
@@ -137,7 +137,7 @@ const CreateRapidTest = () => {
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => navigate("/get-all-test-data")}
+              onClick={() => navigate("/get-all-rapid-test-data")}
             >
               ← Rapid Tests
             </button>

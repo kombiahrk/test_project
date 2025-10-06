@@ -9,15 +9,30 @@ import {
   Badge,
   Spinner,
 } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import Swal from "sweetalert2"; // Import SweetAlert2
+import Swal from "sweetalert2";
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
+
+  const navigate = useNavigate();
+
+  const token = useMemo(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        return tokenDetails ? tokenDetails.idToken : null;
+      } catch (e) {
+        console.error("Error parsing userDetails", e);
+      }
+    }
+    return null;
+  }, []);
 
   // Fetch users from API
   useEffect(() => {
@@ -62,21 +77,9 @@ const AllUsers = () => {
     };
 
     fetchUsers();
-  }, []);
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-      }
-    }
-    return null;
-  }, []);
+  }, [token]);
 
-  // Function to block a user
+  // Block user
   const blockUser = async (userId) => {
     Swal.fire({
       title: "Are you sure?",
@@ -102,7 +105,6 @@ const AllUsers = () => {
 
           if (res.data.status === true) {
             Swal.fire("Blocked!", res.data.message, "success");
-            // Filter out the blocked user from the current users state
             setUsers((prevUsers) =>
               prevUsers.filter((user) => user.id !== userId)
             );
@@ -117,7 +119,7 @@ const AllUsers = () => {
     });
   };
 
-  // --- START OF NEW CHANGES (Delete Function) ---
+  // Delete user
   const deleteUser = async (userId) => {
     Swal.fire({
       title: "Are you sure?",
@@ -131,8 +133,8 @@ const AllUsers = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-            `https://darkviolet-sardine-199164.hostingersite.com/api/delete-user`, // Your delete API endpoint
-            { id: userId }, // Sending the user ID in the request body
+            `https://darkviolet-sardine-199164.hostingersite.com/api/delete-user`,
+            { id: userId },
             {
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -143,7 +145,6 @@ const AllUsers = () => {
 
           if (res.data.status === true) {
             Swal.fire("Deleted!", res.data.message, "success");
-            // Remove the deleted user from the current users state
             setUsers((prevUsers) =>
               prevUsers.filter((user) => user.id !== userId)
             );
@@ -157,7 +158,6 @@ const AllUsers = () => {
       }
     });
   };
-  // --- END OF NEW CHANGES (Delete Function) ---
 
   // Filter users
   const filteredUsers = users.filter((u) => {
@@ -166,7 +166,7 @@ const AllUsers = () => {
     return matchName && matchRole;
   });
 
-  // Reusable Buttons Group (Top + Bottom)
+  // Action buttons
   const ActionButtons = () => (
     <div className="d-flex">
       <Button
@@ -208,9 +208,7 @@ const AllUsers = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            {/* -------- TOP Section -------- */}
             <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-              {/* Left side */}
               <div className="d-flex align-items-center flex-wrap">
                 <Card.Title className="mb-0 me-3">Users</Card.Title>
                 <div className="d-flex">
@@ -235,12 +233,9 @@ const AllUsers = () => {
                   <Button variant="primary">Search</Button>
                 </div>
               </div>
-
-              {/* Right side buttons */}
               <ActionButtons />
             </Card.Header>
 
-            {/* -------- TABLE Section -------- */}
             <Card.Body>
               {loading ? (
                 <div className="text-center">
@@ -310,28 +305,47 @@ const AllUsers = () => {
                                   </Button>
                                 </Link>
                               )}
+
                               {user.actions.includes("block") && (
                                 <Button
                                   variant="warning"
                                   size="sm"
                                   className="me-1"
-                                  onClick={() => blockUser(user.id)} // Block user on click
+                                  onClick={() => blockUser(user.id)}
                                 >
                                   <i className="bi bi-slash-circle-fill text-white"></i>
                                 </Button>
                               )}
+
                               {user.actions.includes("delete") && (
-                                // --- START OF CHANGE ---
                                 <Button
                                   variant="danger"
                                   size="sm"
                                   className="me-1"
-                                  onClick={() => deleteUser(user.id)} // Call deleteUser function
+                                  onClick={() => deleteUser(user.id)}
                                 >
                                   <i className="bi bi-trash-fill"></i>
                                 </Button>
-                                // --- END OF CHANGE ---
                               )}
+
+                              <Link
+  to={`/book-results/${user.id}`} // ✅ Pass the userId here
+  className="btn btn-primary"
+  style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+  title="View Book Results"
+>
+  <i className="bi bi-book me-1"></i>
+</Link>
+
+<Link
+  to={`/test-results/${user.id}`} // Pass the user ID
+  className="btn btn-primary"
+  style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" ,width:"50px",marginLeft:"5px"}}
+  title="View Test Results"
+>
+  <i className="bi bi-file-earmark-text me-1"></i>
+</Link>
+
                             </td>
                           </tr>
                         ))
@@ -345,7 +359,6 @@ const AllUsers = () => {
                     </tbody>
                   </Table>
 
-                  {/* -------- BOTTOM Buttons -------- */}
                   <div className="d-flex justify-content-end mt-3">
                     <ActionButtons />
                   </div>
