@@ -3,12 +3,14 @@ import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+import { useParams } from "react-router-dom";
 
 const BookResults = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
+  const { userId } = useParams(); // Get userId from route
 
   const navigate = useNavigate(); // Initialize useNavigate
 
@@ -38,11 +40,14 @@ const BookResults = () => {
       setError(null);
 
       try {
-        const response = await axios.get(
+        // ✅ Fixed API call: token goes in headers, body is empty
+        const response = await axios.post(
           "https://darkviolet-sardine-199164.hostingersite.com/api/get-book-results",
+          { user_id: userId }, // Empty body
           {
             headers: {
               Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
             },
           }
         );
@@ -61,7 +66,6 @@ const BookResults = () => {
           setBooks([]);
           setError("Unexpected data format from the server.");
         }
-        setLoading(false);
       } catch (error) {
         console.error("Error fetching book results:", error);
         if (error.response) {
@@ -77,6 +81,7 @@ const BookResults = () => {
         } else {
           setError("Failed to fetch data: An unexpected error occurred.");
         }
+      } finally {
         setLoading(false);
       }
     };
@@ -92,6 +97,7 @@ const BookResults = () => {
   return (
     <div className="container-fluid mt-4">
       <div className="row">
+        {/* User Info Cards */}
         <div className="col-md-4 mb-3">
           <div
             className="card text-white"
@@ -145,8 +151,8 @@ const BookResults = () => {
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Book Results</h5>
           <button
-            className="btn btn-success btn-sm" // Changed to btn-success to match your screenshot
-            onClick={handleBackToDashboard} // Add onClick handler
+            className="btn btn-success btn-sm"
+            onClick={handleBackToDashboard}
           >
             Back
           </button>
@@ -190,9 +196,7 @@ const BookResults = () => {
                           : "N/A"}
                       </td>
                       <td>{book.score}</td>
-                      <td>
-                        {book.status_label ? book.status_label : "No Status"}
-                      </td>
+                      <td>{book.status_label || "No Status"}</td>
                     </tr>
                   ))}
                 </tbody>

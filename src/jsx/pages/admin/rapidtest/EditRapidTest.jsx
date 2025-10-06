@@ -23,7 +23,7 @@ const EditRapidTest = () => {
 
   const [formData, setFormData] = useState({
     rapid_test_no: "",
-    name: "",
+    rapid_test_name: "",
     questions: null, // new file
     questions_url: "", // existing file url
   });
@@ -76,7 +76,7 @@ const EditRapidTest = () => {
       const payload = new FormData();
       payload.append("id", id);
       payload.append("rapid_test_no", formData.rapid_test_no);
-      payload.append("name", formData.name);
+      payload.append("rapid_test_name", formData.rapid_test_name);
 
       if (formData.questions) {
         payload.append("questions", formData.questions);
@@ -170,7 +170,7 @@ const EditRapidTest = () => {
                 <input
                   type="text"
                   className="form-control"
-                  name="name"
+                  name="rapid_test_name"
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -214,7 +214,7 @@ const EditRapidTest = () => {
                   ← Back
                 </button>
                 <div>
-                  <Link to="/get-all-test-data" className="btn btn-light border">
+                  <Link to="/get-all-rapid-test-data" className="btn btn-light border">
                                     Rapid Tests
                   </Link>
                   <button
