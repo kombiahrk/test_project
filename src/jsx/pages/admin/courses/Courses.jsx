@@ -172,9 +172,9 @@ const Courses = () => {
           <td>{c.title}</td>
           <td>{c.sub_title || "—"}</td>
           <td>
-            {c.course_image ? (
+            {c.banner_image1 ? (
               <img
-                src={`${c.course_image}`}
+                src={`${c.banner_image1}`}
                 alt=""
                 style={{ width: "60px", height: "40px", objectFit: "cover" }}
               />
