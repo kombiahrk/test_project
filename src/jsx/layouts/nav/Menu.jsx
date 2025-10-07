@@ -135,13 +135,13 @@ export const MenuList = [
     ],
   },
 
-  //Test Result
-  {
-    title: "Rapid Test Results",
-    to: "rapid-test-result",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
+  // //Test Result
+  // {
+  //   title: "Rapid Test Results",
+  //   to: "rapid-test-result",
+  //   classsChange: "mm-collapse",
+  //   iconStyle: <i className="fa fa-list-alt" />,
+  // },
 
   //Attendance
   {

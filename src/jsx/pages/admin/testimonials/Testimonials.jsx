@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-
-const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
-const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
-const TOKEN = "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."; // your token
+import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const Testimonials = () => {
   const [testimonials, setTestimonials] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [viewTestimonialId, setViewTestimonialId] = useState(null);
+
   const [form, setForm] = useState({
     id: null,
     name: "",
@@ -14,165 +18,349 @@ const Testimonials = () => {
     description: "",
     rating: "",
     order_no: "",
-    image: null,
+    banner_image: null,
+    image_preview: null,
   });
-  const [successMessage, setSuccessMessage] = useState(""); // ✅ Success message
 
   const fetchTestimonials = async () => {
+    setLoading(true);
     try {
-      const res = await axios.get(`${API_BASE}/get-all-testimonial`, {
-        headers: { Authorization: TOKEN },
+      const res = await axios.get(API_URLS.GET_ALL_TESTIMONIALS, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
       });
-      if (res.data.status_code === 200) setTestimonials(res.data.data);
+      if (res.data.status_code === 200 && Array.isArray(res.data.data)) {
+        setTestimonials(res.data.data);
+      } else {
+        setTestimonials([]);
+      }
     } catch (err) {
       console.error("Error fetching testimonials:", err);
+      Swal.fire("Error!", "Could not fetch testimonials.", "error");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTestimonials();
+    if (TOKEN) {
+      fetchTestimonials();
+    }
   }, []);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: files ? files[0] : value,
-    }));
+    if (name === "banner_image" && files.length > 0) {
+      setForm((prev) => ({
+        ...prev,
+        banner_image: files[0],
+        image_preview: URL.createObjectURL(files[0]),
+      }));
+    } else {
+      setForm((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const resetForm = () => {
+    setForm({
+      id: null,
+      name: "",
+      place: "",
+      description: "",
+      rating: "",
+      order_no: "",
+      banner_image: null,
+      image_preview: null,
+    });
+    const fileInput = document.querySelector('input[name="banner_image"]');
+    if (fileInput) fileInput.value = "";
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.description || !form.rating) {
-      return alert("Name, Testimonial and Rating are required!");
+      return Swal.fire(
+        "Validation Error",
+        "Name, Testimonial and Rating are required!",
+        "warning"
+      );
+    }
+
+    setIsSubmitting(true);
+
+    const formData = new FormData();
+    if (form.id) formData.append("id", form.id);
+    formData.append("name", form.name);
+    formData.append("description", form.description);
+    formData.append("rating", Number(form.rating));
+    formData.append("place", form.place || "");
+    formData.append("order_no", form.order_no || "");
+    if (form.banner_image instanceof File) {
+      formData.append("banner_image", form.banner_image);
     }
 
     try {
-      const formData = new FormData();
-      if (form.id) formData.append("id", form.id);
-      formData.append("name", form.name);
-      formData.append("description", form.description);
-      formData.append("rating", Number(form.rating));
-      formData.append("place", form.place || "");
-      formData.append("order_no", form.order_no || "");
-      if (form.image instanceof File) formData.append("banner_image", form.image);
-
-      const res = await axios.post(`${API_BASE}/save-testimonial`, formData, {
-        headers: { Authorization: TOKEN, "Content-Type": "multipart/form-data" },
+      const res = await axios.post(API_URLS.SAVE_TESTIMONIAL, formData, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+          "Content-Type": "multipart/form-data",
+        },
       });
 
       if (res.data.status_code === 200) {
-        setForm({ id: null, name: "", place: "", description: "", rating: "", order_no: "", image: null });
-        const fileInput = document.querySelector('input[name="image"]');
-        if (fileInput) fileInput.value = null;
-        fetchTestimonials();
-
-        // ✅ Show success message
-        setSuccessMessage(form.id ? "Testimonial updated successfully!" : "Testimonial added successfully!");
-        setTimeout(() => setSuccessMessage(""), 3000); // disappear after 3s
+        Swal.fire(
+          "Success!",
+          `Testimonial ${form.id ? "updated" : "added"} successfully!`,
+          "success"
+        );
+        resetForm();
+        await fetchTestimonials();
       } else {
-        console.error(res.data);
-        alert("Failed to save testimonial. See console.");
+        Swal.fire(
+          "Error!",
+          res.data.message || "Failed to save testimonial.",
+          "error"
+        );
       }
     } catch (err) {
       console.error("Error saving testimonial:", err);
-      alert("Error saving testimonial. See console.");
+      Swal.fire("Error!", "An error occurred. Check server logs.", "error");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleEdit = (t) => {
+  const handleEdit = (testimonial) => {
     setForm({
-      id: t.id,
-      name: t.name,
-      place: t.place,
-      description: t.description,
-      rating: t.rating,
-      order_no: t.order_no,
-      image: null,
+      id: testimonial.id,
+      name: testimonial.name,
+      place: testimonial.place || "",
+      description: testimonial.description,
+      rating: testimonial.rating,
+      order_no: testimonial.order_no || "",
+      banner_image: null,
+      image_preview: testimonial.banner_image || null,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleToggle = async (t) => {
-    try {
-      const res = await axios.post(`${API_BASE}/enabledisable-testimonial`, { id: t.id }, { headers: { Authorization: TOKEN } });
-      if (res.data.status_code === 200) {
-        setTestimonials((prev) =>
-          prev.map((item) => (item.id === t.id ? { ...item, is_active: item.is_active ? 0 : 1 } : item))
-        );
-      }
-    } catch (err) {
-      console.error("Error toggling testimonial:", err);
-    }
+  const handleView = (testimonialId) => {
+    setViewTestimonialId((prevId) =>
+      prevId === testimonialId ? null : testimonialId
+    );
   };
 
   return (
     <div className="py-4">
       <div className="row">
-        {/* ✅ Form */}
         <div className="col-md-3">
           <form onSubmit={handleSubmit}>
-            <h4 className="mb-3">{form.id ? "Edit Testimonial" : "Add Testimonial"}</h4>
+            <h4 className="mb-3">
+              {form.id ? "Edit Testimonial" : "Add Testimonial"}
+            </h4>
 
-            {/* ✅ Success message */}
-            {successMessage && <div className="alert alert-success">{successMessage}</div>}
+            <div className="mb-2">
+              <input
+                className="form-control"
+                name="name"
+                placeholder="Enter name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div className="mb-2">
+              <input
+                className="form-control"
+                name="place"
+                placeholder="Enter place"
+                value={form.place}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="mb-2">
+              <textarea
+                className="form-control"
+                name="description"
+                placeholder="Enter description"
+                value={form.description}
+                onChange={handleChange}
+                rows={3}
+                required
+              />
+            </div>
+            <div className="mb-2">
+              <select
+                className="form-select"
+                name="rating"
+                value={form.rating}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select</option>
+                {[5, 4, 3, 2, 1].map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mb-2">
+              <input
+                className="form-control"
+                name="order_no"
+                placeholder="Enter order no"
+                type="number"
+                value={form.order_no}
+                onChange={handleChange}
+              />
+            </div>
 
-            <input className="form-control mb-2" name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
-            <input className="form-control mb-2" name="place" placeholder="Place" value={form.place} onChange={handleChange} />
-            <textarea className="form-control mb-2" name="description" placeholder="Testimonial" value={form.description} onChange={handleChange} rows={3} required />
-            <select className="form-select mb-2" name="rating" value={form.rating} onChange={handleChange} required>
-              <option value="">Rating</option>
-              {[5, 4, 3, 2, 1].map((r) => (<option key={r} value={r}>{r}</option>))}
-            </select>
-            <input className="form-control mb-2" name="order_no" placeholder="Order #" type="number" value={form.order_no} onChange={handleChange} />
-            <input type="file" className="form-control mb-2" name="image" onChange={handleChange} />
-            <button className="btn btn-success w-50">{form.id ? "Update" : "Submit"}</button>
+            {form.image_preview && (
+              <div className="mb-2">
+                <img
+                  src={form.image_preview}
+                  alt="Preview"
+                  style={{
+                    width: "100px",
+                    height: "70px",
+                    objectFit: "cover",
+                    borderRadius: "4px",
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="mb-3">
+              <input
+                type="file"
+                className="form-control"
+                name="banner_image"
+                accept="image/*"
+                onChange={handleChange}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary me-2"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Saving..." : form.id ? "Update" : "Submit"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={resetForm}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
           </form>
         </div>
 
-        {/* ✅ Table */}
         <div className="col-md-9">
-          <table className="table table-bordered align-middle text-center bg-white">
-            <thead className="table-light">
-              <tr>
-                <th>Name</th>
-                <th>Place</th>
-                <th style={{ width: "40px" }}>Testimonial</th>
-                <th>Rating</th>
-                <th>Image</th>
-                <th>Status</th>
-                <th style={{ width: "150" }}>Options</th>
-              </tr>
-            </thead>
-            <tbody>
-              {testimonials.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.name}</td>
-                  <td>{t.place || "-"}</td>
-                  <td className="text-start">{t.description.length > 60 ? t.description.slice(0, 60) + "..." : t.description}</td>
-                  <td>{t.rating}</td>
-                  <td>
-                    {t.banner_image && (
-                      <img src={`${IMG_BASE}${t.banner_image}`} alt="testimonial" style={{ width: "100px", height: "70px", objectFit: "cover" }} />
-                    )}
-                  </td>
-                  <td>
-                    {t.is_active ? <span className="badge bg-success">Active</span> : <span className="badge bg-secondary">Inactive</span>}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button className="btn btn-sm btn-outline-primary" onClick={() => handleEdit(t)} title="Edit">
-                        <i className="bi bi-pencil"></i>
-                      </button>
-                      <button className="btn btn-sm btn-outline-warning" onClick={() => handleToggle(t)} title={t.is_active ? "Disable" : "Enable"}>
-                        <i className={t.is_active ? "bi bi-eye-slash" : "bi bi-eye"}></i>
-                      </button>
-                    </div>
-                  </td>
+          <div className="table-responsive">
+            <table className="table table-bordered align-middle text-center bg-white">
+              <thead className="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Place</th>
+                  <th style={{ width: "40%" }}>Testimonial</th>
+                  <th>Rating</th>
+                  <th>Image</th>
+                  <th style={{ width: "120px" }}>Options</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="6">Loading...</td>
+                  </tr>
+                ) : testimonials.length > 0 ? (
+                  testimonials.map((t) => (
+                    <React.Fragment key={t.id}>
+                      <tr>
+                        <td>{t.name}</td>
+                        <td>{t.place || "-"}</td>
+                        <td className="text-start">
+                          {t.description.length > 60
+                            ? t.description.slice(0, 60) + "..."
+                            : t.description}
+                        </td>
+                        <td>{t.rating}</td>
+                        <td>
+                          {t.banner_image && (
+                            <img
+                              src={t.banner_image}
+                              alt="testimonial"
+                              style={{
+                                width: "100px",
+                                height: "70px",
+                                objectFit: "cover",
+                              }}
+                            />
+                          )}
+                        </td>
+                        <td>
+                          <div className="d-flex gap-1 justify-content-center">
+                            <button
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => handleEdit(t)}
+                              title="Edit"
+                            >
+                              <i className="bi bi-pencil"></i>
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline-info"
+                              onClick={() => handleView(t.id)}
+                              title="View"
+                            >
+                              <i
+                                className={
+                                  viewTestimonialId === t.id
+                                    ? "bi bi-eye-slash"
+                                    : "bi bi-eye"
+                                }
+                              ></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {viewTestimonialId === t.id && (
+                        <tr style={{ backgroundColor: "#f8f9fa" }}>
+                          <td colSpan="6" className="text-start p-3">
+                            <h5>Full Details</h5>
+                            <p>
+                              <strong>Full Testimonial:</strong>
+                              <br />
+                              {t.description}
+                            </p>
+                            {t.banner_image && (
+                              <div>
+                                <strong>Image:</strong>
+                                <br />
+                                <img
+                                  src={t.banner_image}
+                                  alt="full view"
+                                  className="img-fluid rounded mt-2"
+                                  style={{ maxHeight: "200px" }}
+                                />
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="6">No testimonials found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

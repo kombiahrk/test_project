@@ -85,5 +85,8 @@ export const API_URLS = {
   SAVE_BRANCH: `${DOMAIN_URL}/api/save-branches`,
   ENABLE_DISABLE_BRANCH: `${DOMAIN_URL}/api/enable-disable-branches`,
   GET_DASHBOARD_DATA: `${DOMAIN_URL}/api/get-dashboard-details`,
-
+  GET_ALL_TESTIMONIALS: `${DOMAIN_URL}/api/get-all-testimonial`,
+  VIEW_TESTIMONIAL: `${DOMAIN_URL}/api/view-testimonial`, 
+  SAVE_TESTIMONIAL: `${DOMAIN_URL}/api/save-testimonial`,
+  ENABLE_DISABLE_TESTIMONIAL: `${DOMAIN_URL}/api/enabledisable-testimonial`,
 };
