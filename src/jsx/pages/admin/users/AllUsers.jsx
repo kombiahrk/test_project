@@ -119,7 +119,6 @@ const AllUsers = () => {
     });
   };
 
-
   const deleteUser = async (userId) => {
     Swal.fire({
       title: "Are you sure?",
@@ -248,20 +247,22 @@ const AllUsers = () => {
                   <Table responsive striped>
                     <thead>
                       <tr>
-                        <th>User ID</th>
-                        <th>Name</th>
-                        <th>Roll Number</th>
-                        <th>Calibre</th>
-                        <th>DOJ</th>
-                        <th>Branch</th>
-                        <th>Actions</th>
+                        <th style={{ border: "1px solid #ddd" }}>User ID</th>
+                        <th style={{ border: "1px solid #ddd" }}>Name</th>
+                        <th style={{ border: "1px solid #ddd" }}>
+                          Roll Number
+                        </th>
+                        <th style={{ border: "1px solid #ddd" }}>Calibre</th>
+                        <th style={{ border: "1px solid #ddd" }}>DOJ</th>
+                        <th style={{ border: "1px solid #ddd" }}>Branch</th>
+                        <th style={{ border: "1px solid #ddd" }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredUsers.length > 0 ? (
                         filteredUsers.map((user, index) => (
                           <tr key={index}>
-                            <td>
+                            <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
                               <Badge
                                 bg={user.role === "admin" ? "info" : "success"}
@@ -270,17 +271,25 @@ const AllUsers = () => {
                                 {user.role}
                               </Badge>
                             </td>
-                            <td>
+                            <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.name}</div>
                               {user.subrole && (
                                 <Badge bg="primary">{user.subrole}</Badge>
                               )}
                             </td>
-                            <td>{user.roll}</td>
-                            <td>{user.calibre}</td>
-                            <td>{user.doj}</td>
-                            <td>{user.branch}</td>
-                            <td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {user.roll}
+                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {user.calibre}
+                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {user.doj}
+                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {user.branch}
+                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>
                               {user.actions.includes("view") && (
                                 <Link to={`/view-user/${user.id}`}>
                                   <Button
@@ -331,23 +340,30 @@ const AllUsers = () => {
                               )}
 
                               <Link
-  to={`/book-results/${user.id}`} // ✅ Pass the userId here
-  className="btn btn-primary"
-  style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
-  title="View Book Results"
->
-  <i className="bi bi-book me-1"></i>
-</Link>
+                                to={`/book-results/${user.id}`} // ✅ Pass the userId here
+                                className="btn btn-primary"
+                                style={{
+                                  backgroundColor: "#0D9E81",
+                                  borderColor: "#0D9E81",
+                                }}
+                                title="View Book Results"
+                              >
+                                <i className="bi bi-book me-1"></i>
+                              </Link>
 
-<Link
-  to={`/test-results/${user.id}`} // Pass the user ID
-  className="btn btn-primary"
-  style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" ,width:"50px",marginLeft:"5px"}}
-  title="View Test Results"
->
-  <i className="bi bi-file-earmark-text me-1"></i>
-</Link>
-
+                              <Link
+                                to={`/test-results/${user.id}`} // Pass the user ID
+                                className="btn btn-primary"
+                                style={{
+                                  backgroundColor: "#0D9E81",
+                                  borderColor: "#0D9E81",
+                                  width: "50px",
+                                  marginLeft: "5px",
+                                }}
+                                title="View Test Results"
+                              >
+                                <i className="bi bi-file-earmark-text me-1"></i>
+                              </Link>
                             </td>
                           </tr>
                         ))

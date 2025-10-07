@@ -208,22 +208,30 @@ const DeletedUser = () => {
                 <Table responsive striped>
                   <thead>
                     <tr>
-                      <th>User ID</th>
-                      <th>Name</th>
-                      <th>Roll Number</th>
-                      <th>Branch</th>
-                      <th>Actions</th>
+                      <th style={{ border: "1px solid #ddd" }}>User ID</th>
+                      <th style={{ border: "1px solid #ddd" }}>Name</th>
+                      <th style={{ border: "1px solid #ddd" }}>Roll Number</th>
+                      <th style={{ border: "1px solid #ddd" }}>Branch</th>
+                      <th style={{ border: "1px solid #ddd" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredUsers.length > 0 ? (
                       filteredUsers.map((user, index) => (
                         <tr key={index}>
-                          <td>{user.user_id}</td>
-                          <td>{user.name}</td>
-                          <td>{user.roll_no}</td>
-                          <td>{user.location}</td>
-                          <td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {user.user_id}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {user.name}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {user.roll_no}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {user.location}
+                          </td>
+                          <td style={{ border: "1px solid #ddd" }}>
                             <div style={styles.actionButtons}>
                               <Button variant="primary" size="sm">
                                 <i className="bi bi-eye-fill"></i>
