@@ -294,6 +294,27 @@ const CreateUser = () => {
       fetchInitialData();
     }
   }, [token]);
+  const filteredConcepts = useMemo(() => {
+    // If no location is selected yet, return an empty array
+    if (!formData.location || locations.length === 0 || concepts.length === 0) {
+      return [];
+    }
+
+    // Find the full location object based on the selected location name
+    const selectedLocation = locations.find(
+      (loc) => loc.name === formData.location
+    );
+
+    // If we can't find the location object, return an empty array
+    if (!selectedLocation) {
+      return [];
+    }
+
+    // Filter the concepts array to only include concepts matching the selected location's ID
+    return concepts.filter(
+      (concept) => concept.location_id === selectedLocation.id
+    );
+  }, [formData.location, locations, concepts]);
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
@@ -463,10 +484,7 @@ const CreateUser = () => {
       ...formData.selectedTests.speed,
       ...formData.selectedTests.assessment,
     ];
-    submitData.append(
-      "allowed_tests",
-      combinedAllowedTests.join(",") || "" // Ensure empty string if no tests
-    );
+    submitData.append("allowed_tests", combinedAllowedTests.join(",") || "");
     submitData.append(
       "allowed_rapid_tests",
       formData.selectedTests.rapid.join(",") || "" // Ensure empty string if no rapid tests
@@ -531,10 +549,7 @@ const CreateUser = () => {
         }
 
         // Ensure staff is assigned properly
-        submitData.append(
-          `staff_assigned${concept.id}`,
-          staffAssignedForConcept || ""
-        );
+        submitData.append("staff_assigned", staffAssignedForConcept || "");
       }
     }
     activeConceptIds.forEach((conceptId) => {
@@ -994,7 +1009,7 @@ const CreateUser = () => {
             {formData.location && (
               <>
                 <Row>
-                  {concepts.map((concept) => (
+                  {filteredConcepts.map((concept) => (
                     <Col lg={6} className="mb-4" key={concept.id}>
                       <CourseAssignmentBox
                         course={concept}

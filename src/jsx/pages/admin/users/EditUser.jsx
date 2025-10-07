@@ -23,7 +23,7 @@ const CourseAssignmentBox = ({
   onSlotChange,
   allStaffs,
   allTimeslots,
-  initialSlots,
+  slots,
 }) => {
   const boxStyle = {
     backgroundColor: isActive ? "#ffffff" : "#f0f0f0",
@@ -38,23 +38,6 @@ const CourseAssignmentBox = ({
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
   ]);
-  useEffect(() => {
-    console.log(
-      "Received initialSlots:",
-      JSON.stringify(initialSlots, null, 1)
-    );
-    if (initialSlots && initialSlots.length > 0) {
-      setSlotSelections(
-        initialSlots.map((slot) => ({
-          day: slot.day || "",
-          fullSlot: slot.fullSlot || "",
-          from: slot.from || "",
-          to: slot.to || "",
-          faculty: slot.faculty || "",
-        }))
-      );
-    }
-  }, [initialSlots]);
 
   const getFilteredTimeslots = useCallback(
     (day) => {
@@ -75,30 +58,33 @@ const CourseAssignmentBox = ({
   }, [course.staffs, allStaffs]);
 
   const handleDayChange = (index, dayValue) => {
-    const updatedSlots = [...slotSelections];
-    updatedSlots[index].day = dayValue;
-    updatedSlots[index].fullSlot = ""; // Reset time slot when day changes
-    updatedSlots[index].from = "";
-    updatedSlots[index].to = "";
-    setSlotSelections(updatedSlots);
-    onSlotChange(course.name, index, updatedSlots[index]);
+    const updatedSlot = {
+      ...slots[index], // Start with the current slot data
+      day: dayValue,
+      fullSlot: "", // Reset dependent fields
+      from: "",
+      to: "",
+    };
+    onSlotChange(course.name, index, updatedSlot); // Tell the parent about the change
   };
 
   const handleTimeChange = (index, fullSlotValue) => {
-    const updatedSlots = [...slotSelections];
-    updatedSlots[index].fullSlot = fullSlotValue;
     const { from, to } = parseSlotTimes(fullSlotValue);
-    updatedSlots[index].from = from;
-    updatedSlots[index].to = to;
-    setSlotSelections(updatedSlots);
-    onSlotChange(course.name, index, updatedSlots[index]);
+    const updatedSlot = {
+      ...slots[index],
+      fullSlot: fullSlotValue,
+      from: from,
+      to: to,
+    };
+    onSlotChange(course.name, index, updatedSlot);
   };
 
   const handleFacultyChange = (index, value) => {
-    const updatedSlots = [...slotSelections];
-    updatedSlots[index].faculty = value;
-    setSlotSelections(updatedSlots);
-    onSlotChange(course.name, index, updatedSlots[index]);
+    const updatedSlot = {
+      ...slots[index],
+      faculty: value,
+    };
+    onSlotChange(course.name, index, updatedSlot);
   };
 
   return (
@@ -116,7 +102,7 @@ const CourseAssignmentBox = ({
       </Row>
       <hr />
       <fieldset disabled={!isActive}>
-        {slotSelections.map((slot, index) => (
+        {slots.map((slot, index) => (
           <Row key={index} className="align-items-center mb-3 g-2">
             <Col xs={12} md={"auto"}>
               <Form.Label className="mb-0">Slot {index + 1}</Form.Label>
@@ -227,6 +213,27 @@ const EditUser = () => {
     }
     return null;
   }, []);
+  const filteredConcepts = useMemo(() => {
+    // Return an empty array if no location is selected or if data isn't loaded yet
+    if (!formData.location || locations.length === 0 || concepts.length === 0) {
+      return [];
+    }
+
+    // Find the full location object from the locations array based on the selected name
+    const selectedLocation = locations.find(
+      (loc) => loc.name === formData.location
+    );
+
+    // If for some reason the location isn't found, return an empty array
+    if (!selectedLocation) {
+      return [];
+    }
+
+    // Filter the concepts where the concept's location_id matches the selected location's id
+    return concepts.filter(
+      (concept) => concept.location_id === selectedLocation.id
+    );
+  }, [formData.location, locations, concepts]);
   useEffect(() => {
     const fetchEditData = async () => {
       setLoading(true);
@@ -285,6 +292,8 @@ const EditUser = () => {
           console.log("User Data:", userData);
 
           setUser(userData);
+          const allSpeedTestIds = speedTests.map((t) => t.id);
+          const allAssessmentTestIds = assessmentTests.map((t) => t.id);
           const initialFormData = {
             name: userData.name || "",
             roll_no: userData.roll_no || "",
@@ -302,8 +311,8 @@ const EditUser = () => {
             accessToDownloads: [],
             studentPhoto: null,
             selectedTests: {
-              speed: userData.allowed_tests_speed || [],
-              assessment: userData.allowed_tests_assessment || [],
+              speed: userData.allowed_tests || [],
+              assessment: userData.allowed_tests || [],
               rapid: userData.allowed_rapid_tests || [],
             },
             selectedBooks: userData.allowed_books || [],
@@ -324,20 +333,21 @@ const EditUser = () => {
 
             if (userConcept) {
               const slots = [];
+
+              // This is the corrected loop
               for (let i = 1; i <= 4; i++) {
                 const day = userConcept[`slot_${i}_day`] || "";
-                const from = userConcept[`slot_${i}_from`] || "";
-                const to = userConcept[`slot_${i}_to`] || "";
-                const fullSlot = from && to ? `${from} - ${to}` : "";
+                const fullSlot = userConcept[`slot_${i}`] || ""; // e.g., "10:00 AM - 11:00 AM"
+                const facultyId = userConcept[`slot_${i}_staff_id`] || "";
 
-                const facultyId = userConcept.staff_assigned || "";
+                const { from, to } = parseSlotTimes(fullSlot);
 
                 slots.push({
-                  day,
-                  fullSlot,
-                  from,
-                  to,
-                  faculty: String(facultyId),
+                  day: day,
+                  fullSlot: fullSlot,
+                  from: from,
+                  to: to,
+                  faculty: String(facultyId), // Ensure faculty ID is a string for the dropdown
                 });
               }
 
@@ -348,6 +358,7 @@ const EditUser = () => {
                 fees: userConcept.fees || 0,
               };
             } else {
+              // This part is for concepts the user is not enrolled in
               courseDetailsFromAPI[concept.name] = {
                 isActive: false,
                 slots: Array(4).fill({
@@ -357,7 +368,7 @@ const EditUser = () => {
                   to: "",
                   faculty: "",
                 }),
-                calibre: concept.levels?.[0]?.id || null, // Default to first level if available
+                calibre: concept.levels?.[0]?.id || null,
                 fees: 0,
               };
             }
@@ -406,14 +417,15 @@ const EditUser = () => {
       }));
     }
   };
+
   const handleTestSelection = (testType, testId) => {
     setFormData((prev) => {
       const currentTests = prev.selectedTests[testType];
-      const updatedTests = Array.isArray(currentTests)
-        ? currentTests.includes(testId)
-          ? currentTests.filter((id) => id !== testId)
-          : [...currentTests, testId]
-        : [];
+
+      const updatedTests = currentTests.includes(testId)
+        ? currentTests.filter((id) => id !== testId)
+        : [...currentTests, testId];
+
       return {
         ...prev,
         selectedTests: {
@@ -423,6 +435,7 @@ const EditUser = () => {
       };
     });
   };
+
   const handleBookSelection = (bookId) => {
     setFormData((prev) => {
       const currentBooks = prev.selectedBooks;
@@ -437,57 +450,73 @@ const EditUser = () => {
   };
   const handleCourseToggle = (courseName) => {
     setFormData((prev) => {
-      const currentCourseDetails = prev.courseDetails[courseName] || {};
+      const newCourseDetails = { ...prev.courseDetails };
+      const currentCourseDetails = newCourseDetails[courseName] || {};
       const newIsActive = !currentCourseDetails.isActive;
       let newCalibre = currentCourseDetails.calibre;
+
       if (newIsActive && (newCalibre === null || newCalibre === undefined)) {
         const concept = concepts.find((c) => c.name === courseName);
         if (concept && concept.levels && concept.levels.length > 0) {
           newCalibre = concept.levels[0].id;
         }
       }
+
+      newCourseDetails[courseName] = {
+        ...currentCourseDetails,
+        isActive: newIsActive,
+        calibre: newCalibre,
+      };
+
       return {
         ...prev,
-        courseDetails: {
-          ...prev.courseDetails,
-          [courseName]: {
-            ...currentCourseDetails,
-            isActive: newIsActive,
-            calibre: newCalibre,
-          },
-        },
+        courseDetails: newCourseDetails,
       };
     });
   };
-  const handleSlotChange = useCallback((courseName, slotIndex, slotData) => {
+  const handleSlotChange = (courseName, slotIndex, slotData) => {
     setFormData((prev) => {
-      const course = prev.courseDetails[courseName] || {};
-      const updatedSlots = [...(course.slots || [])];
+      // Create a deep copy to avoid mutation
+      const newCourseDetails = { ...prev.courseDetails };
+      const course = { ...(newCourseDetails[courseName] || {}) };
+
+      // Ensure the slots array exists and has the required length
+      const currentSlots = course.slots || [];
+      const updatedSlots = [...currentSlots];
+      while (updatedSlots.length <= slotIndex) {
+        updatedSlots.push({
+          day: "",
+          fullSlot: "",
+          from: "",
+          to: "",
+          faculty: "",
+        });
+      }
+
+      // Update the specific slot
       updatedSlots[slotIndex] = slotData;
+
+      // Reassemble the copied objects
+      course.slots = updatedSlots;
+      newCourseDetails[courseName] = course;
+
       return {
         ...prev,
-        courseDetails: {
-          ...prev.courseDetails,
-          [courseName]: {
-            ...course,
-            slots: updatedSlots,
-          },
-        },
+        courseDetails: newCourseDetails,
       };
     });
-  }, []);
+  };
   const handleCalibreChange = (courseName, calibreIdString) => {
     setFormData((prev) => {
-      const course = prev.courseDetails[courseName] || {};
+      const newCourseDetails = { ...prev.courseDetails };
+      const course = { ...(newCourseDetails[courseName] || {}) };
+
+      course.calibre = calibreIdString === "" ? null : Number(calibreIdString);
+      newCourseDetails[courseName] = course;
+
       return {
         ...prev,
-        courseDetails: {
-          ...prev.courseDetails,
-          [courseName]: {
-            ...course,
-            calibre: calibreIdString === "" ? null : Number(calibreIdString),
-          },
-        },
+        courseDetails: newCourseDetails,
       };
     });
   };
@@ -555,12 +584,15 @@ const EditUser = () => {
     );
     const activeConceptIds = [];
     let mainLevelIdForUser = null;
+
     for (const courseName in formData.courseDetails) {
       const courseDetail = formData.courseDetails[courseName];
       const concept = concepts.find((c) => c.name === courseName);
+
       if (courseDetail.isActive && concept) {
         activeConceptIds.push(concept.id);
         submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
+
         if (
           courseDetail.calibre === null ||
           isNaN(Number(courseDetail.calibre))
@@ -574,26 +606,29 @@ const EditUser = () => {
           `level_id${concept.id}`,
           String(courseDetail.calibre)
         );
+
         if (mainLevelIdForUser === null && courseDetail.calibre !== null) {
           mainLevelIdForUser = courseDetail.calibre;
         }
+
         let staffAssignedForConcept = "";
         const slotsForThisConcept = courseDetail.slots || [];
         for (let i = 0; i < 4; i++) {
           const slot = slotsForThisConcept[i];
-          if (
-            slot &&
-            slot.day &&
-            slot.fullSlot &&
-            slot.faculty &&
-            slot.fullSlot !== "Default Slot"
-          ) {
+          if (slot && slot.day && slot.fullSlot && slot.faculty) {
+            // Only append the slot if it has meaningful data
             submitData.append(`slot_${i + 1}`, slot.fullSlot);
+            submitData.append(`slot_${i + 1}_day`, slot.day); // Make sure your backend expects this
+            submitData.append(`slot_${i + 1}_staff_id`, slot.faculty); // Make sure your backend expects this
+
             if (!staffAssignedForConcept) {
               staffAssignedForConcept = slot.faculty;
             }
           } else {
+            // Send empty strings for unassigned slots
             submitData.append(`slot_${i + 1}`, "");
+            submitData.append(`slot_${i + 1}_day`, "");
+            submitData.append(`slot_${i + 1}_staff_id`, "");
           }
         }
         submitData.append(
@@ -602,6 +637,7 @@ const EditUser = () => {
         );
       }
     }
+
     activeConceptIds.forEach((conceptId) => {
       submitData.append("chkConcept[]", String(conceptId));
     });
@@ -1020,7 +1056,7 @@ const EditUser = () => {
             {formData.location && (
               <>
                 <Row>
-                  {concepts.map((concept) => (
+                  {filteredConcepts.map((concept) => (
                     <Col lg={6} className="mb-4" key={concept.id}>
                       <CourseAssignmentBox
                         course={concept}
@@ -1031,7 +1067,7 @@ const EditUser = () => {
                         onToggle={handleCourseToggle}
                         allStaffs={allStaffs}
                         allTimeslots={allTimeslots}
-                        initialSlots={
+                        slots={
                           formData.courseDetails[concept.name]?.slots || []
                         } // Ensure this is populated
                         onSlotChange={handleSlotChange}
