@@ -118,6 +118,7 @@ const AllUsers = () => {
   };
 
   // --- START OF NEW CHANGES (Delete Function) ---
+  // --- START OF NEW CHANGES (Delete Function) ---
   const deleteUser = async (userId) => {
     Swal.fire({
       title: "Are you sure?",
@@ -157,6 +158,8 @@ const AllUsers = () => {
       }
     });
   };
+  // --- END OF NEW CHANGES (Delete Function) ---
+
   // --- END OF NEW CHANGES (Delete Function) ---
 
   // Filter users

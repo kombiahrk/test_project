@@ -11,6 +11,7 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2"; // Import SweetAlert2
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
@@ -116,31 +117,45 @@ const DeletedUser = () => {
     );
   });
 
-  // 🔹 Restore user function
+  // 🔹 Restore user function with SweetAlert
   const restoreUser = async (userId) => {
-    try {
-      const res = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/restore-user",
-        { id: userId },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You want to restore this user!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, restore it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const res = await axios.post(
+            "https://darkviolet-sardine-199164.hostingersite.com/api/restore-user",
+            { id: userId },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
 
-      if (res.data.status === true) {
-        alert(res.data.message); // Show success message
-        // Reload the list of deleted users
-        const updatedUsers = deletedUsers.filter((user) => user.id !== userId);
-        setDeletedUsers(updatedUsers);
-      } else {
-        alert(res.data.message); // Show error message
+          if (res.data.status === true) {
+            Swal.fire("Restored!", res.data.message, "success");
+            // Reload the list of deleted users
+            const updatedUsers = deletedUsers.filter(
+              (user) => user.id !== userId
+            );
+            setDeletedUsers(updatedUsers);
+          } else {
+            Swal.fire("Failed!", res.data.message, "error");
+          }
+        } catch (error) {
+          console.error("Error restoring user:", error);
+          Swal.fire("Error!", "Failed to restore the user.", "error");
+        }
       }
-    } catch (error) {
-      console.error("Error restoring user:", error);
-      alert("Failed to restore the user.");
-    }
+    });
   };
 
   return (
@@ -216,7 +231,7 @@ const DeletedUser = () => {
                               <Button
                                 variant="info"
                                 size="sm"
-                                onClick={() => restoreUser(user.id)} // Call restoreUser function
+                                onClick={() => restoreUser(user.id)}
                               >
                                 Restore
                               </Button>
