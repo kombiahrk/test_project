@@ -191,24 +191,6 @@ const AssignedTests = ({ isActive }) => {
               const isApiDisabled = test.action === "non-editable";
               let isLocallyDisabled = false;
 
-              if (test.type && test.type.toLowerCase() === "speed") {
-                const submissions =
-                  JSON.parse(localStorage.getItem("testSubmissions")) || [];
-                const submissionRecord = submissions.find(
-                  (s) => s.testId == test.id
-                );
-
-                if (submissionRecord) {
-                  const submissionTime = submissionRecord.timestamp;
-                  const currentTime = new Date().getTime();
-                  const twentyFourHours = 24 * 60 * 60 * 1000;
-
-                  if (currentTime - submissionTime < twentyFourHours) {
-                    isLocallyDisabled = true;
-                  }
-                }
-              }
-
               const isDisabled = isApiDisabled || isLocallyDisabled;
 
               return (
