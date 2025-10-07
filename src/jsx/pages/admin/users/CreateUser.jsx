@@ -514,7 +514,6 @@ const CreateUser = () => {
         for (let i = 0; i < 4; i++) {
           const slot = slotsForThisConcept[i];
 
-          // Check if slot.fullSlot is valid
           if (
             slot &&
             slot.day &&
@@ -556,7 +555,7 @@ const CreateUser = () => {
     }
 
     if (mainLevelIdForUser !== null) {
-      submitData.append("level_id", String(mainLevelIdForUser)); // Append once, with the correct parameter name
+      submitData.append("level_id", String(mainLevelIdForUser));
     } else {
       alert(
         "An overall Level/Calibre must be selected for the user via at least one active course. Please activate at least one course and select its Calibre."
