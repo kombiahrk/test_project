@@ -1,4 +1,3 @@
-// src/jsx/pages/ViewBookIssue.jsx
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Card,
@@ -14,6 +13,7 @@ import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import Swal from "sweetalert2";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
@@ -24,11 +24,11 @@ const ViewBookIssue = () => {
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
   const [calibreLevels, setCalibreLevels] = useState([]);
   const [levelsLoading, setLevelsLoading] = useState(true);
-  const [errors, setErrors] = useState({});
+
+  const [modifiedRowIds, setModifiedRowIds] = useState(new Set());
+  const [submitting, setSubmitting] = useState(false);
 
   const token = useMemo(() => {
     const userDetailsString = localStorage.getItem("userDetails");
@@ -42,16 +42,13 @@ const ViewBookIssue = () => {
     }
   }, []);
 
-  const capitalize = (str) =>
-    str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
-
-  // Fetch data
   const fetchData = useCallback(async () => {
     if (!token) {
       setError("No token found. Please login.");
       setLoading(false);
       return;
     }
+    setLoading(true);
     try {
       const res = await axios.post(
         `${API_BASE}/show-book-issue`,
@@ -64,20 +61,18 @@ const ViewBookIssue = () => {
         const answers = (res.data.answers || []).map((a) => ({
           ...a,
           status: a.payment?.status ? a.payment.status.toLowerCase() : "unpaid",
-          amount: a.payment?.amount || 0,
+          amount: a.payment?.amount || "",
           receipt_date: a.payment?.receipt_date || null,
+          book_issue_date: a.book_issue_date || null,
         }));
 
-        setStudent({
-          ...userData,
-          new_level_id: userData.level_id || "",
-        });
+        setStudent({ ...userData, new_level_id: userData.level_id || "" });
         setAssessments(answers);
+        setModifiedRowIds(new Set());
       } else {
         setError(res.data.message || "Failed to fetch data");
       }
     } catch (err) {
-      console.error("Fetch error:", err.response || err.message);
       setError("Network or server error");
     } finally {
       setLoading(false);
@@ -88,21 +83,16 @@ const ViewBookIssue = () => {
     fetchData();
   }, [fetchData]);
 
-  // Fetch calibre levels
   useEffect(() => {
     if (!token) return;
     const fetchLevels = async () => {
+      setLevelsLoading(true);
       try {
         const res = await axios.get(`${API_BASE}/get-calibre`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.data.status) {
           setCalibreLevels(res.data.data || []);
-          setStudent((prev) =>
-            prev && !prev.new_level_id
-              ? { ...prev, new_level_id: prev.level_id }
-              : prev
-          );
         }
       } catch (err) {
         console.error("Failed to fetch calibre levels:", err);
@@ -113,89 +103,86 @@ const ViewBookIssue = () => {
     fetchLevels();
   }, [token]);
 
-  // Handlers
-  const handleReceiptDateChange = (index, date) => {
-    const updated = [...assessments];
-    updated[index].receipt_date = date?.toISOString().split("T")[0];
-    setAssessments(updated);
+  const updateAssessmentField = (index, field, value) => {
+    const updatedAssessments = [...assessments];
+    const rowId = updatedAssessments[index].id;
+
+    updatedAssessments[index][field] = value;
+    setAssessments(updatedAssessments);
+
+    setModifiedRowIds((prevSet) => new Set(prevSet).add(rowId));
   };
 
-  const handleStatusChange = (index, value) => {
-    const updated = [...assessments];
-    updated[index].status = value.toLowerCase();
-    setAssessments(updated);
-  };
-
-  const handleAmountChange = (index, value) => {
-    const updated = [...assessments];
-    updated[index].amount = value ? Number(value) : 0;
-    setAssessments(updated);
-  };
-
-  const handleBookIssueDateChange = (index, date) => {
-    const updated = [...assessments];
-    updated[index].book_issue_date = date?.toISOString().split("T")[0];
-    setAssessments(updated);
-  };
-
-  // Validation
-  const validateAssessments = () => {
-    const newErrors = {};
-    assessments.forEach((a, index) => {
-      const rowErrors = {};
-      if (!a.book_issue_date) rowErrors.book_issue_date = "Required";
-      if (a.score == null || a.score === "") rowErrors.score = "Required";
-      if (!a.amount || isNaN(Number(a.amount))) rowErrors.amount = "Invalid";
-      if (Object.keys(rowErrors).length > 0) newErrors[index] = rowErrors;
-    });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Submit
   const handleSubmit = async () => {
-    if (!student || assessments.length === 0) return;
     if (!token) {
-      alert("No token found. Please login.");
+      Swal.fire("Error", "No token found. Please login.", "error");
       return;
     }
-    if (!validateAssessments()) return;
+
+    const assessmentsToSubmit = assessments.filter((a) =>
+      modifiedRowIds.has(a.id)
+    );
+
+    if (assessmentsToSubmit.length === 0) {
+      Swal.fire(
+        "No Changes",
+        "You haven't made any changes to submit.",
+        "info"
+      );
+      return;
+    }
+
+    for (const assessment of assessmentsToSubmit) {
+      if (
+        assessment.score === "" ||
+        assessment.score === null ||
+        !assessment.book_issue_date
+      ) {
+        Swal.fire(
+          "Incomplete Data",
+          `Please fill Score and Book Issue Date for the modified row: "${assessment.test_name}"`,
+          "warning"
+        );
+        return;
+      }
+    }
 
     setSubmitting(true);
+
     try {
-      const updatedAssessments = [...assessments];
-
-      for (let i = 0; i < updatedAssessments.length; i++) {
-        const a = updatedAssessments[i];
-
+      const submissionPromises = assessmentsToSubmit.map((a) => {
         const payload = {
           user_id: Number(student.id),
           answer_id: Number(a.id),
           result: String(a.score),
           book_issue_date: a.book_issue_date,
-          new_level: Number(student.new_level_id || student.level_id || 0),
+          new_level_id: Number(student.new_level_id || student.level_id || 0),
           payment: {
             receipt_date: a.receipt_date || null,
             amount: Number(a.amount || 0),
             status: a.status?.toLowerCase() === "paid" ? "paid" : "unpaid",
           },
         };
-
-        const res = await axios.post(`${API_BASE}/update-book-issue`, payload, {
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        return axios.post(`${API_BASE}/update-book-issue`, payload, {
+          headers: { Authorization: `Bearer ${token}` },
         });
+      });
 
-        if (!res.data.status) throw new Error(res.data.message || "API failed");
+      await Promise.all(submissionPromises);
 
-        // Immediately update local amount after successful save
-        updatedAssessments[i].amount = Number(a.amount || 0);
-      }
-
-      setAssessments(updatedAssessments); // Update state locally without refetch
-      alert("Book Issue Updated Successfully!");
+      Swal.fire(
+        "Success!",
+        "All your changes have been updated successfully!",
+        "success"
+      );
+      await fetchData();
     } catch (err) {
       console.error("Submit error:", err.response?.data || err.message);
-      alert("Failed to update Book Issue. Check console for details.");
+      Swal.fire(
+        "Error",
+        "Failed to update one or more entries. Please try again.",
+        "error"
+      );
     } finally {
       setSubmitting(false);
     }
@@ -222,40 +209,30 @@ const ViewBookIssue = () => {
           <span>{student?.name || "Student"}</span>
         </h5>
       </div>
-
       {student && (
         <>
           <Row className="mb-3">
             <Col md={4}>
               <Card className="text-center text-white bg-primary">
-                <Card.Body className="d-flex align-items-center justify-content-center">
-                  <i className="bi bi-person fs-2 me-4"></i>
-                  <div>
-                    <h5 className="mb-0">{student.name}</h5>
-                    <small>Student Name</small>
-                  </div>
+                <Card.Body>
+                  <h5>{student.name}</h5>
+                  <small>Student Name</small>
                 </Card.Body>
               </Card>
             </Col>
             <Col md={4}>
               <Card className="text-center text-white bg-primary">
-                <Card.Body className="d-flex align-items-center justify-content-center">
-                  <i className="bi bi-funnel fs-2 me-3"></i>
-                  <div>
-                    <h5 className="mb-0">{student.level}</h5>
-                    <small>Present Calibre</small>
-                  </div>
+                <Card.Body>
+                  <h5>{student.level}</h5>
+                  <small>Present Calibre</small>
                 </Card.Body>
               </Card>
             </Col>
             <Col md={4}>
               <Card className="text-center text-white bg-primary">
-                <Card.Body className="d-flex align-items-center justify-content-center">
-                  <i className="bi bi-geo-alt fs-2 me-3"></i>
-                  <div>
-                    <h5 className="mb-0">{student.location}</h5>
-                    <small>Branch</small>
-                  </div>
+                <Card.Body>
+                  <h5>{student.location}</h5>
+                  <small>Branch</small>
                 </Card.Body>
               </Card>
             </Col>
@@ -264,32 +241,8 @@ const ViewBookIssue = () => {
           <Card>
             <Card.Body>
               <h4>Assessment Results</h4>
-
               <Row className="mb-3 justify-content-end">
                 <Col md={4}>
-                  <Form.Group controlId="newLevel">
-                    <Form.Label>New Calibre</Form.Label>
-                    {levelsLoading ? (
-                      <Spinner animation="border" size="sm" />
-                    ) : (
-                      <Form.Select
-                        value={student?.new_level_id || ""}
-                        onChange={(e) =>
-                          setStudent((prev) => ({
-                            ...prev,
-                            new_level_id: e.target.value,
-                          }))
-                        }
-                      >
-                        <option value="">Select</option>
-                        {calibreLevels.map((level) => (
-                          <option key={level.id} value={level.id}>
-                            {level.name}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    )}
-                  </Form.Group>
                 </Col>
               </Row>
 
@@ -309,7 +262,14 @@ const ViewBookIssue = () => {
                 <tbody>
                   {assessments.length > 0 ? (
                     assessments.map((a, index) => (
-                      <tr key={a.id}>
+                      <tr
+                        key={a.id}
+                        style={
+                          modifiedRowIds.has(a.id)
+                            ? { backgroundColor: "#e8f5e9" }
+                            : {}
+                        }
+                      >
                         <td>{index + 1}</td>
                         <td>{a.test_name}</td>
                         <td>
@@ -321,28 +281,41 @@ const ViewBookIssue = () => {
                             value={a.score || ""}
                             placeholder="Score"
                             onChange={(e) =>
-                              setAssessments((prev) => {
-                                const copy = [...prev];
-                                copy[index].score = e.target.value;
-                                return copy;
-                              })
+                              updateAssessmentField(
+                                index,
+                                "score",
+                                e.target.value
+                              )
                             }
-                            className={errors[index]?.score ? "border border-danger" : ""}
                           />
                         </td>
                         <td>
                           <DatePicker
-                            selected={a.receipt_date ? new Date(a.receipt_date) : null}
-                            onChange={(date) => handleReceiptDateChange(index, date)}
+                            selected={
+                              a.receipt_date ? new Date(a.receipt_date) : null
+                            }
+                            onChange={(date) =>
+                              updateAssessmentField(
+                                index,
+                                "receipt_date",
+                                date?.toISOString().split("T")[0]
+                              )
+                            }
                             dateFormat="yyyy-MM-dd"
-                            placeholderText="Select receipt date"
                             className="form-control"
+                            placeholderText="Select date"
                           />
                         </td>
                         <td>
                           <Form.Select
                             value={a.status || "unpaid"}
-                            onChange={(e) => handleStatusChange(index, e.target.value)}
+                            onChange={(e) =>
+                              updateAssessmentField(
+                                index,
+                                "status",
+                                e.target.value
+                              )
+                            }
                           >
                             <option value="paid">Paid</option>
                             <option value="unpaid">Unpaid</option>
@@ -353,19 +326,32 @@ const ViewBookIssue = () => {
                             type="number"
                             value={a.amount || ""}
                             placeholder="Enter amount"
-                            onChange={(e) => handleAmountChange(index, e.target.value)}
-                            className={errors[index]?.amount ? "border border-danger" : ""}
+                            onChange={(e) =>
+                              updateAssessmentField(
+                                index,
+                                "amount",
+                                e.target.value
+                              )
+                            }
                           />
                         </td>
                         <td>
                           <DatePicker
-                            selected={a.book_issue_date ? new Date(a.book_issue_date) : null}
-                            onChange={(date) => handleBookIssueDateChange(index, date)}
+                            selected={
+                              a.book_issue_date
+                                ? new Date(a.book_issue_date)
+                                : null
+                            }
+                            onChange={(date) =>
+                              updateAssessmentField(
+                                index,
+                                "book_issue_date",
+                                date?.toISOString().split("T")[0]
+                              )
+                            }
                             dateFormat="yyyy-MM-dd"
-                            placeholderText="Select book issue date"
-                            className={`form-control ${
-                              errors[index]?.book_issue_date ? "border border-danger" : ""
-                            }`}
+                            className="form-control"
+                            placeholderText="Select date"
                           />
                         </td>
                       </tr>
@@ -386,7 +372,11 @@ const ViewBookIssue = () => {
                     Back
                   </Button>
                 </Link>
-                <Button variant="success" onClick={handleSubmit} disabled={submitting}>
+                <Button
+                  variant="success"
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                >
                   {submitting ? "Submitting..." : "Submit"}
                 </Button>
               </div>
