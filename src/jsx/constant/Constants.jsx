@@ -89,4 +89,6 @@ export const API_URLS = {
   VIEW_TESTIMONIAL: `${DOMAIN_URL}/api/view-testimonial`, 
   SAVE_TESTIMONIAL: `${DOMAIN_URL}/api/save-testimonial`,
   ENABLE_DISABLE_TESTIMONIAL: `${DOMAIN_URL}/api/enabledisable-testimonial`,
+  GET_ALL_CONTACT_REQUESTS: `${DOMAIN_URL}/api/get-contact-request`,
+  MARK_CONTACT_AS_READ: `${DOMAIN_URL}/api/contact-requests/markasread`,
 };
