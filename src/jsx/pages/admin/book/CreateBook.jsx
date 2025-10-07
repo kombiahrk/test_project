@@ -256,24 +256,6 @@ const CreateBook = () => {
                   </Col>
                 </Row>
 
-                <Row className="mb-3">
-                  <Col>
-                    <Form.Check
-                      type="switch"
-                      id="show-beads"
-                      name="show_beads"
-                      checked={formData.show_beads === 1}
-                      onChange={handleChange}
-                    >
-                      <Form.Check.Input
-                        type="checkbox"
-                        style={{ marginRight: "100px" }}
-                      />
-                      <Form.Check.Label></Form.Check.Label>
-                    </Form.Check>
-                  </Col>
-                </Row>
-
                 <div className="text-end">
                   <Button
                     variant="secondary"

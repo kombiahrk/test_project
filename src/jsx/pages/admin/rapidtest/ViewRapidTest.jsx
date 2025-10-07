@@ -109,7 +109,7 @@ const ViewRapidTest = () => {
 
               {/* Right Side Buttons (Top) */}
               <div className="d-flex justify-content-end mb-3 gap-2">
-                <Link to="/get-all-test-data" className="btn btn-light border">
+                <Link to="/get-all-rapid-test-data" className="btn btn-light border">
                   Rapid Tests
                 </Link>
                 <Link
@@ -222,7 +222,7 @@ const ViewRapidTest = () => {
 
               {/* ✅ Bottom Right Buttons */}
               <div className="d-flex justify-content-end mt-4 gap-2">
-                <Link to="/get-all-test-data" className="btn btn-light border">
+                <Link to="/get-all-rapid-test-data" className="btn btn-light border">
                   Rapid Tests
                 </Link>
                 <Button

@@ -105,7 +105,7 @@ const AllRapidTest = () => {
             <Link to="/dashboard">Home</Link>
           </li>
           <li className="breadcrumb-item active">
-            <Link to="/get-all-test-data">Rapid Tests</Link>
+            <Link to="/get-all-rapid-test-data">Rapid Tests</Link>
           </li>
         </ol>
       </div>

@@ -20,16 +20,30 @@ const EditConceptLevel = () => {
   const fetchLevelDetails = useCallback(async () => {
     setLoading(true);
     try {
-      setLoading(false);
+      const response = await axios.get(
+        `${API_URLS.GET_LEVEL_DETAILS}/${levelId}`,
+        {
+          headers: { Authorization: `Bearer ${TOKEN}` },
+        }
+      );
+
+      if (response.data.status) {
+        setLevelName(response.data.data.name);
+        setConceptId(response.data.data.concept_id);
+      } else {
+        setError("Failed to fetch level details.");
+      }
     } catch (err) {
-      setError("Could not fetch level details.");
+      setError("An error occurred while fetching level details.");
+      console.error(err);
+    } finally {
       setLoading(false);
     }
   }, [levelId]);
 
   useEffect(() => {
-    setLoading(false);
-  }, [levelId]);
+    fetchLevelDetails();
+  }, [fetchLevelDetails]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,14 +58,14 @@ const EditConceptLevel = () => {
         {
           id: levelId,
           name: levelName,
+          concept_id: conceptId,
         },
         { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
 
       if (response.data.status) {
         Swal.fire("Success!", "Level updated successfully.", "success");
-        const backConceptId = response.data.data.concept_id;
-        navigate(`/manage-concept-levels/${backConceptId}`);
+        navigate(`/manage-concept-levels/${conceptId}`);
       } else {
         Swal.fire(
           "Error!",
@@ -60,7 +74,9 @@ const EditConceptLevel = () => {
         );
       }
     } catch (err) {
-      Swal.fire("Error!", "An error occurred while updating.", "error");
+      const errorMessage =
+        err.response?.data?.message || "An error occurred while updating.";
+      Swal.fire("Error!", errorMessage, "error");
     } finally {
       setSubmitting(false);
     }
@@ -120,7 +136,7 @@ const EditConceptLevel = () => {
                 <Button
                   variant="primary"
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !conceptId}
                   className="me-2"
                 >
                   {submitting ? "Updating..." : "Update Level"}
