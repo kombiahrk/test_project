@@ -87,9 +87,7 @@ const TestResults = () => {
       <div className="card mt-4">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h4 className="mb-0">Test Results</h4>
-          <button className="btn btn-primary btn-sm" onClick={handleBackClick}>
-            Back
-          </button>
+         
         </div>
         <div className="card-body">
           {loading ? (

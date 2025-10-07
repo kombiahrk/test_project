@@ -335,25 +335,26 @@ const ViewBookIssue = () => {
                             }
                           />
                         </td>
-                        <td>
-                          <DatePicker
-                            selected={
-                              a.book_issue_date
-                                ? new Date(a.book_issue_date)
-                                : null
-                            }
-                            onChange={(date) =>
-                              updateAssessmentField(
-                                index,
-                                "book_issue_date",
-                                date?.toISOString().split("T")[0]
-                              )
-                            }
-                            dateFormat="yyyy-MM-dd"
-                            className="form-control"
-                            placeholderText="Select date"
-                          />
-                        </td>
+                       <td>
+                      {a.amount && Number(a.amount) !== 0 ? (
+                        <DatePicker
+                          selected={a.book_issue_date ? new Date(a.book_issue_date) : null}
+                          onChange={(date) =>
+                            updateAssessmentField(
+                              index,
+                              "book_issue_date",
+                              date?.toISOString().split("T")[0]
+                            )
+                          }
+                          dateFormat="yyyy-MM-dd"
+                          className="form-control"
+                          placeholderText="Select date"
+                        />
+                      ) : (
+                        <span className="text-muted">-</span>
+                      )}
+                    </td>
+
                       </tr>
                     ))
                   ) : (
