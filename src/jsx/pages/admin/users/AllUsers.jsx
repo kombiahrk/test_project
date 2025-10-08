@@ -18,6 +18,8 @@ const AllUsers = () => {
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1); // Pagination state
+  const usersPerPage = 10; // Show 10 users per page
 
   const navigate = useNavigate();
 
@@ -158,8 +160,6 @@ const AllUsers = () => {
     });
   };
 
-  // --- END OF NEW CHANGES (Delete Function) ---
-
   // Filter users
   const filteredUsers = users.filter((u) => {
     const matchName = u.name.toLowerCase().includes(searchText.toLowerCase());
@@ -167,16 +167,16 @@ const AllUsers = () => {
     return matchName && matchRole;
   });
 
+  // Pagination calculations
+  const indexOfLastUser = currentPage * usersPerPage;
+  const indexOfFirstUser = indexOfLastUser - usersPerPage;
+  const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+
   // Action buttons
   const ActionButtons = () => (
     <div className="d-flex">
-      <Button
-        variant="primary"
-        className="me-2"
-        style={{ backgroundColor: "#6C42A1", borderColor: "#6C42A1" }}
-      >
-        <i className="bi bi-download me-1"></i>Download
-      </Button>
+     
       <Link
         to="/create-user"
         className="btn btn-primary me-2"
@@ -184,14 +184,58 @@ const AllUsers = () => {
       >
         <i className="bi bi-plus-lg me-1"></i>User
       </Link>
-      <Link to="/blocked-user" className="btn btn-warning me-2">
-        Blocked Users
-      </Link>
-      <Link to="/deleted-user" className="btn btn-danger">
-        Deleted Users
-      </Link>
+     
     </div>
   );
+
+  // Pagination Component
+const PaginationComponent = () => {
+    const pageNumbers = [];
+    const maxPageNumbers = 5; // Show only 5 page numbers at a time
+    let startPage = Math.max(currentPage - 2, 1);
+    let endPage = Math.min(startPage + maxPageNumbers - 1, totalPages);
+
+    // Adjust startPage if we are near the end
+    if (endPage - startPage + 1 < maxPageNumbers) {
+      startPage = Math.max(endPage - maxPageNumbers + 1, 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(
+        <li
+          key={i}
+          className={`page-item ${i === currentPage ? "active" : ""}`}
+        >
+          <button className="page-link" onClick={() => setCurrentPage(i)}>
+            {i}
+          </button>
+        </li>
+      );
+    }
+
+    return (
+      <ul className="pagination">
+        <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+          <button
+            className="page-link"
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+          >
+            Previous
+          </button>
+        </li>
+        {pageNumbers}
+        <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+          <button
+            className="page-link"
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+          >
+            Next
+          </button>
+        </li>
+      </ul>
+    );
+  };
+
 
   return (
     <>
@@ -229,9 +273,10 @@ const AllUsers = () => {
                   >
                     <option value="">All</option>
                     <option value="admin">Admin</option>
+                     <option value="staff">Staff</option>
                     <option value="student">Student</option>
                   </Form.Select>
-                  <Button variant="primary">Search</Button>
+                 
                 </div>
               </div>
               <ActionButtons />
@@ -259,8 +304,8 @@ const AllUsers = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredUsers.length > 0 ? (
-                        filteredUsers.map((user, index) => (
+                      {currentUsers.length > 0 ? (
+                        currentUsers.map((user, index) => (
                           <tr key={index}>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
@@ -340,7 +385,7 @@ const AllUsers = () => {
                               )}
 
                               <Link
-                                to={`/book-results/${user.id}`} // ✅ Pass the userId here
+                                to={`/book-results/${user.id}`}
                                 className="btn btn-primary"
                                 style={{
                                   backgroundColor: "#0D9E81",
@@ -352,7 +397,7 @@ const AllUsers = () => {
                               </Link>
 
                               <Link
-                                to={`/test-results/${user.id}`} // Pass the user ID
+                                to={`/test-results/${user.id}`}
                                 className="btn btn-primary"
                                 style={{
                                   backgroundColor: "#0D9E81",
@@ -376,6 +421,13 @@ const AllUsers = () => {
                       )}
                     </tbody>
                   </Table>
+
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="d-flex justify-content-center mt-3">
+                      <PaginationComponent />
+                    </div>
+                  )}
 
                   <div className="d-flex justify-content-end mt-3">
                     <ActionButtons />

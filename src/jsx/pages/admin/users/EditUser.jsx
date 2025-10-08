@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
+import Swal from "sweetalert2";
 import {
   Row,
   Col,
@@ -10,12 +11,18 @@ import {
 } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token"; 
 
 const parseSlotTimes = (fullSlot) => {
   if (!fullSlot) return { from: "", to: "" };
-  const parts = fullSlot.split(" - ");
+  const strSlot = String(fullSlot); 
+  const parts = strSlot.split(" - ");
   return { from: parts[0] || "", to: parts[1] || "" };
 };
+
 const CourseAssignmentBox = ({
   course,
   isActive,
@@ -53,19 +60,19 @@ const CourseAssignmentBox = ({
   }, [course.timeslots]);
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
-      ? course.staffs // Use concept-specific staff if available
-      : allStaffs; // Fallback to all staff passed from parent
+      ? course.staffs 
+      : allStaffs; 
   }, [course.staffs, allStaffs]);
 
   const handleDayChange = (index, dayValue) => {
     const updatedSlot = {
-      ...slots[index], // Start with the current slot data
+      ...slots[index], 
       day: dayValue,
-      fullSlot: "", // Reset dependent fields
+      fullSlot: "", 
       from: "",
       to: "",
     };
-    onSlotChange(course.name, index, updatedSlot); // Tell the parent about the change
+    onSlotChange(course.name, index, updatedSlot); 
   };
 
   const handleTimeChange = (index, fullSlotValue) => {
@@ -168,7 +175,7 @@ const EditUser = () => {
   const [books, setBooks] = useState([]);
   const [concepts, setConcepts] = useState([]);
   const [allStaffs, setAllStaffs] = useState([]);
-  const [allTimeslots, setAllTimeslots] = useState([]); // This might not be strictly needed inside EditUser if CourseAssignmentBox only uses concept.timeslots
+  const [allTimeslots, setAllTimeslots] = useState([]); 
   const [speedTests, setSpeedTests] = useState([]);
   const [assessmentTests, setAssessmentTests] = useState([]);
   const [rapidTests, setRapidTests] = useState([]);
@@ -201,195 +208,185 @@ const EditUser = () => {
     allowedRapidTestsTime: "",
     courseDetails: {},
   });
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-      }
-    }
-    return null;
-  }, []);
+
   const filteredConcepts = useMemo(() => {
-    // Return an empty array if no location is selected or if data isn't loaded yet
+ 
     if (!formData.location || locations.length === 0 || concepts.length === 0) {
       return [];
     }
 
-    // Find the full location object from the locations array based on the selected name
+    
     const selectedLocation = locations.find(
       (loc) => loc.name === formData.location
     );
-
-    // If for some reason the location isn't found, return an empty array
     if (!selectedLocation) {
       return [];
     }
-
-    // Filter the concepts where the concept's location_id matches the selected location's id
     return concepts.filter(
       (concept) => concept.location_id === selectedLocation.id
     );
   }, [formData.location, locations, concepts]);
-  useEffect(() => {
-    const fetchEditData = async () => {
-      setLoading(true);
-      try {
-        const formCreationRes = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/create-user",
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
+ useEffect(() => {
+  const fetchEditData = async () => {
+    setLoading(true);
+    try {
+      const formCreationRes = await axios.get(
+        API_URLS.CREATE_USER,
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+
+      const initialLocations = formCreationRes.data.data.locations || [];
+      const initialBooks = formCreationRes.data.data.books || [];
+      const initialConcepts = formCreationRes.data.data.concepts || [];
+      const initialStaffs = formCreationRes.data.data.staffs || [];
+
+      setLocations(initialLocations);
+      setBooks(initialBooks);
+      setConcepts(initialConcepts);
+      setAllStaffs(initialStaffs);
+
+      const [speedRes, assessRes, rapidRes] = await Promise.all([
+        axios.get(
+         API_URLS.GET_ALL_SPEEDTEST,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        ),
+        axios.get(
+          API_URLS.GET_ALL_ASSESSMENTTEST,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        ),
+        axios.get(
+          API_URLS.GET_ALL_RAPIDTEST,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        ),
+      ]);
+
+      setSpeedTests(speedRes.data.data || []);
+      setAssessmentTests(assessRes.data.data || []);
+      setRapidTests(rapidRes.data.data || []);
+
+      const userRes = await axios.post(
+       API_URLS.VIEW_USER,
+        { id },
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+
+      const userData = userRes.data.data.user;
+      setUser(userData);
+
+      // Wait until books & tests are loaded before populating selected arrays
+     const initialFormData = {
+  name: userData.name || "",
+  roll_no: userData.roll_no || "",
+  doj: userData.doj || "",
+  email: userData.email || "",
+  location: userData.location || "",
+  type: userData.type || "Student",
+  parent: userData.parent || "",
+  dob: userData.dob || "",
+  address: userData.address || "",
+  sex: userData.sex || "",
+  contact_1: userData.contact_1 || "",
+  contact_2: userData.contact_2 || "",
+  password: "",
+  accessToDownloads: [],
+  studentPhoto: null,
+  selectedTests: {
+    speed: Array.isArray(userData.allowed_tests)
+      ? userData.allowed_tests
+      : String(userData.allowed_tests || "").split(",").map(Number),
+    assessment: Array.isArray(userData.allowed_tests)
+      ? userData.allowed_tests
+      : String(userData.allowed_tests || "").split(",").map(Number),
+    rapid: Array.isArray(userData.allowed_rapid_tests)
+      ? userData.allowed_rapid_tests
+      : String(userData.allowed_rapid_tests || "").split(",").map(Number),
+  },
+  selectedBooks: Array.isArray(userData.allowed_books)
+    ? userData.allowed_books
+    : String(userData.allowed_books || "")
+        .split(",")
+        .map((v) => Number(v)),
+  allowedRapidTestsTime: userData.allowed_rapid_tests_time || "",
+  courseDetails: {},
+};
+
+
+      // Access to downloads
+      if (userData.access_to_downloads === 1)
+        initialFormData.accessToDownloads.push("access1");
+      if (userData.access_to_downloads2 === 1)
+        initialFormData.accessToDownloads.push("access2");
+      if (userData.access_to_downloads3 === 1)
+        initialFormData.accessToDownloads.push("access3");
+
+      // Populate course details (same as your code)
+      const courseDetailsFromAPI = {};
+      initialConcepts.forEach((concept) => {
+        const userConcept = userData.concept_slots.find(
+          (cs) => cs.concept_id === concept.id
         );
-        let initialLocations = [];
-        let initialBooks = [];
-        let initialConcepts = [];
-        let initialStaffs = [];
-        if (formCreationRes.data.status) {
-          const data = formCreationRes.data.data;
-          initialLocations = data.locations || [];
-          initialBooks = data.books || [];
-          initialConcepts = data.concepts || [];
-          initialStaffs = data.staffs || [];
-          setLocations(initialLocations);
-          setBooks(initialBooks);
-          setConcepts(initialConcepts);
-          setAllStaffs(initialStaffs);
-        }
-        const [speedRes, assessRes, rapidRes] = await Promise.all([
-          axios.get(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-speedtest",
-            { headers: { Authorization: `Bearer ${token}` } }
-          ),
-          axios.get(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-assessmenttest",
-            { headers: { Authorization: `Bearer ${token}` } }
-          ),
-          axios.get(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-rapidtest",
-            { headers: { Authorization: `Bearer ${token}` } }
-          ),
-        ]);
-        setSpeedTests(speedRes.data.data || []);
-        setAssessmentTests(assessRes.data.data || []);
-        setRapidTests(rapidRes.data.data || []);
-        const userRes = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/view-user",
-          { id },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        console.log("API Response:", userRes.data);
-        if (userRes.data?.status_code === 200) {
-          const userData = userRes.data.data.user;
-          console.log("User Data:", userData);
 
-          setUser(userData);
-          const allSpeedTestIds = speedTests.map((t) => t.id);
-          const allAssessmentTestIds = assessmentTests.map((t) => t.id);
-          const initialFormData = {
-            name: userData.name || "",
-            roll_no: userData.roll_no || "",
-            doj: userData.doj || "",
-            email: userData.email || "",
-            location: userData.location || "",
-            type: userData.type || "Student",
-            parent: userData.parent || "",
-            dob: userData.dob || "",
-            address: userData.address || "",
-            sex: userData.sex || "",
-            contact_1: userData.contact_1 || "",
-            contact_2: userData.contact_2 || "",
-            password: "",
-            accessToDownloads: [],
-            studentPhoto: null,
-            selectedTests: {
-              speed: userData.allowed_tests || [],
-              assessment: userData.allowed_tests || [],
-              rapid: userData.allowed_rapid_tests || [],
-            },
-            selectedBooks: userData.allowed_books || [],
-            allowedRapidTestsTime: userData.allowed_rapid_tests_time || "",
-            courseDetails: {},
-          };
-          if (userData.access_to_downloads === 1)
-            initialFormData.accessToDownloads.push("access1");
-          if (userData.access_to_downloads2 === 1)
-            initialFormData.accessToDownloads.push("access2");
-          if (userData.access_to_downloads3 === 1)
-            initialFormData.accessToDownloads.push("access3");
-          const courseDetailsFromAPI = {};
-          initialConcepts.forEach((concept) => {
-            const userConcept = userData.concept_slots.find(
-              (cs) => cs.concept_id === concept.id
-            );
+        if (userConcept) {
+          const slots = [];
+          for (let i = 1; i <= 4; i++) {
+            const slotId = userConcept[`slot_${i}`];
+            const facultyId = userConcept[`slot_${i}_staff`] || "";
+            let fullSlot = "";
+            let from = "";
+            let to = "";
 
-            if (userConcept) {
-              const slots = [];
-
-              // This is the corrected loop
-              for (let i = 1; i <= 4; i++) {
-                const day = userConcept[`slot_${i}_day`] || "";
-                const fullSlot = userConcept[`slot_${i}`] || ""; // e.g., "10:00 AM - 11:00 AM"
-                const facultyId = userConcept[`slot_${i}_staff_id`] || "";
-
-                const { from, to } = parseSlotTimes(fullSlot);
-
-                slots.push({
-                  day: day,
-                  fullSlot: fullSlot,
-                  from: from,
-                  to: to,
-                  faculty: String(facultyId), // Ensure faculty ID is a string for the dropdown
-                });
+            if (slotId) {
+              const matchedTimeslot = concept.timeslots.find(
+                (ts) => Number(ts.id) === Number(slotId)
+              );
+              if (matchedTimeslot) {
+                fullSlot = matchedTimeslot.slot;
+                from = matchedTimeslot.slot.split(" - ")[0] || "";
+                to = matchedTimeslot.slot.split(" - ")[1] || "";
               }
-
-              courseDetailsFromAPI[concept.name] = {
-                isActive: true,
-                slots: slots,
-                calibre: userConcept.level_id || null,
-                fees: userConcept.fees || 0,
-              };
-            } else {
-              // This part is for concepts the user is not enrolled in
-              courseDetailsFromAPI[concept.name] = {
-                isActive: false,
-                slots: Array(4).fill({
-                  day: "",
-                  fullSlot: "",
-                  from: "",
-                  to: "",
-                  faculty: "",
-                }),
-                calibre: concept.levels?.[0]?.id || null,
-                fees: 0,
-              };
             }
-          });
+            const day = userConcept[`slot_${i}_day`] || "";
 
-          initialFormData.courseDetails = courseDetailsFromAPI;
-          setFormData(initialFormData);
+            slots.push({ day, fullSlot, from, to, faculty: String(facultyId) });
+          }
+
+          courseDetailsFromAPI[concept.name] = {
+            isActive: true,
+            slots,
+            calibre: userConcept.level_id || null,
+            fees: userConcept.fees || 0,
+          };
+        } else {
+          courseDetailsFromAPI[concept.name] = {
+            isActive: false,
+            slots: Array(4).fill({
+              day: "",
+              fullSlot: "",
+              from: "",
+              to: "",
+              faculty: "",
+            }),
+            calibre: concept.levels?.[0]?.id || null,
+            fees: 0,
+          };
         }
-      } catch (err) {
-        console.error("Error fetching data for EditUser:", err);
-        alert(
-          "Failed to load user data or initial form options. Please try again."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (token && id) {
-      fetchEditData();
+      });
+
+      initialFormData.courseDetails = courseDetailsFromAPI;
+      setFormData(initialFormData);
+    } catch (err) {
+      console.error("Error fetching data for EditUser:", err);
+      alert(
+        "Failed to load user data or initial form options. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-  }, [token, id]);
+  };
+
+  if (TOKEN && id) fetchEditData();
+}, [TOKEN, id]);
+
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
     if (type === "checkbox") {
@@ -418,36 +415,33 @@ const EditUser = () => {
     }
   };
 
-  const handleTestSelection = (testType, testId) => {
-    setFormData((prev) => {
-      const currentTests = prev.selectedTests[testType];
+const handleTestSelection = (testType, testId) => {
+  const id = Number(testId); // normalize to number
+  setFormData((prev) => {
+    const currentTests = prev.selectedTests[testType];
+    const updatedTests = currentTests.includes(id)
+      ? currentTests.filter((x) => x !== id)
+      : [...currentTests, id];
+    return {
+      ...prev,
+      selectedTests: {
+        ...prev.selectedTests,
+        [testType]: updatedTests,
+      },
+    };
+  });
+};
 
-      const updatedTests = currentTests.includes(testId)
-        ? currentTests.filter((id) => id !== testId)
-        : [...currentTests, testId];
-
-      return {
-        ...prev,
-        selectedTests: {
-          ...prev.selectedTests,
-          [testType]: updatedTests,
-        },
-      };
-    });
-  };
-
-  const handleBookSelection = (bookId) => {
-    setFormData((prev) => {
-      const currentBooks = prev.selectedBooks;
-      const updatedBooks = currentBooks.includes(bookId)
-        ? currentBooks.filter((id) => id !== bookId)
-        : [...currentBooks, bookId];
-      return {
-        ...prev,
-        selectedBooks: updatedBooks,
-      };
-    });
-  };
+ const handleBookSelection = (bookId) => {
+  bookId = Number(bookId); // ensure number
+  setFormData((prev) => {
+    const currentBooks = prev.selectedBooks;
+    const updatedBooks = currentBooks.includes(bookId)
+      ? currentBooks.filter((id) => id !== bookId)
+      : [...currentBooks, bookId];
+    return { ...prev, selectedBooks: updatedBooks };
+  });
+};
   const handleCourseToggle = (courseName) => {
     setFormData((prev) => {
       const newCourseDetails = { ...prev.courseDetails };
@@ -572,12 +566,12 @@ const EditUser = () => {
         ? formData.selectedTests.rapid.join(",")
         : ""
     );
-    submitData.append(
-      "allowed_books",
-      Array.isArray(formData.selectedBooks)
-        ? formData.selectedBooks.join(",")
-        : ""
-    );
+  if (Array.isArray(formData.selectedBooks)) {
+  formData.selectedBooks.forEach((bookId) => {
+    submitData.append("allowed_books[]", String(bookId));
+  });
+} 
+
     submitData.append(
       "allowed_rapid_tests_time",
       String(formData.allowedRapidTestsTime || "")
@@ -585,58 +579,42 @@ const EditUser = () => {
     const activeConceptIds = [];
     let mainLevelIdForUser = null;
 
-    for (const courseName in formData.courseDetails) {
-      const courseDetail = formData.courseDetails[courseName];
-      const concept = concepts.find((c) => c.name === courseName);
+   for (const courseName in formData.courseDetails) {
+  const courseDetail = formData.courseDetails[courseName];
+  const concept = concepts.find((c) => c.name === courseName);
 
-      if (courseDetail.isActive && concept) {
-        activeConceptIds.push(concept.id);
-        submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
+  if (courseDetail.isActive && concept) {
+    activeConceptIds.push(concept.id);
+    submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
 
-        if (
-          courseDetail.calibre === null ||
-          isNaN(Number(courseDetail.calibre))
-        ) {
-          alert(
-            `Please select a Calibre (Level) for the active course: ${concept.name}`
-          );
-          return;
-        }
-        submitData.append(
-          `level_id${concept.id}`,
-          String(courseDetail.calibre)
-        );
-
-        if (mainLevelIdForUser === null && courseDetail.calibre !== null) {
-          mainLevelIdForUser = courseDetail.calibre;
-        }
-
-        let staffAssignedForConcept = "";
-        const slotsForThisConcept = courseDetail.slots || [];
-        for (let i = 0; i < 4; i++) {
-          const slot = slotsForThisConcept[i];
-          if (slot && slot.day && slot.fullSlot && slot.faculty) {
-            // Only append the slot if it has meaningful data
-            submitData.append(`slot_${i + 1}`, slot.fullSlot);
-            submitData.append(`slot_${i + 1}_day`, slot.day); // Make sure your backend expects this
-            submitData.append(`slot_${i + 1}_staff_id`, slot.faculty); // Make sure your backend expects this
-
-            if (!staffAssignedForConcept) {
-              staffAssignedForConcept = slot.faculty;
-            }
-          } else {
-            // Send empty strings for unassigned slots
-            submitData.append(`slot_${i + 1}`, "");
-            submitData.append(`slot_${i + 1}_day`, "");
-            submitData.append(`slot_${i + 1}_staff_id`, "");
-          }
-        }
-        submitData.append(
-          `staff_assigned${concept.id}`,
-          staffAssignedForConcept || ""
-        );
-      }
+    if (courseDetail.calibre === null || isNaN(Number(courseDetail.calibre))) {
+      alert(`Please select a Calibre (Level) for the active course: ${concept.name}`);
+      return;
     }
+    submitData.append(`level_id${concept.id}`, String(courseDetail.calibre));
+
+    if (mainLevelIdForUser === null && courseDetail.calibre !== null) {
+      mainLevelIdForUser = courseDetail.calibre;
+    }
+
+    const slotsForThisConcept = courseDetail.slots || [];
+    for (let i = 0; i < 4; i++) {
+      const slot = slotsForThisConcept[i];
+      let slotIdForSubmit = "";
+      if (slot && slot.day && slot.fullSlot && slot.faculty) {
+        // Find the timeslot ID corresponding to the selected slot string
+        const matchedTimeslot = concept.timeslots.find(ts => ts.slot === slot.fullSlot);
+        slotIdForSubmit = matchedTimeslot ? matchedTimeslot.id : "";
+      }
+
+      // ✅ Send slots per concept (with concept.id suffix)
+      submitData.append(`slot_${i + 1}${concept.id}`, slotIdForSubmit);
+      submitData.append(`slot_${i + 1}_staff${concept.id}`, slot?.faculty || "");
+    }
+
+    submitData.append(`staff_assigned${concept.id}`, "");
+  }
+}
 
     activeConceptIds.forEach((conceptId) => {
       submitData.append("chkConcept[]", String(conceptId));
@@ -647,10 +625,11 @@ const EditUser = () => {
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser));
     } else {
-      alert(
-        "An overall Level/Calibre must be selected for the user via at least one active course. Please activate at least one course and select its Calibre."
-      );
-      return;
+      console.log(formData.type);
+    if (formData.type === "student") {
+        alert("Please choose at least one concept.");
+        return; // Stop submission
+    }
     }
     console.log("FormData contents being sent for update:");
     for (let pair of submitData.entries()) {
@@ -658,17 +637,25 @@ const EditUser = () => {
     }
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/update-user",
+       API_URLS.UPDATE_USER,
         submitData,
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${TOKEN}`,
             "Content-Type": "multipart/form-data",
           },
         }
       );
       console.log("API Response:", response.data);
-      alert("User updated successfully!");
+     Swal.fire({
+        title: "Success!",
+        text: "User updated successfully.",
+        icon: "success",
+          confirmButtonText: "OK",
+        }).then(() => {
+         
+           window.history.back();
+        });
     } catch (error) {
       console.error("Error submitting form:", error);
       if (error.response) {
@@ -680,7 +667,12 @@ const EditUser = () => {
         );
       } else {
         console.error("Error with request:", error.message);
-        alert("Request error: " + error.message);
+        Swal.fire({
+               title: "Error!",
+               text: error.message,
+               icon: "error",
+               confirmButtonText: "Try Again",
+             });
       }
     }
   };
@@ -712,9 +704,7 @@ const EditUser = () => {
           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
             <Card.Title>Create Students</Card.Title>
             <div>
-              <Link to="/all-user" className="btn btn-secondary me-2">
-                Users
-              </Link>
+             
               <Button
                 variant="primary"
                 type="submit"
@@ -749,17 +739,25 @@ const EditUser = () => {
                     value={formData.roll_no}
                     readOnly
                   />
-                </Form.Group>
+                </Form.Group> 
               </Col>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>Date of Joining</Form.Label>
-                  <Form.Control
-                    type="date"
-                    name="doj"
-                    value={formData.doj}
-                    onChange={handleChange}
-                  />
+               <Form.Group className="mb-3" controlId="doj">
+                  <Form.Label>
+                    Date of Joining <span className="text-danger">*</span>
+                  </Form.Label>
+                      <DatePicker
+                        selected={formData.doj ? new Date(formData.doj) : null}
+                        onChange={(date) =>
+                          handleChange({
+                            target: { name: "doj", value: date.toISOString().split("T")[0] },
+                          })
+                        }
+                        dateFormat="yyyy-MM-dd"
+                        className="form-control"
+                        placeholderText="Select date"
+                        maxDate={new Date()}
+                      />
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
@@ -809,10 +807,57 @@ const EditUser = () => {
                     value={formData.type}
                     onChange={handleChange}
                   >
-                    <option value="Student">Student</option>
+                      <option value="">User Type</option>
+                    <option value="student">Student</option>
+                     <option value="admin">Admin</option>
+                      <option value="staff">Faculty</option>
                   </Form.Select>
                 </Form.Group>
               </Col>
+              
+          <Col md={4} className="text-center">
+            {formData.studentPhoto ? (
+              // Preview newly selected photo
+              <img
+                src={URL.createObjectURL(formData.studentPhoto)}
+                alt="Profile Preview"
+                className="img-thumbnail mb-2"
+                style={{ width: "120px", height: "120px", objectFit: "cover", borderRadius: "50%" }}
+              />
+            ) : user?.photo_url ? (
+              // Show existing photo from API
+              <img
+                src={user.photo_url}
+                alt="Profile"
+                className="img-thumbnail mb-2"
+                style={{ width: "120px", height: "120px", objectFit: "cover", borderRadius: "50%" }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: "120px",
+                  height: "120px",
+                  borderRadius: "50%",
+                  backgroundColor: "#e0e0e0",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                No Photo
+              </div>
+            )}
+            <Form.Group className="mt-2">
+              <Form.Label>Choose Photo</Form.Label>
+              <Form.Control
+                type="file"
+                name="studentPhoto"
+                accept="image/*"
+                onChange={handleChange}
+              />
+            </Form.Group>
+          </Col>
+       
             </Row>
             <Row className="my-4">
               <Col xs={6} lg={3} className="mb-2">
@@ -828,7 +873,7 @@ const EditUser = () => {
                     style={{ maxHeight: "500px", overflowY: "auto" }}
                   >
                     {speedTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id}>
+                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
                         <Form.Check
                           type="checkbox"
                           label={t.name || t.test_name || t.title}
@@ -853,7 +898,7 @@ const EditUser = () => {
                     style={{ maxHeight: "500px", overflowY: "auto" }}
                   >
                     {assessmentTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id}>
+                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
                         <Form.Check
                           type="checkbox"
                           label={t.name || t.test_name || t.title}
@@ -878,7 +923,7 @@ const EditUser = () => {
                     style={{ maxHeight: "200px", overflowY: "auto" }}
                   >
                     {books.map((b) => (
-                      <Dropdown.Item as="div" key={b.id}>
+                      <Dropdown.Item as="div" key={b.id} onClick={(e) => e.stopPropagation()}>
                         <Form.Check
                           type="checkbox"
                           label={b.name}
@@ -901,7 +946,7 @@ const EditUser = () => {
                   </Dropdown.Toggle>
                   <Dropdown.Menu className="p-2">
                     {rapidTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id}>
+                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
                         <Form.Check
                           type="checkbox"
                           label={
@@ -915,17 +960,7 @@ const EditUser = () => {
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
-              <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>Rapid Test Time (e.g., in minutes)</Form.Label>
-                  <Form.Control
-                    type="number"
-                    name="allowedRapidTestsTime"
-                    value={formData.allowedRapidTestsTime}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
-              </Col>
+             
             </Row>
             <Row>
               <Col md={4} className="mb-3">
@@ -940,15 +975,23 @@ const EditUser = () => {
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>Date of Birth</Form.Label>
-                  <Form.Control
-                    type="date"
-                    name="dob"
-                    value={formData.dob}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
+                            <Form.Group className="mb-3" controlId="dob">
+                <Form.Label>
+                  Date of Birth <span className="text-danger">*</span>
+                </Form.Label>
+                <DatePicker
+                  selected={formData.dob ? new Date(formData.dob) : null}
+                  onChange={(date) =>
+                    handleChange({
+                      target: { name: "dob", value: date.toISOString().split("T")[0] },
+                    })
+                  }
+                  dateFormat="yyyy-MM-dd"
+                  className="form-control"
+                  placeholderText="Select date"
+                  maxDate={new Date()}
+                />
+              </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
@@ -994,7 +1037,15 @@ const EditUser = () => {
                     type="tel"
                     name="contact_1"
                     value={formData.contact_1}
-                    onChange={handleChange}
+                     onChange={(e) => {
+                      const onlyNumbers = e.target.value.replace(/\D/g, "");
+                      setFormData((prev) => ({
+                        ...prev,
+                        contact_1: onlyNumbers,
+                      }));
+                    }}
+                       required
+                    maxLength={10} 
                   />
                 </Form.Group>
               </Col>
@@ -1005,53 +1056,56 @@ const EditUser = () => {
                     type="tel"
                     name="contact_2"
                     value={formData.contact_2}
-                    onChange={handleChange}
+                      onChange={(e) => {
+                      const onlyNumbers = e.target.value.replace(/\D/g, "");
+                      setFormData((prev) => ({
+                        ...prev,
+                        contact_2: onlyNumbers,
+                      }));
+                    }}
+                    required
+                     maxLength={10}
                   />
                 </Form.Group>
               </Col>
             </Row>
             <Row className="align-items-center mb-4">
-              <Col md={9}>
+              <Col md={6}>
                 <Form.Group>
                   <Form.Label>Access to downloads</Form.Label>
                   <div>
                     <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads"
-                      value="access1"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access1")}
-                    />
-                    <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads 2"
-                      value="access2"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access2")}
-                    />
-                    <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads 3"
-                      value="access3"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access3")}
-                    />
+                    inline
+                    type="checkbox"
+                    label="Access to downloads"
+                    name="accessToDownloads"
+                    value="access1"
+                    onChange={handleChange}
+                    checked={formData.accessToDownloads.includes("access1")}
+                  />
+                  <Form.Check
+                    inline
+                    type="checkbox"
+                    label="Access to downloads 2"
+                    name="accessToDownloads"
+                    value="access2"
+                    onChange={handleChange}
+                    checked={formData.accessToDownloads.includes("access2")}
+                  />
+                  <Form.Check
+                    inline
+                    type="checkbox"
+                    label="Access to downloads 3"
+                    name="accessToDownloads"
+                    value="access3"
+                    onChange={handleChange}
+                    checked={formData.accessToDownloads.includes("access3")}
+                  />
                   </div>
                 </Form.Group>
               </Col>
-              <Col md={3}>
-                <Form.Group>
-                  <Form.Label>Choose Student Photo</Form.Label>
-                  <Form.Control
-                    type="file"
-                    name="studentPhoto"
-                    onChange={handleChange}
-                  />
-                </Form.Group>
-              </Col>
+            
+
             </Row>
             {formData.location && (
               <>
@@ -1074,39 +1128,58 @@ const EditUser = () => {
                         onCalibreChange={handleCalibreChange}
                       />
 
-                      {formData.courseDetails[concept.name]?.isActive && (
-                        <Form.Group className="mb-3">
-                          <Form.Label>Select Calibre (Level)</Form.Label>
-                          <Form.Select
-                            value={
-                              formData.courseDetails[concept.name]?.calibre ||
-                              ""
-                            }
-                            onChange={(e) =>
-                              handleCalibreChange(concept.name, e.target.value)
-                            }
-                            required={
-                              formData.courseDetails[concept.name]?.isActive
-                            } // <--- ADD THIS
-                          >
-                            <option value="">Select Level</option>
-                            {concept.levels.map((level) => (
-                              <option key={level.id} value={level.id}>
-                                {level.name}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        </Form.Group>
-                      )}
+                     {formData.courseDetails[concept.name]?.isActive && (
+  <>
+    <Form.Group className="mb-3">
+      <Form.Label>Select Calibre (Level)</Form.Label>
+      <Form.Select
+        value={formData.courseDetails[concept.name]?.calibre || ""}
+        onChange={(e) =>
+          handleCalibreChange(concept.name, e.target.value)
+        }
+        required
+      >
+        <option value="">Select Level</option>
+        {concept.levels.map((level) => (
+          <option key={level.id} value={level.id}>
+            {level.name}
+          </option>
+        ))}
+      </Form.Select>
+    </Form.Group>
+
+    {/* --- FEES INPUT --- */}
+    <Form.Group className="mb-3">
+      <Form.Label>Fees</Form.Label>
+      <Form.Control
+        type="number"
+        value={formData.courseDetails[concept.name]?.fees || ""}
+        onChange={(e) =>
+          setFormData((prev) => ({
+            ...prev,
+            courseDetails: {
+              ...prev.courseDetails,
+              [concept.name]: {
+                ...prev.courseDetails[concept.name],
+                fees: e.target.value,
+              },
+            },
+          }))
+        }
+        placeholder="Enter fees"
+        min={0}
+      />
+    </Form.Group>
+  </>
+)}
+
                     </Col>
                   ))}
                 </Row>
                 <div className="d-flex justify-content-between align-items-center mt-3">
                   <p className="mb-0"></p>
                   <div>
-                    <Link to="/all-user" className="btn btn-secondary me-2">
-                      Users
-                    </Link>
+                  
                     <Button
                       variant="primary"
                       type="submit"

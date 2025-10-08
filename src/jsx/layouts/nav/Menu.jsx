@@ -11,21 +11,41 @@ export const MenuList = [
     to: "admin-dashboard",
     // classsChange: 'mm-collapse',
     iconStyle: <i className="la la-home" />,
-    // content: [
-    //     {
-    //         title: 'Dashboard 1',
-    //         to: 'dashboard',
-    //     },
-    //     {
-    //         title: 'Dashboard 2',
-    //         to: 'index-2',
-    //     },
-    //     {
-    //         title: 'Dashboard 3',
-    //         to: 'index-3',
-    //     },
+   
+  },
+   //Slot Shedule
+  {
+    title: "Slot Schedule",
+    to: "slot-shedule",
+    classsChange: "mm-collapse",
+    iconStyle: <i class="fa-solid fa-calendar-day" />,
+  },
 
-    // ],
+  //Users
+  {
+    title: "Users",
+
+    classChange: "mm-collapse",
+
+    iconStyle: <i class="fas fa-users" />,
+    content: [
+      {
+        title: "All User",
+        to: "all-user",
+      },
+      {
+        title: "Create User",
+        to: "create-user",
+      },
+      {
+        title: "Blocked User",
+        to: "blocked-user",
+      },
+      {
+        title: "Deleted User",
+        to: "deleted-user",
+      },
+    ],
   },
 
   //Management
@@ -110,13 +130,7 @@ export const MenuList = [
   //   iconStyle: <i className="fa fa-list-alt" />,
   // },
 
-  {
-    title: "Books Issue",
-    to: "book-issue",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-book" />,
-  },
-
+ 
   //rapid Test
   {
     title: "Rapid Tests",
@@ -184,133 +198,15 @@ export const MenuList = [
       },
     ],
   },
+   {
+    title: "Books Issue",
+    to: "book-issue",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-book" />,
+  },
 
-  // //Courses
-  // {
-  //   title: "Courses",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-graduation-cap" />,
-  //   content: [
-  //     {
-  //       title: "All Courses",
-  //       to: "all-courses",
-  //     },
-  //     {
-  //       title: "Add Courses",
-  //       to: "add-courses",
-  //     },
-  //     {
-  //       title: "Edit Courses",
-  //       to: "edit-courses",
-  //     },
-  //     {
-  //       title: "About Courses",
-  //       to: "about-courses",
-  //     },
-  //   ],
-  // },
-  //Library
-  // {
-  //   title: "Library",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-book" />,
-  //   content: [
-  //     {
-  //       title: "All Library",
-  //       to: "all-library",
-  //     },
-  //     {
-  //       title: "Add Library",
-  //       to: "add-library",
-  //     },
-  //     {
-  //       title: "Edit Library",
-  //       to: "edit-library",
-  //     },
-  //   ],
-  // },
-  //Books
-  // {
-  //   title: "Books",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-book-reader" />,
-  //   content: [
-  //     {
-  //       title: "Book Results",
-  //       to: "book-results",
-  //     },
-  //   ],
-  // },
-  // Test
 
-  //Departments
-  // {
-  //   title: "Departments",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-building" />,
-  //   content: [
-  //     {
-  //       title: "All Departments",
-  //       to: "all-departments",
-  //     },
-  //     {
-  //       title: "Add Departments",
-  //       to: "add-departments",
-  //     },
-  //     {
-  //       title: "Edit Departments",
-  //       to: "edit-departments",
-  //     },
-  //   ],
-  // },
-  //Staff
-  // {
-  //   title: "Staff",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-users" />,
-  //   content: [
-  //     {
-  //       title: "All Staff",
-  //       to: "all-staff",
-  //     },
-  //     {
-  //       title: "Add Staff",
-  //       to: "add-staff",
-  //     },
-  //     {
-  //       title: "Edit Staff",
-  //       to: "edit-staff",
-  //     },
-  //     {
-  //       title: "Staff Profile",
-  //       to: "staff-profile",
-  //     },
-  //   ],
-  // },
-  //Holiday
-  // {
-  //   title: "Holiday",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="la la-gift" />,
-  //   content: [
-  //     {
-  //       title: "All Holiday",
-  //       to: "all-holiday",
-  //     },
-  //     {
-  //       title: "Add Holiday",
-  //       to: "add-holiday",
-  //     },
-  //     {
-  //       title: "Edit Holiday",
-  //       to: "edit-holiday",
-  //     },
-  //     {
-  //       title: "Holiday Calendar",
-  //       to: "holiday-calendar",
-  //     },
-  //   ],
-  // },
+
 
   //Fees info
   {
@@ -329,40 +225,7 @@ export const MenuList = [
     ],
   },
 
-  //Slot Shedule
-  {
-    title: "Slot Schedule",
-    to: "slot-shedule",
-    classsChange: "mm-collapse",
-    iconStyle: <i class="fa-solid fa-calendar-day" />,
-  },
-
-  //Users
-  {
-    title: "Users",
-
-    classChange: "mm-collapse",
-
-    iconStyle: <i class="fas fa-users" />,
-    content: [
-      {
-        title: "All User",
-        to: "all-user",
-      },
-      {
-        title: "Create User",
-        to: "create-user",
-      },
-      {
-        title: "Blocked User",
-        to: "blocked-user",
-      },
-      {
-        title: "Deleted User",
-        to: "deleted-user",
-      },
-    ],
-  },
+ 
 
   //Location
   {

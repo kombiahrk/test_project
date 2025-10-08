@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Row,
   Col,
-  Card,
+  Card, 
   Form,
   Button,
   Table,
@@ -11,6 +11,8 @@ import {
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token"; 
 import Swal from "sweetalert2"; // Import SweetAlert2
 
 const useWindowSize = () => {
@@ -41,18 +43,7 @@ const DeletedUser = () => {
   const [deletedUsers, setDeletedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-      }
-    }
-    return null;
-  }, []);
+
 
   const styles = {
     headerContainer: {
@@ -86,10 +77,10 @@ const DeletedUser = () => {
     const fetchDeletedUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-deleted-users",
+          API_URLS.GET_DELETED_USERS,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
           }
         );
@@ -131,11 +122,11 @@ const DeletedUser = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/restore-user",
+            API_URLS.RESTORE_USERS,
             { id: userId },
             {
               headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${TOKEN}`,
               },
             }
           );

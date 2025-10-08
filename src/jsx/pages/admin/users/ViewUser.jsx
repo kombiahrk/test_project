@@ -2,33 +2,24 @@ import React, { useEffect, useState, useMemo } from "react";
 import { Row, Col, Card, Button, Badge, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token"; 
 
 const ViewUser = () => {
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-      }
-    }
-    return null;
-  }, []);
+ 
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const res = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/view-user",
+          API_URLS.VIEW_USER,
           { id },
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
             },
           }
         );
@@ -38,7 +29,7 @@ const ViewUser = () => {
 
           setUser({
             image: u.photo_name
-              ? `https://darkviolet-sardine-199164.hostingersite.com/uploads/${u.photo_name}`
+              ? `${u.photo_name}`
               : "https://via.placeholder.com/300x200.png?text=Student+Image",
             fullName: u.name,
             userId: u.user_id,
@@ -126,7 +117,6 @@ const ViewUser = () => {
           <li className="breadcrumb-item active">Student Details</li>
         </ol>
       </div>
-
       <Card className="p-3 shadow-sm border-0">
         {/* Header */}
         <div className="d-flex justify-content-between align-items-center mb-3">
@@ -262,7 +252,7 @@ const ViewUser = () => {
           </Col>
         </Row>
 
-        {/* Assigned Tests */}
+        {/* Assigned Tests
         <div className="mt-4">
           <h6 style={{ fontSize: "20px" }}>Assigned Tests</h6>
           <div className="d-flex flex-wrap" style={{ fontSize: "15px" }}>
@@ -272,7 +262,7 @@ const ViewUser = () => {
               </Badge>
             ))}
           </div>
-        </div>
+        </div> */}
 
         {/* Assigned Concepts */}
         <div className="mt-4">

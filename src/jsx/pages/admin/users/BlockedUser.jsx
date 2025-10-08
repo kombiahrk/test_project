@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { TOKEN } from "../../../constant/Token";
 import Swal from "sweetalert2"; // Import SweetAlert2
+import { API_URLS } from "../../../constant/Constants";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -68,10 +69,10 @@ const BlockedUser = () => {
     const fetchBlockedUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-blocked-users",
+          API_URLS.GET_BLOCKED_USERS,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${TOKEN}`,
               "Content-Type": "multipart/form-data",
             },
           }
@@ -95,18 +96,7 @@ const BlockedUser = () => {
       user.roll_no?.toLowerCase().includes(search.toLowerCase()) ||
       user.location?.toLowerCase().includes(search.toLowerCase())
   );
-  const token = useMemo(() => {
-    const tokenDetailsString = localStorage.getItem("userDetails");
-    if (tokenDetailsString) {
-      try {
-        const tokenDetails = JSON.parse(tokenDetailsString);
-        return tokenDetails ? tokenDetails.idToken : null;
-      } catch (e) {
-        console.error("Error parsing userDetails", e);
-      }
-    }
-    return null;
-  }, []);
+
 
   // Function to unblock a user
   const unblockUser = (userId) => {
@@ -122,11 +112,11 @@ const BlockedUser = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/unblock-user",
+           API_URLS.GET_UNBLOCKED_USERS,
             { id: userId },
             {
               headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${TOKEN}`,
                 "Content-Type": "application/json",
               },
             }

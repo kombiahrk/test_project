@@ -2,7 +2,7 @@ export const DOMAIN_URL = "https://darkviolet-sardine-199164.hostingersite.com";
 
 export const API_URLS = {
   LOGIN: `${DOMAIN_URL}/api/login`,
-  REGISTER: `${DOMAIN_URL}/api/register`,
+  REGISTER: `${DOMAIN_URL}/api/register`, 
   GET_HOMEWORK_DATA: `${DOMAIN_URL}/api/get-homework-data`,
   OPEN_BOOKS: `${DOMAIN_URL}/api/open-book`,
   BOOK_ANSWERS: `${DOMAIN_URL}/api/book-answers`,
@@ -91,4 +91,15 @@ export const API_URLS = {
   ENABLE_DISABLE_TESTIMONIAL: `${DOMAIN_URL}/api/enabledisable-testimonial`,
   GET_ALL_CONTACT_REQUESTS: `${DOMAIN_URL}/api/get-contact-request`,
   MARK_CONTACT_AS_READ: `${DOMAIN_URL}/api/contact-requests/markasread`,
+  VIEW_USER: `${DOMAIN_URL}/api/view-user`,
+  CREATE_USER: `${DOMAIN_URL}/api/create-user`,
+  GET_ALL_SPEEDTEST: `${DOMAIN_URL}/api/get-all-speedtest`,
+  GET_ALL_ASSESSMENTTEST: `${DOMAIN_URL}/api/get-all-assessmenttest`,
+  GET_ALL_RAPIDTEST: `${DOMAIN_URL}/api/get-all-rapidtest`,
+  UPDATE_USER: `${DOMAIN_URL}/api/update-user`,
+  SAVE_USER: `${DOMAIN_URL}/api/save-user`,
+  GET_DELETED_USERS: `${DOMAIN_URL}/api/get-deleted-users`,
+  RESTORE_USERS: `${DOMAIN_URL}/api/restore-user`,
+  GET_BLOCKED_USERS: `${DOMAIN_URL}/api/get-blocked-users`,
+   GET_UNBLOCKED_USERS: `${DOMAIN_URL}/api/unblock-user`,
 };

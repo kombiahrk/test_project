@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Card, Table, Form, Spinner } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import axios from "axios";
-import { API_URLS } from "../../../constant/Constants"; 
-import { TOKEN } from "../../../constant/Token"; 
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -12,47 +12,67 @@ const Dashboard = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredLocationDetails, setFilteredLocationDetails] = useState(null);
-
   const [calibreHeaders, setCalibreHeaders] = useState([]);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      if (!TOKEN) {
-        setError("User token not found. Please login again.");
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const response = await axios.get(API_URLS.GET_DASHBOARD_DATA, {
-          headers: {
-            Authorization: `Bearer ${TOKEN}`,
-          },
-        });
+  // 🌀 Prevent multiple refreshes
+  const [hasRefreshed, setHasRefreshed] = useState(false);
 
-        if (response.data.status) {
-          const data = response.data.data;
-          setDashboardData(data);
-          setFilteredLocationDetails(data.location_details);
+  const fetchDashboardData = async () => {
+    if (!TOKEN) {
+      setError("User token not found. Please login again.");
+      setLoading(false);
+      return;
+    }
 
-          if (data.stud_count) {
-            setCalibreHeaders(Object.keys(data.stud_count));
-          }
-          setError(null);
-        } else {
-          setError("Failed to fetch dashboard data.");
+    setLoading(true);
+    try {
+      const response = await axios.get(API_URLS.GET_DASHBOARD_DATA, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+        },
+      });
+
+      if (response.data.status) {
+        const data = response.data.data;
+        setDashboardData(data);
+        setFilteredLocationDetails(data.location_details);
+        if (data.stud_count) {
+          setCalibreHeaders(Object.keys(data.stud_count));
         }
-      } catch (err) {
-        console.error("Error fetching dashboard data:", err);
-        setError("Failed to load dashboard data. Please try again later.");
-      } finally {
-        setLoading(false);
+        setError(null);
+      } else {
+        setError("Failed to fetch dashboard data.");
       }
-    };
+    } catch (err) {
+      console.error("Error fetching dashboard data:", err);
+      setError("Failed to load dashboard data. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // 🔹 Initial fetch
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
+  // 🔁 Auto-refresh the page ONCE if a fetch error occurs
+  useEffect(() => {
+    if (
+      error &&
+      !hasRefreshed &&
+      (error.includes("User token not found") ||
+        error.includes("Failed to load dashboard data"))
+    ) {
+      console.warn("⚠️ Error occurred, auto-refreshing page once...");
+      setHasRefreshed(true);
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // refresh after 1 second
+    }
+  }, [error, hasRefreshed]);
+
+  // 🔍 Search filtering
   useEffect(() => {
     if (dashboardData && dashboardData.location_details) {
       if (searchTerm.trim() === "") {
@@ -71,6 +91,7 @@ const Dashboard = () => {
     }
   }, [searchTerm, dashboardData]);
 
+  // ⏳ Loading state
   if (loading) {
     return (
       <div
@@ -83,10 +104,12 @@ const Dashboard = () => {
     );
   }
 
+  // ❌ Error state
   if (error) {
     return <div className="alert alert-danger m-4">{error}</div>;
   }
 
+  // ⚠️ No data
   if (!dashboardData) {
     return (
       <div className="alert alert-warning m-4">
@@ -96,11 +119,11 @@ const Dashboard = () => {
   }
 
   const { students, tests, stud_count, total_books } = dashboardData;
-
   const grandTotal = stud_count
     ? Object.values(stud_count).reduce((sum, count) => sum + count, 0)
     : 0;
 
+  // 🧭 Main UI
   return (
     <div className="container-fluid mt-4">
       <div className="d-flex justify-content-between align-items-center mb-4 bg-white p-2 rounded">
@@ -115,6 +138,7 @@ const Dashboard = () => {
         </nav>
       </div>
 
+      {/* --- Students Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
         <h5 className="mb-3 pb-2 border-bottom">Students</h5>
         <div className="row g-3">
@@ -134,6 +158,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
@@ -150,6 +175,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
@@ -166,6 +192,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
+
           <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
@@ -185,6 +212,7 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* --- Tests Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
         <h5 className="mb-3 pb-2 border-bottom">Tests</h5>
         <div className="row g-3">
@@ -202,6 +230,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
+
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0 text-white"
@@ -216,6 +245,7 @@ const Dashboard = () => {
               </Card.Body>
             </Card>
           </div>
+
           <div className="col-md-6 col-lg-4">
             <Card
               className="border-0 text-white"
@@ -235,11 +265,10 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* --- Location Details Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5 style={{ color: "#555", fontWeight: "normal" }}>
-            Location Details
-          </h5>
+          <h5 style={{ color: "#555", fontWeight: "normal" }}>Location Details</h5>
         </div>
         <div className="d-flex justify-content-end mb-3">
           <Form className="d-flex">
@@ -257,15 +286,9 @@ const Dashboard = () => {
           <Table striped bordered hover className="mb-0">
             <thead className="table-light">
               <tr>
-                <th rowSpan="2" className="align-middle text-center">
-                  LOCATION
-                </th>
-                <th colSpan={calibreHeaders.length} className="text-center">
-                  CALIBRE
-                </th>
-                <th rowSpan="2" className="align-middle text-center">
-                  Total
-                </th>
+                <th rowSpan="2" className="align-middle text-center">LOCATION</th>
+                <th colSpan={calibreHeaders.length} className="text-center">CALIBRE</th>
+                <th rowSpan="2" className="align-middle text-center">Total</th>
               </tr>
               <tr>
                 {calibreHeaders.map((header) => (
@@ -276,8 +299,7 @@ const Dashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredLocationDetails &&
-              Object.keys(filteredLocationDetails).length > 0 ? (
+              {filteredLocationDetails && Object.keys(filteredLocationDetails).length > 0 ? (
                 Object.keys(filteredLocationDetails).map((locationName) => {
                   const details = filteredLocationDetails[locationName];
                   return (
@@ -294,10 +316,7 @@ const Dashboard = () => {
                 })
               ) : (
                 <tr>
-                  <td
-                    colSpan={calibreHeaders.length + 2}
-                    className="text-center p-4"
-                  >
+                  <td colSpan={calibreHeaders.length + 2} className="text-center p-4">
                     No matching locations found.
                   </td>
                 </tr>
