@@ -82,7 +82,7 @@ const Gallery = () => {
       formData.append("sub_title", form.subtitle);
       formData.append("description", form.description);
       formData.append("order_no", form.order);
-      if (form.album instanceof File) formData.append("album_image", form.album);
+      if (form.album instanceof File) formData.append("banner_image", form.album);
 
       const res = await axios.post(`${API_BASE}/save-gallery`, formData, {
         headers: { Authorization: token, "Content-Type": "multipart/form-data" },
@@ -219,9 +219,9 @@ const Gallery = () => {
                     <td>{a.title}</td>
                     <td>{a.sub_title || "-"}</td>
                     <td>
-                      {a.album_image ? (
+                      {a.banner_image ? (
                         <img
-                          src={`${a.album_image}`}
+                          src={`${a.banner_image}`}
                           alt="album"
                           style={{
                             width: 100,
@@ -288,9 +288,9 @@ const Gallery = () => {
                           <strong>Order:</strong>{" "}
                           {viewAlbum.details?.order_no || "—"}
                         </p>
-                        {viewAlbum.details?.album_image && (
+                        {viewAlbum.details?.banner_image && (
                           <img
-                            src={`${IMG_BASE}${viewAlbum.details.album_image}`}
+                            src={`${IMG_BASE}${viewAlbum.details.banner_image}`}
                             alt="album"
                             style={{
                               maxWidth: "100%",
