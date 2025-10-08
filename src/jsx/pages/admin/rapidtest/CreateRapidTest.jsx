@@ -2,6 +2,8 @@
 import React, { useState, useRef, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
+
 
 const CreateRapidTest = () => {
   const [rapidTestNo, setRapidTestNo] = useState("Rapid-");
@@ -29,8 +31,16 @@ const CreateRapidTest = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!rapidTestFile) return alert("Please select a CSV file.");
-    if (!token) return alert("Token not found. Please login.");
+   if (!rapidTestFile) {
+  Swal.fire("Oops!", "Please select a CSV file.", "warning");
+  return;
+}
+
+    if (!token) {
+  Swal.fire("Unauthorized", "Token not found. Please login.", "error");
+  return;
+}
+
 
     setLoading(true);
     try {
@@ -46,10 +56,16 @@ const CreateRapidTest = () => {
         },
       });
 
-      alert(res.data.message || "Rapid Test Created Successfully!");
+      await Swal.fire({
+  title: "Success!",
+  text: res.data.message || "Rapid Test Created Successfully!",
+  icon: "success",
+  confirmButtonColor: "#3085d6",
+});
+
       console.log("Server Response:", res.data);
 
-      // Reset form
+      // Res
       setRapidTestNo("Rapid-");
       setRapidTestName("");
       setRapidTestFile(null);
@@ -59,10 +75,13 @@ const CreateRapidTest = () => {
       navigate("/get-all-rapid-test-data");
     } catch (err) {
       console.error("Full error:", err);
-      alert(
-        err.response?.data?.message ||
-          "Something went wrong. Check console for details."
-      );
+      Swal.fire(
+  "Error",
+  err.response?.data?.message ||
+  "Something went wrong. Check console for details.",
+  "error"
+);
+
     } finally {
       setLoading(false);
     }

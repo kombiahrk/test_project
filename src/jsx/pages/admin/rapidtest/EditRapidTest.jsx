@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 // 🔹 Centralized Axios instance
 const api = axios.create({
@@ -87,7 +88,13 @@ const EditRapidTest = () => {
       });
 
       if (res.data.status === true || res.data.status === "success") {
-        alert("Rapid Test updated successfully!");
+       await Swal.fire({
+  title: "Success!",
+  text: "Rapid Test updated successfully!",
+  icon: "success",
+  confirmButtonColor: "#3085d6",
+});
+
         // ✅ navigate after alert
         setTimeout(() => {
           navigate("/get-all-rapid-test-data", { replace: true });
