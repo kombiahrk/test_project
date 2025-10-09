@@ -18,8 +18,7 @@ const AllUsers = () => {
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
-  const [currentPage, setCurrentPage] = useState(1); // Pagination state
-  const usersPerPage = 10; // Show 10 users per page
+  
 
   const navigate = useNavigate();
 
@@ -167,11 +166,6 @@ const AllUsers = () => {
     return matchName && matchRole;
   });
 
-  // Pagination calculations
-  const indexOfLastUser = currentPage * usersPerPage;
-  const indexOfFirstUser = indexOfLastUser - usersPerPage;
-  const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
-  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
 
   // Action buttons
   const ActionButtons = () => (
@@ -304,8 +298,9 @@ const PaginationComponent = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {currentUsers.length > 0 ? (
-                        currentUsers.map((user, index) => (
+                      {filteredUsers.length > 0 ? (
+  filteredUsers.map((user, index) => (
+
                           <tr key={index}>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
@@ -341,6 +336,7 @@ const PaginationComponent = () => {
                                     variant="primary"
                                     size="sm"
                                     className="me-1"
+                                    title="View"
                                   >
                                     <i className="bi bi-eye-fill"></i>
                                   </Button>
@@ -354,6 +350,7 @@ const PaginationComponent = () => {
                                       backgroundColor: "#7E4BF4",
                                       borderColor: "#7E4BF4",
                                     }}
+                                    title="Edit"
                                     size="sm"
                                     className="me-1"
                                   >
@@ -363,15 +360,17 @@ const PaginationComponent = () => {
                               )}
 
                               {user.actions.includes("block") && (
-                                <Button
-                                  variant="warning"
-                                  size="sm"
-                                  className="me-1"
-                                  onClick={() => blockUser(user.id)}
-                                >
-                                  <i className="bi bi-slash-circle-fill text-white"></i>
-                                </Button>
-                              )}
+  <Button
+    variant="warning"
+    size="sm"
+    className="me-1"
+    onClick={() => blockUser(user.id)}
+    title="block"
+  >
+    <i className="bi bi-lock-fill text-white"></i>
+  </Button>
+)}
+
 
                               {user.actions.includes("delete") && (
                                 <Button
@@ -379,36 +378,15 @@ const PaginationComponent = () => {
                                   size="sm"
                                   className="me-1"
                                   onClick={() => deleteUser(user.id)}
+                                  title="Delete"
                                 >
                                   <i className="bi bi-trash-fill"></i>
                                 </Button>
                               )}
 
-                              <Link
-                                to={`/book-results/${user.id}`}
-                                className="btn btn-primary"
-                                style={{
-                                  backgroundColor: "#0D9E81",
-                                  borderColor: "#0D9E81",
-                                }}
-                                title="View Book Results"
-                              >
-                                <i className="bi bi-book me-1"></i>
-                              </Link>
+                             
 
-                              <Link
-                                to={`/test-results/${user.id}`}
-                                className="btn btn-primary"
-                                style={{
-                                  backgroundColor: "#0D9E81",
-                                  borderColor: "#0D9E81",
-                                  width: "50px",
-                                  marginLeft: "5px",
-                                }}
-                                title="View Test Results"
-                              >
-                                <i className="bi bi-file-earmark-text me-1"></i>
-                              </Link>
+                              
                             </td>
                           </tr>
                         ))
@@ -422,12 +400,7 @@ const PaginationComponent = () => {
                     </tbody>
                   </Table>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="d-flex justify-content-center mt-3">
-                      <PaginationComponent />
-                    </div>
-                  )}
+                  
 
                   <div className="d-flex justify-content-end mt-3">
                     <ActionButtons />

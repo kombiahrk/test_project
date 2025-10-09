@@ -105,7 +105,23 @@ export const API_URLS = {
    GET_ALL_TIMESLOTS: `${DOMAIN_URL}/api/get-all-timeslots`,
   DELETE_TIMESLOT: `${DOMAIN_URL}/api/delete-timeslot`,
   SAVE_TIMESLOT: `${DOMAIN_URL}/api/save-timeslot`,
-  GET_CONCEPTS: `${DOMAIN_URL}/api/get-concepts`,
+ 
    UPDATE_TIMESLOT: `${DOMAIN_URL}/api/update-timeslot`,
    SHOW_TIMESLOT: `${DOMAIN_URL}/api/show-timeslot`,
+   GET_ALL_BANNERS: `${DOMAIN_URL}/api/get-all-banners`,
+SHOW_BANNER: `${DOMAIN_URL}/api/show-banner`,
+SAVE_BANNER: `${DOMAIN_URL}/api/save-banner`,
+UPDATE_BANNER: `${DOMAIN_URL}/api/update-banner`,
+
+TOGGLE_BANNER: `${DOMAIN_URL}/api/toggle-banner`,
+GET_ALL_COURSES: `${DOMAIN_URL}/api/get-all-courses`,
+  SHOW_COURSE: `${DOMAIN_URL}/api/show-course`,
+  SAVE_COURSES: `${DOMAIN_URL}/api/save-course`,
+  UPDATE_COURSE: `${DOMAIN_URL}/api/update-course`,
+  TOGGLE_COURSE: `${DOMAIN_URL}/api/enable-disable-course`,
+  GET_ALL: `${DOMAIN_URL}/api/get-all-gallery`,
+  VIEW: `${DOMAIN_URL}/api/view-gallery`,
+  SAVE: `${DOMAIN_URL}/api/save-gallery`,
+  TOGGLE: `${DOMAIN_URL}/api/enable-disable-gallery`,
+  IMAGE_BASE: `${DOMAIN_URL}/gallery`, // For album images
 };
