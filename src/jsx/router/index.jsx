@@ -61,7 +61,11 @@ import DeleteTest from "./../pages/admin/test/DeleteTest";
 import BookIssue from "../pages/admin/book/BookIssue.jsx";
 import ViewBookIssue from "../pages/admin/book/ViewBookIssue";
 
-
+//Time Slot
+import AllTimeSlot from "./../pages/admin/timeslot/AllTimeSlot.jsx";
+import CreateTimeSlot from "./../pages/admin/timeslot/CreateTimeSlot.jsx";
+import EditTimeSlot from "./../pages/admin/timeslot/EditTimeSlot.jsx";
+import ViewTimeSlots from "./../pages/admin/timeslot/ViewTimeSlots.jsx";
 
 //rapid test
 import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
@@ -319,6 +323,14 @@ const Markup = () => {
     //Book Issue
      { url: "book-issue", component: <BookIssue /> },
      { url: "view-book-issue/:id", component: <ViewBookIssue /> },
+
+
+
+     //AllTimeSlot
+     { url: "all-time-slot", component: <AllTimeSlot /> },
+     { url: "create-time-slot", component: <CreateTimeSlot /> },
+     { url: "edit-time-slot/:id", component: <EditTimeSlot /> },
+     { url: "view-time-slot/:id", component: <ViewTimeSlots /> },
      
 
      //RapidTest

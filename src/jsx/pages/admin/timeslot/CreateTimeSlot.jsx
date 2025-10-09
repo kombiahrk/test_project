@@ -1,0 +1,179 @@
+// src/jsx/pages/admin/timeslot/CreateTimeSlot.jsx
+import React, { useState, useEffect, useMemo } from "react";
+import { Row, Col, Card, Form, Button } from "react-bootstrap";
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
+
+const CreateTimeSlot = () => {
+  const [day, setDay] = useState("");
+  const [slot, setSlot] = useState("");
+  const [maxCapacity, setMaxCapacity] = useState("");
+  const [conceptId, setConceptId] = useState("");
+  const [concepts, setConcepts] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
+
+  // Get token from localStorage if not using TOKEN constant
+  const authToken = useMemo(() => TOKEN || null, []);
+
+  // Fetch concepts from API
+  useEffect(() => {
+    const fetchConcepts = async () => {
+      try {
+        const res = await fetch(API_URLS.GET_CONCEPTS, {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await res.json();
+        if (data.status && data.data) {
+          const activeConcepts = data.data.filter(
+            (c) => c.is_active === 1 && c.deleted_at === null
+          );
+          setConcepts(activeConcepts);
+          if (activeConcepts.length > 0) setConceptId(activeConcepts[0].id);
+        } else {
+          Swal.fire("Error", "Failed to load concepts", "error");
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.fire("Error", "Something went wrong while fetching concepts", "error");
+      }
+    };
+
+    if (authToken) fetchConcepts();
+  }, [authToken]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!day || !slot || !maxCapacity || !conceptId) {
+      Swal.fire("Error", "Please fill all fields", "error");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(API_URLS.SAVE_TIMESLOT, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          day,
+          concept_id: conceptId,
+          slot,
+          max_capacity: parseInt(maxCapacity),
+        }),
+      });
+
+      const data = await res.json();
+      if (data.status) {
+        Swal.fire("Success", "Time slot created successfully", "success");
+        navigate("/all-time-slot");
+      } else {
+        Swal.fire("Error", data.message || "Failed to create time slot", "error");
+      }
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "Something went wrong", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Row className="justify-content-center mt-4">
+      <Col >
+        <Card>
+          <Card.Header className="d-flex justify-content-between align-items-center">
+            <Card.Title>Create Time Slot</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <Form onSubmit={handleSubmit}>
+              {/* Day */}
+              <Form.Group className="mb-3">
+                <Form.Label>Day</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={day}
+                  onChange={(e) => setDay(e.target.value)}
+                  placeholder="Enter the day (e.g., MON)"
+                  required
+                />
+              </Form.Group>
+
+              {/* Concept */}
+              <Form.Group className="mb-3">
+                <Form.Label>Concept</Form.Label>
+                <Form.Select
+                  value={conceptId}
+                  onChange={(e) => setConceptId(e.target.value)}
+                  required
+                >
+                  {concepts.length > 0 ? (
+                    concepts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))
+                  ) : (
+                    <option disabled>No active concepts available</option>
+                  )}
+                </Form.Select>
+              </Form.Group>
+
+              {/* Slot */}
+              <Form.Group className="mb-3">
+                <Form.Label>Slot</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={slot}
+                  onChange={(e) => setSlot(e.target.value)}
+                  placeholder="Enter time slot"
+                  required
+                />
+              </Form.Group>
+
+              {/* Max Capacity */}
+              <Form.Group className="mb-3">
+                <Form.Label>Max Capacity</Form.Label>
+                <Form.Control
+                  type="number"
+                  value={maxCapacity}
+                  onChange={(e) => setMaxCapacity(e.target.value)}
+                  placeholder="Enter max capacity"
+                  required
+                />
+              </Form.Group>
+
+              {/* Buttons */}
+              <div className="d-flex gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => navigate("/all-time-slot")}
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  variant="success"
+                  disabled={loading || concepts.length === 0}
+                >
+                  {loading ? "Creating..." : "Create"}
+                </Button>
+              </div>
+            </Form>
+          </Card.Body>
+        </Card>
+      </Col>
+    </Row>
+  );
+};
+
+export default CreateTimeSlot;

@@ -182,6 +182,24 @@ export const MenuList = [
     ],
   },
 
+  //Time Slot
+  {
+    title: "Time Slot",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="fa fa-clock" />, // Clock icon
+    content: [
+      {
+        title: "All Time Slot",
+        to: "all-time-slot",
+      },
+      {
+        title: "Create Time Slot",
+        to: "create-time-slot",
+      },
+      
+    ],
+  },
+
   //Books
   {
     title: "Books",

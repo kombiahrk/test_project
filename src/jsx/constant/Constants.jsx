@@ -102,4 +102,10 @@ export const API_URLS = {
   RESTORE_USERS: `${DOMAIN_URL}/api/restore-user`,
   GET_BLOCKED_USERS: `${DOMAIN_URL}/api/get-blocked-users`,
    GET_UNBLOCKED_USERS: `${DOMAIN_URL}/api/unblock-user`,
+   GET_ALL_TIMESLOTS: `${DOMAIN_URL}/api/get-all-timeslots`,
+  DELETE_TIMESLOT: `${DOMAIN_URL}/api/delete-timeslot`,
+  SAVE_TIMESLOT: `${DOMAIN_URL}/api/save-timeslot`,
+  GET_CONCEPTS: `${DOMAIN_URL}/api/get-concepts`,
+   UPDATE_TIMESLOT: `${DOMAIN_URL}/api/update-timeslot`,
+   SHOW_TIMESLOT: `${DOMAIN_URL}/api/show-timeslot`,
 };
