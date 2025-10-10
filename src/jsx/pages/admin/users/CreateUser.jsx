@@ -55,6 +55,22 @@ const CourseAssignmentBox = ({
     const uniqueDays = [...new Set(relevantTimeslots.map((ts) => ts.day))];
     return uniqueDays;
   }, [course.timeslots]);
+  const sendWhatsApp = (email, password, phone) => {
+  if (!phone) {
+    Swal.fire({
+      icon: "warning",
+      title: "Missing WhatsApp Number",
+      text: "Please enter a valid WhatsApp number before sending.",
+    });
+    return;
+  }
+
+  const message = `Hello! 👋\n\nYour login details are:\n📧 Email: ${email}\n🔐 Password: ${password}\n\n- Prodigy Academy`;
+  const encodedMessage = encodeURIComponent(message);
+  const whatsappUrl = `https://wa.me/91${phone}?text=${encodedMessage}`;
+  window.open(whatsappUrl, "_blank");
+};
+
 
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
@@ -203,6 +219,7 @@ const CreateUser = () => {
     allowedRapidTestsTime: "",
     courseDetails: {},
   });
+  
 
   const [locations, setLocations] = useState([]);
   const [books, setBooks] = useState([]);
@@ -214,6 +231,8 @@ const CreateUser = () => {
   const [assessmentTests, setAssessmentTests] = useState([]);
   const [rapidTests, setRapidTests] = useState([]);
   const [loadingInitialData, setLoadingInitialData] = useState(true);
+  const [repeatEmail, setRepeatEmail] = useState("");
+
 
 
 
@@ -616,18 +635,54 @@ const handleTestSelection = (testType, testId) => {
           <li className="breadcrumb-item">
             <Link to="/all-user">Users</Link>
           </li>
-          <li className="breadcrumb-item active">Create Student</li>
+          <li className="breadcrumb-item active">Create Users</li>
         </ol>
       </div>
 
       <Form onSubmit={handleSubmit}>
         <Card>
           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Create Students</Card.Title>
+            <Card.Title>Create Users</Card.Title>
+            <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    User Type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    required
+                  >
+                      <option value="">User Type</option>
+                    <option value="student">Student</option>
+                     <option value="admin">Admin</option>
+                      <option value="staff">Faculty</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Location <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select Location</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={loc.name}>
+                        {loc.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
             <div>
-              <Link to="/all-user" className="btn btn-secondary me-2">
-                Users
-              </Link>
+              
               <Button
                 variant="primary"
                 type="submit"
@@ -713,44 +768,8 @@ const handleTestSelection = (testType, testId) => {
                   />
                 </Form.Group>
               </Col>
-              <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>
-                    Location <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Select
-                    name="location"
-                    value={formData.location}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="">Select Location</option>
-                    {locations.map((loc) => (
-                      <option key={loc.id} value={loc.name}>
-                        {loc.name}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>
-                    User Type <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Select
-                    name="type"
-                    value={formData.type}
-                    onChange={handleChange}
-                    required
-                  >
-                      <option value="">User Type</option>
-                    <option value="student">Student</option>
-                     <option value="admin">Admin</option>
-                      <option value="staff">Faculty</option>
-                  </Form.Select>
-                </Form.Group>
-              </Col>
+             
+              
             </Row>
 
             <Row className="my-4">
@@ -903,34 +922,43 @@ const handleTestSelection = (testType, testId) => {
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>
-                    Sex <span className="text-danger">*</span>
-                  </Form.Label>
-                  <div>
-                    <Form.Check
-                      inline
-                      label="Male"
-                      name="sex"
-                      type="radio"
-                      value="Male"
-                      checked={formData.sex === "Male"}
-                      onChange={handleChange}
-                      required
-                    />
-                    <Form.Check
-                      inline
-                      label="Female"
-                      name="sex"
-                      type="radio"
-                      value="Female"
-                      checked={formData.sex === "Female"}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </Form.Group>
-              </Col>
+  <Form.Group>
+    <Form.Label>
+      Sex <span className="text-danger">*</span>
+    </Form.Label>
+    <div>
+      <Form.Check
+        inline
+        label={
+          <>
+            <i className="bi bi-gender-male text-primary me-1"></i> Male
+          </>
+        }
+        name="sex"
+        type="radio"
+        value="Male"
+        checked={formData.sex === "Male"}
+        onChange={handleChange}
+        required
+      />
+      <Form.Check
+        inline
+        label={
+          <>
+            <i className="bi bi-gender-female text-danger me-1"></i> Female
+          </>
+        }
+        name="sex"
+        type="radio"
+        value="Female"
+        checked={formData.sex === "Female"}
+        onChange={handleChange}
+        required
+      />
+    </div>
+  </Form.Group>
+</Col>
+
               <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>Contact</Form.Label>
@@ -951,25 +979,46 @@ const handleTestSelection = (testType, testId) => {
 
                 </Form.Group>
               </Col>
-              <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>Whatsapp</Form.Label>
-                  <Form.Control
-                    type="tel"
-                    name="contact_2"
-                    value={formData.contact_2}
-                     onChange={(e) => {
-                      const onlyNumbers = e.target.value.replace(/\D/g, "");
-                      setFormData((prev) => ({
-                        ...prev,
-                        contact_2: onlyNumbers,
-                      }));
-                    }}
-                    required
-                     maxLength={10}
-                  />
-                </Form.Group>
-              </Col>
+             <Col md={4} className="mb-3">
+  <Form.Group>
+    <Form.Label>WhatsApp</Form.Label>
+    <InputGroup>
+      <Form.Control
+        type="tel"
+        name="contact_2"
+        value={formData.contact_2}
+        onChange={(e) => {
+          const onlyNumbers = e.target.value.replace(/\D/g, "");
+          setFormData((prev) => ({
+            ...prev,
+            contact_2: onlyNumbers,
+          }));
+        }}
+        required
+        maxLength={10}
+        placeholder="Enter WhatsApp number"
+      />
+      <Button
+        variant="success"
+        size="sm"
+        className="rounded-circle d-flex align-items-center justify-content-center"
+        style={{
+          width: "35px",
+          height: "35px",
+          marginLeft: "5px",
+          padding: "0",
+        }}
+        onClick={() =>
+          sendWhatsApp(formData.email, formData.password, formData.contact_2)
+        }
+        title="Send login details on WhatsApp"
+      >
+        <i className="bi bi-whatsapp fs-5 text-white"></i>
+      </Button>
+    </InputGroup>
+  </Form.Group>
+</Col>
+
             </Row>
             <Row className="align-items-center mb-4">
               <Col md={9}>
@@ -1088,9 +1137,7 @@ const handleTestSelection = (testType, testId) => {
                     <span className="text-danger">*</span> - Required fields
                   </p>
                   <div>
-                    <Link to="/all-user" className="btn btn-secondary me-2">
-                      Users
-                    </Link>
+                    
                     <Button
                       variant="primary"
                       type="submit"
