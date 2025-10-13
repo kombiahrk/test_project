@@ -25,6 +25,7 @@ const CreateBook = () => {
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
+     document.title = "Create Books | Prodigy Academy";
     const fetchLevels = async () => {
       if (!TOKEN) {
         Swal.fire("Error", "Session not found. Please login again.", "error");

@@ -237,6 +237,7 @@ const CreateUser = () => {
 
 
   useEffect(() => {
+     document.title = "Create user | Prodigy Academy";
     const fetchInitialData = async () => {
       setLoadingInitialData(true);
       try {

@@ -42,6 +42,7 @@ const CreateTest = () => {
   }, []);
 
   useEffect(() => {
+     document.title = "Create Test | Prodigy Academy";
     const fetchAllOptions = async () => {
       setIsOptionsLoading(true);
       try {

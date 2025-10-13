@@ -47,6 +47,7 @@ const Banners = () => {
   };
 
   useEffect(() => {
+     document.title = "Banners | Prodigy Academy";
     fetchBanners();
   }, [token]);
 

@@ -8,6 +8,7 @@ const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
 
   useEffect(() => {
+     document.title = "Rapid Tests | Prodigy Academy";
     function handleResize() {
       setWindowSize({ width: window.innerWidth });
     }
