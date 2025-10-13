@@ -37,10 +37,7 @@ const SocialMediaLinks = () => {
     instagram: "bi-instagram",
     "fa-youtube": "bi-youtube",
     youtube: "bi-youtube",
-    "fa-twitter": "bi-twitter",
-    twitter: "bi-twitter",
-    "fa-linkedin": "bi-linkedin",
-    linkedin: "bi-linkedin",
+    
   };
 
   const resolveIconClass = (val) => {
@@ -144,67 +141,68 @@ const SocialMediaLinks = () => {
   return (
     <div className="mt-4">
       <div className="row">
-        {/* Form */}
-        <div className="col-md-4">
-          <form onSubmit={handleSubmit}>
-            <h4 className="mb-3">{form.id ? "Edit Social Media" : "Add Social Media Link"}</h4>
+       {/* Form */}
+{(form.id || links.length < 2) && (
+  <div className="col-md-4">
+    <form onSubmit={handleSubmit}>
+      <h4 className="mb-3">{form.id ? "Edit Social Media" : "Add Social Media Link"}</h4>
 
-            {/* ✅ Success message */}
-            {successMessage && <div className="alert alert-success">{successMessage}</div>}
+      {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
-            <div className="mb-3">
-              <label className="form-label">Social Media</label>
-              <select
-                className="form-select"
-                name="socialmedia"
-                value={form.socialmedia}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select Social Media</option>
-                <option value="facebook">Facebook</option>
-                <option value="instagram">Instagram</option>
-                <option value="youtube">YouTube</option>
-                <option value="twitter">Twitter</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="fa-facebook">fa-facebook</option>
-                <option value="fa-instagram">fa-instagram</option>
-                <option value="fa-youtube">fa-youtube</option>
-                <option value="fa-twitter">fa-twitter</option>
-                <option value="fa-linkedin">fa-linkedin</option>
-              </select>
-            </div>
+      {/* Social Media select */}
+      <div className="mb-3">
+        <label className="form-label">Social Media</label>
+        <select
+          className="form-select"
+          name="socialmedia"
+          value={form.socialmedia}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Social Media</option>
+          <option value="facebook">Facebook</option>
+          <option value="instagram">Instagram</option>
+          <option value="youtube">YouTube</option>
+          <option value="fa-facebook">fa-facebook</option>
+          <option value="fa-instagram">fa-instagram</option>
+          <option value="fa-youtube">fa-youtube</option>
+        </select>
+      </div>
 
-            <div className="mb-3">
-              <label className="form-label">Link</label>
-              <input
-                type="text"
-                className="form-control"
-                name="link"
-                value={form.link}
-                onChange={handleChange}
-                placeholder="Enter link"
-                required
-              />
-            </div>
+      {/* Link input */}
+      <div className="mb-3">
+        <label className="form-label">Link</label>
+        <input
+          type="text"
+          className="form-control"
+          name="link"
+          value={form.link}
+          onChange={handleChange}
+          placeholder="Enter link"
+          required
+        />
+      </div>
 
-            <div className="mb-3">
-              <label className="form-label">Order#</label>
-              <input
-                type="number"
-                className="form-control"
-                name="order_no"
-                value={form.order_no}
-                onChange={handleChange}
-                placeholder="Enter order number"
-              />
-            </div>
+      {/* Order# input */}
+      <div className="mb-3">
+        <label className="form-label">Order#</label>
+        <input
+          type="number"
+          className="form-control"
+          name="order_no"
+          value={form.order_no}
+          onChange={handleChange}
+          placeholder="Enter order number"
+        />
+      </div>
 
-            <button type="submit" className="btn btn-primary w-50">
-              {form.id ? "Update" : "Add"}
-            </button>
-          </form>
-        </div>
+      <button type="submit" className="btn btn-primary w-50">
+        {form.id ? "Update" : "Add"}
+      </button>
+    </form>
+  </div>
+)}
+
 
         {/* Table */}
         <div className="col-md-8">

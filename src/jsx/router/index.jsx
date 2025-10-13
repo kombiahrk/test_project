@@ -421,7 +421,6 @@ const Markup = () => {
      { url: "edit-user/:id", component: <EditUser /> },
      { url: "/book-results/:userId", component: <BookResults /> },
      { url: "/test-results/:userId", component: <TestResults /> },
-
     //Location
     { url: "all-location", component: <AllLocations /> },
     { url: "create-location", component: <CreateLocation /> },

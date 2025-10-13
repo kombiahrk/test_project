@@ -183,53 +183,7 @@ const AllUsers = () => {
     </div>
   );
 
-  // Pagination Component
-const PaginationComponent = () => {
-    const pageNumbers = [];
-    const maxPageNumbers = 5; // Show only 5 page numbers at a time
-    let startPage = Math.max(currentPage - 2, 1);
-    let endPage = Math.min(startPage + maxPageNumbers - 1, totalPages);
-
-    // Adjust startPage if we are near the end
-    if (endPage - startPage + 1 < maxPageNumbers) {
-      startPage = Math.max(endPage - maxPageNumbers + 1, 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pageNumbers.push(
-        <li
-          key={i}
-          className={`page-item ${i === currentPage ? "active" : ""}`}
-        >
-          <button className="page-link" onClick={() => setCurrentPage(i)}>
-            {i}
-          </button>
-        </li>
-      );
-    }
-
-    return (
-      <ul className="pagination">
-        <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-          <button
-            className="page-link"
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          >
-            Previous
-          </button>
-        </li>
-        {pageNumbers}
-        <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
-          <button
-            className="page-link"
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          >
-            Next
-          </button>
-        </li>
-      </ul>
-    );
-  };
+  
 
 
   return (
