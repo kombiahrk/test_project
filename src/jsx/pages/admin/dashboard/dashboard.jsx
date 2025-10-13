@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, Table, Form, Spinner } from "react-bootstrap";
+import { Card, Table, Form, Spinner, Tabs, Tab } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
@@ -16,6 +16,14 @@ const Dashboard = () => {
 
   // 🌀 Prevent multiple refreshes
   const [hasRefreshed, setHasRefreshed] = useState(false);
+
+  // 🌍 Locations API states
+  const [locations, setLocations] = useState([]);
+  const [activeLocation, setActiveLocation] = useState(null);
+
+  // 🧩 Concepts API states
+  const [concepts, setConcepts] = useState([]);
+  const [loadingConcepts, setLoadingConcepts] = useState(false);
 
   const fetchDashboardData = async () => {
     if (!TOKEN) {
@@ -51,13 +59,81 @@ const Dashboard = () => {
     }
   };
 
+  // 🌍 Fetch Locations
+  const fetchLocations = async () => {
+    try {
+      const response = await axios.get(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/get-locations"
+      );
+      if (response.data.status && Array.isArray(response.data.data)) {
+        setLocations(response.data.data);
+        setActiveLocation(response.data.data[0]?.name || null);
+
+        // Fetch concepts for first location by default
+        if (response.data.data[0]?.id) {
+          fetchConceptsByLocation(response.data.data[0].id);
+        }
+      }
+    } catch (err) {
+      console.error("Error fetching locations:", err);
+    }
+  };
+
+  // 🧩 Fetch concepts by location
+// --- Function to fetch concepts for a location using fetch() ---
+const fetchConceptsByLocation = async (locationId) => {
+  if (!locationId) {
+    console.warn("⚠️ No location ID provided to fetch concepts.");
+    return;
+  }
+
+  setLoadingConcepts(true);
+
+  try {
+    const response = await fetch(
+      "https://darkviolet-sardine-199164.hostingersite.com/api/get-concept-locations",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ location_id: locationId }),
+      }
+    );
+
+    if (!response.ok) {
+      const text = await response.text();
+      console.error("❌ Server error response:", response.status, text);
+      throw new Error(`Server returned ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log("✅ Concepts response:", data);
+
+    if (data.status && Array.isArray(data.data)) {
+      setConcepts(data.data);
+    } else {
+      setConcepts([]);
+    }
+  } catch (err) {
+    console.error("Error fetching concepts:", err);
+    setConcepts([]);
+  } finally {
+    setLoadingConcepts(false);
+  }
+};
+
+
+
   // 🔹 Initial fetch
   useEffect(() => {
-     document.title = "Dashboard | Prodigy Academy";
+    document.title = "Dashboard | Prodigy Academy";
     fetchDashboardData();
+    fetchLocations();
   }, []);
 
-  // 🔁 Auto-refresh the page ONCE if a fetch error occurs
+  // 🔁 Auto-refresh once on error
   useEffect(() => {
     if (
       error &&
@@ -69,7 +145,7 @@ const Dashboard = () => {
       setHasRefreshed(true);
       setTimeout(() => {
         window.location.reload();
-      }, 1000); // refresh after 1 second
+      }, 1000);
     }
   }, [error, hasRefreshed]);
 
@@ -137,6 +213,56 @@ const Dashboard = () => {
             </li>
           </ol>
         </nav>
+      </div>
+
+      {/* --- 🌍 Locations Tab Section --- */}
+      <div className="p-3 mb-4 bg-white rounded border shadow-sm">
+        <h5 className="mb-3 pb-2 border-bottom">Locations</h5>
+        {locations.length === 0 ? (
+          <div className="text-center text-muted p-3">No locations found.</div>
+        ) : (
+         <Tabs
+          id="locations-tabs"
+          activeKey={activeLocation}
+          onSelect={(k) => {
+            const selectedLoc = locations.find((loc) => loc.name === k);
+            setActiveLocation(k);
+            fetchConceptsByLocation(selectedLoc?.id);
+          }}
+          className="mb-3 "
+        >
+        {locations.map((loc) => (
+          <Tab eventKey={loc.name} title={loc.name} key={loc.id}>
+            <div className="p-3">
+              <div className="mt-4">
+                {loadingConcepts ? (
+                  <div className="d-flex align-items-center">
+                    <Spinner animation="border" size="sm" className="me-2" />
+                    <span>Loading concepts...</span>
+                  </div>
+                ) : concepts.length > 0 ? (
+                  <div className="concept-grid mt-3">
+                    {concepts.map((c, index) => (
+                      <div className="concept-card" key={c.id}>
+                        <div className="concept-index">{index + 1}</div>
+                        <div className="concept-info">
+                          <h6 className="concept-name">{c.name}</h6>
+                          <p className="concept-users">Students: {c.users_count}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted">No concepts found for this location.</p>
+                )}
+
+              </div>
+            </div>
+          </Tab>
+        ))}
+      </Tabs>
+
+        )}
       </div>
 
       {/* --- Students Section --- */}
