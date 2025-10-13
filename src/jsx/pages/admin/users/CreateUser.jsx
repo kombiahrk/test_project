@@ -14,7 +14,9 @@ import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token"; 
+import { TOKEN } from "../../../constant/Token";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faMale, faFemale } from "@fortawesome/free-solid-svg-icons"; 
 
 const parseSlotTimes = (fullSlot) => {
   if (!fullSlot) return { from: "", to: "" };
@@ -636,14 +638,14 @@ const handleTestSelection = (testType, testId) => {
           <li className="breadcrumb-item">
             <Link to="/all-user">Users</Link>
           </li>
-          <li className="breadcrumb-item active">Create Users</li>
+          <li className="breadcrumb-item active">Create User</li>
         </ol>
       </div>
 
       <Form onSubmit={handleSubmit}>
         <Card>
           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Create Users</Card.Title>
+            <Card.Title>Create User</Card.Title>
             <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>
@@ -927,36 +929,47 @@ const handleTestSelection = (testType, testId) => {
     <Form.Label>
       Sex <span className="text-danger">*</span>
     </Form.Label>
-    <div>
-      <Form.Check
-        inline
-        label={
-          <>
-            <i className="bi bi-gender-male text-primary me-1"></i> Male
-          </>
-        }
-        name="sex"
-        type="radio"
-        value="Male"
-        checked={formData.sex === "Male"}
-        onChange={handleChange}
-        required
-      />
-      <Form.Check
-        inline
-        label={
-          <>
-            <i className="bi bi-gender-female text-danger me-1"></i> Female
-          </>
-        }
-        name="sex"
-        type="radio"
-        value="Female"
-        checked={formData.sex === "Female"}
-        onChange={handleChange}
-        required
-      />
-    </div>
+    <div className="d-flex align-items-center gap-3">
+  <Form.Check
+    inline
+    name="sex"
+    type="radio"
+    value="Male"
+    checked={formData.sex === "Male"}
+    onChange={handleChange}
+    required
+    id="male-radio"
+    label={
+      <span className="d-flex align-items-center">
+        <FontAwesomeIcon
+          icon={faMale}
+          style={{ color: "#0d6efd", fontSize: "18px", marginRight: "6px" }}
+        />
+        Male
+      </span>
+    }
+  />
+
+  <Form.Check
+    inline
+    name="sex"
+    type="radio"
+    value="Female"
+    checked={formData.sex === "Female"}
+    onChange={handleChange}
+    required
+    id="female-radio"
+    label={
+      <span className="d-flex align-items-center">
+        <FontAwesomeIcon
+          icon={faFemale}
+          style={{ color: "#dc3545", fontSize: "18px", marginRight: "6px" }}
+        />
+        Female
+      </span>
+    }
+  />
+</div>
   </Form.Group>
 </Col>
 
