@@ -19,6 +19,7 @@ import { TOKEN } from "../../../constant/Token";
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
   useEffect(() => {
+     document.title = "Concepts | Prodigy Academy";
     function handleResize() {
       setWindowSize({ width: window.innerWidth });
     }

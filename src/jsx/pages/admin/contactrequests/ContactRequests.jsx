@@ -46,6 +46,7 @@ const ContactRequests = () => {
   };
 
   useEffect(() => {
+    document.title = "Contact Requests | Prodigy Academy";
     if (TOKEN) fetchContacts();
   }, [TOKEN]);
 

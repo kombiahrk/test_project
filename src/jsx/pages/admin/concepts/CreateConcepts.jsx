@@ -6,6 +6,7 @@ import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
 
 const CreateConcept = () => {
+   document.title = "Create Concept | Prodigy Academy";
   const [conceptName, setConceptName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);

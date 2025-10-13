@@ -170,6 +170,7 @@ const renderStudentNames = (students) => (
   const [editingSlotId, setEditingSlotId] = useState(null);
 const [newCapacity, setNewCapacity] = useState(0);
   useEffect(() => {
+     document.title = "Slots | Prodigy Academy";
     fetchLocations();
     fetchSlots();
     setDaysOrder(getNext7Days());

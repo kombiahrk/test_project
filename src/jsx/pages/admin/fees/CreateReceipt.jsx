@@ -89,6 +89,7 @@ const CreateReceipt = () => {
     };
 
     useEffect(() => {
+         document.title = "Fee Info | Prodigy Academy";
         fetchLocations();
         fetchStudents();
     }, []);

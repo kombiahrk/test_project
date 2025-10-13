@@ -37,6 +37,7 @@ const AllUsers = () => {
 
   // Fetch users from API
   useEffect(() => {
+     document.title = "All Users | Prodigy Academy";
     const fetchUsers = async () => {
       try {
         const res = await axios.get(

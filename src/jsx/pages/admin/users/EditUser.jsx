@@ -293,6 +293,7 @@ const EditUser = () => {
       setUser(userData);
 
       // Wait until books & tests are loaded before populating selected arrays
+       document.title = `${userData.name} - Edit User`;
      const initialFormData = {
   name: userData.name || "",
   roll_no: userData.roll_no || "",

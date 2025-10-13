@@ -71,6 +71,7 @@ const SocialMediaLinks = () => {
   };
 
   useEffect(() => {
+    document.title = "Social links | Prodigy Academy";
     fetchLinks();
   }, [TOKEN]);
 

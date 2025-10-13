@@ -43,6 +43,7 @@ const Branches = () => {
   };
 
   useEffect(() => {
+    document.title = "Branch Address | Prodigy Academy";
     if (TOKEN) {
       fetchBranches();
     }

@@ -21,6 +21,7 @@ const useWindowSize = () => {
   });
 
   useEffect(() => {
+     document.title = "Deleted Users | Prodigy Academy";
     function handleResize() {
       setWindowSize({
         width: window.innerWidth,
