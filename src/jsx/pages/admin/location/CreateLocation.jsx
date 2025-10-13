@@ -7,6 +7,7 @@ import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token"; 
 
 const CreateLocation = () => {
+   document.title = "Create Location | Prodigy Academy";
   const [locationName, setLocationName] = useState("");
   const [locationType, setLocationType] = useState("");
   const navigate = useNavigate();

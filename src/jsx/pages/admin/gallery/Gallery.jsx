@@ -45,6 +45,7 @@ const Gallery = () => {
   };
 
   useEffect(() => {
+    document.title = "Gallery | Prodigy Academy";
     fetchAlbums();
   }, [token]);
 

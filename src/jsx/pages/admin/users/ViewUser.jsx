@@ -12,6 +12,7 @@ const ViewUser = () => {
  
 
   useEffect(() => {
+   
     const fetchUser = async () => {
       try {
         const res = await axios.post(
@@ -26,6 +27,7 @@ const ViewUser = () => {
 
         if (res.data?.status_code === 200) {
           const u = res.data.data.user;
+        document.title = `${u.name} - View User`;
 
           setUser({
             image: u.photo_name

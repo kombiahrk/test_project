@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 
 
 const CreateRapidTest = () => {
+   document.title = "Create Rapid Test | Prodigy Academy";
   const [rapidTestNo, setRapidTestNo] = useState("Rapid-");
   const [rapidTestName, setRapidTestName] = useState("");
   const [rapidTestFile, setRapidTestFile] = useState(null);

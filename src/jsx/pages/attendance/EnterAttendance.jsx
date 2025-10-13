@@ -54,6 +54,7 @@ const EnterAttendance = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
+     document.title = "Enter Attendance | Prodigy Academy";
     const fetchInitialData = async () => {
       if (!TOKEN) {
         setApiError("Login session not found. Please login again.");

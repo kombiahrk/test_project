@@ -18,6 +18,7 @@ const useWindowSize = () => {
   });
 
   useEffect(() => {
+     document.title = "All Tests | Prodigy Academy";
     function handleResize() {
       setWindowSize({
         width: window.innerWidth,

@@ -61,6 +61,7 @@ const BookIssue = () => {
   };
 
   useEffect(() => {
+     document.title = "Book Issue | Prodigy Academy";
     fetchStudents();
   }, [token]);
 

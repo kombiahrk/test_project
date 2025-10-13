@@ -59,6 +59,7 @@ const AllTimeSlot = () => {
   };
 
   useEffect(() => {
+     document.title = "Time Slots | Prodigy Academy";
     fetchTimeSlots();
   }, []);
 

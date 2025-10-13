@@ -53,6 +53,7 @@ const Dashboard = () => {
 
   // 🔹 Initial fetch
   useEffect(() => {
+     document.title = "Dashboard | Prodigy Academy";
     fetchDashboardData();
   }, []);
 

@@ -18,6 +18,7 @@ import { API_URLS } from "../../constant/Constants";
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
+     document.title = "View Attendance | Prodigy Academy";
     const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);

@@ -21,6 +21,7 @@ const CreateTimeSlot = () => {
 
   // Fetch concepts from API
   useEffect(() => {
+     document.title = "Create Time Slot | Prodigy Academy";
     const fetchConcepts = async () => {
       try {
         const res = await fetch(API_URLS.GET_CONCEPTS, {

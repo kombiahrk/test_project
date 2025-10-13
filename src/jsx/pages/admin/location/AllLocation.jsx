@@ -17,6 +17,7 @@ import { TOKEN } from "../../../constant/Token";
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
+     document.title = "Locations | Prodigy Academy";
     const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);

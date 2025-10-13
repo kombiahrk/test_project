@@ -25,6 +25,7 @@ const Courses = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
+    document.title = "Courses | Prodigy Academy";
     fetchCourses();
   }, []);
 

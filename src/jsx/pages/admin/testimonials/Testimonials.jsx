@@ -42,6 +42,7 @@ const Testimonials = () => {
   };
 
   useEffect(() => {
+    document.title = "Testimonials | Prodigy Academy";
     if (TOKEN) {
       fetchTestimonials();
     }

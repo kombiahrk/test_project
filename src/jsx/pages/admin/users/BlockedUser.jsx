@@ -19,6 +19,7 @@ const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
 
   useEffect(() => {
+     document.title = "Blocked Users | Prodigy Academy";
     function handleResize() {
       setWindowSize({ width: window.innerWidth });
     }
