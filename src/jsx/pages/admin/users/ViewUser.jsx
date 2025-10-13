@@ -1,14 +1,21 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Row, Col, Card, Button, Badge, Spinner } from "react-bootstrap";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
+
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token"; 
+
 
 const ViewUser = () => {
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+
+  
+
+  
  
 
   useEffect(() => {
@@ -28,6 +35,8 @@ const ViewUser = () => {
           const u = res.data.data.user;
 
           setUser({
+            id: u.id,          // ✅ Add this
+  userId: u.user_id,
             image: u.photo_name
               ? `${u.photo_name}`
               : "https://via.placeholder.com/300x200.png?text=Student+Image",
@@ -55,6 +64,7 @@ const ViewUser = () => {
               title: c.concept_name,
               staff: c.staff_name,
               level: c.level_name,
+              
             })),
           });
         }
@@ -114,14 +124,14 @@ const ViewUser = () => {
           <li className="breadcrumb-item active">
             <Link to="/all-user">Users</Link>
           </li>
-          <li className="breadcrumb-item active">Student Details</li>
+          <li className="breadcrumb-item active">User Details</li>
         </ol>
       </div>
       <Card className="p-3 shadow-sm border-0">
         {/* Header */}
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-            Student Details
+            User Details
           </h5>
           <ActionButtons />
         </div>
@@ -144,26 +154,55 @@ const ViewUser = () => {
           <Col md={9}>
             {/* First Row */}
             <Row>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Full Name</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Full Name</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.fullName}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>User ID</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>User ID</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.userId}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Roll Number</strong>
+              <Col md={4}>
+              <Link
+                                to={`/book-results/${user.id}`} // ✅ Pass the userId here
+                                className="btn btn-primary"
+                                style={{
+                                  backgroundColor: "#0D9E81",
+                                  borderColor: "#0D9E81",
+                                }}
+                                title="View Book Results"
+                              >
+                                <i className="bi bi-book me-1"></i>
+                              </Link>
+
+                              <Link
+                                to={`/test-results/${user.id}`} // Pass the user ID
+                                className="btn btn-primary"
+                                style={{
+                                  backgroundColor: "#0D9E81",
+                                  borderColor: "#0D9E81",
+                                  width: "50px",
+                                  marginLeft: "5px",
+                                }}
+                                title="View Test Results"
+                              >
+                                <i className="bi bi-file-earmark-text me-1"></i>
+                              </Link>
+</Col>
+              </Row>
+              <Row className="mt-3">
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Roll Number</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.rollNumber}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Date of Joining</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Date of Joining</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.dateOfJoining}
                 </div>
@@ -172,28 +211,31 @@ const ViewUser = () => {
 
             {/* Second Row */}
             <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Location</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Location</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.location}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Calibre</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Calibre</strong>
                 <div>
                   <Badge bg="info" style={{ fontSize: "15px" }}>
                     {user.calibre}{" "}
                   </Badge>
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Parent's Name</strong>
+              
+              </Row>
+              <Row className="mt-3">
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Parent's Name</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.parentName}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Email</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Email</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.email}
                 </div>
@@ -202,26 +244,28 @@ const ViewUser = () => {
 
             {/* Third Row */}
             <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Date of Birth</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Date of Birth</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.dob}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Sex</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Sex</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.sex}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Contact</strong>
+              </Row>
+              <Row className="mt-3">
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Contact</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.contact}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Whatsapp</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Whatsapp</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.whatsapp}
                 </div>
@@ -230,20 +274,22 @@ const ViewUser = () => {
 
             {/* Fourth Row */}
             <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Slot 1</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Slot 1</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.slot1}
                 </div>
               </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Slot 2</strong>
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Slot 2</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.slot2}
                 </div>
               </Col>
-              <Col md={6}>
-                <strong style={{ fontSize: "20px" }}>Address</strong>
+              </Row>
+              <Row className="mt-3">
+              <Col md={4}>
+                <strong style={{ fontSize: "15px" }}>Address</strong>
                 <div className="text-muted" style={{ fontSize: "15px" }}>
                   {user.address}
                 </div>

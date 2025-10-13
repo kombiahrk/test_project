@@ -106,7 +106,7 @@ export const MenuList = [
 
   //Test
   {
-    title: "Test",
+    title: "Books & Tests",
 
     classsChange: "mm-collapse",
 
@@ -120,6 +120,22 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
+      {
+        title: "All Rapid Test",
+        to: "/get-all-rapid-test-data",
+      },
+      {
+        title: "Create Rapid Test",
+        to: "create-rapid-test",
+      },
+      {
+        title: "All Books",
+        to: "all-books",
+      },
+      {
+        title: "Create Book",
+        to: "create-book",
+      },
     ],
   },
 
@@ -131,24 +147,7 @@ export const MenuList = [
   // },
 
  
-  //rapid Test
-  {
-    title: "Rapid Tests",
-
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-flask" />,
-    content: [
-      {
-        title: "All Rapid Test",
-        to: "/get-all-rapid-test-data",
-      },
-      {
-        title: "Create Rapid Test",
-        to: "create-rapid-test",
-      },
-    ],
-  },
-
+  
   // //Test Result
   // {
   //   title: "Rapid Test Results",
@@ -201,21 +200,7 @@ export const MenuList = [
   },
 
   //Books
-  {
-    title: "Books",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-book" />,
-    content: [
-      {
-        title: "All Books",
-        to: "all-books",
-      },
-      {
-        title: "Create Book",
-        to: "create-book",
-      },
-    ],
-  },
+  
    {
     title: "Books Issue",
     to: "book-issue",
