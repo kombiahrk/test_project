@@ -713,13 +713,13 @@ const handleTestSelection = (testType, testId) => {
           <li className="breadcrumb-item">
             <Link to="/all-user">Users</Link>
           </li>
-          <li className="breadcrumb-item active">Edit Users</li>
+          <li className="breadcrumb-item active">Edit User</li>
         </ol>
       </div>
       <Form onSubmit={handleSubmit}>
         <Card>
           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Edit Users</Card.Title>
+            <Card.Title>Edit User</Card.Title>
             <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>User Type</Form.Label>

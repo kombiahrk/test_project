@@ -57,7 +57,7 @@ export const MenuList = [
     iconStyle: <i className="fa fa-edit" />,
     content: [
       {
-        title: "All Test",
+        title: "All Tests",
         to: "get-all-test-data",
       },
       {

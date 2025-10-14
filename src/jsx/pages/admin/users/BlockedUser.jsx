@@ -218,9 +218,16 @@ const BlockedUser = () => {
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div style={styles.actionButtons}>
-                                <Button variant="primary" size="sm">
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
+                               <Link to={`/view-user/${user.id}`}>
+                                                                 <Button
+                                                                   variant="primary" 
+                                                                   size="sm"
+                                                                   className="me-1"
+                                                                   title="View"
+                                                                 >
+                                                                   <i className="bi bi-eye-fill"></i>
+                                                                 </Button>
+                                                               </Link> 
                                 <Button
                                   variant="success"
                                   size="sm"
@@ -252,7 +259,7 @@ const BlockedUser = () => {
                     </Link>
                     <Link to="/deleted-user" className="btn btn-danger">
                       Deleted Users
-                    </Link>
+                    </Link> 
                   </div>
                 </>
               )}
