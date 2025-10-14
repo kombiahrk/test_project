@@ -923,42 +923,42 @@ const handleTestSelection = (testType, testId) => {
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
-  <Form.Group>
-    <Form.Label>
-      Sex <span className="text-danger">*</span>
-    </Form.Label>
-    <div>
-      <Form.Check
-        inline
-        label={
-          <>
-            <i className="bi bi-gender-male text-primary me-1"></i> Male
-          </>
-        }
-        name="sex"
-        type="radio"
-        value="Male"
-        checked={formData.sex === "Male"}
-        onChange={handleChange}
-        required
-      />
-      <Form.Check
-        inline
-        label={
-          <>
-            <i className="bi bi-gender-female text-danger me-1"></i> Female
-          </>
-        }
-        name="sex"
-        type="radio"
-        value="Female"
-        checked={formData.sex === "Female"}
-        onChange={handleChange}
-        required
-      />
-    </div>
-  </Form.Group>
-</Col>
+                <Form.Group>
+                  <Form.Label>
+                    Sex <span className="text-danger">*</span>
+                  </Form.Label>
+                  <div>
+                    <Form.Check
+                      inline
+                      label={
+                        <>
+                          <i className="fa-solid fa-child text-primary me-1"></i> Male
+                        </>
+                      }
+                      name="sex"
+                      type="radio"
+                      value="Male"
+                      checked={formData.sex === "Male"}
+                      onChange={handleChange}
+                      required
+                    />
+                    <Form.Check
+                      inline
+                      label={
+                        <>
+                          <i className="fa-solid fa-child text-danger me-1"></i> Female
+                        </>
+                      }
+                      name="sex"
+                      type="radio"
+                      value="Female"
+                      checked={formData.sex === "Female"}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </Form.Group>
+              </Col>
 
               <Col md={4} className="mb-3">
                 <Form.Group>
@@ -981,44 +981,28 @@ const handleTestSelection = (testType, testId) => {
                 </Form.Group>
               </Col>
              <Col md={4} className="mb-3">
-  <Form.Group>
-    <Form.Label>WhatsApp</Form.Label>
-    <InputGroup>
-      <Form.Control
-        type="tel"
-        name="contact_2"
-        value={formData.contact_2}
-        onChange={(e) => {
-          const onlyNumbers = e.target.value.replace(/\D/g, "");
-          setFormData((prev) => ({
-            ...prev,
-            contact_2: onlyNumbers,
-          }));
-        }}
-        required
-        maxLength={10}
-        placeholder="Enter WhatsApp number"
-      />
-      <Button
-        variant="success"
-        size="sm"
-        className="rounded-circle d-flex align-items-center justify-content-center"
-        style={{
-          width: "35px",
-          height: "35px",
-          marginLeft: "5px",
-          padding: "0",
-        }}
-        onClick={() =>
-          sendWhatsApp(formData.email, formData.password, formData.contact_2)
-        }
-        title="Send login details on WhatsApp"
-      >
-        <i className="bi bi-whatsapp fs-5 text-white"></i>
-      </Button>
-    </InputGroup>
-  </Form.Group>
-</Col>
+              <Form.Group>
+                <Form.Label>WhatsApp</Form.Label>
+                <InputGroup>
+                  <Form.Control
+                    type="tel"
+                    name="contact_2"
+                    value={formData.contact_2}
+                    onChange={(e) => {
+                      const onlyNumbers = e.target.value.replace(/\D/g, "");
+                      setFormData((prev) => ({
+                        ...prev,
+                        contact_2: onlyNumbers,
+                      }));
+                    }}
+                    required
+                    maxLength={10}
+                    placeholder="Enter WhatsApp number"
+                  />
+                
+                </InputGroup>
+              </Form.Group>
+            </Col>
 
             </Row>
             <Row className="align-items-center mb-4">

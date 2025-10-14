@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab } from "react-bootstrap";
+import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab, Dropdown } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css"; 
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
 import { TOKEN } from "../../../constant/Token"; 
 import { API_URLS } from "../../../constant/Constants";
 import Swal from "sweetalert2";
+import { FaTrashAlt } from "react-icons/fa";
+
+
 
 const SlotSchedule = () => {
   const [selectedDay, setSelectedDay] = useState("All Days");
@@ -134,37 +137,114 @@ const fetchSlots = async () => {
   setLoading(false);
 };
 
-const renderStudentNames = (students) => (
-  <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
-    {students.map((student, i) => {
-      let bgColor = "";
-      if (student.assignment_type === "permanent" && student.leave_request) {
-        bgColor = "#ff4d4d"; 
-      } else if (student.assignment_type === "permanent") {
-        bgColor = "#1E73FF"; 
-      } else if (student.assignment_type === "temporary") {
-        bgColor = "rgb(239 141 11)"; 
-      }
 
-      return (
-        <div
-          key={i}
-          style={{
-            backgroundColor: "white",
-            color: bgColor,
-            padding: "4px 6px",
-            borderRadius: "4px",
-            fontWeight: "600",
-            marginBottom: "4px",
-            fontSize: "13px",
-          }}
-        >
-          {student.name}
-        </div>
+const renderStudentNames = (students, setStudents) => {
+  console.log(students);
+  const handleDelete = async (type, id) => {
+    console.log(students);
+    try {
+      const response = await fetch(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/leave-temprory-delete",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            type: type,
+            ...(type === "temprory" ? { temprory_id: id } : { leave_id: id }),
+          }),
+        }
       );
-    })}
-  </div>
-);
+
+      const data = await response.json();
+
+      if (data.status) {
+        if(type === "temprory" ){
+          Swal.fire({
+          icon: "success",
+          title: "Temprory Slot Deleted successfully!",
+          confirmButtonColor: "#28a745",
+        }).then(() => {
+         fetchLocations();
+          fetchSlots();
+          setDaysOrder(getNext7Days());
+              });
+        } else {
+          Swal.fire({
+          icon: "success",
+          title: "Leave Deleted successfully!",
+          confirmButtonColor: "#28a745",
+        }).then(() => {
+         fetchLocations();
+          fetchSlots();
+          setDaysOrder(getNext7Days());
+              });
+        }
+        
+      } else {
+        alert("Failed to delete.");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Error deleting entry.");
+    }
+  };
+
+  return (
+    <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
+      {students.map((student, i) => {
+        let bgColor = "";
+        if (student.assignment_type === "permanent" && student.leave_request) {
+          bgColor = "#ff4d4d";
+        } else if (student.assignment_type === "permanent") {
+          bgColor = "#1E73FF";
+        } else if (student.assignment_type === "temporary") {
+          bgColor = "brown";
+        }
+
+        const showDelete =
+          (student.assignment_type === "temporary") ||
+          (student.assignment_type === "permanent" && student.leave_request);
+
+        return (
+          <div
+            key={i}
+            style={{
+              backgroundColor: "white",
+              color: bgColor,
+              padding: "4px 6px",
+              borderRadius: "4px",
+              fontWeight: "600",
+              marginBottom: "4px",
+              fontSize: "13px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <span>{student.name}</span>
+            {showDelete && (
+              <FaTrashAlt
+                style={{ cursor: "pointer", color: "red" }}
+                onClick={() =>
+                  handleDelete(
+                    student.assignment_type === "temporary"
+                      ? "temprory"
+                      : "leave",
+                    student.assignment_type === "temporary"
+                      ? student.temprory_slot_id
+                      : student.leave_id
+                  )
+                }
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 
   const [editingSlotId, setEditingSlotId] = useState(null);
@@ -414,6 +494,92 @@ if (totalPages > 1) {
 };
 
 
+const LeaveTempDropdowns = () => {
+  const [data, setData] = useState({
+    leaves_without_temprory: [],
+    temprory_without_leave: [],
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLeaveTempData = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/getleavetemprory",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          }
+        );
+
+        const json = await res.json();
+
+        if (json.status) {
+          setData({
+            leaves_without_temprory: json.leaves_without_temprory || [],
+            temprory_without_leave: json.temprory_without_leave || [],
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching leave/temp data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLeaveTempData();
+  }, []);
+
+  if (loading)
+    return <Spinner animation="border" size="sm" style={{ marginLeft: "15px" }} />;
+
+  return (
+    <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+      {/* Leaves without Temporary */}
+      <Dropdown>
+        <Dropdown.Toggle variant="outline-danger" size="sm">
+          Leaves Applies <Badge bg="danger">{data.leaves_without_temprory.length}</Badge>
+        </Dropdown.Toggle>
+
+        <Dropdown.Menu>
+          {data.leaves_without_temprory.length > 0 ? (
+            data.leaves_without_temprory.map((item) => (
+              <Dropdown.Item key={item.id}>
+                {item.user_name}
+              </Dropdown.Item>
+            ))
+          ) : (
+            <Dropdown.ItemText className="text-muted small">
+              No unmatched leaves
+            </Dropdown.ItemText>
+          )}
+        </Dropdown.Menu>
+      </Dropdown>
+
+      {/* Temporary without Leave */}
+      <Dropdown>
+        <Dropdown.Toggle variant="outline-warning" size="sm">
+          Temporary Applies <Badge bg="warning" text="dark">{data.temprory_without_leave.length}</Badge>
+        </Dropdown.Toggle>
+
+        <Dropdown.Menu>
+          {data.temprory_without_leave.length > 0 ? (
+            data.temprory_without_leave.map((item) => (
+              <Dropdown.Item key={item.id}>
+                {item.user_name}
+              </Dropdown.Item>
+            ))
+          ) : (
+            <Dropdown.ItemText className="text-muted small">
+              No unmatched temporaries
+            </Dropdown.ItemText>
+          )}
+        </Dropdown.Menu>
+      </Dropdown>
+    </div>
+  );
+};
 
 
 
@@ -497,23 +663,52 @@ if (totalPages > 1) {
         </Card.Body>
       </Card>
        <Row className="mb-3">
-            <Col>
-              <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                  <span style={{ width: "15px", height: "15px", background: "#1E73FF", borderRadius: "3px" }}></span>
-                  <small>Permanent</small>
-                </span>
-                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                  <span style={{ width: "15px", height: "15px", background: "#FFD700", borderRadius: "3px" }}></span>
-                  <small>Temporary</small>
-                </span>
-                <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                  <span style={{ width: "15px", height: "15px", background: "#ff4d4d", borderRadius: "3px" }}></span>
-                  <small>Leave</small>
-                </span>
-              </div>
-            </Col>
-          </Row>
+  <Col>
+    <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+      {/* Color Legend */}
+      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+        <span
+          style={{
+            width: "15px",
+            height: "15px",
+            background: "#1E73FF",
+            borderRadius: "3px",
+          }}
+        ></span>
+        <small>Permanent</small>
+      </span>
+      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+        <span
+          style={{
+            width: "15px",
+            height: "15px",
+            background: "brown",
+            borderRadius: "3px",
+          }}
+        ></span>
+        <small>Temporary</small>
+      </span>
+      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+        <span
+          style={{
+            width: "15px",
+            height: "15px",
+            background: "#ff4d4d",
+            borderRadius: "3px",
+          }}
+        ></span>
+        <small>Leave</small>
+      </span>
+
+      {/* Spacer */}
+      <div style={{ flexGrow: 1 }}></div>
+
+      {/* === NEW SECTION BELOW === */}
+      <LeaveTempDropdowns />
+    </div>
+  </Col>
+</Row>
+
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "2rem" }}>
@@ -570,11 +765,10 @@ if (totalPages > 1) {
                                         className="bi bi-pencil-square"
                                         style={{ cursor: "pointer" , padding: "3px"}}
                                         onClick={async () => {
-                                          const newCapacity = window.prompt(
-                                            "Enter new capacity:",
+                                         const newCapacity = window.prompt(
+                                            `Slot: ${slot.time}\nEnter new capacity:`,
                                             slot.max_capacity
                                           );
-
                                           if (!newCapacity) return;
 
                                           try {
@@ -649,7 +843,7 @@ if (totalPages > 1) {
                                           marginBottom: "10px",
                                            color: "black"
                                         }}>
-                                          <span>Permanent</span>
+                                          <span style={{color: "rgb(30, 115, 255)"}}>Permanent</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                         {slot.permanant_count}
                                       </Badge>
@@ -663,7 +857,7 @@ if (totalPages > 1) {
                                            color: "black" 
                                            
                                         }}  onClick={() => updatetemproryslot(slot)} >
-                                          <span>Temporary</span>
+                                          <span style={{color: "brown"}}>Temporary</span>
                                           <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
                                         <span style={{ fontWeight: "bold" }}>+</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
@@ -681,7 +875,7 @@ if (totalPages > 1) {
                                       }}
                                       onClick={() => handleLeaveClick(slot)} 
                                     >
-                                      <span>Leave</span>
+                                      <span style={{color: "rgb(255, 77, 77)"}}>Leave</span>
                                       <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
                                         <span style={{ fontWeight: "bold" }}>+</span>
                                         <Badge
@@ -715,6 +909,7 @@ if (totalPages > 1) {
       )}
     </div>
   );
+  
 };
 
 export default SlotSchedule;

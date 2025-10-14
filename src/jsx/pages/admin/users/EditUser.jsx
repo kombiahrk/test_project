@@ -1034,7 +1034,7 @@ const handleTestSelection = (testType, testId) => {
                         inline
                         label={
                           <>
-                            <i className="bi bi-gender-male text-primary me-1"></i> Male
+                            <i className="fa-solid fa-child text-primary me-1"></i> Male
                           </>
                         }
                         name="sex"
@@ -1048,7 +1048,7 @@ const handleTestSelection = (testType, testId) => {
                         inline
                         label={
                           <>
-                            <i className="bi bi-gender-female text-danger me-1"></i> Female
+                            <i className="fa-solid fa-child text-danger me-1"></i> Female
                           </>
                         }
                         name="sex"
