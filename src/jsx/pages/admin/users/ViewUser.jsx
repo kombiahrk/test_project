@@ -1,18 +1,256 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { Row, Col, Card, Button, Badge, Spinner } from "react-bootstrap";
+import React, { useEffect, useState } from "react";
+import {
+  Row,
+  Col,
+  Card,
+  Button,
+  Badge,
+  Spinner,
+  Tab,
+  Tabs,
+  Table,
+  Form
+} from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token"; 
+import { TOKEN } from "../../../constant/Token";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import Swal from "sweetalert2";
 
 const ViewUser = () => {
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
- 
+  const [performance, setPerformance] = useState(null);
+  const [perfLoading, setPerfLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [testResults, setTestResults] = useState([]);
+  const [testLoading, setTestLoading] = useState(true);
+  const [bookResults, setBookResults] = useState([]);
+  const [bookLoading, setBookLoading] = useState(true);
+  const [rapidTests, setRapidTests] = useState([]);
+  const [rapidLoading, setRapidLoading] = useState(true);
+  const [attendances, setAttendances] = useState([]);
+const [attLoading, setAttLoading] = useState(true);
+const [fees, setFees] = useState([]);
+const [feesLoading, setFeesLoading] = useState(true);
+const [bookIssues, setBookIssues] = useState([]);
 
+const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
+const [submittingBooks, setSubmittingBooks] = useState(false);
+
+useEffect(() => {
+  const fetchBookIssues = async () => {
+    try {
+      const res = await axios.post(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/show-book-issue",
+        { user_id: id },
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+
+      if (res.data.status) {
+        const userLevelId = res.data.user?.level_id || 0; 
+        const answers = (res.data.answers || []).map((a) => ({
+          ...a,
+          status: a.payment?.status ? a.payment.status.toLowerCase() : "unpaid",
+          amount: a.payment?.amount || "",
+          receipt_date: a.payment?.receipt_date || null,
+          book_issue_date: a.book_issue_date || null,
+            new_level_id: a.new_level_id || userLevelId,
+          
+        }));
+        setBookIssues(answers);
+        setModifiedBookIds(new Set());
+      } else {
+        console.error(res.data.message || "Failed to fetch book issues");
+      }
+    } catch (err) {
+      console.error("Error fetching book issues:", err);
+    }
+  };
+
+  if (id) fetchBookIssues();
+}, [id]);
+
+const updateBookIssueField = (index, field, value) => {
+  const updated = [...bookIssues];
+  const rowId = updated[index].id;
+  updated[index][field] = value;
+  setBookIssues(updated);
+  setModifiedBookIds(prev => new Set(prev).add(rowId));
+};
+
+
+
+useEffect(() => {
+  const fetchFees = async () => {
+    try {
+      const res = await axios.get(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/get-fees-status",
+        {
+          params: { user_id: id },
+         
+        }
+      );
+
+      if (res.data?.status) {
+        setFees(res.data.data || []);
+      } else {
+        console.error("Failed to fetch fees");
+      }
+    } catch (err) {
+      console.error("Error fetching fees:", err);
+    } finally {
+      setFeesLoading(false);
+    }
+  };
+
+  if (id) fetchFees();
+}, [id]);
+
+
+useEffect(() => {
+  const fetchRapidTests = async () => {
+    try {
+      const res = await axios.get(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/get-rapid-test-results`,
+        {
+          params: { user_id: id },
+          headers: { Authorization: `Bearer ${TOKEN}` },
+        }
+      );
+
+      if (res.data?.status) {
+        setRapidTests(res.data.data.results || []);
+      } else {
+        console.error("Failed to fetch rapid test results");
+      }
+    } catch (err) {
+      console.error("Error fetching rapid test results:", err);
+    } finally {
+      setRapidLoading(false);
+    }
+  };
+
+  if (id) fetchRapidTests();
+}, [id]);
+
+useEffect(() => {
+  const fetchAttendances = async () => {
+    try {
+      const res = await axios.get(
+        `https://darkviolet-sardine-199164.hostingersite.com/api/get-last-attendances`,
+        {
+          params: { user_id: id },
+         
+        }
+      );
+
+      if (res.data?.status) {
+        setAttendances(res.data.data || []);
+      } else {
+        console.error("Failed to fetch attendance records");
+      }
+    } catch (err) {
+      console.error("Error fetching attendance records:", err);
+    } finally {
+      setAttLoading(false);
+    }
+  };
+
+  if (id) fetchAttendances();
+}, [id]);
+
+
+  // --- Fetch performance results ---
   useEffect(() => {
+    const fetchPerformance = async () => {
+      try {
+        const res = await axios.get(
+  "https://darkviolet-sardine-199164.hostingersite.com/api/get-performance-data",
+  {
+    params: { user_id: id }, 
    
+  }
+);
+
+        if (res.data?.status) {
+          setPerformance(res.data.data);
+        } else {
+          setError("Failed to fetch performance results");
+        }
+      } catch (err) {
+        console.error("Error fetching performance data:", err);
+        setError("Failed to load performance results");
+      } finally {
+        setPerfLoading(false);
+      }
+    };
+
+    if (id) fetchPerformance();
+  }, [id]);
+
+    useEffect(() => {
+      const fetchTestResults = async () => {
+        try {
+        const res = await axios.post(
+      "https://darkviolet-sardine-199164.hostingersite.com/api/get-test-results",
+      { user_id: id }, 
+      {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+        },
+      }
+    );
+
+
+      if (res.data?.status) {
+        setTestResults(res.data.answers || []);
+      } else {
+        console.error("Failed to fetch test results");
+      }
+    } catch (err) {
+      console.error("Error fetching test results:", err);
+    } finally {
+      setTestLoading(false);
+    }
+  };
+
+  if (id) fetchTestResults();
+}, [id]);
+
+useEffect(() => {
+  const fetchBookResults = async () => {
+    try {
+      const res = await axios.post(
+        "https://darkviolet-sardine-199164.hostingersite.com/api/get-book-results",
+        { user_id: id }, 
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
+      );
+
+      if (res.data?.status) {
+        setBookResults(res.data.book_answers || []);
+      } else {
+        setError("Failed to fetch book results");
+      }
+    } catch (err) {
+      console.error("Error fetching book results:", err);
+      setError("Failed to load book results");
+    } finally {
+      setBookLoading(false);
+    }
+  };
+
+  if (id) fetchBookResults();
+}, [id]);
+
+
+
+
+  // --- Fetch user details ---
+  useEffect(() => {
     const fetchUser = async () => {
       try {
         const res = await axios.post(
@@ -27,7 +265,7 @@ const ViewUser = () => {
 
         if (res.data?.status_code === 200) {
           const u = res.data.data.user;
-        document.title = `${u.name} - View User`;
+          document.title = `${u.name} - View User`;
 
           setUser({
             image: u.photo_name
@@ -52,12 +290,6 @@ const ViewUser = () => {
               ? `${u.slot_2_day} (${u.slot_2_from} - ${u.slot_2_to})`
               : "-",
             address: u.address,
-            tests: res.data.data.assigned_tests || [],
-            concepts: (u.concept_slots || []).map((c) => ({
-              title: c.concept_name,
-              staff: c.staff_name,
-              level: c.level_name,
-            })),
           });
         }
       } catch (error) {
@@ -70,18 +302,64 @@ const ViewUser = () => {
     fetchUser();
   }, [id]);
 
-  // Reusable Action Buttons
+
+const submitBookIssues = async () => {
+  if (modifiedBookIds.size === 0) {
+    alert("No changes to submit!");
+    return;
+  }
+
+  setSubmittingBooks(true);
+
+  try {
+    const promises = bookIssues
+      .filter(a => modifiedBookIds.has(a.id))
+      .map(a => {
+        const payload = {
+          user_id: Number(id),
+          answer_id: Number(a.id),
+          result: String(a.score),
+          book_issue_date: a.book_issue_date,
+         new_level_id: a.new_level_id,
+
+          payment: {
+            receipt_date: a.receipt_date || null,
+            amount: Number(a.amount || 0),
+            status: a.status?.toLowerCase() === "paid" ? "paid" : "unpaid",
+          },
+        };
+        return axios.post(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/update-book-issue",
+          payload,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+      });
+
+    await Promise.all(promises);
+    alert("Book issues updated successfully!");
+
+    setModifiedBookIds(new Set());
+    
+  } catch (err) {
+    console.error(err);
+    alert("Error submitting book issues");
+  } finally {
+    setSubmittingBooks(false);
+  }
+};
+
+
   const ActionButtons = () => (
-    <div className="d-flex justify-content-end mt-3" style={{gap:"10px"}}>
-        <Link to="/all-user" className="btn btn-primary">
-                            Users 
-                          </Link>
+    <div className="d-flex justify-content-end mt-3" style={{ gap: "10px" }}>
+      <Link to="/all-user" className="btn btn-primary">
+        Users
+      </Link>
       <Link to="/blocked-user" className="btn btn-warning">
-                         Block
-                       </Link>
+        Block
+      </Link>
       <Link to="/deleted-user" className="btn btn-danger">
-                           Delete
-                         </Link>  
+        Delete
+      </Link>
     </div>
   );
 
@@ -102,7 +380,6 @@ const ViewUser = () => {
 
   return (
     <>
-      {/* Breadcrumb */}
       <div className="page-titles">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
@@ -111,171 +388,524 @@ const ViewUser = () => {
           <li className="breadcrumb-item active">
             <Link to="/all-user">Users</Link>
           </li>
-        
         </ol>
       </div>
-      <Card className="p-3 shadow-sm border-0" style={{
-    maxHeight: "80vh",
-    overflowY: "auto",
-  }}>
+
+      <Card
+        className="p-3 shadow-sm border-0"
+        style={{
+          maxHeight: "80vh",
+          overflowY: "auto",
+        }}
+      >
         {/* Header */}
         <div
-  className="d-flex justify-content-between align-items-center mb-3"
-  style={{
-    position: "sticky",
-    top: -12,
-    background: "#fff",
-    zIndex: 100,
-    padding: "10px 0",
-    borderBottom: "1px solid #dee2e6",
-  }}
->
-  <h5 className="mb-0" style={{ fontSize: "20px" }}>
-    {user.fullName}
-  </h5>
-  <ActionButtons />
-</div>
-
+          className="d-flex justify-content-between align-items-center mb-3"
+          style={{
+            position: "sticky",
+            top: -12,
+            background: "#fff",
+            zIndex: 100,
+            padding: "10px 0",
+            borderBottom: "1px solid #dee2e6",
+          }}
+        >
+          <h5 className="mb-0" style={{ fontSize: "20px" }}>
+            {user.fullName}
+          </h5>
+          <ActionButtons />
+        </div>
 
         <Row>
-          {/* Details */}
           <Col md={9}>
-            {/* First Row */}
+            {/* User Info */}
             <Row>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Full Name</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.fullName}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>User ID</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.userId}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Roll Number</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.rollNumber}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Date of Joining</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.dateOfJoining}
-                </div>
-              </Col>
-            </Row>
-
-            {/* Second Row */}
-            <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Location</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.location}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Calibre</strong>
-                <div>
-                  <Badge bg="info" style={{ fontSize: "15px" }}>
-                    {user.calibre}{" "}
-                  </Badge>
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Parent's Name</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.parentName}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Email</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.email}
-                </div>
-              </Col>
-            </Row>
-
-            {/* Third Row */}
-            <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Date of Birth</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.dob}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Sex</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.sex}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Contact</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.contact}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Whatsapp</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.whatsapp}
-                </div>
-              </Col>
-            </Row>
-
-            {/* Fourth Row */}
-            <Row className="mt-3">
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Slot 1</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.slot1}
-                </div>
-              </Col>
-              <Col md={3}>
-                <strong style={{ fontSize: "20px" }}>Slot 2</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.slot2}
-                </div>
+              <Col md={6}>
+                <h4>Full Name</h4>
+                <div className="text-muted">{user.fullName}</div>
               </Col>
               <Col md={6}>
-                <strong style={{ fontSize: "20px" }}>Address</strong>
-                <div className="text-muted" style={{ fontSize: "15px" }}>
-                  {user.address}
-                </div>
+                <h4>User ID</h4>
+                <div className="text-muted">{user.userId}</div>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={6}>
+                <h4>Roll Number</h4>
+                <div className="text-muted">{user.rollNumber}</div>
+              </Col>
+              <Col md={6}>
+                <h4>Date of Joining</h4>
+                <div className="text-muted">{user.dateOfJoining}</div>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={6}>
+                <h4>Location</h4>
+                <div className="text-muted">{user.location}</div>
+              </Col>
+              <Col md={6}>
+                <h4>Calibre</h4>
+                <Badge bg="info">{user.calibre}</Badge>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={6}>
+                <h4>Parent's Name</h4>
+                <div className="text-muted">{user.parentName}</div>
+              </Col>
+              <Col md={6}>
+                <h4>Email</h4>
+                <div className="text-muted">{user.email}</div>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={6}>
+                <h4>Date of Birth</h4>
+                <div className="text-muted">{user.dob}</div>
+              </Col>
+              <Col md={6}>
+                <h4>Sex</h4>
+                <div className="text-muted">{user.sex}</div>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={6}>
+                <h4>Contact</h4>
+                <div className="text-muted">{user.contact}</div>
+              </Col>
+              <Col md={6}>
+                <h4>Whatsapp</h4>
+                <div className="text-muted">{user.whatsapp}</div>
+              </Col>
+            </Row>
+
+            <Row className="mt-3">
+              <Col md={12}>
+                <h4>Address</h4>
+                <div className="text-muted">{user.address}</div>
               </Col>
             </Row>
           </Col>
         </Row>
 
-      
-        <div className="mt-4">
-          <h6 style={{ fontSize: "20px" }}>Assigned Concepts</h6>
-          <Row>
-            {user.concepts.map((concept, idx) => (
-              <Col md={4} sm={6} xs={12} key={idx} className="mb-3">
-                <Card className="">
-                  <h6 className="mb-3" style={{ fontSize: "20px" }}>
-                    {concept.title}
-                  </h6>
-                  <div>
-                    <strong style={{ fontSize: "20px" }}>Staff</strong>
-                    <div className="text-success" style={{ fontSize: "15px" }}>
-                      {concept.staff}
-                    </div>
-                  </div>
-                  <div className="mt-2">
-                    <strong style={{ fontSize: "20px" }}>Level</strong>
-                    <div className="text-primary" style={{ fontSize: "15px" }}>
-                      {concept.level}
-                    </div>
-                  </div>
-                </Card>
-              </Col>
-            ))}
-          </Row>
+        {/* --- RESULTS SECTION --- */}
+        <div className="mt-5">
+          <h4 className="mb-3">Results</h4>
+
+          {perfLoading ? (
+            <div className="d-flex justify-content-center align-items-center">
+              <Spinner animation="border" />
+            </div>
+          ) : error ? (
+            <div className="alert alert-danger">{error}</div>
+          ) : (
+     <Tabs defaultActiveKey="speed" className="mb-3">
+  {/* TAB 1: Speed Test Results */}
+  <Tab eventKey="speed" title="Speed Test Results">
+    {performance?.speed_test_result?.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Level Name</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {performance?.speed_test_result?.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.level_name}</td>
+              <td>{item.score}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 2: Five PP Score */}
+  <Tab eventKey="fivepp" title="5P Performance">
+    {performance?.five_pp_score?.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Month</th>
+            <th>Score</th>
+            <th>Total Days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {performance?.five_pp_score?.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.month_year}</td>
+              <td>{item.score}</td>
+              <td>{item.total_days}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 3: Rapid Test Performance */}
+  <Tab eventKey="rapid" title="Rapid Test Performance">
+    {performance?.rapid_test_perf?.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Test Name</th>
+            <th>Max Score</th>
+            <th>Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          {performance?.rapid_test_perf?.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.name}</td>
+              <td>{item.max_score}</td>
+              <td>{item.frequency} Sec</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 4: Assessment Test Results */}
+  <Tab eventKey="assessment" title="Assessment Test Results">
+    {performance?.assesment_test_result?.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Level Name</th>
+            <th>Score</th>
+            <th>Total Score</th>
+            <th>Formatted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {performance?.assesment_test_result?.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.level_name}</td>
+              <td>{item.score}</td>
+              <td>{item.total_score}</td>
+              <td>{item.formatted_score}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 5: Test Results */}
+  <Tab eventKey="testResults" title="Test Results">
+    {testLoading ? (
+      <div className="d-flex justify-content-center align-items-center">
+        <Spinner animation="border" />
+      </div>
+    ) : testResults.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Test Name</th>
+            <th>Start Date</th>
+            <th>Start Time</th>
+            <th>Time Taken (min)</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {testResults.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.test_name}</td>
+              <td>{item.test_start_date}</td>
+              <td>{item.test_start_time}</td>
+              <td>{item.time_taken}</td>
+              <td>{item.score}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 6: Book Results */}
+  <Tab eventKey="books" title="Book Results">
+    {bookLoading ? (
+      <div className="d-flex justify-content-center align-items-center">
+        <Spinner animation="border" />
+      </div>
+    ) : bookResults.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Book Name</th>
+            <th>Created At</th>
+            <th>Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bookResults.map((item, idx) => (
+            <tr key={idx}>
+              <td>{idx + 1}</td>
+              <td>{item.book_name}</td>
+              <td>{item.created_at}</td>
+              <td>{item.score}</td>
+              <td>{item.status_label}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+
+  {/* TAB 7: Rapid Test Results */}
+  <Tab eventKey="rapidTests" title="Rapid Test Results">
+    {rapidLoading ? (
+      <div className="d-flex justify-content-center align-items-center">
+        <Spinner animation="border" />
+      </div>
+    ) : rapidTests.length === 0 ? (
+      <div className="alert alert-info text-center">No data found!</div>
+    ) : (
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Test Name</th>
+            <th>Date</th>
+            <th>Question Time</th>
+            <th>Total Questions</th>
+            <th>Answered</th>
+            <th>Score</th>
+            <th>Time Taken</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rapidTests.map((item, idx) => (
+            <tr key={item.id}>
+              <td>{idx + 1}</td>
+              <td>{item.test_name}</td>
+              <td>{item.rapid_test_date}</td>
+              <td>{item.question_time}</td>
+              <td>{item.total_questions}</td>
+              <td>{item.answered}</td>
+              <td>{item.score}</td>
+              <td>{item.time_taken}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    )}
+  </Tab>
+</Tabs>
+
+
+
+          )}
+          {/* --- Last 8 Attendances Section --- */}
+<div className="mt-5">
+  <h4 className="mb-3">Recent Attendance Records</h4>
+
+  {attLoading ? (
+    <div className="d-flex justify-content-center align-items-center">
+      <Spinner animation="border" />
+    </div>
+  ) : attendances.length === 0 ? (
+    <div className="alert alert-info text-center">No attendance records found!</div>
+  ) : (
+    <Table striped bordered hover responsive>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Level</th>
+          <th>Present</th>
+          <th>Time</th>
+          <th>Hours</th>
+          <th>HW</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {attendances.map((item, idx) => (
+          <tr key={item.id}>
+            <td>{idx + 1}</td>
+            <td>{new Date(item.date).toLocaleDateString()}</td>
+            <td>{item.level}</td>
+            <td>{item.present}</td>
+            <td>{item.time}</td>
+            <td>{item.hours}</td>
+            <td>{item.hw}</td>
+            <td>{item.score}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  )}
+</div>
+<div className="mt-5">
+  <h4 className="mb-3">Fee Records</h4>
+
+  {feesLoading ? (
+    <div className="d-flex justify-content-center align-items-center">
+      <Spinner animation="border" />
+    </div>
+  ) : fees.length === 0 ? (
+    <div className="alert alert-info text-center">No fee records found!</div>
+  ) : (
+    <Table striped bordered hover responsive>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Receipt UUID</th>
+          <th>Receipt Date</th>
+          <th>Collected Amount</th>
+           <th>Card</th>
+            <th>Cash</th>
+             <th>UPI</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {fees.map((item, idx) => (
+          <tr key={item.id}>
+            <td>{idx + 1}</td>
+            <td>{item.receipt_uuid}</td>
+            <td>{item.receipt_date}</td>
+            <td>{item.amount}</td>
+            <td>{item.card}</td>
+              <td>{item.cash}</td>
+                <td>{item.upi}</td>
+            <td>{item.start_date}</td>
+            <td>{item.end_date}</td>
+            <td>{item.payment_status}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  )}
+</div>
+
+<div className="mt-5">
+  <h4 className="mb-3">Book Issue Records</h4>
+
+  {bookIssues.length === 0 ? (
+    <div className="alert alert-info text-center">No book issues found!</div>
+  ) : (
+    <>
+      <Table bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Test Name / Book</th>
+            <th>Score</th>
+            <th>Receipt Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+            <th>Book Issue Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bookIssues.map((a, index) => (
+            <tr
+              key={a.id}
+              style={modifiedBookIds.has(a.id) ? { backgroundColor: "#e8f5e9" } : {}}
+            >
+              <td>{index + 1}</td>
+              <td>{a.test_name}</td>
+              <td>
+                <Form.Control
+                  type="number"
+                  value={a.score || ""}
+                  onChange={e => updateBookIssueField(index, "score", e.target.value)}
+                />
+              </td>
+              <td>
+                <DatePicker
+                  selected={a.receipt_date ? new Date(a.receipt_date) : null}
+                  onChange={date => updateBookIssueField(index, "receipt_date", date?.toISOString().split("T")[0])}
+                  dateFormat="yyyy-MM-dd"
+                  className="form-control"
+                  placeholderText="Select date"
+                />
+              </td>
+              <td>
+                <Form.Select
+                  value={a.status || "unpaid"}
+                  onChange={e => updateBookIssueField(index, "status", e.target.value)}
+                >
+                  <option value="paid">Paid</option>
+                  <option value="unpaid">Unpaid</option>
+                </Form.Select>
+              </td>
+              <td>
+                <Form.Control
+                  type="number"
+                  value={a.amount || ""}
+                  onChange={e => updateBookIssueField(index, "amount", e.target.value)}
+                />
+              </td>
+              <td>
+                <DatePicker
+                  selected={a.book_issue_date ? new Date(a.book_issue_date) : null}
+                  onChange={date => updateBookIssueField(index, "book_issue_date", date?.toISOString().split("T")[0])}
+                  dateFormat="yyyy-MM-dd"
+                  className="form-control"
+                  placeholderText="Select date"
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+
+      <div className="d-flex justify-content-end">
+        <Button
+          variant="success"
+          onClick={submitBookIssues}
+          disabled={submittingBooks}
+        >
+          {submittingBooks ? "Submitting..." : "Submit Changes"}
+        </Button>
+      </div>
+    </>
+  )}
+</div>
+
+
+
         </div>
 
         {/* Bottom Buttons */}

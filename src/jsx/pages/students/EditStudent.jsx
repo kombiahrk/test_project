@@ -140,15 +140,20 @@ const EditStudent = () => {
                                             />
                                         </div>
                                     </div>
+       
                                     <div className="col-lg-4 col-md-6">
                                         <div className="form-group fallback w-100">
                                             <input type="file" className="form-control" data-default-file="" required />
                                         </div>
                                     </div>
+                                   
+
+
                                     <div className="col-lg-12 col-md-12 col-sm-12">
                                         <button type="submit" className="btn btn-primary me-1">Submit</button>
                                         <button type="submit" className="btn btn-light">Cancel</button>
                                     </div>
+                                    
                                 </div>
                             </form>
                         </div>

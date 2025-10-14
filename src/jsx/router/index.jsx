@@ -141,7 +141,6 @@ import FeesReceipt from "./../pages/fees/FeesReceipt";
 
 //Fees Info
 import CreateReceipt from "../pages/admin/fees/CreateReceipt.jsx";
-import ViewReceipt from "../pages/admin/fees/ViewReceipt.jsx";
 
 //Slot Shedule
 import SlotSchedule from "../pages/admin/slotshedule/SlotShedule.jsx";
@@ -410,7 +409,7 @@ const Markup = () => {
 
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
-    { url: "view-receipt", component: <ViewReceipt /> },
+  
 
     //Users
     { url: "all-user", component: <AllUsers /> },

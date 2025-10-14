@@ -72,6 +72,7 @@ const CourseAssignmentBox = ({
 };
 
 
+
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
       ? course.staffs
@@ -194,6 +195,7 @@ const CourseAssignmentBox = ({
 };
 
 const CreateUser = () => {
+
   const [formData, setFormData] = useState({
     name: "",
     roll_no: "",
@@ -234,6 +236,20 @@ const CreateUser = () => {
   const [repeatEmail, setRepeatEmail] = useState("");
 
 
+const [accessDownloadsFiles, setAccessDownloadsFiles] = useState({
+  file1: null,
+  file2: null,
+  file3: null,
+});
+
+
+const handleAccessDownloadFileChange = (e, fileKey) => {
+  const file = e.target.files[0];
+  setAccessDownloadsFiles((prev) => ({
+    ...prev,
+    [fileKey]: file,
+  }));
+};
 
 
   useEffect(() => {
@@ -565,9 +581,13 @@ const handleTestSelection = (testType, testId) => {
     submitData.append("chkConcept[]", String(conceptId));
   });
 
-  if (formData.studentPhoto instanceof File) {
+ 
+  if (formData.studentPhoto instanceof File) { 
     submitData.append("student_photo", formData.studentPhoto);
   }
+  if (accessDownloadsFiles.file1) submitData.append("document_one", accessDownloadsFiles.file1);
+if (accessDownloadsFiles.file2) submitData.append("document_two", accessDownloadsFiles.file2);
+if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownloadsFiles.file3);
 
   if (mainLevelIdForUser !== null) {
     submitData.append("level_id", String(mainLevelIdForUser));
@@ -579,40 +599,39 @@ const handleTestSelection = (testType, testId) => {
     }
   }
 
-  try {
-    const response = await axios.post(
-      API_URLS.SAVE_USER,
-      submitData,
-      {
-        headers: {
-          Authorization: `Bearer ${TOKEN}`,
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
-    console.log("API Response:", response.data);
-    Swal.fire({
-    title: "Success!",
-    text: "User saved successfully.",
-    icon: "success",
-      confirmButtonText: "OK",
-    }).then(() => {
-     
-       window.history.back();
-    });
-  } catch (error) {
-    console.error("Error submitting form:", error);
-    if (error.response) {
-      alert(`Details: ${error.response.data.error || ""}`);
-    } else {
-      Swal.fire({
-        title: "Error!",
-        text: error.message,
-        icon: "error",
-        confirmButtonText: "Try Again",
-      });
+ try {
+  // 1️⃣ Save user first
+  const response = await axios.post(
+    API_URLS.SAVE_USER,
+    submitData,
+    {
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "multipart/form-data",
+      },
     }
-  }
+  );
+
+ 
+
+  Swal.fire({
+    title: "Success!",
+    text: "User and access downloads saved successfully.",
+    icon: "success",
+    confirmButtonText: "OK",
+  }).then(() => {
+    window.history.back();
+  });
+} catch (error) {
+  console.error("Error submitting form:", error);
+  Swal.fire({
+    title: "Error!",
+    text: error.response?.data?.error || error.message,
+    icon: "error",
+    confirmButtonText: "Try Again",
+  });
+}
+
 };
 
   if (loadingInitialData) {
@@ -1049,6 +1068,36 @@ const handleTestSelection = (testType, testId) => {
                 </Form.Group>
               </Col>
             </Row>
+            <Row className="align-items-center mb-4">
+  <Col md={4}>
+    <Form.Group>
+      <Form.Label>Access Download 1</Form.Label>
+      <Form.Control
+        type="file"
+        onChange={(e) => handleAccessDownloadFileChange(e, "file1")}
+      />
+    </Form.Group>
+  </Col>
+  <Col md={4}>
+    <Form.Group>
+      <Form.Label>Access Download 2</Form.Label>
+      <Form.Control
+        type="file"
+        onChange={(e) => handleAccessDownloadFileChange(e, "file2")}
+      />
+    </Form.Group>
+  </Col>
+  <Col md={4}>
+    <Form.Group>
+      <Form.Label>Access Download 3</Form.Label>
+      <Form.Control
+        type="file"
+        onChange={(e) => handleAccessDownloadFileChange(e, "file3")}
+      />
+    </Form.Group>
+  </Col>
+</Row>
+
 
             {formData.location && (
               <>

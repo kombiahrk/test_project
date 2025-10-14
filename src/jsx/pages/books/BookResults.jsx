@@ -184,7 +184,7 @@ const BookResults = () => {
                   {books.map((book, index) => (
                     <tr key={book.id || index}>
                       <td>{index + 1}</td>
-                      <td>{book.book_name}</td>
+                      <td>{book.book_name}</td> 
                       <td>
                         {book.created_at
                           ? new Date(book.created_at).toLocaleDateString()

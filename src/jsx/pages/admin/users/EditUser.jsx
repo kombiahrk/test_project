@@ -517,6 +517,22 @@ const handleTestSelection = (testType, testId) => {
       };
     });
   };
+
+  const [accessDownloadsFiles, setAccessDownloadsFiles] = useState({
+    file1: null,
+    file2: null,
+    file3: null,
+  });
+  
+  
+  const handleAccessDownloadFileChange = (e, fileKey) => {
+    const file = e.target.files[0];
+    setAccessDownloadsFiles((prev) => ({
+      ...prev,
+      [fileKey]: file,
+    }));
+  };
+
   const handleCalibreChange = (courseName, calibreIdString) => {
     setFormData((prev) => {
       const newCourseDetails = { ...prev.courseDetails };
@@ -639,6 +655,10 @@ const handleTestSelection = (testType, testId) => {
     if (formData.studentPhoto instanceof File) {
       submitData.append("student_photo", formData.studentPhoto);
     }
+     if (accessDownloadsFiles.file1) submitData.append("document_one", accessDownloadsFiles.file1);
+if (accessDownloadsFiles.file2) submitData.append("document_two", accessDownloadsFiles.file2);
+if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownloadsFiles.file3);
+
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser));
     } else {
@@ -1158,6 +1178,35 @@ const handleTestSelection = (testType, testId) => {
               </Col>
             
 
+            </Row>
+                  <Row className="align-items-center mb-4">
+              <Col md={4}>
+                <Form.Group>
+                  <Form.Label>Access Download 1</Form.Label>
+                  <Form.Control
+                    type="file"
+                    onChange={(e) => handleAccessDownloadFileChange(e, "file1")}
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={4}>
+                <Form.Group>
+                  <Form.Label>Access Download 2</Form.Label>
+                  <Form.Control
+                    type="file"
+                    onChange={(e) => handleAccessDownloadFileChange(e, "file2")}
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={4}>
+                <Form.Group>
+                  <Form.Label>Access Download 3</Form.Label>
+                  <Form.Control
+                    type="file"
+                    onChange={(e) => handleAccessDownloadFileChange(e, "file3")}
+                  />
+                </Form.Group>
+              </Col>
             </Row>
             {formData.location && (
               <>

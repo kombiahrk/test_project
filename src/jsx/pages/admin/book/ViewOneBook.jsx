@@ -164,9 +164,9 @@ const ViewOneBook = () => {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-               <h3 style={{ margin: 0, color: "#444" }}>
+               {/* <h3 style={{ margin: 0, color: "#444" }}>
                 Q & A : {group.title || `Set ${groupIndex + 1}`}
-              </h3>
+              </h3> */}
             </div>
             {groupIndex === 0 && (
               <div style={{ display: "flex", gap: "10px" }}>
@@ -184,7 +184,7 @@ const ViewOneBook = () => {
             )}
           </div>
           <div>
-            <p
+            {/* <p
               style={{
                 color: "white",
                 backgroundColor: "#29b6f6",
@@ -195,7 +195,7 @@ const ViewOneBook = () => {
               }}
             >
               {group.title}
-            </p>
+            </p> */}
             <div
               style={{
                 display: "flex",

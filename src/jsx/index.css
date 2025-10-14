@@ -1075,6 +1075,27 @@ color: black !important;
   color: #777;
 }
 
+.table-scroll-container::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+  background-color: #adb5bd;
+  border-radius: 10px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background-color: #6c757d;
+}
+
+.table-scroll-container {
+  scrollbar-width: thin;
+  scrollbar-color: #adb5bd transparent;
+  scroll-behavior: smooth;
+}
+
+
 
 
 

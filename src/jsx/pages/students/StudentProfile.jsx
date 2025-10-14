@@ -114,6 +114,48 @@ const StudentProfile = () => {
               </span>
             ))}
         </div>
+        <div className="col-lg-12 col-md-12 col-sm-12 mt-3">
+  <h5>Downloads</h5>
+  {profile.access_to_downloads === 1 && profile.access_to_download_one && (
+    <div className="mb-2">
+      <a
+        href={profile.access_to_download_one}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-success"
+      >
+        Download File 1
+      </a>
+    </div>
+  )}
+
+  {profile.access_to_downloads2 === 1 && profile.access_to_download_two && (
+    <div className="mb-2">
+      <a
+        href={profile.access_to_download_two}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-success"
+      >
+        Download File 2
+      </a>
+    </div>
+  )}
+
+  {profile.access_to_downloads3 === 1 && profile.access_to_download_three && (
+    <div className="mb-2">
+      <a
+        href={profile.access_to_download_three}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-success"
+      >
+        Download File 3
+      </a>
+    </div>
+  )}
+</div>
+
 
         {/* Change Password Button
         <div className="text-center" style={{fontSize: "18px" , marginTop: "30px"}} >
