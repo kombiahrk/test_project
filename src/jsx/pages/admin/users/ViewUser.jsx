@@ -18,6 +18,8 @@ import { TOKEN } from "../../../constant/Token";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
+
 
 const ViewUser = () => {
   const { id } = useParams();
@@ -37,6 +39,8 @@ const [attLoading, setAttLoading] = useState(true);
 const [fees, setFees] = useState([]);
 const [feesLoading, setFeesLoading] = useState(true);
 const [bookIssues, setBookIssues] = useState([]);
+const navigate = useNavigate();
+
 
 const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
 const [submittingBooks, setSubmittingBooks] = useState(false);
@@ -517,6 +521,7 @@ const submitBookIssues = async () => {
             <th>#</th>
             <th>Level Name</th>
             <th>Score</th>
+            
           </tr>
         </thead>
         <tbody>
@@ -636,6 +641,7 @@ const submitBookIssues = async () => {
             <th>Start Time</th>
             <th>Time Taken (min)</th>
             <th>Score</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -647,6 +653,19 @@ const submitBookIssues = async () => {
               <td>{item.test_start_time}</td>
               <td>{item.time_taken}</td>
               <td>{item.score}</td>
+              <td className="text-center">
+              {/* 👇 View Icon Button */}
+              <Button
+  variant="primary"
+  size="sm"
+  className="me-1"
+  title="View"
+  onClick={() => navigate(`/test-view/${item.id}`)}
+>
+  <i className="bi bi-eye-fill"></i>
+</Button>
+
+            </td>
             </tr>
           ))}
         </tbody>
@@ -671,6 +690,8 @@ const submitBookIssues = async () => {
             <th>Created At</th>
             <th>Score</th>
             <th>Status</th>
+            <th>Action</th>
+          
           </tr>
         </thead>
         <tbody>
@@ -681,6 +702,18 @@ const submitBookIssues = async () => {
               <td>{item.created_at}</td>
               <td>{item.score}</td>
               <td>{item.status_label}</td>
+              <td className="text-center">
+              {/* 👇 View Icon Button */}
+              <Button
+  variant="primary"
+  size="sm"
+  className="me-1"
+  title="View"
+  onClick={() => navigate(`/book-view/${item.id}`)}
+>
+  <i className="bi bi-eye-fill"></i>
+</Button>
+            </td>
             </tr>
           ))}
         </tbody>
