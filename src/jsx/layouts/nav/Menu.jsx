@@ -218,12 +218,12 @@ export const MenuList = [
     iconStyle: <i className="fa fa-list-alt" />,
   },
 
-  {
-    title: "Social Media Links",
-    to: "social-media-links",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
+  // {
+  //   title: "Social Media Links",
+  //   to: "social-media-links",
+  //   classsChange: "mm-collapse",
+  //   iconStyle: <i className="fa fa-list-alt" />,
+  // },
   {
     title: "Contact Requests",
     to: "contact-requests",

@@ -15,6 +15,9 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token"; 
+import { addDays } from "date-fns";
+import Select from "react-select";
+
 
 const parseSlotTimes = (fullSlot) => {
   if (!fullSlot) return { from: "", to: "" };
@@ -184,6 +187,8 @@ const CourseAssignmentBox = ({
   );
 };
 const EditUser = () => {
+  const [timeslots, setTimeslots] = useState([]);
+  const [selectedSlots, setSelectedSlots] = useState([]);
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -199,6 +204,7 @@ const EditUser = () => {
   const [slot2, setSlot2] = useState(null);
   const [slot3, setSlot3] = useState(null);
   const [slot4, setSlot4] = useState(null);
+  
   const [formData, setFormData] = useState({
     name: "",
     roll_no: "",
@@ -213,6 +219,7 @@ const EditUser = () => {
     contact_1: "",
     contact_2: "",
     password: "",
+    registrationFees : "",
     accessToDownloads: [],
     studentPhoto: null,
     selectedTests: {
@@ -223,6 +230,7 @@ const EditUser = () => {
     selectedBooks: [],
     allowedRapidTestsTime: "",
     courseDetails: {},
+     assessmentDates: {}, 
   });
 
   const filteredConcepts = useMemo(() => {
@@ -318,6 +326,7 @@ const EditUser = () => {
       ? userData.allowed_rapid_tests
       : String(userData.allowed_rapid_tests || "").split(",").map(Number),
   },
+ 
   selectedBooks: Array.isArray(userData.allowed_books)
     ? userData.allowed_books
     : String(userData.allowed_books || "")
@@ -325,8 +334,27 @@ const EditUser = () => {
         .map((v) => Number(v)),
   allowedRapidTestsTime: userData.allowed_rapid_tests_time || "",
   courseDetails: {},
+   assessmentDates: {},
 };
 
+ const fetchedAssessmentDates = {};
+      if (Array.isArray(userData.assmt_expiry_info)) {
+        userData.assmt_expiry_info.forEach((info) => {
+          fetchedAssessmentDates[info.test_id] = {
+            date: info.expiry_date || "",
+            time: info.expiry_time || "",
+          };
+        });
+      }
+      initialFormData.assessmentDates = fetchedAssessmentDates;
+
+    const fetchedRapidTestTimes = {};
+      if (Array.isArray(userData.allowed_rapid_tests_times)) { // Use the already parsed array
+         userData.allowed_rapid_tests_times.forEach((info) => {
+           fetchedRapidTestTimes[info.test_id] = String(info.time || ""); // Ensure time is a string for the select box value
+         });
+      }
+      setRapidTestTimes(fetchedRapidTestTimes);
 
       // Access to downloads
       if (userData.access_to_downloads === 1)
@@ -372,6 +400,7 @@ const EditUser = () => {
             slots,
             calibre: userConcept.level_id || null,
             fees: userConcept.fees || 0,
+             registrationFees: userConcept?.registrationFees || 0,
           };
         } else {
           courseDetailsFromAPI[concept.name] = {
@@ -385,9 +414,11 @@ const EditUser = () => {
             }),
             calibre: concept.levels?.[0]?.id || null,
             fees: 0,
+             registrationFees: 0, 
           };
         }
       });
+      // console.log(assmt_expiry_info)
 
       initialFormData.courseDetails = courseDetailsFromAPI;
       setFormData(initialFormData);
@@ -448,6 +479,58 @@ const handleTestSelection = (testType, testId) => {
     };
   });
 };
+
+ useEffect(() => {
+    const fetchTimeslots = async () => {
+      try {
+       const response = await fetch(
+  "https://darkviolet-sardine-199164.hostingersite.com/api/get-time-slots-users-cocnept",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      // Remove Authorization if not required
+      // Authorization: `Bearer ${TOKEN}`,
+    },
+    body: JSON.stringify({
+      user_id: id, // send the user_id here
+    }),
+  }
+);
+
+        const data = await response.json();
+
+        if (data.status && Array.isArray(data.data)) {
+          const formatted = data.data.map((slot) => ({
+            value: slot.id,
+            label: `${slot.day} | ${slot.slot} (Cap: ${slot.max_capacity})`,
+          }));
+          setTimeslots(formatted);
+        } else {
+          console.error("Invalid API response:", data);
+        }
+      } catch (error) {
+        console.error("Error fetching timeslots:", error);
+      }
+    };
+
+    fetchTimeslots();
+  }, [TOKEN]);
+
+
+ const handleDateTimeChange = (testId, field, value) => {
+  setFormData((prev) => ({
+    ...prev,
+    assessmentDates: {
+      ...prev.assessmentDates,
+      [testId]: {
+        ...prev.assessmentDates?.[testId],
+        [field]: value,
+      },
+    },
+  }));
+};
+
 
  const handleBookSelection = (bookId) => {
   bookId = Number(bookId); // ensure number
@@ -524,6 +607,16 @@ const handleTestSelection = (testType, testId) => {
     file3: null,
   });
   
+  const [rapidTestTimes, setRapidTestTimes] = useState({});
+  
+  const handleRapidTestTimeChange = (testId, value) => {
+    setRapidTestTimes((prev) => ({
+      ...prev,
+      [testId]: value,
+    }));
+  };
+  
+
   
   const handleAccessDownloadFileChange = (e, fileKey) => {
     const file = e.target.files[0];
@@ -572,7 +665,8 @@ const handleTestSelection = (testType, testId) => {
     submitData.append("address", formData.address);
     submitData.append("sex", formData.sex);
     submitData.append("contact_1", formData.contact_1);
-    submitData.append("contact_2", formData.contact_2);
+    submitData.append("contact_2", formData.contact_2); 
+    submitData.append("registrationFees", formData.registrationFees); 
     if (formData.password) {
       submitData.append("password", formData.password);
     }
@@ -620,6 +714,7 @@ const handleTestSelection = (testType, testId) => {
     activeConceptIds.push(concept.id);
     submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
 
+     submitData.append(`registrationFees${concept.id}`, String(courseDetail.registrationFees || 0));
     if (courseDetail.calibre === null || isNaN(Number(courseDetail.calibre))) {
       alert(`Please select a Calibre (Level) for the active course: ${concept.name}`);
       return;
@@ -648,6 +743,29 @@ const handleTestSelection = (testType, testId) => {
     submitData.append(`staff_assigned${concept.id}`, "");
   }
 }
+
+  const assmtExpiryInfoArray = Object.entries(formData.assessmentDates || {}).map(
+  ([testId, { date, time }]) => ({
+    test_id: String(testId),
+    expiry_date: date || "",
+    expiry_time: time || "",
+  })
+);
+
+// If your backend expects a serialized PHP string, you can either:
+// 1️⃣ Send as JSON and unserialize on server with json_decode
+submitData.append("assmt_expiry_info", JSON.stringify(assmtExpiryInfoArray));
+
+// Prepare rapid test times array for backend
+const rapidTestTimeArray = Object.entries(rapidTestTimes).map(
+  ([testId, timeValue]) => ({
+    test_id: String(testId),
+    time: timeValue || "", // store empty string if not selected
+  })
+);
+
+// Serialize as JSON for backend
+submitData.append("rapid_test_times", JSON.stringify(rapidTestTimeArray));
 
     activeConceptIds.forEach((conceptId) => {
       submitData.append("chkConcept[]", String(conceptId));
@@ -933,24 +1051,66 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   >
                     Assessments Tests
                   </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    style={{ maxHeight: "500px", overflowY: "auto" }}
-                  >
-                    {assessmentTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
+                <Dropdown.Menu style={{ maxHeight: "500px", overflowY: "auto" }}>
+                  {assessmentTests.map((t) => {
+                    const isSelected = formData.selectedTests.assessment.includes(t.id);
+                
+                    return (
+                      <Dropdown.Item
+                        as="div"
+                        key={t.id}
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-2"
+                      >
                         <Form.Check
                           type="checkbox"
                           label={t.name || t.test_name || t.title}
-                          checked={formData.selectedTests.assessment.includes(
-                            t.id
-                          )}
-                          onChange={() =>
-                            handleTestSelection("assessment", t.id)
-                          }
+                          checked={isSelected}
+                          onChange={() => handleTestSelection("assessment", t.id)}
                         />
+                
+                        {/* Show Date & Time pickers only when selected */}
+                        {isSelected && (
+                          <div
+                            className="d-flex align-items-center mt-2 gap-2"
+                            style={{ paddingLeft: "1.5rem" }}
+                          >
+                            {/* Date Picker */}
+                            <DatePicker
+                              selected={
+                                formData.assessmentDates?.[t.id]?.date
+                                  ? new Date(formData.assessmentDates[t.id].date)
+                                  : null
+                              }
+                              onChange={(date) =>
+                                handleDateTimeChange(
+                                  t.id,
+                                  "date",
+                                  date ? date.toISOString().split("T")[0] : ""
+                                )
+                              }
+                              dateFormat="yyyy-MM-dd"
+                              placeholderText="Select Date"
+                              className="form-control form-control-sm"
+                              minDate={new Date()} 
+                               maxDate={addDays(new Date(), 30)} 
+                            />
+                
+                            {/* Time Picker */}
+                            <Form.Control
+                              type="time"
+                              size="sm"
+                              value={formData.assessmentDates?.[t.id]?.time || ""}
+                              onChange={(e) =>
+                                handleDateTimeChange(t.id, "time", e.target.value)
+                              }
+                            />
+                          </div>
+                        )}
                       </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
+                    );
+                  })}
+                </Dropdown.Menu>
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
@@ -975,29 +1135,71 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
-                <Dropdown>
-                  <Dropdown.Toggle
-                    variant="primary"
-                    id="d-r-t"
-                    className="w-100"
-                  >
-                    Rapid Tests
-                  </Dropdown.Toggle>
-                  <Dropdown.Menu className="p-2">
-                    {rapidTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
-                        <Form.Check
-                          type="checkbox"
-                          label={
-                            t.name || t.test_name || t.title || `Rapid ${t.id}`
-                          }
-                          checked={formData.selectedTests.rapid.includes(t.id)}
-                          onChange={() => handleTestSelection("rapid", t.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
-                </Dropdown>
+                 <Dropdown>
+               <Dropdown.Toggle variant="primary" id="d-r-t" className="w-100">
+                 Rapid Tests
+               </Dropdown.Toggle>
+               <Dropdown.Menu className="p-2" style={{ maxHeight: "400px", overflowY: "auto" }}>
+                 {rapidTests.map((t) => {
+                   const isSelected = formData.selectedTests.rapid.includes(t.id);
+             
+                   return (
+                     <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="mb-2">
+                       <div className="d-flex align-items-center justify-content-between">
+                         <Form.Check
+                           type="checkbox"
+                           label={t.name || t.test_name || t.title || `Rapid ${t.id}`}
+                           checked={isSelected}
+                           onChange={() => handleTestSelection("rapid", t.id)}
+                         />
+                         {isSelected && (
+                           <Form.Select
+                             size="sm"
+                             value={rapidTestTimes[t.id] || ""}
+                             onChange={(e) => handleRapidTestTimeChange(t.id, e.target.value)}
+                             style={{ width: "120px" }}
+                           >
+                             <option value="">Select Time</option>
+                             <option value="250">0.25 Secs</option>
+                             <option value="500">0.5 Secs</option>
+                             <option value="750">0.75 Secs</option>
+                             <option value="1000">1 Secs</option>
+                             <option value="1250">1.25 Secs</option>
+                             <option value="1500">1.5 Secs</option>
+                             <option value="1750">1.75 Secs</option>
+                             <option value="2000">2 Secs</option>
+                             <option value="2250">2.25 Secs</option>
+                             <option value="2500">2.5 Secs</option>
+                             <option value="2750">2.75 Secs</option>
+                             <option value="3000">3 Secs</option>
+                             <option value="3250">3.25 Secs</option>
+                             <option value="3500">3.5 Secs</option>
+                             <option value="3750">3.75 Secs</option>
+                             <option value="4000">4 Secs</option>
+                             <option value="4250">4.25 Secs</option>
+                             <option value="4500">4.5 Secs</option>
+                             <option value="4750">4.75 Secs</option>
+                             <option value="5000">5 Secs</option>
+                             <option value="5250">5.25 Secs</option>
+                             <option value="5500">5.5 Secs</option>
+                             <option value="5750">5.75 Secs</option>
+                             <option value="6000">6 Secs</option>
+                             <option value="6250">6.25 Secs</option>
+                             <option value="6500">6.5 Secs</option>
+                             <option value="6750">6.75 Secs</option>
+                             <option value="7000">7 Secs</option>
+                             <option value="7250">7.25 Secs</option>
+                             <option value="7500">7.5 Secs</option>
+                             <option value="7750">7.75 Secs</option>
+                             <option value="8000">8 Secs</option>
+                           </Form.Select>
+                         )}
+                       </div>
+                     </Dropdown.Item>
+                   );
+                 })}
+               </Dropdown.Menu>
+             </Dropdown>
               </Col>
              
             </Row>
@@ -1207,7 +1409,66 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   />
                 </Form.Group>
               </Col>
+            <Col md={4}>
+  <div style={{ width: "400px", margin: "50px auto", fontFamily: "sans-serif" }}>
+    <h2 style={{ fontSize: "15px" }}>Timeslots for Premium Students</h2>
+
+    <Select
+      isMulti
+      options={timeslots}
+      value={selectedSlots}
+      onChange={setSelectedSlots}
+      placeholder="Choose time slots..."
+    />
+
+
+
+    {/* --- Update Button --- */}
+    <Button
+      variant="primary"
+      style={{ marginTop: "20px", backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+      onClick={async () => {
+        if (selectedSlots.length === 0) {
+          alert("Please select at least one timeslot");
+          return;
+        }
+
+        const timeslot_ids = selectedSlots.map((slot) => slot.value);
+
+        try {
+          const res = await fetch(
+            "https://darkviolet-sardine-199164.hostingersite.com/api/add-assign-timeslots",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                user_id: id, // make sure userId is available in scope
+                timeslot_ids: timeslot_ids,
+              }),
+            }
+          );
+
+          const result = await res.json();
+          if (result.status) {
+            alert("Timeslots successfully assigned!");
+          } else {
+            alert("Error: " + result.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Something went wrong while assigning timeslots");
+        }
+      }}
+    >
+      Update
+    </Button>
+  </div>
+</Col>
+
             </Row>
+            
             {formData.location && (
               <>
                 <Row>
@@ -1270,13 +1531,14 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
     placeholder="Enter fees"
     min={0}
   />
+  
 </Form.Group>
 
 {/* --- REGISTRATION FEES INPUT --- */}
 <Form.Group className="mb-3">
   <Form.Label>Registration Fees</Form.Label>
   <Form.Control
-    type="number"
+    type="number" 
     value={formData.courseDetails[concept.name]?.registrationFees || ""}
     onChange={(e) =>
       setFormData((prev) => ({
@@ -1285,15 +1547,14 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
           ...prev.courseDetails,
           [concept.name]: {
             ...prev.courseDetails[concept.name],
-            registrationFees: e.target.value,
+            registrationFees: Number(e.target.value), // convert to number
           },
         },
       }))
     }
-    placeholder="Enter registration fees"
-    min={0}
   />
 </Form.Group>
+
 
   </>
 )}
@@ -1319,6 +1580,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                 </div>
               </>
             )}
+            
           </Card.Body>
         </Card>
       </Form>

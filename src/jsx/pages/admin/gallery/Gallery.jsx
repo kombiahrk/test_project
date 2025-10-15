@@ -37,7 +37,7 @@ const Gallery = () => {
         headers: { Authorization: token },
       });
       if (res.data?.status_code === 200) {
-        setAlbums(res.data?.data?.data || []);
+        setAlbums(res.data?.data || []);
       }
     } catch (err) {
       console.error("Error fetching albums:", err);

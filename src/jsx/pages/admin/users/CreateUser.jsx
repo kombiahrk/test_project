@@ -15,6 +15,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token"; 
+import { addDays } from "date-fns";
 
 const parseSlotTimes = (fullSlot) => {
   if (!fullSlot) return { from: "", to: "" };
@@ -131,64 +132,68 @@ const CourseAssignmentBox = ({
       <hr />
       <fieldset disabled={!isActive}>
         {/* Slot Rows */}
-        {slotSelections.map((slot, index) => (
-          <Row key={index} className="align-items-center mb-3 g-2">
-            <Col xs={12} md={"auto"}>
-              <Form.Label className="mb-0">Slot {index + 1}</Form.Label>
-            </Col>
-            <Col>
-              <Form.Select
-                value={slot.day}
-                onChange={(e) => handleDayChange(index, e.target.value)}
-              >
-                <option value="">Select day</option>
-                {daysForCourse.map((day) => (
-                  <option key={day} value={day}>
-                    {day}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
-            <Col xs={12} md={"auto"}>
-              <Form.Label className="mb-0">Time Slot</Form.Label>
-            </Col>
-            <Col>
-              <InputGroup>
-                <Form.Select
-              value={slot.fullSlot} // this will now store the ID
-              onChange={(e) => handleTimeChange(index, e.target.value)}
-              disabled={!slot.day}
-            >
-              <option value="">Select Time</option>
-              {getFilteredTimeslots(slot.day).map((ts) => (
-                <option key={ts.id} value={ts.id}> {/* store ID here */}
-                  {ts.slot} {/* display slot name */}
-                </option>
-              ))}
-            </Form.Select>
+     {slotSelections.map((slot, index) => {
+  const slotLabel =
+    index < 2 ? `Primary Slot ${index + 1}` : `Secondary Slot ${index + 1 - 2}`;
 
-              </InputGroup>
-            </Col>
+  return (
+    <Row key={index} className="align-items-center mb-3 g-2">
+      <Col xs={12} md={"auto"}>
+        <Form.Label className="mb-0">{slotLabel}</Form.Label>
+      </Col>
+      <Col>
+        <Form.Select
+          value={slot.day}
+          onChange={(e) => handleDayChange(index, e.target.value)}
+        >
+          <option value="">Select day</option>
+          {daysForCourse.map((day) => (
+            <option key={day} value={day}>
+              {day}
+            </option>
+          ))}
+        </Form.Select>
+      </Col>
+      <Col xs={12} md={"auto"}>
+        <Form.Label className="mb-0">Time Slot</Form.Label>
+      </Col>
+      <Col>
+        <InputGroup>
+          <Form.Select
+            value={slot.fullSlot}
+            onChange={(e) => handleTimeChange(index, e.target.value)}
+            disabled={!slot.day}
+          >
+            <option value="">Select Time</option>
+            {getFilteredTimeslots(slot.day).map((ts) => (
+              <option key={ts.id} value={ts.id}>
+                {ts.slot}
+              </option>
+            ))}
+          </Form.Select>
+        </InputGroup>
+      </Col>
+      <Col xs={12} md={"auto"}>
+        <Form.Label className="mb-0">Faculty</Form.Label>
+      </Col>
+      <Col>
+        <Form.Select
+          value={slot.faculty}
+          onChange={(e) => handleFacultyChange(index, e.target.value)}
+          disabled={!slot.day || !slot.fullSlot}
+        >
+          <option value="">Select Faculty</option>
+          {filteredStaffsForCourse.map((staff) => (
+            <option key={staff.id} value={staff.id}>
+              {staff.name}
+            </option>
+          ))}
+        </Form.Select>
+      </Col>
+    </Row>
+  );
+})}
 
-            <Col xs={12} md={"auto"}>
-              <Form.Label className="mb-0">Faculty</Form.Label>
-            </Col>
-            <Col>
-              <Form.Select
-                value={slot.faculty}
-                onChange={(e) => handleFacultyChange(index, e.target.value)}
-                disabled={!slot.day || !slot.fullSlot}
-              >
-                <option value="">Select Faculty</option>
-                {filteredStaffsForCourse.map((staff) => (
-                  <option key={staff.id} value={staff.id}>
-                    {staff.name}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
-          </Row>
-        ))}
       </fieldset>
     </div>
   );
@@ -288,6 +293,7 @@ const handleAccessDownloadFileChange = (e, fileKey) => {
                   ? concept.levels[0].id // This sets a default ID if levels exist
                   : null,
               fees: 500,
+                registrationFees: 0, 
             };
           });
           setFormData((prev) => ({
@@ -449,6 +455,15 @@ const handleTestSelection = (testType, testId) => {
       };
     });
   };
+  const [rapidTestTimes, setRapidTestTimes] = useState({}); // { [testId]: value }
+
+const handleRapidTestTimeChange = (testId, value) => {
+  setRapidTestTimes((prev) => ({
+    ...prev,
+    [testId]: value,
+  }));
+};
+
 
   const handleBookSelection = (bookId) => {
     setFormData((prev) => {
@@ -505,6 +520,7 @@ const handleTestSelection = (testType, testId) => {
   submitData.append("contact_1", formData.contact_1);
   submitData.append("contact_2", formData.contact_2);
   submitData.append("password", formData.password);
+  submitData.append("registrationFees", formData.registrationFees); 
 
   submitData.append(
     "access_to_downloads",
@@ -534,6 +550,29 @@ const handleTestSelection = (testType, testId) => {
     String(formData.allowedRapidTestsTime || "")
   );
 
+  const assmtExpiryInfoArray = Object.entries(formData.assessmentDates || {}).map(
+  ([testId, { date, time }]) => ({
+    test_id: String(testId),
+    expiry_date: date || "", 
+    expiry_time: time || "",
+  })
+);
+
+submitData.append("assmt_expiry_info", JSON.stringify(assmtExpiryInfoArray));
+
+
+// Prepare rapid test times array for backend
+const rapidTestTimeArray = Object.entries(rapidTestTimes).map(
+  ([testId, timeValue]) => ({
+    test_id: String(testId),
+    time: timeValue || "", // store empty string if not selected
+  })
+);
+
+// Serialize as JSON for backend
+submitData.append("rapid_test_times", JSON.stringify(rapidTestTimeArray));
+
+
   const activeConceptIds = [];
   let mainLevelIdForUser = null;
 
@@ -543,7 +582,7 @@ const handleTestSelection = (testType, testId) => {
 
     if (courseDetail.isActive && concept) {
       activeConceptIds.push(concept.id);
-
+  submitData.append(`registrationFees${concept.id}`, String(courseDetail.registrationFees || 0));
       submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
 
       if (courseDetail.calibre === null || isNaN(Number(courseDetail.calibre))) {
@@ -644,6 +683,20 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
       </div>
     );
   }
+
+  const handleDateTimeChange = (testId, field, value) => {
+  setFormData((prev) => ({
+    ...prev,
+    assessmentDates: {
+      ...prev.assessmentDates,
+      [testId]: {
+        ...prev.assessmentDates?.[testId],
+        [field]: value,
+      },
+    },
+  }));
+};
+
 
   return (
     <>
@@ -827,24 +880,70 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   >
                     Assessments Tests
                   </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    style={{ maxHeight: "500px", overflowY: "auto" }}
-                  >
-                    {assessmentTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id}   onClick={(e) => e.stopPropagation()}>
-                        <Form.Check
-                          type="checkbox"
-                          label={t.name || t.test_name || t.title}
-                          checked={formData.selectedTests.assessment.includes(
-                            t.id
-                          )}
-                          onChange={() =>
-                            handleTestSelection("assessment", t.id)
-                          }
-                        />
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
+           
+
+<Dropdown.Menu style={{ maxHeight: "500px", overflowY: "auto" }}>
+  {assessmentTests.map((t) => {
+    const isSelected = formData.selectedTests.assessment.includes(t.id);
+
+    return (
+      <Dropdown.Item
+        as="div"
+        key={t.id}
+        onClick={(e) => e.stopPropagation()}
+        className="p-2"
+      >
+        <Form.Check
+          type="checkbox"
+          label={t.name || t.test_name || t.title}
+          checked={isSelected}
+          onChange={() => handleTestSelection("assessment", t.id)}
+        />
+
+        {/* Show Date & Time pickers only when selected */}
+        {isSelected && (
+          <div
+            className="d-flex align-items-center mt-2 gap-2"
+            style={{ paddingLeft: "1.5rem" }}
+          >
+            {/* Date Picker */}
+            <DatePicker
+              selected={
+                formData.assessmentDates?.[t.id]?.date
+                  ? new Date(formData.assessmentDates[t.id].date)
+                  : null
+              }
+              onChange={(date) =>
+                handleDateTimeChange(
+                  t.id,
+                  "date",
+                  date ? date.toISOString().split("T")[0] : ""
+                )
+              }
+              dateFormat="yyyy-MM-dd"
+              placeholderText="Select Date"
+              className="form-control form-control-sm"
+              minDate={new Date()} 
+               maxDate={addDays(new Date(), 30)} 
+            />
+
+            {/* Time Picker */}
+            <Form.Control
+              type="time"
+              size="sm"
+              value={formData.assessmentDates?.[t.id]?.time || ""}
+              onChange={(e) =>
+                handleDateTimeChange(t.id, "time", e.target.value)
+              }
+            />
+          </div>
+        )}
+      </Dropdown.Item>
+    );
+  })}
+</Dropdown.Menu>
+
+
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
@@ -869,29 +968,72 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
-                <Dropdown>
-                  <Dropdown.Toggle
-                    variant="primary"
-                    id="d-r-t"
-                    className="w-100"
-                  >
-                    Rapid Tests
-                  </Dropdown.Toggle>
-                  <Dropdown.Menu className="p-2">
-                    {rapidTests.map((t) => (
-                      <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()}>
-                        <Form.Check
-                          type="checkbox"
-                          label={
-                            t.name || t.test_name || t.title || `Rapid ${t.id}`
-                          }
-                          checked={formData.selectedTests.rapid.includes(t.id)}
-                          onChange={() => handleTestSelection("rapid", t.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
-                </Dropdown>
+               <Dropdown>
+  <Dropdown.Toggle variant="primary" id="d-r-t" className="w-100">
+    Rapid Tests
+  </Dropdown.Toggle>
+  <Dropdown.Menu className="p-2" style={{ maxHeight: "400px", overflowY: "auto" }}>
+    {rapidTests.map((t) => {
+      const isSelected = formData.selectedTests.rapid.includes(t.id);
+
+      return (
+        <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="mb-2">
+          <div className="d-flex align-items-center justify-content-between">
+            <Form.Check
+              type="checkbox"
+              label={t.name || t.test_name || t.title || `Rapid ${t.id}`}
+              checked={isSelected}
+              onChange={() => handleTestSelection("rapid", t.id)}
+            />
+            {isSelected && (
+              <Form.Select
+                size="sm"
+                value={rapidTestTimes[t.id] || ""}
+                onChange={(e) => handleRapidTestTimeChange(t.id, e.target.value)}
+                style={{ width: "120px" }}
+              >
+                <option value="">Select Time</option>
+                <option value="250">0.25 Secs</option>
+                <option value="500">0.5 Secs</option>
+                <option value="750">0.75 Secs</option>
+                <option value="1000">1 Secs</option>
+                <option value="1250">1.25 Secs</option>
+                <option value="1500">1.5 Secs</option>
+                <option value="1750">1.75 Secs</option>
+                <option value="2000">2 Secs</option>
+                <option value="2250">2.25 Secs</option>
+                <option value="2500">2.5 Secs</option>
+                <option value="2750">2.75 Secs</option>
+                <option value="3000">3 Secs</option>
+                <option value="3250">3.25 Secs</option>
+                <option value="3500">3.5 Secs</option>
+                <option value="3750">3.75 Secs</option>
+                <option value="4000">4 Secs</option>
+                <option value="4250">4.25 Secs</option>
+                <option value="4500">4.5 Secs</option>
+                <option value="4750">4.75 Secs</option>
+                <option value="5000">5 Secs</option>
+                <option value="5250">5.25 Secs</option>
+                <option value="5500">5.5 Secs</option>
+                <option value="5750">5.75 Secs</option>
+                <option value="6000">6 Secs</option>
+                <option value="6250">6.25 Secs</option>
+                <option value="6500">6.5 Secs</option>
+                <option value="6750">6.75 Secs</option>
+                <option value="7000">7 Secs</option>
+                <option value="7250">7.25 Secs</option>
+                <option value="7500">7.5 Secs</option>
+                <option value="7750">7.75 Secs</option>
+                <option value="8000">8 Secs</option>
+              </Form.Select>
+            )}
+          </div>
+        </Dropdown.Item>
+      );
+    })}
+  </Dropdown.Menu>
+</Dropdown>
+
               </Col>
               
             </Row>
@@ -1157,6 +1299,26 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                               }
                               placeholder="Enter fees"
                               min={0}
+                            />
+                          </Form.Group>
+                          {/* --- REGISTRATION FEES INPUT --- */}
+                          <Form.Group className="mb-3">
+                            <Form.Label>Registration Fees</Form.Label>
+                            <Form.Control
+                              type="number" 
+                              value={formData.courseDetails[concept.name]?.registrationFees || ""}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  courseDetails: {
+                                    ...prev.courseDetails,
+                                    [concept.name]: {
+                                      ...prev.courseDetails[concept.name],
+                                      registrationFees: Number(e.target.value), // convert to number
+                                    },
+                                  },
+                                }))
+                              }
                             />
                           </Form.Group>
                         </>

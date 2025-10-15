@@ -831,6 +831,7 @@ const submitBookIssues = async () => {
             <th>#</th>
             <th>Test Name / Book</th>
             <th>Score</th>
+             <th>total questions</th>
             <th>Receipt Date</th>
             <th>Status</th>
             <th>Amount</th>
@@ -845,13 +846,8 @@ const submitBookIssues = async () => {
             >
               <td>{index + 1}</td>
               <td>{a.test_name}</td>
-              <td>
-                <Form.Control
-                  type="number"
-                  value={a.score || ""}
-                  onChange={e => updateBookIssueField(index, "score", e.target.value)}
-                />
-              </td>
+                <td>{a.score}</td>
+               <td>{a.total_questions}</td>
               <td>
                 <DatePicker
                   selected={a.receipt_date ? new Date(a.receipt_date) : null}
