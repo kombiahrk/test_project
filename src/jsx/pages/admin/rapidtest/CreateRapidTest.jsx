@@ -10,6 +10,7 @@ const CreateRapidTest = () => {
   const [rapidTestNo, setRapidTestNo] = useState("Rapid-");
   const [rapidTestName, setRapidTestName] = useState("");
   const [rapidTestFile, setRapidTestFile] = useState(null);
+   const [rapid_test_duration, setrapid_test_duration] = useState(null);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ const CreateRapidTest = () => {
       formData.append("rapid_test_name", rapidTestName);
       formData.append("rapid_test_no", rapidTestNo);
       formData.append("rapid_test_lesson", rapidTestFile);
+      formData.append("rapid_test_duration", rapid_test_duration);
 
       const res = await axios.post(API_URL, formData, {
         headers: {
@@ -133,6 +135,18 @@ const CreateRapidTest = () => {
               required
             />
           </div>
+
+                  <div className="mb-3">
+  <label className="form-label">Timing (in minutes)</label>
+  <input
+    type="number"
+    className="form-control"
+    name="rapid_test_duration"     // ✅ important!
+    value={rapid_test_duration || ""}
+    onChange={(e) => setrapid_test_duration(e.target.value)}
+    required
+  />
+</div>
 
           {/* CSV Upload */}
           <div className="mb-3">

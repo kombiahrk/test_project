@@ -198,7 +198,7 @@ const AllConcepts = () => {
                   <tr>
                     <th>#</th>
                     <th>Name</th>
-                    <th>Students</th>
+                    {/* <th>Students</th> */}
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -208,7 +208,7 @@ const AllConcepts = () => {
                       <tr key={concept.id}>
                         <td>{index + 1}</td>
                         <td>{concept.name}</td>
-                        <td>{concept.students_count}</td>
+                        {/* <td>{concept.students_count}</td> */}
                         <td>
                           <div style={styles.actionButtons}>
                             <Link to={`/manage-concept-levels/${concept.id}`}>

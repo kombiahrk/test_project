@@ -158,6 +158,7 @@ const AllRapidTest = () => {
                         <th>Rapid Test No</th>
                         <th>Name</th>
                         <th>Total Questions</th>
+                        <th>Duration</th>
                         <th>Actions</th>
                       </tr>
                     </thead>
@@ -173,6 +174,7 @@ const AllRapidTest = () => {
                               <td>{test.rapid_test_no}</td>
                               <td>{test.name}</td>
                               <td>{totalQuestions}</td>
+                               <td>{test.duration}</td>
                               <td>
                                 <div style={styles.actionButtons}>
                                   <Link to={`/view-rapid-test/${test.id}`}>

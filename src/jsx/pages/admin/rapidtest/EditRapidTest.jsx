@@ -25,6 +25,7 @@ const EditRapidTest = () => {
   const [formData, setFormData] = useState({
     rapid_test_no: "",
     rapid_test_name: "",
+    duration: "",
     questions: null, // new file
     questions_url: "", // existing file url
   });
@@ -77,7 +78,8 @@ const EditRapidTest = () => {
       const payload = new FormData();
       payload.append("id", id);
       payload.append("rapid_test_no", formData.rapid_test_no);
-      payload.append("rapid_test_name", formData.rapid_test_name);
+      payload.append("rapid_test_name", formData.name);
+       payload.append("rapid_test_duration", formData.duration);
 
       if (formData.questions) {
         payload.append("questions", formData.questions);
@@ -183,6 +185,19 @@ const EditRapidTest = () => {
                   required
                 />
               </div>
+          <div className="mb-3">
+  <label className="form-label">Timing (in minutes)</label>
+  <input
+    type="number"
+    className="form-control"
+    name="duration"
+    value={formData.duration || ""}
+    onChange={handleChange}
+    required
+  />
+</div>
+
+
 
               {/* ✅ File Upload (Optional in Edit mode) */}
               <div className="mb-3">

@@ -25,7 +25,7 @@ const parseSlotTimes = (fullSlot) => {
   const parts = strSlot.split(" - ");
   return { from: parts[0] || "", to: parts[1] || "" };
 };
-const sendWhatsApp = (email, password, phone) => {
+const sendWhatsApp = (email, password, phone, name, rollNo, type, location) => {
   if (!phone) {
     Swal.fire({
       icon: "warning",
@@ -35,11 +35,24 @@ const sendWhatsApp = (email, password, phone) => {
     return;
   }
 
-  const message = `Hello! 👋\n\nYour login details are:\n📧 Email: ${email}\n🔐 Password: ${password}\n\n- Prodigy Academy`;
+  const message = `👋 *Hello ${name || ""}!* 
+
+Your details for *Prodigy Academy* are below:
+
+🆔 *Roll Number:* ${rollNo || "N/A"}
+📍 *Location:* ${location || "N/A"}
+🎓 *User Type:* ${type || "N/A"}
+
+📧 *Email:* ${email || "N/A"}
+
+✨ Please keep these details safe and do not share them with others.
+`;
+
   const encodedMessage = encodeURIComponent(message);
   const whatsappUrl = `https://wa.me/91${phone}?text=${encodedMessage}`;
   window.open(whatsappUrl, "_blank");
 };
+
 
 
 const CourseAssignmentBox = ({
@@ -400,7 +413,7 @@ const EditUser = () => {
             slots,
             calibre: userConcept.level_id || null,
             fees: userConcept.fees || 0,
-             registrationFees: userConcept?.registrationFees || 0,
+             registrationFees: userConcept?.register_fees || 0,
           };
         } else {
           courseDetailsFromAPI[concept.name] = {
@@ -422,7 +435,33 @@ const EditUser = () => {
 
       initialFormData.courseDetails = courseDetailsFromAPI;
       setFormData(initialFormData);
+
+
+       let premiumStudentTimeslotIds = [];
+      if (userData.concept_slots && Array.isArray(userData.concept_slots)) {
+        userData.concept_slots.forEach(cs => {
+          if (cs.timeslot_ids) {
+            try {
+              const parsedIds = JSON.parse(cs.timeslot_ids);
+              if (Array.isArray(parsedIds)) {
+                premiumStudentTimeslotIds = [...premiumStudentTimeslotIds, ...parsedIds.map(Number)];
+              }
+            } catch (e) {
+              console.error("Error parsing timeslot_ids:", e, cs.timeslot_ids);
+            }
+          }
+        });
+      }
+       if (timeslots.length > 0) { // Ensure timeslots are already fetched
+        const preSelectedPremiumSlots = timeslots.filter(slot =>
+          premiumStudentTimeslotIds.includes(slot.value)
+        );
+        setSelectedSlots(preSelectedPremiumSlots);
+      }
+
     } catch (err) {
+
+
       console.error("Error fetching data for EditUser:", err);
       alert(
         "Failed to load user data or initial form options. Please try again."
@@ -503,9 +542,32 @@ const handleTestSelection = (testType, testId) => {
         if (data.status && Array.isArray(data.data)) {
           const formatted = data.data.map((slot) => ({
             value: slot.id,
-            label: `${slot.day} | ${slot.slot} (Cap: ${slot.max_capacity})`,
+            label: `${slot.day} | ${slot.slot} `,
           }));
           setTimeslots(formatted);
+           if (user) {
+             let premiumStudentTimeslotIds = [];
+              if (user.concept_slots && Array.isArray(user.concept_slots)) {
+                user.concept_slots.forEach(cs => {
+                  if (cs.timeslot_ids) {
+                    try {
+                      const parsedIds = JSON.parse(cs.timeslot_ids);
+                      if (Array.isArray(parsedIds)) {
+                        premiumStudentTimeslotIds = [...premiumStudentTimeslotIds, ...parsedIds.map(Number)];
+                      }
+                    } catch (e) {
+                      console.error("Error parsing timeslot_ids:", e, cs.timeslot_ids);
+                    }
+                  }
+                });
+              }
+              const preSelectedPremiumSlots = formatted.filter(slot =>
+                premiumStudentTimeslotIds.includes(slot.value)
+              );
+              setSelectedSlots(preSelectedPremiumSlots);
+        }  
+
+
         } else {
           console.error("Invalid API response:", data);
         }
@@ -1321,23 +1383,32 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
         maxLength={10}
         placeholder="Enter WhatsApp number"
       />
-      <Button
-        variant="success"
-        size="sm"
-        className="rounded-circle d-flex align-items-center justify-content-center"
-        style={{
-          width: "35px",
-          height: "35px",
-          marginLeft: "5px",
-          padding: "0",
-        }}
-        onClick={() =>
-          sendWhatsApp(formData.email, formData.password, formData.contact_2)
-        }
-        title="Send login details on WhatsApp"
-      >
-        <i className="bi bi-whatsapp fs-5 text-white"></i>
-      </Button>
+    <Button
+  variant="success"
+  size="sm"
+  className="rounded-circle d-flex align-items-center justify-content-center"
+  style={{
+    width: "35px",
+    height: "35px",
+    marginLeft: "5px",
+    padding: "0",
+  }}
+  onClick={() =>
+    sendWhatsApp(
+      formData.email,
+      formData.password,
+      formData.contact_2,
+      formData.name,
+      formData.roll_no,
+      formData.type,
+      formData.location
+    )
+  }
+  title="Send login details on WhatsApp"
+>
+  <i className="bi bi-whatsapp fs-5 text-white"></i>
+</Button>
+
     </InputGroup>
   </Form.Group>
 </Col>

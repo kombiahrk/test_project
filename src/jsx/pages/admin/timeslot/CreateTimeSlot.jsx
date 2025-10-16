@@ -100,13 +100,21 @@ const CreateTimeSlot = () => {
               {/* Day */}
               <Form.Group className="mb-3">
                 <Form.Label>Day</Form.Label>
-                <Form.Control
-                  type="text"
+               <Form.Select
                   value={day}
                   onChange={(e) => setDay(e.target.value)}
-                  placeholder="Enter the day (e.g., MON)"
                   required
-                />
+                >
+                  <option value="">Select Day</option>
+                  <option value="Sun">Sunday</option>
+                  <option value="Mon">Monday</option>
+                  <option value="Tue">Tuesday</option>
+                  <option value="Wed">Wednesday</option>
+                  <option value="Thu">Thursday</option>
+                  <option value="Fri">Friday</option>
+                  <option value="Sat">Saturday</option>
+                </Form.Select>
+
               </Form.Group>
 
               {/* Concept */}

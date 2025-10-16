@@ -143,16 +143,24 @@ const EditTimeSlot = () => {
           </Card.Header>
           <Card.Body>
             <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>Day</Form.Label>
-                <Form.Control
-                  type="text"
-                  value={day}
-                  onChange={(e) => setDay(e.target.value)}
-                  placeholder="Enter day (e.g., MON)"
-                  required
-                />
-              </Form.Group>
+             <Form.Group>
+  <Form.Label>Day</Form.Label>
+  <Form.Select
+    value={day || ""} // works in both Add and Edit modes
+    onChange={(e) => setDay(e.target.value)}
+    required
+  >
+    <option value="">Select Day</option>
+    <option value="Sun">Sunday</option>
+    <option value="Mon">Monday</option>
+    <option value="Tue">Tuesday</option>
+    <option value="Wed">Wednesday</option>
+    <option value="Thu">Thursday</option>
+    <option value="Fri">Friday</option>
+    <option value="Sat">Saturday</option>
+  </Form.Select>
+</Form.Group>
+
 
               <Form.Group className="mb-3">
                 <Form.Label>Concept</Form.Label>

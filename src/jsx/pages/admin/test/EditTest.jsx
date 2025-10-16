@@ -121,9 +121,7 @@ const EditTest = () => {
     );
     formData.append("test_name", testName);
     formData.append("test_duration", testDuration);
-    formData.append("by_listening", byListening);
-    formData.append("by_seeing", bySeeing);
-    formData.append("by_abacus", byAbacus);
+
 
     if (selectedFile) {
       formData.append("test", selectedFile);
@@ -284,22 +282,21 @@ const EditTest = () => {
                     </Form.Group>
                   </Col>
                   <Col md={6}>
-                    <Form.Group controlId="formTestDuration">
-                      <Form.Label>
-                        Test Duration (mins){" "}
-                        <span className="text-danger">*</span>
-                      </Form.Label>
-                      <Form.Control
-                        type="number"
-                        value={testDuration}
-                        onChange={(e) => setTestDuration(e.target.value)}
-                        required
-                      />
-                    </Form.Group>
+                               <div className="mb-3">
+                  <label className="form-label">Timing (in minutes)</label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    name="rapid_test_duration"     // ✅ important!
+                    value={rapid_test_duration || ""}
+                    onChange={(e) => setrapid_test_duration(e.target.value)}
+                    required
+                  />
+                </div>
                   </Col>
                 </Row>
 
-                <Row className="mb-4">
+                {/* <Row className="mb-4">
                   <Col md={4}>
                     <Form.Group controlId="formByListening">
                       <Form.Label>By Listening</Form.Label>
@@ -333,7 +330,7 @@ const EditTest = () => {
                       />
                     </Form.Group>
                   </Col>
-                </Row>
+                </Row> */}
 
                 <Form.Group controlId="formTestQuestions" className="mb-4">
                   <Form.Label>
