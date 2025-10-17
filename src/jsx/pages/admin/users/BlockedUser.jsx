@@ -156,30 +156,34 @@ const BlockedUser = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0">Blocked Users</Card.Title>
-                <div style={styles.headerRightSection}>
-                  <Link to="/all-user" className="btn btn-primary">
-                    Users
-                  </Link>
-                  <Link to="/deleted-user" className="btn btn-danger">
-                    Deleted Users
-                  </Link>
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </InputGroup>
-                </div>
-              </div>
-            </Card.Header>
+           <Card.Header className="d-flex flex-column flex-md-row justify-content-between align-items-center">
+  {/* Left: Title + Search */}
+  <div className="d-flex flex-wrap align-items-center gap-2">
+    <Card.Title className="mb-2 mb-md-0">Blocked Users</Card.Title>
+    <InputGroup style={{ width: "250px" }}>
+      <InputGroup.Text>
+        <i className="bi bi-search"></i>
+      </InputGroup.Text>
+      <Form.Control
+        type="search"
+        placeholder="Search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </InputGroup>
+  </div>
+
+  {/* Right: Action Buttons */}
+  <div className="d-flex gap-2 flex-wrap">
+    <Link to="/all-user" className="btn btn-primary">
+      Users
+    </Link>
+    <Link to="/deleted-user" className="btn btn-danger">
+      Deleted Users
+    </Link>
+  </div>
+</Card.Header>
+
 
             <Card.Body>
               {loading ? (

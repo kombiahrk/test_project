@@ -103,27 +103,35 @@ const AllTimeSlot = () => {
     <Row>
       <Col lg={12}>
         <Card>
-          <Card.Header className="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-            <Card.Title className="mb-2 mb-md-0">All Time Slots</Card.Title>
-            <div className="d-flex gap-2 flex-column flex-md-row align-items-md-center">
-              <InputGroup style={{ width: "250px" }}>
-                <InputGroup.Text><i className="bi bi-search"></i></InputGroup.Text>
-                <Form.Control
-                  type="search"
-                  placeholder="Search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </InputGroup>
-              <Link
-                to="/create-time-slot"
-                className="btn btn-success"
-                style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
-              >
-                <i className="bi bi-plus-lg me-1"></i>Create
-              </Link>
-            </div>
-          </Card.Header>
+         <Card.Header className="d-flex flex-column flex-md-row justify-content-between align-items-center">
+  {/* Left: Title + Search */}
+  <div className="d-flex flex-wrap align-items-center gap-2">
+    <Card.Title className="mb-2 mb-md-0">All Time Slots</Card.Title>
+    <InputGroup style={{ width: "250px" }}>
+      <InputGroup.Text>
+        <i className="bi bi-search"></i>
+      </InputGroup.Text>
+      <Form.Control
+        type="search"
+        placeholder="Search"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+    </InputGroup>
+  </div>
+
+  {/* Right: Create button */}
+  <div>
+    <Link
+      to="/create-time-slot"
+      className="btn btn-success"
+      style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+    >
+      <i className="bi bi-plus-lg me-1"></i>Create
+    </Link>
+  </div>
+</Card.Header>
+
 
           <Card.Body>
             {loading ? (

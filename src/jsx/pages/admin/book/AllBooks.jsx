@@ -151,24 +151,49 @@ const AllBooks = () => {
           <li className="breadcrumb-item"><Link to="/dashboard">Home</Link></li>
           <li className="breadcrumb-item active">All Books</li>
         </ol>
+        
       </div>
 
       <Row>
         <Col lg={12}>
           <Card>
             <Card.Header>
-              <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "stretch" : "center", justifyContent: "space-between", width: "100%", gap: "1rem" }}>
-                <Card.Title className="mb-0">All Books</Card.Title>
-                <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "stretch" : "center", gap: "0.5rem" }}>
-                  <Link to="/create-book" className="btn btn-primary" style={{ backgroundColor: "#26c6da", borderColor: "#26c6da" }}>
-                    <i className="bi bi-plus-lg me-1"></i>Create
-                  </Link>
+             <div
+                style={{
+                  display: "flex",
+                  flexDirection: isMobile ? "column" : "row",
+                  alignItems: isMobile ? "stretch" : "center",
+                  justifyContent: "space-between",
+                  width: "100%",
+                  gap: "1rem",
+                }}
+              >
+                {/* Left side: Title + Search */}
+                <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                  <Card.Title className="mb-0">All Books</Card.Title>
                   <InputGroup style={{ width: "250px" }}>
                     <InputGroup.Text><i className="bi bi-search"></i></InputGroup.Text>
-                    <Form.Control type="search" placeholder="Search books..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <Form.Control
+                      type="search"
+                      placeholder="Search books..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                   </InputGroup>
                 </div>
+
+                {/* Right side: Create button */}
+                <div style={{ display: "flex", justifyContent: isMobile ? "flex-start" : "flex-end" }}>
+                  <Link
+                    to="/create-book"
+                    className="btn btn-primary"
+                    style={{ backgroundColor: "#26c6da", borderColor: "#26c6da" }}
+                  >
+                    <i className="bi bi-plus-lg me-1"></i>Create
+                  </Link>
+                </div>
               </div>
+
             </Card.Header>
             <Card.Body>
               {error && !isLoading && books.length === 0 && (

@@ -206,32 +206,43 @@ const AllTest = () => {
         <Col lg={12}>
           <Card>
             <Card.Header>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0">All Tests</Card.Title>
-                <div style={styles.headerRightSection}>
-                  <Link
-                    to="/create-test"
-                    className="btn btn-primary"
-                    style={{
-                      backgroundColor: "#0D9E81",
-                      borderColor: "#0D9E81",
-                    }}
-                  >
-                    <i className="bi bi-plus-lg me-1"></i>Create
-                  </Link>
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search"
-                      value={searchTerm}
-                      onChange={handleSearchChange}
-                    />
-                  </InputGroup>
+            <div style={{
+                  display: "flex",
+                  flexDirection: isMobile ? "column" : "row",
+                  alignItems: isMobile ? "stretch" : "center",
+                  justifyContent: "space-between",
+                  width: "100%",
+                  gap: "1rem",
+                }}>
+                  {/* Left: Title + Search */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                    <Card.Title className="mb-0">All Tests</Card.Title>
+                    <InputGroup style={{ width: "250px" }}>
+                      <InputGroup.Text><i className="bi bi-search"></i></InputGroup.Text>
+                      <Form.Control
+                        type="search"
+                        placeholder="Search"
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                      />
+                    </InputGroup>
+                  </div>
+
+                  {/* Right: Create button */}
+                  <div style={{ display: "flex", justifyContent: isMobile ? "flex-start" : "flex-end" }}>
+                    <Link
+                      to="/create-test"
+                      className="btn btn-primary"
+                      style={{
+                        backgroundColor: "#0D9E81",
+                        borderColor: "#0D9E81",
+                      }}
+                    >
+                      <i className="bi bi-plus-lg me-1"></i>Create
+                    </Link>
+                  </div>
                 </div>
-              </div>
+
             </Card.Header>
             <Card.Body>
               {loading ? (
@@ -283,36 +294,44 @@ const AllTest = () => {
                           <td style={{ border: "1px solid #ddd" }}>
                             {test.duration} mins
                           </td>
-                          <td style={{ border: "1px solid #ddd" }}>
-                            <div style={styles.actionButtons}>
-                              <Link
-                                to={`/view-all-test/${test.id}`}
-                                style={{ textDecoration: "none" }}
-                              >
-                                <Button variant="primary" size="sm">
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
-                              </Link>
-                              <Link to={`/edit-test/${test.id}`}>
-                                <Button
-                                  size="sm"
-                                  style={{
-                                    backgroundColor: "#7E4BF4",
-                                    borderColor: "#7E4BF4",
-                                  }}
-                                >
-                                  <i className="bi bi-pencil-fill"></i>
-                                </Button>
-                              </Link>
-                              <Button
-                                variant="danger"
-                                size="sm"
-                                onClick={() => handleDeleteTest(test.id)}
-                              >
-                                <i className="bi bi-trash-fill"></i>
-                              </Button>
-                            </div>
-                          </td>
+                        <td style={{ border: "1px solid #ddd" }}>
+                        <div style={styles.actionButtons}>
+                          {/* View Button */}
+                          <Link
+                            to={`/view-all-test/${test.id}`}
+                            style={{ textDecoration: "none" }}
+                          >
+                            <Button variant="primary" size="sm" title="View">
+                              <i className="bi bi-eye-fill"></i>
+                            </Button>
+                          </Link>
+
+                        {/* Edit Button */}
+                        <Link to={`/edit-test/${test.id}`}>
+                          <Button
+                            size="sm"
+                            title="Edit"
+                            style={{
+                              backgroundColor: "#7E4BF4",
+                              borderColor: "#7E4BF4",
+                            }}
+                          >
+                            <i className="bi bi-pencil-fill"></i>
+                          </Button>
+                        </Link>
+
+                        {/* Delete Button */}
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          title="Delete"
+                          onClick={() => handleDeleteTest(test.id)}
+                        >
+                          <i className="bi bi-trash-fill"></i>
+                        </Button>
+                      </div>
+                    </td>
+
                         </tr>
                       ))
                     )}

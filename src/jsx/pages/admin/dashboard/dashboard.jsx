@@ -231,35 +231,46 @@ const fetchConceptsByLocation = async (locationId) => {
           }}
           className="mb-3 "
         >
-        {locations.map((loc) => (
-          <Tab eventKey={loc.name} title={loc.name} key={loc.id}>
-            <div className="p-3">
-              <div className="mt-4">
-                {loadingConcepts ? (
-                  <div className="d-flex align-items-center">
-                    <Spinner animation="border" size="sm" className="me-2" />
-                    <span>Loading concepts...</span>
-                  </div>
-                ) : concepts.length > 0 ? (
-                  <div className="concept-grid mt-3">
-                    {concepts.map((c, index) => (
-                      <div className="concept-card" key={c.id}>
-                        <div className="concept-index">{index + 1}</div>
-                        <div className="concept-info">
-                          <h6 className="concept-name">{c.name}</h6>
-                          <p className="concept-users">Students: {c.users_count}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-muted">No concepts found for this location.</p>
-                )}
+   {locations.map((loc) => (
+  <Tab eventKey={loc.name} title={loc.name} key={loc.id}>
+    
+      <div className="mt-4">
+        {loadingConcepts ? (
+          <div className="d-flex align-items-center">
+            <Spinner animation="border" size="sm" className="me-2" />
+            <span>Loading concepts...</span>
+          </div>
+        ) : concepts.length > 0 ? (
+          <div className="row g-3 mt-3">
+            {concepts.map((c, index) => {
+              // Define an array of colors
+              const colors = ["#4285F4", "#34C759", "#FF9F0A", "#FF3B30", "#00C7BE", "#F4B428"];
+              const color = colors[index % colors.length]; // cycle through colors
 
-              </div>
-            </div>
-          </Tab>
-        ))}
+              return (
+                <div className="col-md-6 col-lg-3" key={c.id}>
+                  <Card className="border-0 text-white" style={{ backgroundColor: color }}>
+                    <Card.Body className="d-flex align-items-center justify-content-between p-3">
+                      <i className="bi bi-people-fill fs-2 me-2"></i>
+                      <div className="text-end">
+                        <h3 style={{color:"white"}} className="mb-0">{c.users_count || 0}</h3>
+                        <p className="mb-0">{c.name}</p>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-muted">No concepts found for this location.</p>
+        )}
+      </div>
+   
+  </Tab>
+))}
+
+
       </Tabs>
 
         )}

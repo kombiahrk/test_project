@@ -415,93 +415,63 @@ const submitBookIssues = async () => {
           }}
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-            {user.fullName}
-          </h5>
+          {user.fullName}  <Badge bg="info">{user.calibre}</Badge> 
+          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>{user.rollNumber}</span>
+        </h5>
+
           <ActionButtons />
         </div>
 
         <Row>
-          <Col md={9}>
-            {/* User Info */}
+          <Col md={12}>
             <Row>
-              <Col md={6}>
-                <h4>Full Name</h4>
-                <div className="text-muted">{user.fullName}</div>
-              </Col>
-              <Col md={6}>
+              
+              <Col md={3}>
                 <h4>User ID</h4>
                 <div className="text-muted">{user.userId}</div>
               </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={6}>
-                <h4>Roll Number</h4>
-                <div className="text-muted">{user.rollNumber}</div>
-              </Col>
-              <Col md={6}>
+              
+              <Col md={3}>
                 <h4>Date of Joining</h4>
                 <div className="text-muted">{user.dateOfJoining}</div>
               </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={6}>
+              <Col md={3}>
                 <h4>Location</h4>
                 <div className="text-muted">{user.location}</div>
               </Col>
-              <Col md={6}>
-                <h4>Calibre</h4>
-                <Badge bg="info">{user.calibre}</Badge>
-              </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={6}>
+            
+              <Col md={3}>
                 <h4>Parent's Name</h4>
                 <div className="text-muted">{user.parentName}</div>
               </Col>
-              <Col md={6}>
+              <Col md={3}>
                 <h4>Email</h4>
                 <div className="text-muted">{user.email}</div>
               </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={6}>
+               <Col md={3}>
                 <h4>Date of Birth</h4>
                 <div className="text-muted">{user.dob}</div>
               </Col>
-              <Col md={6}>
-                <h4>Sex</h4>
-                <div className="text-muted">{user.sex}</div>
-              </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={6}>
+               <Col md={3}>
                 <h4>Contact</h4>
                 <div className="text-muted">{user.contact}</div>
               </Col>
-              <Col md={6}>
+              <Col md={3}>
                 <h4>Whatsapp</h4>
                 <div className="text-muted">{user.whatsapp}</div>
               </Col>
-            </Row>
-
-            <Row className="mt-3">
-              <Col md={12}>
+               {/* <Col md={12}>
                 <h4>Address</h4>
                 <div className="text-muted">{user.address}</div>
-              </Col>
+              </Col> */}
             </Row>
           </Col>
+          
         </Row>
 
         {/* --- RESULTS SECTION --- */}
         <div className="mt-5">
-          <h4 className="mb-3">Results</h4>
-
+        
           {perfLoading ? (
             <div className="d-flex justify-content-center align-items-center">
               <Spinner animation="border" />
@@ -510,256 +480,407 @@ const submitBookIssues = async () => {
             <div className="alert alert-danger">{error}</div>
           ) : (
      <Tabs defaultActiveKey="speed" className="mb-3">
-  {/* TAB 1: Speed Test Results */}
-  <Tab eventKey="speed" title="Speed Test Results">
-    {performance?.speed_test_result?.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Level Name</th>
-            <th>Score</th>
-            
-          </tr>
-        </thead>
-        <tbody>
-          {performance?.speed_test_result?.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.level_name}</td>
-              <td>{item.score}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
 
-  {/* TAB 2: Five PP Score */}
-  <Tab eventKey="fivepp" title="5P Performance">
-    {performance?.five_pp_score?.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Month</th>
-            <th>Score</th>
-            <th>Total Days</th>
-          </tr>
-        </thead>
-        <tbody>
-          {performance?.five_pp_score?.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.month_year}</td>
-              <td>{item.score}</td>
-              <td>{item.total_days}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
+                   {/* TAB 6: Book Results */}
+                  <Tab eventKey="books" title="Book Results">
+                    {bookLoading ? (
+                      <div className="d-flex justify-content-center align-items-center">
+                        <Spinner animation="border" />
+                      </div>
+                    ) : bookResults.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Book Name</th>
+                            <th>Created At</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                          
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bookResults.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.book_name}</td>
+                              <td>{item.created_at}</td>
+                              <td>{item.score}</td>
+                              <td>{item.status_label}</td>
+                              <td className="text-center">
+                              {/* 👇 View Icon Button */}
+                              <Button
+                  variant="primary"
+                  size="sm"
+                  className="me-1"
+                  title="View"
+                  onClick={() => navigate(`/book-view/${item.id}`)}
+                >
+                  <i className="bi bi-eye-fill"></i>
+                </Button>
+                            </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
 
-  {/* TAB 3: Rapid Test Performance */}
-  <Tab eventKey="rapid" title="Rapid Test Performance">
-    {performance?.rapid_test_perf?.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name</th>
-            <th>Max Score</th>
-            <th>Frequency</th>
-          </tr>
-        </thead>
-        <tbody>
-          {performance?.rapid_test_perf?.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.name}</td>
-              <td>{item.max_score}</td>
-              <td>{item.frequency} Sec</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
+              <Tab eventKey="bookIssues" title="Book Issue Records">
+                {bookIssues.length === 0 ? (
+                  <div className="alert alert-info text-center">No book issues found!</div>
+                ) : (
+                  <>
+                    <Table bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Test Name / Book</th>
+                          <th>Score</th>
+                          <th>Total Questions</th>
+                          <th>Receipt Date</th>
+                          <th>Status</th>
+                          <th>Amount</th>
+                          <th>Book Issue Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookIssues.map((a, index) => (
+                          <tr
+                            key={a.id}
+                            style={
+                              modifiedBookIds.has(a.id)
+                                ? { backgroundColor: "#e8f5e9" }
+                                : {}
+                            }
+                          >
+                            <td>{index + 1}</td>
+                            <td>{a.test_name}</td>
+                            <td>{a.score}</td>
+                            <td>{a.total_questions}</td>
+                            <td>
+                              <DatePicker
+                                selected={a.receipt_date ? new Date(a.receipt_date) : null}
+                                onChange={(date) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "receipt_date",
+                                    date?.toISOString().split("T")[0]
+                                  )
+                                }
+                                dateFormat="yyyy-MM-dd"
+                                className="form-control"
+                                placeholderText="Select date"
+                              />
+                            </td>
+                            <td>
+                              <Form.Select
+                                value={a.status || "unpaid"}
+                                onChange={(e) =>
+                                  updateBookIssueField(index, "status", e.target.value)
+                                }
+                              >
+                                <option value="paid">Paid</option>
+                                <option value="unpaid">Unpaid</option>
+                              </Form.Select>
+                            </td>
+                            <td>
+                              <Form.Control
+                                type="number"
+                                value={a.amount || ""}
+                                onChange={(e) =>
+                                  updateBookIssueField(index, "amount", e.target.value)
+                                }
+                              />
+                            </td>
+                            <td>
+                              <DatePicker
+                                selected={
+                                  a.book_issue_date ? new Date(a.book_issue_date) : null
+                                }
+                                onChange={(date) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "book_issue_date",
+                                    date?.toISOString().split("T")[0]
+                                  )
+                                }
+                                dateFormat="yyyy-MM-dd"
+                                className="form-control"
+                                placeholderText="Select date"
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
 
-  {/* TAB 4: Assessment Test Results */}
-  <Tab eventKey="assessment" title="Assessment Test Results">
-    {performance?.assesment_test_result?.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Level Name</th>
-            <th>Score</th>
-            <th>Total Score</th>
-            <th>Formatted</th>
-          </tr>
-        </thead>
-        <tbody>
-          {performance?.assesment_test_result?.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.level_name}</td>
-              <td>{item.score}</td>
-              <td>{item.total_score}</td>
-              <td>{item.formatted_score}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
+                    <div className="d-flex justify-content-end">
+                      <Button
+                        variant="success"
+                        onClick={submitBookIssues}
+                        disabled={submittingBooks}
+                      >
+                        {submittingBooks ? "Submitting..." : "Submit Changes"}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </Tab>
+                  <Tab eventKey="speed" title="Speed Results">
+                    {performance?.speed_test_result?.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Level Name</th>
+                            <th>Score</th>
+                            
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {performance?.speed_test_result?.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.level_name}</td>
+                              <td>{item.score}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
 
-  {/* TAB 5: Test Results */}
-  <Tab eventKey="testResults" title="Test Results">
-    {testLoading ? (
-      <div className="d-flex justify-content-center align-items-center">
-        <Spinner animation="border" />
-      </div>
-    ) : testResults.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name</th>
-            <th>Start Date</th>
-            <th>Start Time</th>
-            <th>Time Taken (min)</th>
-            <th>Score</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {testResults.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.test_name}</td>
-              <td>{item.test_start_date}</td>
-              <td>{item.test_start_time}</td>
-              <td>{item.time_taken}</td>
-              <td>{item.score}</td>
-              <td className="text-center">
-              {/* 👇 View Icon Button */}
-              <Button
-  variant="primary"
-  size="sm"
-  className="me-1"
-  title="View"
-  onClick={() => navigate(`/test-view/${item.id}`)}
->
-  <i className="bi bi-eye-fill"></i>
-</Button>
+                   <Tab eventKey="attendance" title="Attendance Records">
+              {attLoading ? (
+                <div className="d-flex justify-content-center align-items-center">
+                  <Spinner animation="border" />
+                </div>
+              ) : attendances.length === 0 ? (
+                <div className="alert alert-info text-center">No attendance records found!</div>
+              ) : (
+                <Table striped bordered hover responsive>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Level</th>
+                      <th>Present</th>
+                      <th>Time</th>
+                      <th>Hours</th>
+                      <th>HW</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attendances.map((item, idx) => (
+                      <tr key={item.id}>
+                        <td>{idx + 1}</td>
+                        <td>{new Date(item.date).toLocaleDateString()}</td>
+                        <td>{item.level}</td>
+                        <td>{item.present}</td>
+                        <td>{item.time}</td>
+                        <td>{item.hours}</td>
+                        <td>{item.hw}</td>
+                        <td>{item.score}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )}
+            </Tab>
 
-            </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
 
-  {/* TAB 6: Book Results */}
-  <Tab eventKey="books" title="Book Results">
-    {bookLoading ? (
-      <div className="d-flex justify-content-center align-items-center">
-        <Spinner animation="border" />
-      </div>
-    ) : bookResults.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Book Name</th>
-            <th>Created At</th>
-            <th>Score</th>
-            <th>Status</th>
-            <th>Action</th>
-          
-          </tr>
-        </thead>
-        <tbody>
-          {bookResults.map((item, idx) => (
-            <tr key={idx}>
-              <td>{idx + 1}</td>
-              <td>{item.book_name}</td>
-              <td>{item.created_at}</td>
-              <td>{item.score}</td>
-              <td>{item.status_label}</td>
-              <td className="text-center">
-              {/* 👇 View Icon Button */}
-              <Button
-  variant="primary"
-  size="sm"
-  className="me-1"
-  title="View"
-  onClick={() => navigate(`/book-view/${item.id}`)}
->
-  <i className="bi bi-eye-fill"></i>
-</Button>
-            </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
+                  {/* TAB 7: Rapid Test Results */}
+                  <Tab eventKey="rapidTests" title="Rapid Results">
+                    {rapidLoading ? (
+                      <div className="d-flex justify-content-center align-items-center">
+                        <Spinner animation="border" />
+                      </div>
+                    ) : rapidTests.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Test Name</th>
+                            <th>Date</th>
+                            <th>Question Time</th>
+                            <th>Total Questions</th>
+                            <th>Answered</th>
+                            <th>Score</th>
+                            <th>Time Taken</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rapidTests.map((item, idx) => (
+                            <tr key={item.id}>
+                              <td>{idx + 1}</td>
+                              <td>{item.test_name}</td>
+                              <td>{item.rapid_test_date}</td>
+                              <td>{item.question_time}</td>
+                              <td>{item.total_questions}</td>
+                              <td>{item.answered}</td>
+                              <td>{item.score}</td>
+                              <td>{item.time_taken}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
+                  {/* TAB 5: Test Results */}
+                  <Tab eventKey="testResults" title="Speed Performance">
+                    {testLoading ? (
+                      <div className="d-flex justify-content-center align-items-center">
+                        <Spinner animation="border" />
+                      </div>
+                    ) : testResults.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Test Name</th>
+                            <th>Start Date</th>
+                            <th>Start Time</th>
+                            <th>Time Taken (min)</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {testResults.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.test_name}</td>
+                              <td>{item.test_start_date}</td>
+                              <td>{item.test_start_time}</td>
+                              <td>{item.time_taken}</td>
+                              <td>{item.score}</td>
+                              <td className="text-center">
+                              {/* 👇 View Icon Button */}
+                              <Button
+                  variant="primary"
+                  size="sm"
+                  className="me-1"
+                  title="View"
+                  onClick={() => navigate(`/test-view/${item.id}`)}
+                >
+                  <i className="bi bi-eye-fill"></i>
+                </Button>
 
-  {/* TAB 7: Rapid Test Results */}
-  <Tab eventKey="rapidTests" title="Rapid Test Results">
-    {rapidLoading ? (
-      <div className="d-flex justify-content-center align-items-center">
-        <Spinner animation="border" />
-      </div>
-    ) : rapidTests.length === 0 ? (
-      <div className="alert alert-info text-center">No data found!</div>
-    ) : (
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name</th>
-            <th>Date</th>
-            <th>Question Time</th>
-            <th>Total Questions</th>
-            <th>Answered</th>
-            <th>Score</th>
-            <th>Time Taken</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rapidTests.map((item, idx) => (
-            <tr key={item.id}>
-              <td>{idx + 1}</td>
-              <td>{item.test_name}</td>
-              <td>{item.rapid_test_date}</td>
-              <td>{item.question_time}</td>
-              <td>{item.total_questions}</td>
-              <td>{item.answered}</td>
-              <td>{item.score}</td>
-              <td>{item.time_taken}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    )}
-  </Tab>
+                            </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
+                   {/* TAB 3: Rapid Test Performance */}
+                  <Tab eventKey="rapid" title="Rapid Performance">
+                    {performance?.rapid_test_perf?.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Test Name</th>
+                            <th>Max Score</th>
+                            <th>Frequency</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {performance?.rapid_test_perf?.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.name}</td>
+                              <td>{item.max_score}</td>
+                              <td>{item.frequency} Sec</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
+
+
+                  {/* TAB 2: Five PP Score */}
+                  <Tab eventKey="fivepp" title="5P Performance">
+                    {performance?.five_pp_score?.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Month</th>
+                            <th>Score</th>
+                            <th>Total Days</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {performance?.five_pp_score?.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.month_year}</td>
+                              <td>{item.score}</td>
+                              <td>{item.total_days}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab>
+
+                 
+
+                  {/* TAB 4: Assessment Test Results
+                  <Tab eventKey="assessment" title="Assessment Test Results">
+                    {performance?.assesment_test_result?.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <Table striped bordered hover responsive>
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>Level Name</th>
+                            <th>Score</th>
+                            <th>Total Score</th>
+                            <th>Formatted</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {performance?.assesment_test_result?.map((item, idx) => (
+                            <tr key={idx}>
+                              <td>{idx + 1}</td>
+                              <td>{item.level_name}</td>
+                              <td>{item.score}</td>
+                              <td>{item.total_score}</td>
+                              <td>{item.formatted_score}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Tab> */}
+
+                  
+                 
+
+                    {/* TAB 8: Book Issue Records */}
+              {/* TAB 9: Attendance Records */}
+           
+
+
 </Tabs>
 
 
@@ -850,91 +971,6 @@ const submitBookIssues = async () => {
     </Table>
   )}
 </div>
-
-<div className="mt-5">
-  <h4 className="mb-3">Book Issue Records</h4>
-
-  {bookIssues.length === 0 ? (
-    <div className="alert alert-info text-center">No book issues found!</div>
-  ) : (
-    <>
-      <Table bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name / Book</th>
-            <th>Score</th>
-             <th>total questions</th>
-            <th>Receipt Date</th>
-            <th>Status</th>
-            <th>Amount</th>
-            <th>Book Issue Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bookIssues.map((a, index) => (
-            <tr
-              key={a.id}
-              style={modifiedBookIds.has(a.id) ? { backgroundColor: "#e8f5e9" } : {}}
-            >
-              <td>{index + 1}</td>
-              <td>{a.test_name}</td>
-                <td>{a.score}</td>
-               <td>{a.total_questions}</td>
-              <td>
-                <DatePicker
-                  selected={a.receipt_date ? new Date(a.receipt_date) : null}
-                  onChange={date => updateBookIssueField(index, "receipt_date", date?.toISOString().split("T")[0])}
-                  dateFormat="yyyy-MM-dd"
-                  className="form-control"
-                  placeholderText="Select date"
-                />
-              </td>
-              <td>
-                <Form.Select
-                  value={a.status || "unpaid"}
-                  onChange={e => updateBookIssueField(index, "status", e.target.value)}
-                >
-                  <option value="paid">Paid</option>
-                  <option value="unpaid">Unpaid</option>
-                </Form.Select>
-              </td>
-              <td>
-                <Form.Control
-                  type="number"
-                  value={a.amount || ""}
-                  onChange={e => updateBookIssueField(index, "amount", e.target.value)}
-                />
-              </td>
-              <td>
-                <DatePicker
-                  selected={a.book_issue_date ? new Date(a.book_issue_date) : null}
-                  onChange={date => updateBookIssueField(index, "book_issue_date", date?.toISOString().split("T")[0])}
-                  dateFormat="yyyy-MM-dd"
-                  className="form-control"
-                  placeholderText="Select date"
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <div className="d-flex justify-content-end">
-        <Button
-          variant="success"
-          onClick={submitBookIssues}
-          disabled={submittingBooks}
-        >
-          {submittingBooks ? "Submitting..." : "Submit Changes"}
-        </Button>
-      </div>
-    </>
-  )}
-</div>
-
-
-
         </div>
 
         {/* Bottom Buttons */}

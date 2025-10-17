@@ -50,12 +50,20 @@ export const MenuList = [
 
   //Test
   {
-    title: "Tests & Books",
+    title: "Books & Tests",
 
     classsChange: "mm-collapse",
 
     iconStyle: <i className="fa fa-edit" />,
     content: [
+       {
+        title: "All Books",
+        to: "all-books",
+      },
+      {
+        title: "Create Book",
+        to: "create-book",
+      },
       {
         title: "All Tests",
         to: "get-all-test-data",
@@ -65,21 +73,14 @@ export const MenuList = [
         to: "create-test",
       },
        {
-        title: "All Rapid Test",
+        title: "All Rapid Tests",
         to: "/get-all-rapid-test-data",
       },
       {
         title: "Create Rapid Test",
         to: "create-rapid-test",
       },
-      {
-        title: "All Books",
-        to: "all-books",
-      },
-      {
-        title: "Create Book",
-        to: "create-book",
-      },
+     
     ],
   },
 
@@ -125,17 +126,6 @@ export const MenuList = [
       
     ],
   },
-
-
-   {
-    title: "Books Issue",
-    to: "book-issue",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-book" />,
-  },
-
-
-
 
   //Fees info
   {
@@ -185,38 +175,41 @@ export const MenuList = [
     ],
   },
 
-  {
-    title: "Banners",
-    to: "banners",
+   {
+    title: "Front End",
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
+    content: [
+      {
+        title: "Banners",
+        to: "banners",
+      },
+
+       {
+        title: "Courses",
+        to: "courses",
+      },
+      {
+        title: "Gallery",
+        to: "gallery",
+      },
+      {
+        title: "Testimonials",
+        to: "testimonials",
+      },
+       {
+        title: "Branch Address",
+        to: "branches",
+      },
+
+       {
+        title: "Contact Requests",
+        to: "contact-requests",
+      },
+      
+    ],
   },
 
-  {
-    title: "Courses",
-    to: "courses",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
-
-  {
-    title: "Gallery",
-    to: "gallery",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
-  {
-    title: "Testimonials",
-    to: "testimonials",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
-  {
-    title: "Branch Address",
-    to: "branches",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
 
   // {
   //   title: "Social Media Links",
@@ -224,10 +217,5 @@ export const MenuList = [
   //   classsChange: "mm-collapse",
   //   iconStyle: <i className="fa fa-list-alt" />,
   // },
-  {
-    title: "Contact Requests",
-    to: "contact-requests",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="fa fa-list-alt" />,
-  },
+ 
 ];

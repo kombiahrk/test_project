@@ -976,6 +976,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
+                      style={{ textTransform: "uppercase" }}
                   />
                 </Form.Group>
               </Col>

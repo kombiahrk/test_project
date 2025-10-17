@@ -268,50 +268,35 @@ const AllLocations = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: isMobile ? "column" : "row",
-                  alignItems: isMobile ? "stretch" : "center",
-                  justifyContent: "space-between",
-                  width: "100%",
-                  gap: "1rem",
-                }}
-              >
-                <Card.Title className="mb-0">All Locations</Card.Title>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: isMobile ? "column" : "row",
-                    alignItems: isMobile ? "stretch" : "center",
-                    gap: "0.5rem",
-                  }}
+           <Card.Header className="d-flex flex-column flex-md-row justify-content-between align-items-center">
+              {/* Left: Title + Search */}
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <Card.Title className="mb-2 mb-md-0">All Locations</Card.Title>
+                <InputGroup style={{ width: "250px" }}>
+                  <InputGroup.Text>
+                    <i className="bi bi-search"></i>
+                  </InputGroup.Text>
+                  <Form.Control
+                    type="search"
+                    placeholder="Search"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </InputGroup>
+              </div>
+
+              {/* Right: Create Button */}
+              <div>
+                <Link
+                  to="/create-location"
+                  className="btn btn-primary"
+                  style={{ backgroundColor: "#16A34A", borderColor: "#16A34A" }}
                 >
-                  <Link
-                    to="/create-location"
-                    className="btn btn-primary"
-                    style={{
-                      backgroundColor: "#16A34A",
-                      borderColor: "#16A34A",
-                    }}
-                  >
-                    <i className="bi bi-plus-lg me-1"></i>Create
-                  </Link>
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </InputGroup>
-                </div>
+                  <i className="bi bi-plus-lg me-1"></i>Create
+                </Link>
               </div>
             </Card.Header>
+
             <Card.Body>
               <Table responsive striped>
                 <thead>
