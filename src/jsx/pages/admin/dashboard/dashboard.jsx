@@ -4,6 +4,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
+import { saveAs } from "file-saver";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -24,6 +25,40 @@ const Dashboard = () => {
   // 🧩 Concepts API states
   const [concepts, setConcepts] = useState([]);
   const [loadingConcepts, setLoadingConcepts] = useState(false);
+
+const exportLocationDetailsCSV = () => {
+  if (!filteredLocationDetails || Object.keys(filteredLocationDetails).length === 0) return;
+
+  // CSV Headers
+  const headers = ["LOCATION", ...calibreHeaders, "Total"];
+
+  // Map rows
+  const rows = Object.keys(filteredLocationDetails).map((locationName) => {
+    const details = filteredLocationDetails[locationName];
+    return [
+      locationName,
+      ...calibreHeaders.map((header) => details[header] ?? 0),
+      details.total ?? 0,
+    ];
+  });
+
+  // Add total row if stud_count exists
+  if (stud_count) {
+    const totalRow = ["Total", ...calibreHeaders.map((h) => stud_count[h] ?? 0), grandTotal];
+    rows.push(totalRow);
+  }
+
+  // Convert to CSV string
+  const csvContent = [
+    headers.join(","), 
+    ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
+  ].join("\n");
+
+  // Download CSV
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  saveAs(blob, `location_details_${new Date().toISOString().split("T")[0]}.csv`);
+};
+
 
   const fetchDashboardData = async () => {
     if (!TOKEN) {
@@ -405,21 +440,28 @@ const fetchConceptsByLocation = async (locationId) => {
 
       {/* --- Location Details Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5 style={{ color: "#555", fontWeight: "normal" }}>Location Details</h5>
-        </div>
-        <div className="d-flex justify-content-end mb-3">
-          <Form className="d-flex">
-            <Form.Control
-              type="search"
-              placeholder="Search Location..."
-              className="me-2"
-              style={{ width: "250px" }}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </Form>
-        </div>
+        
+       <div className="d-flex justify-content-between align-items-center mb-3">
+  {/* Left: Title */}
+  <h5 style={{ color: "#555", fontWeight: "normal" }}>Location Details</h5>
+
+  {/* Right: Search + Export */}
+  <div className="d-flex align-items-center">
+    <Form className="d-flex me-2">
+      <Form.Control
+        type="search"
+        placeholder="Search Location..."
+        style={{ width: "250px" }}
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+    </Form>
+    <button className="btn btn-secondary" onClick={exportLocationDetailsCSV}>
+      <i className="bi bi-download me-1"></i> Export CSV
+    </button>
+  </div>
+</div>
+
         <div className="table-responsive">
           <Table striped bordered hover className="mb-0">
             <thead className="table-light">

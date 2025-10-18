@@ -15,17 +15,17 @@ import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import GoToTopButton from "../../components/GoToTopButton";
 
 const formatDateForAPI = (date) => {
   if (!date) return null;
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); 
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 };
 
 const EnterAttendance = () => {
-  // Page states
   const [locations, setLocations] = useState([]);
   const [concepts, setConcepts] = useState([]);
   const [staffs, setStaffs] = useState([]);
@@ -41,9 +41,6 @@ const EnterAttendance = () => {
   const [filteredStudents, setFilteredStudents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
-
   const [isLoading, setIsLoading] = useState({
     page: true,
     concepts: false,
@@ -54,7 +51,7 @@ const EnterAttendance = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
-     document.title = "Enter Attendance | Prodigy Academy";
+    document.title = "Enter Attendance | Prodigy Academy";
     const fetchInitialData = async () => {
       if (!TOKEN) {
         setApiError("Login session not found. Please login again.");
@@ -102,8 +99,7 @@ const EnterAttendance = () => {
           if (!response.ok) throw new Error(`Server error: ${response.status}`);
           const conceptsData = await response.json();
           if (conceptsData.status) setConcepts(conceptsData.data || []);
-          else
-            throw new Error(conceptsData.message || "Could not load concepts.");
+          else throw new Error(conceptsData.message || "Could not load concepts.");
         } catch (err) {
           setApiError(err.message);
         } finally {
@@ -125,13 +121,11 @@ const EnterAttendance = () => {
         ? students.filter(
             (student) =>
               student.name.toLowerCase().includes(lowercasedTerm) ||
-              (student.roll_no &&
-                student.roll_no.toLowerCase().includes(lowercasedTerm))
+              (student.roll_no && student.roll_no.toLowerCase().includes(lowercasedTerm))
           )
         : [];
       setFilteredStudents(filtered);
     }
-    // setCurrentPage(1);
   }, [searchTerm, students]);
 
   const handleFilterChange = (e) => {
@@ -142,41 +136,39 @@ const EnterAttendance = () => {
       return newFilters;
     });
   };
+
   const handleDateChange = (date) => {
     setFilters((prev) => ({
       ...prev,
-      date: date,
+      date,
       day: date.toLocaleString("en-US", { weekday: "long" }),
     }));
   };
+
   const handleAttendanceChange = (studentId, field, value) => {
-    const updatedStudents = students.map((s) =>
-      s.id === studentId ? { ...s, [field]: value } : s
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, [field]: value } : s))
     );
-    setStudents(updatedStudents);
   };
+
   const handleAdjustScore = (studentId, operation, value) => {
     const amount = parseInt(value, 10);
     if (isNaN(amount)) return;
-    const updatedStudents = students.map((s) => {
-      if (s.id === studentId) {
-        const currentScore = parseInt(s.score, 10) || 0;
-        let newScore =
-          operation === "add"
-            ? currentScore + amount
-            : Math.max(0, currentScore - amount);
-        return { ...s, score: newScore };
-      }
-      return s;
-    });
-    setStudents(updatedStudents);
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (s.id === studentId) {
+          const currentScore = parseInt(s.score, 10) || 0;
+          const newScore = operation === "add" ? currentScore + amount : Math.max(0, currentScore - amount);
+          return { ...s, score: newScore };
+        }
+        return s;
+      })
+    );
   };
 
-  const handleSearch = async (page = 1) => {
+  const handleSearch = async () => {
     if (!filters.locationId || !filters.conceptId) {
-      setApiError(
-        "Please select at least Location and Concept before searching."
-      );
+      setApiError("Please select at least Location and Concept before searching.");
       return;
     }
     setIsLoading((prev) => ({ ...prev, students: true }));
@@ -184,65 +176,25 @@ const EnterAttendance = () => {
     setStudents([]);
     setFilteredStudents([]);
     setSuccessMessage("");
-    let response;
+
     try {
-      let isStaffSearch = !!filters.staffId;
-      if (isStaffSearch) {
-        const fetchURL = `${API_URLS.GET_ATTENDANCE_SEARCH_DETAILS}?page=${page}`;
-        const searchPayload = {
-          location_id: filters.locationId,
-          concept_id: filters.conceptId,
-          day: filters.day,
-        };
-        response = await fetch(fetchURL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${TOKEN}`,
-          },
-          body: JSON.stringify(searchPayload),
-        });
-      } else {
-         const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
-        url.searchParams.append("page", page);
+      const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
+      url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
 
-        url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
+      });
 
-        response = await fetch(url, {
-          headers: { Authorization: `Bearer ${TOKEN}` },
-        });
-      }
       if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
       const searchData = await response.json();
 
-      console.log("API Response:", JSON.stringify(searchData, null, 2));
-
       if (searchData.status) {
-        let studentList = [];
-        let paginationInfo = {};
-
-        if (isStaffSearch) {
-          paginationInfo = searchData.staffs;
-          studentList = paginationInfo?.data || [];
-        } else {
-          paginationInfo = searchData.data;
-          studentList = paginationInfo?.data || [];
-        }
-        const dataArray = Array.isArray(studentList) ? studentList : [];
-
-        if (!Array.isArray(studentList)) {
-          console.error(
-            "The student list from API is not an array!",
-            studentList
-          );
-          throw new Error("Received invalid data from server.");
-        }
-        const formattedStudents = dataArray.map((student) => ({
+        const studentList = Array.isArray(searchData.data?.data) ? searchData.data.data : [];
+        const formattedStudents = studentList.map((student) => ({
           id: student.id,
           roll_no: student.roll_no || "N/A",
-          branch_name:
-            locations.find((loc) => loc.id == filters.locationId)?.name ||
-            "N/A",
+          branch_name: locations.find((loc) => loc.id == filters.locationId)?.name || "N/A",
           name: student.name || "Unknown",
           calibre: student.level || "N/A",
           present: "0",
@@ -252,14 +204,9 @@ const EnterAttendance = () => {
           score: 0,
         }));
         setStudents(formattedStudents);
-        setCurrentPage(paginationInfo.current_page);
-        setTotalPages(paginationInfo.last_page);
-
         setFilteredStudents(formattedStudents);
-        // setCurrentPage(1);
-        if (formattedStudents.length === 0) {
-          setApiError("No students found for the selected criteria.");
-        }
+
+        if (formattedStudents.length === 0) setApiError("No students found for the selected criteria.");
       } else {
         throw new Error(searchData.message || "Failed to search for students.");
       }
@@ -272,7 +219,6 @@ const EnterAttendance = () => {
 
   const handleSave = async () => {
     const studentsToSave = students.filter((s) => s.present === "1");
-
     if (studentsToSave.length === 0) {
       Swal.fire({
         icon: "warning",
@@ -307,7 +253,6 @@ const EnterAttendance = () => {
         },
         body: JSON.stringify(attendancePayload),
       });
-
       const responseData = await response.json();
 
       if (response.ok) {
@@ -318,17 +263,7 @@ const EnterAttendance = () => {
           timer: 2000,
           showConfirmButton: false,
         });
-
-        // const savedStudentIds = studentsToSave.map((s) => s.id);
-        // const remainingStudents = students.filter(
-        //   (s) => !savedStudentIds.includes(s.id)
-        // );
-        // setStudents(remainingStudents);
-        // const remainingFilteredStudents = filteredStudents.filter(
-        //   (s) => !savedStudentIds.includes(s.id)
-        // );
-        // setFilteredStudents(remainingFilteredStudents);
-            handleSearch(currentPage);
+        handleSearch();
         setSearchTerm("");
       } else {
         throw new Error(responseData.message || "Failed to save attendance.");
@@ -340,14 +275,39 @@ const EnterAttendance = () => {
     }
   };
 
-  const paginate = (pageNumber) => {
-    if (
-      pageNumber > 0 &&
-      pageNumber <= totalPages &&
-      pageNumber !== currentPage
-    ) {
-      handleSearch(pageNumber);
+  const exportAttendanceCSV = () => {
+    if (!filteredStudents || filteredStudents.length === 0) {
+      Swal.fire({
+        icon: "info",
+        title: "No Data",
+        text: "No students available to export.",
+      });
+      return;
     }
+
+    const headers = ["Branch", "Roll Number", "Name", "Calibre", "Present", "Hours", "Time", "HW", "Score"];
+    const rows = filteredStudents.map((s) => [
+      s.branch_name,
+      s.roll_no,
+      s.name,
+      s.calibre,
+      s.present === "1" ? "Yes" : "No",
+      s.hours,
+      s.time,
+      s.hw,
+      s.score,
+    ]);
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," + [headers, ...rows].map((e) => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `attendance_${formatDateForAPI(filters.date)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (isLoading.page) {
@@ -376,7 +336,6 @@ const EnterAttendance = () => {
             </Card.Header>
             <Card.Body>
               <div className="d-flex flex-wrap align-items-end mb-4">
-                {/* All filters and buttons */}
                 <Form.Group className="me-3 mb-2">
                   <Form.Label>Date</Form.Label>
                   <DatePicker
@@ -388,136 +347,54 @@ const EnterAttendance = () => {
                 </Form.Group>
                 <Form.Group className="me-3 mb-2">
                   <Form.Label>Day</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={filters.day}
-                    readOnly
-                    style={{ backgroundColor: "#e9ecef" }}
-                  />
+                  <Form.Control type="text" value={filters.day} readOnly style={{ backgroundColor: "#e9ecef" }} />
                 </Form.Group>
                 <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
                   <Form.Label>Location</Form.Label>
-                  <Form.Select
-                    name="locationId"
-                    value={filters.locationId}
-                    onChange={handleFilterChange}
-                  >
+                  <Form.Select name="locationId" value={filters.locationId} onChange={handleFilterChange}>
                     <option value="">Select Location</option>
                     {locations.map((loc) => (
-                      <option key={loc.id} value={loc.id}>
-                        {loc.name}
-                      </option>
+                      <option key={loc.id} value={loc.id}>{loc.name}</option>
                     ))}
                   </Form.Select>
                 </Form.Group>
                 <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
                   <Form.Label>Concepts</Form.Label>
-                  <Form.Select
-                    name="conceptId"
-                    value={filters.conceptId}
-                    onChange={handleFilterChange}
-                    disabled={isLoading.concepts || !filters.locationId}
-                  >
-                    {isLoading.concepts ? (
-                      <option>Loading...</option>
-                    ) : (
-                      <option value="">Select Concept</option>
-                    )}
-                    {concepts.map((con) => (
-                      <option key={con.id} value={con.id}>
-                        {con.name}
-                      </option>
-                    ))}
+                  <Form.Select name="conceptId" value={filters.conceptId} onChange={handleFilterChange} disabled={isLoading.concepts || !filters.locationId}>
+                    {isLoading.concepts ? <option>Loading...</option> : <option value="">Select Concept</option>}
+                    {concepts.map((con) => <option key={con.id} value={con.id}>{con.name}</option>)}
                   </Form.Select>
                 </Form.Group>
                 <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
                   <Form.Label>Staff</Form.Label>
-                  <Form.Select
-                    name="staffId"
-                    value={filters.staffId}
-                    onChange={handleFilterChange}
-                  >
+                  <Form.Select name="staffId" value={filters.staffId} onChange={handleFilterChange}>
                     <option value="">Select Staff</option>
-                    {staffs.map((staff) => (
-                      <option key={staff.id} value={staff.id}>
-                        {staff.name}
-                      </option>
-                    ))}
+                    {staffs.map((staff) => <option key={staff.id} value={staff.id}>{staff.name}</option>)}
                   </Form.Select>
                 </Form.Group>
                 <Form.Group className="me-2 mb-2">
-                  <Form.Label
-                    className="d-block"
-                    style={{ visibility: "hidden" }}
-                  >
-                    Search
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    placeholder="Search..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    disabled={students.length === 0}
-                  />
+                  <Form.Label className="d-block" style={{ visibility: "hidden" }}>Search</Form.Label>
+                  <Form.Control type="text" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} disabled={students.length === 0} />
                 </Form.Group>
                 <div className="mb-2">
-                  <Form.Label
-                    className="d-block"
-                    style={{ visibility: "hidden" }}
-                  >
-                    Action
-                  </Form.Label>
-                  <Button
-                    variant="primary"
-                    className="me-2"
-                    onClick={() => handleSearch(1)}
-                    disabled={isLoading.students}
-                  >
-                    {isLoading.students ? (
-                      <>
-                        <Spinner as="span" size="sm" /> Searching...
-                      </>
-                    ) : (
-                      "Search"
-                    )}
+                  <Form.Label className="d-block" style={{ visibility: "hidden" }}>Action</Form.Label>
+                  <Button variant="primary" className="me-2" onClick={handleSearch} disabled={isLoading.students}>
+                    {isLoading.students ? <><Spinner as="span" size="sm" /> Searching...</> : "Search"}
                   </Button>
-                  <Button
-                    variant="warning"
-                    className="text-white"
-                    onClick={handleSave}
-                    disabled={isLoading.saving || students.length === 0}
-                  >
-                    {isLoading.saving ? (
-                      <>
-                        <Spinner as="span" size="sm" /> Saving...
-                      </>
-                    ) : (
-                      "Save"
-                    )}
+                  <Button variant="warning" className="text-white me-2" onClick={handleSave} disabled={isLoading.saving || students.length === 0}>
+                    {isLoading.saving ? <><Spinner as="span" size="sm" /> Saving...</> : "Save"}
+                  </Button>
+                  <Button variant="secondary" onClick={exportAttendanceCSV} disabled={filteredStudents.length === 0}>
+                    <i className="bi bi-download me-1"></i> Export CSV
                   </Button>
                 </div>
               </div>
 
               {successMessage && !apiError && (
-                <Alert
-                  variant="success"
-                  className="mb-3"
-                  onClose={() => setSuccessMessage("")}
-                  dismissible
-                >
-                  {successMessage}
-                </Alert>
+                <Alert variant="success" className="mb-3" onClose={() => setSuccessMessage("")} dismissible>{successMessage}</Alert>
               )}
-
               {apiError && (
-                <Alert
-                  variant="danger"
-                  className="mb-3"
-                  onClose={() => setApiError("")}
-                  dismissible
-                >
-                  {apiError}
-                </Alert>
+                <Alert variant="danger" className="mb-3" onClose={() => setApiError("")} dismissible>{apiError}</Alert>
               )}
 
               <Table responsive striped hover>
@@ -538,9 +415,7 @@ const EnterAttendance = () => {
                 <tbody>
                   {isLoading.students ? (
                     <tr>
-                      <td colSpan="10" className="text-center p-4">
-                        <Spinner /> Fetching Students...
-                      </td>
+                      <td colSpan="10" className="text-center p-4"><Spinner /> Fetching Students...</td>
                     </tr>
                   ) : filteredStudents.length > 0 ? (
                     filteredStudents.map((student) => (
@@ -550,175 +425,30 @@ const EnterAttendance = () => {
                         <td className="align-middle">{student.name}</td>
                         <td className="align-middle">{student.calibre}</td>
                         <td className="text-center align-middle">
-                          <Form.Check
-                            type="checkbox"
-                            style={{ transform: "scale(1.3)" }}
-                            checked={student.present === "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "present",
-                                e.target.checked ? "1" : "0"
-                              )
-                            }
-                          />
+                          <Form.Check type="checkbox" style={{ transform: "scale(1.3)" }} checked={student.present === "1"} onChange={(e) => handleAttendanceChange(student.id, "present", e.target.checked ? "1" : "0")} />
                         </td>
                         <td className="text-center">
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="1"
-                            name={`hours-${student.id}`}
-                            value="1"
-                            checked={student.hours === "1"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "hours",
-                                e.target.value
-                              )
-                            }
-                          />
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="2"
-                            name={`hours-${student.id}`}
-                            value="2"
-                            checked={student.hours === "2"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "hours",
-                                e.target.value
-                              )
-                            }
-                          />
+                          <Form.Check inline type="radio" label="1" name={`hours-${student.id}`} value="1" checked={student.hours === "1"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "hours", e.target.value)} />
+                          <Form.Check inline type="radio" label="2" name={`hours-${student.id}`} value="2" checked={student.hours === "2"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "hours", e.target.value)} />
                         </td>
                         <td className="text-center">
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="0"
-                            name={`time-${student.id}`}
-                            value="0"
-                            checked={student.time === "0"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "time",
-                                e.target.value
-                              )
-                            }
-                          />
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="1"
-                            name={`time-${student.id}`}
-                            value="1"
-                            checked={student.time === "1"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "time",
-                                e.target.value
-                              )
-                            }
-                          />
+                          <Form.Check inline type="radio" label="0" name={`time-${student.id}`} value="0" checked={student.time === "0"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "time", e.target.value)} />
+                          <Form.Check inline type="radio" label="1" name={`time-${student.id}`} value="1" checked={student.time === "1"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "time", e.target.value)} />
                         </td>
                         <td className="text-center">
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="0"
-                            name={`hw-${student.id}`}
-                            value="0"
-                            checked={student.hw === "0"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "hw",
-                                e.target.value
-                              )
-                            }
-                          />
-                          <Form.Check
-                            inline
-                            type="radio"
-                            label="1"
-                            name={`hw-${student.id}`}
-                            value="1"
-                            checked={student.hw === "1"}
-                            disabled={student.present !== "1"}
-                            onChange={(e) =>
-                              handleAttendanceChange(
-                                student.id,
-                                "hw",
-                                e.target.value
-                              )
-                            }
-                          />
+                          <Form.Check inline type="radio" label="0" name={`hw-${student.id}`} value="0" checked={student.hw === "0"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "hw", e.target.value)} />
+                          <Form.Check inline type="radio" label="1" name={`hw-${student.id}`} value="1" checked={student.hw === "1"} disabled={student.present !== "1"} onChange={(e) => handleAttendanceChange(student.id, "hw", e.target.value)} />
                         </td>
-                        <td
-                          className="align-middle text-center fw-bold fs-5"
-                          style={{
-                            color:
-                              student.present !== "1" ? "#adb5bd" : "inherit",
-                          }}
-                        >
-                          {student.score}
-                        </td>
+                        <td className="align-middle text-center fw-bold fs-5" style={{ color: student.present !== "1" ? "#adb5bd" : "inherit" }}>{student.score}</td>
                         <td className="align-middle">
                           <div className="d-flex align-items-center justify-content-center">
                             <span className="text-success fw-bold me-1">+</span>
-                            <Form.Select
-                              size="sm"
-                              style={{ width: "70px" }}
-                              disabled={student.present !== "1"}
-                              onChange={(e) => {
-                                handleAdjustScore(
-                                  student.id,
-                                  "add",
-                                  e.target.value
-                                );
-                                e.target.value = "0";
-                              }}
-                              defaultValue="0"
-                            >
-                              {[...Array(11).keys()].map((i) => (
-                                <option key={i} value={i}>
-                                  {i}
-                                </option>
-                              ))}
+                            <Form.Select size="sm" style={{ width: "70px" }} disabled={student.present !== "1"} onChange={(e) => { handleAdjustScore(student.id, "add", e.target.value); e.target.value = "0"; }} defaultValue="0">
+                              {[...Array(11).keys()].map((i) => <option key={i} value={i}>{i}</option>)}
                             </Form.Select>
-                            <span className="text-danger fw-bold ms-2 me-1">
-                              -
-                            </span>
-                            <Form.Select
-                              size="sm"
-                              style={{ width: "70px" }}
-                              disabled={student.present !== "1"}
-                              onChange={(e) => {
-                                handleAdjustScore(
-                                  student.id,
-                                  "subtract",
-                                  e.target.value
-                                );
-                                e.target.value = "0";
-                              }}
-                              defaultValue="0"
-                            >
-                              {[...Array(11).keys()].map((i) => (
-                                <option key={i} value={i}>
-                                  {i}
-                                </option>
-                              ))}
+                            <span className="text-danger fw-bold ms-2 me-1">-</span>
+                            <Form.Select size="sm" style={{ width: "70px" }} disabled={student.present !== "1"} onChange={(e) => { handleAdjustScore(student.id, "subtract", e.target.value); e.target.value = "0"; }} defaultValue="0">
+                              {[...Array(11).keys()].map((i) => <option key={i} value={i}>{i}</option>)}
                             </Form.Select>
                           </div>
                         </td>
@@ -726,121 +456,15 @@ const EnterAttendance = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="10" className="text-center p-4">
-                        Please select filters and click Search to get student
-                        list.
-                      </td>
+                      <td colSpan="10" className="text-center p-4">Please select filters and click Search to get student list.</td>
                     </tr>
                   )}
                 </tbody>
               </Table>
-              {!isLoading.students && students.length > 0 && (
-                <div className="text-end mt-3">
-                  <Button
-                    variant="warning"
-                    className="text-white"
-                    onClick={handleSave}
-                    disabled={isLoading.saving}
-                  >
-                    {isLoading.saving ? (
-                      <>
-                        <Spinner as="span" size="sm" /> Saving...
-                      </>
-                    ) : (
-                      "Save"
-                    )}
-                  </Button>
-                </div>
-              )}
             </Card.Body>
-            {!isLoading.students && totalPages > 1 && (
-              <Card.Footer>
-                <div className="d-flex justify-content-center align-items-center">
-                  <Button
-                    variant="link"
-                    className="text-primary p-0"
-                    onClick={() => paginate(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    aria-label="Previous Page"
-                  >
-                    <i
-                      className="bi bi-chevron-left"
-                      style={{ fontSize: "1.5rem" }}
-                    ></i>
-                  </Button>
-
-                  {/* Logic to show first page and ellipsis */}
-                  {currentPage > 3 && (
-                    <>
-                      <Button
-                        variant="link"
-                        className="text-primary p-0 mx-1"
-                        onClick={() => paginate(1)}
-                        aria-label="Page 1"
-                      >
-                        1
-                      </Button>
-                      <span className="text-muted">...</span>
-                    </>
-                  )}
-
-                  {/* Logic to show page numbers */}
-                  {Array.from(
-                    { length: Math.min(totalPages, 5) },
-                    (_, index) => {
-                      const page =
-                        currentPage > 3 ? currentPage - 2 + index : index + 1;
-                      if (page > 0 && page <= totalPages) {
-                        return (
-                          <Button
-                            key={page}
-                            variant="link"
-                            className={`text-primary p-0 mx-1 ${
-                              page === currentPage ? "fw-bold" : ""
-                            }`}
-                            onClick={() => paginate(page)}
-                            aria-label={`Page ${page}`}
-                          >
-                            {page}
-                          </Button>
-                        );
-                      }
-                      return null;
-                    }
-                  )}
-
-                  {/* Logic to show last page and ellipsis */}
-                  {currentPage < totalPages - 2 && (
-                    <>
-                      <span className="text-muted">...</span>
-                      <Button
-                        variant="link"
-                        className="text-primary p-0 mx-1"
-                        onClick={() => paginate(totalPages)}
-                        aria-label={`Page ${totalPages}`}
-                      >
-                        {totalPages}
-                      </Button>
-                    </>
-                  )}
-
-                  <Button
-                    variant="link"
-                    className="text-primary p-0"
-                    onClick={() => paginate(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    aria-label="Next Page"
-                  >
-                    <i
-                      className="bi bi-chevron-right"
-                      style={{ fontSize: "1.5rem" }}
-                    ></i>
-                  </Button>
-                </div>
-              </Card.Footer>
-            )}
           </Card>
-        </Col>
+           <GoToTopButton />
+        </Col> 
       </Row>
     </>
   );

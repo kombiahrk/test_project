@@ -708,14 +708,14 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
           <li className="breadcrumb-item">
             <Link to="/all-user">Users</Link>
           </li>
-          <li className="breadcrumb-item active">Create Users</li>
+          <li className="breadcrumb-item active">Create User</li>
         </ol>
       </div>
 
       <Form onSubmit={handleSubmit}>
         <Card>
           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Create Users</Card.Title>
+            <Card.Title>Create User</Card.Title>
             <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>
@@ -848,6 +848,27 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
             </Row>
 
             <Row className="my-4">
+               <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle variant="primary" id="d-b" className="w-100">
+                    Books
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    {books.map((b) => (
+                      <Dropdown.Item as="div" key={b.id}  onClick={(e) => e.stopPropagation()}>
+                        <Form.Check
+                          type="checkbox"
+                          label={b.name}
+                          checked={formData.selectedBooks.includes(b.id)}
+                          onChange={() => handleBookSelection(b.id)}
+                        />
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
               <Col xs={6} lg={3} className="mb-2">
                 <Dropdown>
                   <Dropdown.Toggle
@@ -884,91 +905,71 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   </Dropdown.Toggle>
            
 
-<Dropdown.Menu style={{ maxHeight: "500px", overflowY: "auto" }}>
-  {assessmentTests.map((t) => {
-    const isSelected = formData.selectedTests.assessment.includes(t.id);
+                    <Dropdown.Menu style={{ maxHeight: "500px", overflowY: "auto" }}>
+                      {assessmentTests.map((t) => {
+                        const isSelected = formData.selectedTests.assessment.includes(t.id);
 
-    return (
-      <Dropdown.Item
-        as="div"
-        key={t.id}
-        onClick={(e) => e.stopPropagation()}
-        className="p-2"
-      >
-        <Form.Check
-          type="checkbox"
-          label={t.name || t.test_name || t.title}
-          checked={isSelected}
-          onChange={() => handleTestSelection("assessment", t.id)}
-        />
+                        return (
+                          <Dropdown.Item
+                            as="div"
+                            key={t.id}
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-2"
+                          >
+                            <Form.Check
+                              type="checkbox"
+                              label={t.name || t.test_name || t.title}
+                              checked={isSelected}
+                              onChange={() => handleTestSelection("assessment", t.id)}
+                            />
 
-        {/* Show Date & Time pickers only when selected */}
-        {isSelected && (
-          <div
-            className="d-flex align-items-center mt-2 gap-2"
-            style={{ paddingLeft: "1.5rem" }}
-          >
-            {/* Date Picker */}
-            <DatePicker
-              selected={
-                formData.assessmentDates?.[t.id]?.date
-                  ? new Date(formData.assessmentDates[t.id].date)
-                  : null
-              }
-              onChange={(date) =>
-                handleDateTimeChange(
-                  t.id,
-                  "date",
-                  date ? date.toISOString().split("T")[0] : ""
-                )
-              }
-              dateFormat="yyyy-MM-dd"
-              placeholderText="Select Date"
-              className="form-control form-control-sm"
-              minDate={new Date()} 
-               maxDate={addDays(new Date(), 30)} 
-            />
+                            {/* Show Date & Time pickers only when selected */}
+                            {isSelected && (
+                              <div
+                                className="d-flex align-items-center mt-2 gap-2"
+                                style={{ paddingLeft: "1.5rem" }}
+                              >
+                                {/* Date Picker */}
+                                <DatePicker
+                                  selected={
+                                    formData.assessmentDates?.[t.id]?.date
+                                      ? new Date(formData.assessmentDates[t.id].date)
+                                      : null
+                                  }
+                                  onChange={(date) =>
+                                    handleDateTimeChange(
+                                      t.id,
+                                      "date",
+                                      date ? date.toISOString().split("T")[0] : ""
+                                    )
+                                  }
+                                  dateFormat="yyyy-MM-dd"
+                                  placeholderText="Select Date"
+                                  className="form-control form-control-sm"
+                                  minDate={new Date()} 
+                                  maxDate={addDays(new Date(), 30)} 
+                                />
 
-            {/* Time Picker */}
-            <Form.Control
-              type="time"
-              size="sm"
-              value={formData.assessmentDates?.[t.id]?.time || ""}
-              onChange={(e) =>
-                handleDateTimeChange(t.id, "time", e.target.value)
-              }
-            />
-          </div>
-        )}
-      </Dropdown.Item>
-    );
-  })}
-</Dropdown.Menu>
+                                {/* Time Picker */}
+                                <Form.Control
+                                  type="time"
+                                  size="sm"
+                                  value={formData.assessmentDates?.[t.id]?.time || ""}
+                                  onChange={(e) =>
+                                    handleDateTimeChange(t.id, "time", e.target.value)
+                                  }
+                                />
+                              </div>
+                            )}
+                          </Dropdown.Item>
+                        );
+                      })}
+                    </Dropdown.Menu>
 
 
                 </Dropdown>
               </Col>
-              <Col xs={6} lg={3} className="mb-2">
-                <Dropdown>
-                  <Dropdown.Toggle variant="primary" id="d-b" className="w-100">
-                    Books
-                  </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
-                  >
-                    {books.map((b) => (
-                      <Dropdown.Item as="div" key={b.id}  onClick={(e) => e.stopPropagation()}>
-                        <Form.Check
-                          type="checkbox"
-                          label={b.name}
-                          checked={formData.selectedBooks.includes(b.id)}
-                          onChange={() => handleBookSelection(b.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
-                </Dropdown>
-              </Col>
+             
               <Col xs={6} lg={3} className="mb-2">
                <Dropdown>
   <Dropdown.Toggle variant="primary" id="d-r-t" className="w-100">
@@ -1034,7 +1035,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
       );
     })}
   </Dropdown.Menu>
-</Dropdown>
+              </Dropdown>
 
               </Col>
               
@@ -1202,14 +1203,27 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
               </Col>
               <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Choose Student Photo</Form.Label>
-                  <Form.Control
-                    type="file"
-                    name="studentPhoto"
-                    onChange={handleChange}
-                    required
-                  />
-                </Form.Group>
+                    <Form.Label>Choose Student Photo (Max : 3MB)</Form.Label>
+                    <Form.Control
+                      type="file"
+                      name="studentPhoto"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          const maxSizeMB = 3;
+                          const fileSizeMB = file.size / 1024 / 1024; 
+                          if (fileSizeMB > maxSizeMB) {
+                            alert(`File size should be less than ${maxSizeMB} MB.`);
+                            e.target.value = ""; 
+                            return;
+                          } 
+                          handleChange(e); 
+                        }
+                      }}
+                      required
+                    />
+                  </Form.Group>
+
               </Col>
             </Row>
             <Row className="align-items-center mb-4">
@@ -1283,7 +1297,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
 
                           {/* --- FEES INPUT --- */}
                           <Form.Group className="mb-3">
-                            <Form.Label>Fees</Form.Label>
+                            <Form.Label>Monthly Fee</Form.Label>
                             <Form.Control
                               type="number"
                               value={formData.courseDetails[concept.name]?.fees || ""}

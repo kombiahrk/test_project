@@ -4,7 +4,7 @@ import "./GoToTopButton.css";
 const GoToTopButton = () => {
   const [showScroll, setShowScroll] = useState(false);
 
-  // Detect scroll
+  // Detect scroll 
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 200) {

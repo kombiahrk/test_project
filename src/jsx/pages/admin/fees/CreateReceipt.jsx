@@ -6,6 +6,8 @@ import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "./FeesApi
 import { API_URLS } from "../../../constant/Constants";
 import DatePicker from "react-datepicker";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import GoToTopButton from "../../../components/GoToTopButton";
+import { saveAs } from "file-saver";
 
 const CreateReceipt = () => {
     const [students, setStudents] = useState([]);
@@ -45,6 +47,73 @@ const CreateReceipt = () => {
     };
 
     // Fetch students
+     
+
+const exportToCSV = () => {
+    if (!students || students.length === 0) return;
+
+    // Define CSV headers
+    const headers = [
+        "#",
+        "Name",
+        "Roll No",
+        "Contact",
+        "Concept",
+        "Fees",
+        "Status",
+        "Receipt Date",
+        "Collected Amount",
+        "Balance Amount",
+        "Card",
+        "Cash",
+        "UPI",
+        "Plan",
+        "Start Date",
+        "End Date",
+        "Note",
+        "Release",
+        "WhatsApp",
+        "Branch",
+        "Calibre"
+    ];
+
+    // Map rows
+    const rows = students.map((s, idx) => [
+        idx + 1,
+        s.name,
+        s.roll_no,
+        s.contact_1,
+        s.concept_name,
+        s.fees,
+        s.payment_status_payment || s.payment_status || "",
+        s.receipt_date || "",
+        s.amount || "",
+        s.balance_amount || "",
+        s.card || "",
+        s.cash || "",
+        s.upi || "",
+        s.plan_month || "",
+        s.start_date || "",
+        s.end_date || "",
+        s.notes || "",
+        s.release || "",
+        s.contact_1 ? `https://wa.me/${s.contact_1.replace(/\D/g,"")}` : "",
+        s.location || "",
+        s.level || ""
+    ]);
+
+    // Combine header + rows
+    const csvContent = [
+        headers.join(","), 
+        ...rows.map(r => r.map(v => `"${v}"`).join(",")) 
+    ].join("\n");
+
+    // Download
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, `fee_info_${selectedMonth}_${selectedYear}.csv`);
+};
+
+
     const fetchStudents = async () => {
         setLoading(true);
         try {
@@ -301,8 +370,21 @@ const CreateReceipt = () => {
                                     </Col>
                                       )}
                                     {/* Search and Scroll Buttons (Layout adjusted) */}
+   
+                                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                                            <Button 
+                                        variant="secondary" 
+                                        className="ms-2" 
+                                        onClick={exportToCSV}
+                                        title="Export to CSV"
+                                    >
+                                        <i className="bi bi-download me-1"></i>Export CSV
+                                    </Button>
+                                    </Col>
+
                                     <Col xl={3} lg={4} md={6} sm={12} className="mb-3 ms-auto" style={{ width: "30%" }}>
                                         <div className="d-flex align-items-end"> 
+                                            
                                             {/* Left Scroll Button */}
                                             <Button 
                                                 variant="outline-secondary" 
@@ -384,7 +466,7 @@ const CreateReceipt = () => {
                                                             <option value="Unpaid">UnPaid</option>
         
                                                         </select>
-                                                    </td>
+                                                    </td> 
                                                    
                                                     <td><input type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split('T')[0]} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, receipt_date:e.target.value}:st))}/></td>
                                                     <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.amount || ""} readOnly/></td>
@@ -442,6 +524,7 @@ const CreateReceipt = () => {
 
                         </Card.Body>
                     </Card>
+                      <GoToTopButton />
                 </Col>
             </Row>
         </>
