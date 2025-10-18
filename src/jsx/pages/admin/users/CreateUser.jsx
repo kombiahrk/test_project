@@ -771,18 +771,20 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
           <Card.Body>
             <Row>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>
-                    Full Name <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </Form.Group>
+               <Form.Group>
+              <Form.Label>
+                Full Name <span className="text-danger">*</span>
+              </Form.Label>
+              <Form.Control
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                style={{ textTransform: "uppercase" }}
+              />
+            </Form.Group>
+
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>

@@ -127,12 +127,11 @@ const DeleteAttendance = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-              <Card.Title className="mb-2 mb-md-0">
-                Deleted Attendance Records
-              </Card.Title>
-              <div className="d-flex align-items-center">
-                <InputGroup className="me-2" style={{ width: "250px" }}>
+           <Card.Header className="d-flex flex-wrap align-items-center justify-content-between">
+              {/* Left: Title + Search */}
+              <div className="d-flex flex-wrap align-items-center" style={{ gap: "1rem" }}>
+                <Card.Title className="mb-2 mb-md-0">Deleted Attendance Records</Card.Title>
+                <InputGroup style={{ width: "250px" }}>
                   <Form.Control
                     type="search"
                     placeholder="Search..."
@@ -141,7 +140,9 @@ const DeleteAttendance = () => {
                   />
                 </InputGroup>
               </div>
+
             </Card.Header>
+
             <Card.Body>
               {error && !isLoading && entries.length === 0 && (
                 <Alert variant="info">{error}</Alert>

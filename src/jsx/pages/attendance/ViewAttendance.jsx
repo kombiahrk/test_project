@@ -179,19 +179,21 @@ const ViewAttendance = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-              <Card.Title className="mb-2 mb-md-0">
-                All Students Attendance
-              </Card.Title>
-              <InputGroup style={{ width: "300px" }}>
-                <Form.Control
-                  type="search"
-                  placeholder="Search..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </InputGroup>
+           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
+              {/* Left: Title + Search */}
+              <div className="d-flex flex-wrap align-items-center" style={{ gap: "1rem" }}>
+                <Card.Title className="mb-2 mb-md-0">All Students Attendance</Card.Title>
+                <InputGroup style={{ width: "300px" }}>
+                  <Form.Control
+                    type="search"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </InputGroup>
+              </div>
             </Card.Header>
+
             <Card.Body>
               {error && !isLoading && students.length === 0 && (
                 <Alert variant="info">{error}</Alert>

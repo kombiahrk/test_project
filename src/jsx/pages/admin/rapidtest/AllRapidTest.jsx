@@ -115,30 +115,44 @@ const AllRapidTest = () => {
         <Col lg={12}>
           <Card>
             <Card.Header>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0">All Rapid Tests</Card.Title>
-                <div style={styles.headerRightSection}>
-                  <Link
-                    to="/create-rapid-test"
-                    className="btn btn-primary"
-                    style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
-                  >
-                    <i className="bi bi-plus-lg me-1"></i>Create
-                  </Link>
+             <div
+                  style={{
+                    display: "flex",
+                    flexDirection: isMobile ? "column" : "row",
+                    alignItems: isMobile ? "stretch" : "center",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    gap: "1rem",
+                  }}
+                >
+                  {/* Left: Title + Search */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                    <Card.Title className="mb-0">All Rapid Tests</Card.Title>
+                    <InputGroup style={{ width: "250px" }}>
+                      <InputGroup.Text>
+                        <i className="bi bi-search"></i>
+                      </InputGroup.Text>
+                      <Form.Control
+                        type="search"
+                        placeholder="Search"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </InputGroup>
+                  </div>
 
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </InputGroup>
+                  {/* Right: Create button */}
+                  <div style={{ display: "flex", justifyContent: isMobile ? "flex-start" : "flex-end" }}>
+                    <Link
+                      to="/create-rapid-test"
+                      className="btn btn-primary"
+                      style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+                    >
+                      <i className="bi bi-plus-lg me-1"></i>Create
+                    </Link>
+                  </div>
                 </div>
-              </div>
+
             </Card.Header>
 
             <Card.Body>

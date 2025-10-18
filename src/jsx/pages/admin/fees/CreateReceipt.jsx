@@ -13,7 +13,7 @@ const CreateReceipt = () => {
     const [concepts, setConcepts] = useState([]);
     const [loading, setLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const rowsPerPage = 10;
+    const rowsPerPage = 25;
 
     const topScrollRef = useRef(null);
     const tableScrollRef = useRef(null);
@@ -348,9 +348,9 @@ const CreateReceipt = () => {
                                         <thead>
                                             <tr>
                                                 <th>#</th>
-                                                <th>Branch</th>
+                                              
                                                 <th>Name</th>
-                                                <th>Calibre</th>
+                                               
                                                 <th>Fees</th>
                                                 <th>Status</th>
                                                 <th>Receipt Date</th> 
@@ -365,15 +365,17 @@ const CreateReceipt = () => {
                                                 <th>Note</th>
                                                 <th>Release</th>
                                                 <th>WhatsApp</th>
+                                                  <th>Branch</th>
+                                                   <th>Calibre</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {currentStudents.length > 0 ? currentStudents.map((s, i) => (
                                                 <tr key={`${s.id}-${s.concept_id}-${i}`}>
                                                     <td>{indexOfFirstRow + i + 1}</td>
-                                                    <td>{s.location}<br/>{s.concept_name}</td>
-                                                    <td>{s.name}<br/>{s.roll_no}<br/>{s.contact_1}</td>
-                                                    <td>{s.level}</td>
+                                                   
+                                                    <td>{s.name}<br/>{s.roll_no}<br/>{s.contact_1}<br/>{s.concept_name}</td>
+                                                   
                                                     <td>{s.fees}</td>
                                                      <td>
                                                         <select style={{ minWidth: "100px" }} className="form-select" value={s.payment_status_payment || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, payment_status_payment:e.target.value}:st))}>
@@ -385,7 +387,7 @@ const CreateReceipt = () => {
                                                     </td>
                                                    
                                                     <td><input type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split('T')[0]} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, receipt_date:e.target.value}:st))}/></td>
-                                                    <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.amount || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, amount:e.target.value}:st))}/></td>
+                                                    <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.amount || ""} readOnly/></td>
                                                     <td><input type="number" className="form-control" value={s.balance_amount || ""} readOnly/></td>
                                                    
                                                       <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.card || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, card:e.target.value}:st))}/></td>
@@ -418,6 +420,8 @@ const CreateReceipt = () => {
                                                             <a href={`https://wa.me/${s.contact_1.replace(/\D/g,"")}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm"><i className="bi bi-whatsapp"></i></a>
                                                         ) : "-"}
                                                     </td>
+                                                     <td>{s.location}</td>
+                                                      <td>{s.level}</td>
                                                 </tr>
                                             )) : (
                                                 <tr><td colSpan="16" className="text-center">No students found</td></tr>

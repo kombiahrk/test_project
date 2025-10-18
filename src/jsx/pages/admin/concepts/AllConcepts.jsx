@@ -164,34 +164,35 @@ const AllConcepts = () => {
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header>
-              <div style={styles.headerContainer}>
-                <Card.Title className="mb-0">All Concepts</Card.Title>
-                <div style={styles.headerRightSection}>
-                  <Link
-                    to="/create-concepts"
-                    className="btn btn-primary"
-                    style={{
-                      backgroundColor: "#0D9E81",
-                      borderColor: "#0D9E81",
-                    }}
-                  >
-                    <i className="bi bi-plus-lg me-1"></i>Create
-                  </Link>
-                  <InputGroup style={{ width: "250px" }}>
-                    <InputGroup.Text>
-                      <i className="bi bi-search"></i>
-                    </InputGroup.Text>
-                    <Form.Control
-                      type="search"
-                      placeholder="Search by name..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)} 
-                    />
-                  </InputGroup>
-                </div>
-              </div>
-            </Card.Header>
+           <Card.Header className="d-flex flex-column flex-md-row justify-content-between align-items-center">
+  {/* Left: Title + Search */}
+  <div className="d-flex flex-wrap align-items-center gap-2">
+    <Card.Title className="mb-2 mb-md-0">All Concepts</Card.Title>
+    <InputGroup style={{ width: "250px" }}>
+      <InputGroup.Text>
+        <i className="bi bi-search"></i>
+      </InputGroup.Text>
+      <Form.Control
+        type="search"
+        placeholder="Search by name..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+    </InputGroup>
+  </div>
+
+  {/* Right: Create Button */}
+  <div>
+    <Link
+      to="/create-concepts"
+      className="btn btn-primary"
+      style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
+    >
+      <i className="bi bi-plus-lg me-1"></i>Create
+    </Link>
+  </div>
+</Card.Header>
+
             <Card.Body>
               <Table responsive striped>
                 <thead>
