@@ -3,9 +3,13 @@ import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
 import { FaClock, FaCalendarAlt } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import axios from "axios";
+import GoToTopButton from "../../../components/GoToTopButton";
 
 const API_URL =
   "https://darkviolet-sardine-199164.hostingersite.com/api/student-book-result";
+
+const UPDATE_API_URL =
+  "https://darkviolet-sardine-199164.hostingersite.com/api/update-book-result";
 
 const BookView = () => {
   const { resultId } = useParams();
@@ -13,41 +17,113 @@ const BookView = () => {
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchBookData = async () => {
-      try {
-        const formData = new FormData();
-        formData.append("user_id", 753); // replace dynamically if needed
-        formData.append("result_id", resultId);
+ useEffect(() => {
+  const fetchBookData = async () => {
+    try {
+      // Get user_id from localStorage
+      const userDetailsString = localStorage.getItem("userDetails");
+      let userId = null;
+      let token = null;
 
-        const token = localStorage.getItem("userDetails")
-          ? JSON.parse(localStorage.getItem("userDetails")).idToken
-          : null;
-
-        if (!token) {
-          setError("Token not found!");
-          setLoading(false);
-          return;
+      if (userDetailsString) {
+        try {
+          const userDetails = JSON.parse(userDetailsString);
+          userId = userDetails?.localId || null;  // <-- get localId as user_id
+          token = userDetails?.idToken || null;   // keep token for auth
+        } catch (e) {
+          console.error("Error parsing userDetails from localStorage", e);
         }
-
-        const res = await axios.post(API_URL, formData, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        });
-
-        if (res.data.status) setBookData(res.data.data);
-        else setError(res.data.message || "Failed to fetch book data");
-      } catch (err) {
-        setError(err.message || "Network error");
-      } finally {
-        setLoading(false);
       }
+
+      if (!token || !userId) {
+        setError("Token or user ID not found!");
+        setLoading(false);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("user_id", userId);      
+      formData.append("result_id", resultId);
+
+      const res = await axios.post(API_URL, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (res.data.status) setBookData(res.data.data);
+      else setError(res.data.message || "Failed to fetch book data");
+    } catch (err) {
+      setError(err.message || "Network error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchBookData();
+}, [resultId]);
+
+
+const handleSubmit = async () => {
+  if (!bookData) return;
+
+  const keys = [];
+  const romans = [];
+  const answers = [];
+
+  const questionsObj = bookData.book_info.questions;
+
+  Object.entries(questionsObj).forEach(([sectionKey, section]) => {
+    const qs = section.questions || {};
+
+    Object.entries(qs).forEach(([qKey, questionData], idx) => {
+      keys.push(sectionKey);      
+      romans.push(idx + 1);       
+      answers.push(questionData.user_answer || ""); 
+    });
+  });
+
+  try {
+    const token = localStorage.getItem("userDetails")
+      ? JSON.parse(localStorage.getItem("userDetails")).idToken
+      : null;
+
+    if (!token) {
+      alert("Token not found!");
+      return;
+    }
+
+    const userId = bookData.user.id; 
+
+    const payload = {
+      user_id: userId,             
+      book_ans_id: resultId,         
+      book_id: bookData.book_info.id,
+      keys,
+      romans,
+      answers,
     };
 
-    fetchBookData();
-  }, [resultId]);
+    const res = await axios.post(UPDATE_API_URL, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (res.data.status) {
+      alert("Answers submitted successfully!");
+    } else {
+      alert(res.data.message || "Failed to submit answers");
+    }
+  } catch (err) {
+    alert(err.message || "Network error");
+  }
+};
+
+
+
 
   if (loading)
     return (
@@ -62,9 +138,8 @@ const BookView = () => {
   const book_info = bookData?.book_info || {};
   const sectionKeys = Object.keys(book_info.questions || {});
 
-  // Top buttons: one per section
   const topButtons = sectionKeys.map((key) => {
-    const cleanKey = key.replace(/\s|\n/g, ""); // remove spaces/newlines
+    const cleanKey = key.replace(/\s|\n/g, ""); 
     return {
       id: `section-${cleanKey}`,
       label: cleanKey,
@@ -95,6 +170,8 @@ const BookView = () => {
         </Col>
       </Row>
 
+      
+
       {/* Top Section Buttons */}
       <Card className="shadow-sm mb-4 p-3">
         <div className="d-flex flex-wrap gap-2">
@@ -109,9 +186,96 @@ const BookView = () => {
             >
               {btn.label}
             </Button>
+      
+     
           ))}
         </div>
       </Card>
+      <div
+  style={{
+    position: "fixed",
+    bottom: 20,
+    right: 20,
+    zIndex: 9999,
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px", // spacing between buttons
+  }}
+>
+  {/* Submit Answers */}
+  <Button variant="success" onClick={handleSubmit}>
+    Submit Answers
+  </Button>
+
+  {/* Lock Book */}
+  <Button
+    variant="danger"
+    onClick={async () => {
+      try {
+        const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
+        if (!token) return alert("Token not found!");
+
+        const payload = {
+          book_answer_id: resultId,
+          action: "lock",
+        };
+
+        const res = await axios.post(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/lockandunlockbook",
+          payload,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (res.data.status) alert("Book locked successfully!");
+        else alert(res.data.message || "Failed to lock book");
+      } catch (err) {
+        alert(err.message || "Network error");
+      }
+    }}
+  >
+    Lock Book
+  </Button>
+
+  {/* Unlock Book */}
+  <Button
+    variant="primary"
+    onClick={async () => {
+      try {
+        const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
+        if (!token) return alert("Token not found!");
+
+        const payload = {
+          book_answer_id: resultId,
+          action: "unlock",
+        };
+
+        const res = await axios.post(
+          "https://darkviolet-sardine-199164.hostingersite.com/api/lockandunlockbook",
+          payload,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (res.data.status) alert("Book unlocked successfully!");
+        else alert(res.data.message || "Failed to unlock book");
+      } catch (err) {
+        alert(err.message || "Network error");
+      }
+    }}
+  >
+    Unlock Book
+  </Button>
+</div>
+
 
       {/* Sections */}
       {sectionKeys.map((sectionKey) => {
@@ -144,57 +308,69 @@ const BookView = () => {
                   </div>
 
                   {/* Numbers */}
-                  {questionData?.question_data?.map((num, i) => {
-                    const isWrong = num < 0;
-                    return (
-                      <div
-                        key={i}
-                        className="d-flex align-items-center justify-content-center border p-2"
-                        style={{
-                          height: "35px",
-                          minWidth: "70px",
-                          fontSize: "0.9rem",
-                          borderColor: "#dee2e6",
-                          marginTop: "-1px",
-                          backgroundColor: isWrong ? "#ffe6e6" : "#fff",
-                        }}
-                      >
-                        {isWrong ? (
-                          <input
-                            type="text"
-                            defaultValue={Math.abs(num)}
-                            style={{
-                              width: "50px",
-                              textAlign: "center",
-                              border: "none",
-                              backgroundColor: "#ffe6e6",
-                            }}
-                          />
-                        ) : (
-                          <span className="text-dark">{num}</span>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {questionData?.question_data?.map((num, i) => (
+                    <div
+                      key={i}
+                      className="d-flex align-items-center justify-content-center border p-2"
+                      style={{
+                        height: "35px",
+                        minWidth: "70px",
+                        fontSize: "0.9rem",
+                        borderColor: "#dee2e6",
+                        marginTop: "-1px",
+                        backgroundColor: "#fff",
+                      }}
+                    >
+                      <span className="text-dark">{num}</span>
+                    </div>
+                  ))}
 
-                  {/* Correct Answer */}
-                  <div
-                    className="d-flex align-items-center justify-content-center border bg-success text-white fw-bold"
-                    style={{
-                      height: "35px",
-                      minWidth: "70px",
-                      fontSize: "0.9rem",
-                      marginTop: "-1px",
-                    }}
-                  >
-                    {questionData?.correct_answer || "-"}
-                  </div>
+                  {/* Answer */}
+                  {questionData?.status === "correct" ? (
+                    <div
+                      className="d-flex align-items-center justify-content-center border bg-success text-white fw-bold"
+                      style={{
+                        height: "35px",
+                        minWidth: "70px",
+                        fontSize: "0.9rem",
+                        marginTop: "-1px",
+                      }}
+                    >
+                      {questionData.correct_answer}
+                    </div>
+                  ) : (
+                   <input
+                      type="text"
+                      defaultValue={questionData.user_answer || ""}
+                      className="border text-center fw-bold"
+                      style={{
+                        height: "35px",
+                        width: "70px",             
+                        fontSize: "0.9rem",
+                        marginTop: "-1px",
+                        backgroundColor: "#f8d7da",
+                        color: "#721c24",
+                        borderColor: "#dc3545",
+                        boxSizing: "border-box",    
+                        padding: 0,                 
+                      }}
+                      onChange={(e) => {
+                        questionData.user_answer = e.target.value;
+                      }}
+                    />
+
+                  )}
                 </div>
               ))}
             </Card.Body>
           </Card>
         );
       })}
+
+    
+      <GoToTopButton />
+     
+     
     </Container>
   );
 };

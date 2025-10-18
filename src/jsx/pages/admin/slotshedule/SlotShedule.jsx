@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab, Dropdown } from "react-bootstrap";
+import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab, Dropdown, Button } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css"; 
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
 import { TOKEN } from "../../../constant/Token"; 
@@ -86,7 +86,7 @@ const fetchSlots = async () => {
             const staffEntries = Object.values(slot.staffs);
 
             if (staffEntries.length > 0) {
-              // Case: slot has staff(s)
+             
               staffEntries.forEach((staff) => {
                 transformedData.push({
                   concept: conceptName,
@@ -105,22 +105,28 @@ const fetchSlots = async () => {
                 });
               });
             } else {
-              // Case: no staff at all → still push slot
-              transformedData.push({
-                concept: conceptName,
-                staff: "-", // or "No Staff"
-                location: "All",
-                day: dayAbbr,
-                time: slot.formatted,
-                students: 0,
-                details: [],
-                slot_id: slot.slot_id,
-                concept_id: slot.concept_id,
-                max_capacity: slot.max_capacity,
-                permanant_count: slot.permanant_count,
-                temporary_count: slot.temporary_count,
-                leave_count: slot.leave_count,
-              });
+             
+              const staffArray = staffEntries.map((staff) => ({
+              name: staff.name,
+              students: staff.students,       
+              day_student_count: staff.day_student_count
+          }));
+
+transformedData.push({
+    concept: conceptName,
+    staffs: staffArray,
+    location: "All",
+    day: dayAbbr,
+    time: slot.formatted,
+    slot_id: slot.slot_id,
+    concept_id: slot.concept_id,
+    max_capacity: slot.max_capacity,
+    permanant_count: slot.permanant_count,
+    temporary_count: slot.temporary_count,
+    leave_count: slot.leave_count,
+    total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0)
+});
+
             }
           });
         });
@@ -343,6 +349,16 @@ const handleLeaveClick = async (slot) => {
     });
   }
 };
+  const scrollTable = (direction) => {
+        const scrollAmount = 250; // Pixels to scroll per click
+        if (tableScrollRef.current) {
+            tableScrollRef.current.scrollBy({
+                left: direction === 'left' ? -scrollAmount : scrollAmount,
+                behavior: 'smooth'
+            });
+        }
+    };
+
 const updatetemproryslot = async (slot) => {
   try {
     const response = await fetch(API_URLS.GET_USER_BY_CONCEPTS, {
@@ -657,6 +673,7 @@ const LeaveTempDropdowns = () => {
                   ))}
                 </Form.Select>
               </Form.Group>
+            
             </Col>
           </Row>
          
@@ -733,6 +750,7 @@ const LeaveTempDropdowns = () => {
             }, {});
 
             return (
+              
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
                 {(selectedDay === "All Days" ? daysOrder : daysOrder.filter(d => d.abbr === selectedDay))
@@ -765,10 +783,13 @@ const LeaveTempDropdowns = () => {
                                         className="bi bi-pencil-square"
                                         style={{ cursor: "pointer" , padding: "3px"}}
                                         onClick={async () => {
-                                         const newCapacity = window.prompt(
-                                            `Slot: ${slot.time}\nEnter new capacity:`,
+                                        const dayLabel = daysOrder.find(d => d.abbr === slot.day)?.label || slot.day;
+
+                                          const newCapacity = window.prompt(
+                                            `Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`,
                                             slot.max_capacity
                                           );
+
                                           if (!newCapacity) return;
 
                                           try {

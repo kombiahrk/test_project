@@ -1068,12 +1068,24 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
               </div>
             )}
             <Form.Group className="mt-2">
-              <Form.Label>Choose Photo</Form.Label>
+              <Form.Label>Choose Photo (Max : 3MB)</Form.Label>
               <Form.Control
                 type="file"
                 name="studentPhoto"
                 accept="image/*"
-                onChange={handleChange}
+                 onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          const maxSizeMB = 3;
+                          const fileSizeMB = file.size / 1024 / 1024; 
+                          if (fileSizeMB > maxSizeMB) {
+                            alert(`File size should be less than ${maxSizeMB} MB.`);
+                            e.target.value = ""; 
+                            return;
+                          } 
+                          handleChange(e); 
+                        }
+                      }}
               />
             </Form.Group>
           </Col>
@@ -1584,7 +1596,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
 
     {/* --- FEES INPUT --- */}
 <Form.Group className="mb-3">
-  <Form.Label>Fees</Form.Label>
+  <Form.Label>Monthly Fee</Form.Label>
   <Form.Control
     type="number"
     value={formData.courseDetails[concept.name]?.fees || ""}

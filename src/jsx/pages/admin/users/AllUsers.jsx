@@ -12,6 +12,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { saveAs } from "file-saver";
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
@@ -180,10 +181,42 @@ const AllUsers = () => {
         <i className="bi bi-plus-lg me-1"></i>Add User
       </Link>
      
+       <Button
+    className="btn btn-secondary"
+    onClick={exportToCSV}
+  >
+    <i className="bi bi-download me-1"></i>Export CSV
+  </Button>
     </div>
   );
 
-  // Pagination Component
+
+const exportToCSV = () => {
+  if (users.length === 0) return;
+
+  const headers = ["User ID", "Name", "Roll Number", "Calibre", "DOJ", "Branch", "Role", "Subrole"];
+
+  const rows = users.map((u) => [
+    u.userId,
+    u.name,
+    u.roll,
+    u.calibre,
+    u.doj,
+    u.branch,
+    u.role,
+    u.subrole || "",
+  ]);
+
+  const csvContent = [
+    headers.join(","), 
+    ...rows.map((r) => r.map((v) => `"${v}"`).join(",")), 
+  ].join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  saveAs(blob, "users.csv");
+};
+
+
 const PaginationComponent = () => {
     const pageNumbers = [];
     const maxPageNumbers = 5; // Show only 5 page numbers at a time

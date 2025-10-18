@@ -911,7 +911,7 @@ const submitBookIssues = async () => {
         </tr>
       </thead>
       <tbody>
-        {attendances.map((item, idx) => (
+        {attendances.slice(0, 8).map((item, idx) => (
           <tr key={item.id}>
             <td>{idx + 1}</td>
             <td>{new Date(item.date).toLocaleDateString()}</td>
@@ -927,6 +927,7 @@ const submitBookIssues = async () => {
     </Table>
   )}
 </div>
+
 <div className="mt-5">
   <h4 className="mb-3">Fee Records</h4>
 
