@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 
-const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
 const Banners = () => {
   const [form, setForm] = useState({
-    id: null,
-    title: "",
+    id: null, 
+    title: "", 
     sub_title: "",
-    description: "",
+    description: "", 
     order_no: "",
     banner_image: null,
   });
@@ -33,7 +33,7 @@ const Banners = () => {
     if (!token) return;
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE}/get-all-banners`, {
+      const res = await axios.get(API_URLS.GET_ALL_BANNERS, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.status_code === 200) {
@@ -95,7 +95,7 @@ const Banners = () => {
       if (form.banner_image instanceof File)
         formData.append("banner_image", form.banner_image);
 
-      await axios.post(`${API_BASE}/save-banners`, formData, {
+      await axios.post(API_URLS.SAVE_BANNER, formData, {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
       });
 
@@ -116,7 +116,7 @@ const Banners = () => {
       const formData = new FormData();
       formData.append("id", id);
 
-      const res = await axios.post(`${API_BASE}/view-banners`, formData, {
+      const res = await axios.post(API_URLS.VIEW_BANNERS, formData, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -141,7 +141,7 @@ const Banners = () => {
     if (!token) return;
     try {
       const payload = { id, is_active: currentStatus ? 0 : 1 };
-      const res = await axios.post(`${API_BASE}/enable-disable-banners`, payload, {
+      const res = await axios.post(API_URLS.ENABLE_DISABLE_BANNER, payload, {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       });
 

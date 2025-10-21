@@ -228,7 +228,7 @@ const AllConcepts = () => {
                                 <i className="bi bi-pencil-fill"></i>
                               </Button>
                             </Link>
-                            <Button
+                            {/* <Button
                               variant="danger"
                               size="sm"
                               onClick={() =>
@@ -236,7 +236,7 @@ const AllConcepts = () => {
                               }
                             >
                               <i className="bi bi-trash-fill"></i>
-                            </Button>
+                            </Button> */}
                           </div>
                         </td>
                       </tr>

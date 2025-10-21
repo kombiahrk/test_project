@@ -13,6 +13,8 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { saveAs } from "file-saver";
+import { API_URLS } from "../../../constant/Constants";
+import GoToTopButton from "../../../components/GoToTopButton";
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
@@ -42,7 +44,7 @@ const AllUsers = () => {
     const fetchUsers = async () => {
       try {
         const res = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-all-users",
+          API_URLS.ALL_USERS,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -66,6 +68,7 @@ const AllUsers = () => {
               u.type === "admin"
                 ? ["view", "edit", "key", "block"]
                 : ["view", "edit", "key", "block", "delete"],
+                  sex: u.sex,
           }));
           setUsers(mappedUsers);
         } else {
@@ -96,7 +99,7 @@ const AllUsers = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-            `https://darkviolet-sardine-199164.hostingersite.com/api/block-user`,
+            API_URLS.BLOCK_USERS,
             { id: userId },
             {
               headers: {
@@ -135,7 +138,7 @@ const AllUsers = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-            `https://darkviolet-sardine-199164.hostingersite.com/api/delete-user`,
+           API_URLS.DELETE_USERS,
             { id: userId },
             {
               headers: {
@@ -162,11 +165,22 @@ const AllUsers = () => {
   };
 
   // Filter users
-  const filteredUsers = users.filter((u) => {
-    const matchName = u.name.toLowerCase().includes(searchText.toLowerCase());
-    const matchRole = roleFilter ? u.role === roleFilter : true;
-    return matchName && matchRole;
-  });
+ const filteredUsers = users.filter((u) => {
+  const search = searchText.toLowerCase();
+  const matchSearch =
+    u.userId.toLowerCase().includes(search) ||
+    u.name.toLowerCase().includes(search) ||
+    (u.roll || "").toLowerCase().includes(search) ||
+    (u.calibre || "").toLowerCase().includes(search) ||
+    (u.doj || "").toLowerCase().includes(search) ||
+    (u.branch || "").toLowerCase().includes(search) ||
+    u.role.toLowerCase().includes(search) ||
+    (u.subrole || "").toLowerCase().includes(search);
+
+  const matchRole = roleFilter ? u.role === roleFilter : true;
+  return matchSearch && matchRole;
+});
+
 
 
   // Action buttons
@@ -194,7 +208,7 @@ const AllUsers = () => {
 const exportToCSV = () => {
   if (users.length === 0) return;
 
-  const headers = ["User ID", "Name", "Roll Number", "Calibre", "DOJ", "Branch", "Role", "Subrole"];
+  const headers = ["User ID", "Name", "Roll Number", "Calibre", "DOJ", "Branch", "Role", "Subrole", "Sex"];
 
   const rows = users.map((u) => [
     u.userId,
@@ -203,8 +217,10 @@ const exportToCSV = () => {
     u.calibre,
     u.doj,
     u.branch,
+    
     u.role,
     u.subrole || "",
+     u.sex || "",
   ]);
 
   const csvContent = [
@@ -318,19 +334,100 @@ const PaginationComponent = () => {
               ) : (
                 <>
                   <Table responsive striped>
-                    <thead>
-                      <tr>
-                        <th style={{ border: "1px solid #ddd" }}>User ID</th>
-                        <th style={{ border: "1px solid #ddd" }}>Name</th>
-                        <th style={{ border: "1px solid #ddd" }}>
-                          Roll Number
-                        </th>
-                        <th style={{ border: "1px solid #ddd" }}>Calibre</th>
-                        <th style={{ border: "1px solid #ddd" }}>DOJ</th>
-                        <th style={{ border: "1px solid #ddd" }}>Branch</th>
-                        <th style={{ border: "1px solid #ddd" }}>Actions</th>
-                      </tr>
-                    </thead>
+                   <thead>
+  <tr>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      User ID
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Name
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Roll Number
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky", 
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Calibre
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      DOJ
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Branch
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Actions
+    </th>
+      <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
+      Sex
+    </th>
+     
+  </tr>
+</thead>
+
                     <tbody>
                       {filteredUsers.length > 0 ? (
   filteredUsers.map((user, index) => (
@@ -422,6 +519,9 @@ const PaginationComponent = () => {
 
                               
                             </td>
+                              <td style={{ border: "1px solid #ddd" }}>
+                              {user.sex}
+                            </td>
                           </tr>
                         ))
                       ) : (
@@ -442,6 +542,7 @@ const PaginationComponent = () => {
                 </>
               )}
             </Card.Body>
+             <GoToTopButton />
           </Card>
         </Col>
       </Row>

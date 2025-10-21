@@ -1226,35 +1226,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
 
               </Col>
             </Row>
-            <Row className="align-items-center mb-4">
-  <Col md={4}>
-    <Form.Group>
-      <Form.Label>Access Download 1</Form.Label>
-      <Form.Control
-        type="file"
-        onChange={(e) => handleAccessDownloadFileChange(e, "file1")}
-      />
-    </Form.Group>
-  </Col>
-  <Col md={4}>
-    <Form.Group>
-      <Form.Label>Access Download 2</Form.Label>
-      <Form.Control
-        type="file"
-        onChange={(e) => handleAccessDownloadFileChange(e, "file2")}
-      />
-    </Form.Group>
-  </Col>
-  <Col md={4}>
-    <Form.Group>
-      <Form.Label>Access Download 3</Form.Label>
-      <Form.Control
-        type="file"
-        onChange={(e) => handleAccessDownloadFileChange(e, "file3")}
-      />
-    </Form.Group>
-  </Col>
-</Row>
+    
 
 
             {formData.location && (

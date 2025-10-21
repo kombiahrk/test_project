@@ -4,12 +4,13 @@ import { FaClock, FaCalendarAlt } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import GoToTopButton from "../../../components/GoToTopButton";
+import { API_URLS } from "../../../constant/Constants";
 
 const API_URL =
-  "https://darkviolet-sardine-199164.hostingersite.com/api/student-book-result";
+  API_URLS.STUDENT_BOOK_RESULTS;
 
 const UPDATE_API_URL =
-  "https://darkviolet-sardine-199164.hostingersite.com/api/update-book-result";
+  API_URLS.UPDATE_BOOK_RESULT;
 
 const BookView = () => {
   const { resultId } = useParams();
@@ -221,7 +222,7 @@ const handleSubmit = async () => {
         };
 
         const res = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/lockandunlockbook",
+          API_URLS.LOCKANDUNLOCKBOOK,
           payload,
           {
             headers: {
@@ -255,7 +256,7 @@ const handleSubmit = async () => {
         };
 
         const res = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/lockandunlockbook",
+          API_URLS.LOCKANDUNLOCKBOOK,
           payload,
           {
             headers: {
@@ -348,8 +349,8 @@ const handleSubmit = async () => {
                         width: "70px",             
                         fontSize: "0.9rem",
                         marginTop: "-1px",
-                        backgroundColor: "#f8d7da",
-                        color: "#721c24",
+                        backgroundColor: "#dc3545",
+                        color: "white",
                         borderColor: "#dc3545",
                         boxSizing: "border-box",    
                         padding: 0,                 

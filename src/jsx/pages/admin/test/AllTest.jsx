@@ -11,6 +11,10 @@ import {
 import { Link } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
+import { DOMAIN_URL } from "../../../constant/Constants";
+
+
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
@@ -35,6 +39,7 @@ const useWindowSize = () => {
 };
 
 const AllTest = () => {
+  const baseurl = DOMAIN_URL;
   const { width } = useWindowSize();
   const isMobile = width <= 768;
 
@@ -84,7 +89,7 @@ const AllTest = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-test-data?page=${page}`,
+        `${baseurl}/api/get-all-test-data?page=${page}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -139,7 +144,7 @@ const AllTest = () => {
     if (result.isConfirmed) {
       try {
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/delete-test",
+          API_URLS.DELETE_TEST,
           { id: testId },
           {
             headers: {
@@ -321,14 +326,14 @@ const AllTest = () => {
                         </Link>
 
                         {/* Delete Button */}
-                        <Button
+                        {/* <Button
                           variant="danger"
                           size="sm"
                           title="Delete"
                           onClick={() => handleDeleteTest(test.id)}
                         >
                           <i className="bi bi-trash-fill"></i>
-                        </Button>
+                        </Button> */}
                       </div>
                     </td>
 

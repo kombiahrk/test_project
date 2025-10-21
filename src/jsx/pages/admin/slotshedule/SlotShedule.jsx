@@ -6,6 +6,7 @@ import { TOKEN } from "../../../constant/Token";
 import { API_URLS } from "../../../constant/Constants";
 import Swal from "sweetalert2";
 import { FaTrashAlt } from "react-icons/fa";
+import GoToTopButton from "../../../components/GoToTopButton";
 
 
 
@@ -150,7 +151,7 @@ const renderStudentNames = (students, setStudents) => {
     console.log(students);
     try {
       const response = await fetch(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/leave-temprory-delete",
+        API_URLS.LEAVE_TEMPRORY_DELETE,
         {
           method: "POST",
           headers: {
@@ -432,9 +433,13 @@ if (totalPages > 1) {
       if (nextBtn) nextBtn.addEventListener("click", () => { currentPage++; renderUserList(); });
     };
 
+    const dayLabelObj = daysOrder.find(d => d.abbr === slot.day);
+const dayDisplay = dayLabelObj
+  ? `${dayLabelObj.label}` // e.g. "Mon, 21 Oct"
+  : slot.day;
     // Initial Swal with a static search input + container for list
     Swal.fire({
-      title: `${slot.time}`,
+      title: `${dayDisplay}<br>${slot.time}`,
       html: `
         <input type="text" id="userSearch" placeholder="🔍 Search student..." 
           style="width:100%; padding:6px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
@@ -522,7 +527,7 @@ const LeaveTempDropdowns = () => {
       setLoading(true);
       try {
         const res = await fetch(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/getleavetemprory",
+          API_URLS.GET_LEAVE_TEMPRORY,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -761,12 +766,27 @@ const LeaveTempDropdowns = () => {
                       return (
                         <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
                           <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between",fontSize: "16px", alignItems: "center", padding: "0.75rem 1.25rem", backgroundColor: "#f8f9fa", borderBottom: "1px solid rgba(0,0,0,.125)" }}>
+                            <div
+                              style={{
+                                position: "sticky",
+                                top: 0,
+                                zIndex: 2, 
+                                backgroundColor: "#f8f9fa",
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                fontSize: "16px",
+                                padding: "0.75rem 1.25rem",
+                                borderBottom: "1px solid rgba(0,0,0,.125)",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+                              }}
+                            >
                               <strong>{dayObj.label}</strong>
                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                 {totalStudentsForDay}
                               </Badge>
                             </div>
+
                             <Card.Body style={{ padding: "0.5rem" }}>
                               {dataForDay.length > 0 ? (
                                 dataForDay.map((slot, index2) => (
@@ -917,7 +937,9 @@ const LeaveTempDropdowns = () => {
                                 </div>
                               )}
                             </Card.Body>
+                            
                           </Card>
+                          
                         </div>
                       );
                   })}
@@ -927,7 +949,9 @@ const LeaveTempDropdowns = () => {
             );
           })}
         </Tabs>
+        
       )}
+      
     </div>
   );
   

@@ -190,7 +190,7 @@ const EnterAttendance = () => {
       const searchData = await response.json();
 
       if (searchData.status) {
-        const studentList = Array.isArray(searchData.data?.data) ? searchData.data.data : [];
+        const studentList = Array.isArray(searchData.data) ? searchData.data : [];
         const formattedStudents = studentList.map((student) => ({
           id: student.id,
           roll_no: student.roll_no || "N/A",

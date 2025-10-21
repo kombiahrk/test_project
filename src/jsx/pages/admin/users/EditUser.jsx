@@ -523,7 +523,7 @@ const handleTestSelection = (testType, testId) => {
     const fetchTimeslots = async () => {
       try {
        const response = await fetch(
-  "https://darkviolet-sardine-199164.hostingersite.com/api/get-time-slots-users-cocnept",
+  API_URLS.GET_TIMESLOTS_USERS_CONCEPT,
   {
     method: "POST",
     headers: {
@@ -991,7 +991,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   />
                 </Form.Group> 
               </Col>
-              <Col md={4} className="mb-3">
+              <Col md={3} className="mb-3">
                <Form.Group className="mb-3" controlId="doj">
                   <Form.Label>
                     Date of Joining <span className="text-danger">*</span>
@@ -1279,7 +1279,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
              
             </Row>
             <Row>
-              <Col md={4} className="mb-3">
+              <Col md={3} className="mb-3">
                 <Form.Group>
                   <Form.Label>Parent's Name</Form.Label>
                   <Form.Control
@@ -1290,7 +1290,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   />
                 </Form.Group>
               </Col>
-              <Col md={4} className="mb-3">
+              <Col md={3} className="mb-3">
                             <Form.Group className="mb-3" controlId="dob">
                 <Form.Label>
                   Date of Birth <span className="text-danger">*</span>
@@ -1462,38 +1462,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   </div>
                 </Form.Group>
               </Col>
-            
-
-            </Row>
-                  <Row className="align-items-center mb-4">
-              <Col md={4}>
-                <Form.Group>
-                  <Form.Label>Access Download 1</Form.Label>
-                  <Form.Control
-                    type="file"
-                    onChange={(e) => handleAccessDownloadFileChange(e, "file1")}
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={4}>
-                <Form.Group>
-                  <Form.Label>Access Download 2</Form.Label>
-                  <Form.Control
-                    type="file"
-                    onChange={(e) => handleAccessDownloadFileChange(e, "file2")}
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={4}>
-                <Form.Group>
-                  <Form.Label>Access Download 3</Form.Label>
-                  <Form.Control
-                    type="file"
-                    onChange={(e) => handleAccessDownloadFileChange(e, "file3")}
-                  />
-                </Form.Group>
-              </Col>
-            <Col md={4}>
+                     <Col md={4}>
   <div style={{ width: "400px", margin: "50px auto", fontFamily: "sans-serif" }}>
     <h2 style={{ fontSize: "15px" }}>Timeslots for Premium Students</h2>
 
@@ -1521,7 +1490,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
 
         try {
           const res = await fetch(
-            "https://darkviolet-sardine-199164.hostingersite.com/api/add-assign-timeslots",
+            API_URLS.ADD_ASSIGN_TIMESLOTS,
             {
               method: "POST",
               headers: {
@@ -1552,6 +1521,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
 </Col>
 
             </Row>
+                
             
             {formData.location && (
               <>

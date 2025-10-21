@@ -4,11 +4,12 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
 import { useParams } from "react-router-dom";
+import { API_URLS } from "../../constant/Constants";
 
 const BookResults = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null); 
   const [user, setUser] = useState(null);
   const { userId } = useParams(); // Get userId from route
 
@@ -42,7 +43,7 @@ const BookResults = () => {
       try {
         // ✅ Fixed API call: token goes in headers, body is empty
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-book-results",
+         API_URLS.GET_BOOK_RESULTS,
           { user_id: userId }, // Empty body
           {
             headers: {

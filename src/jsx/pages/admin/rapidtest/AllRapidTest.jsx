@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button, Table, InputGroup, Pagination } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { DOMAIN_URL } from "../../../constant/Constants";
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -73,7 +74,7 @@ const AllRapidTest = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          `https://darkviolet-sardine-199164.hostingersite.com/api/get-all-rapid-test?page=${currentPage}`,
+          `${DOMAIN_URL}/api/get-all-rapid-test?page=${currentPage}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (response.data.status) {

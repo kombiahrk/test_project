@@ -11,6 +11,7 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 
 const TestInfoCard = ({ icon, label, value }) => {
   return (
@@ -77,7 +78,7 @@ const ViewAllTest = () => {
       try {
         setLoading(true);
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/view-test",
+          API_URLS.VIEW_TEST,
           { id: id },
           {
             headers: {

@@ -349,13 +349,13 @@ const AllLocations = () => {
                                 <i className="bi bi-gear-fill"></i>
                               </Button>
                             </Link>
-                            <Button
+                            {/* <Button
                               variant="danger"
                               size="sm"
                               onClick={() => handleDelete(loc.id, loc.name)}
                             >
                               <i className="bi bi-trash-fill"></i>
-                            </Button>
+                            </Button> */}
                           </div>
                         </td>
                       </tr>
