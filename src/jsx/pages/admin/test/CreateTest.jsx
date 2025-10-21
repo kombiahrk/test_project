@@ -3,10 +3,11 @@ import { Row, Col, Card, Form, Button, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
 
 const CreateTest = () => {
   const [formData, setFormData] = useState({
-    testLevel: "",
+    testLevel: "", 
     testType: "",
     testMode: "",
     testDuration: "",
@@ -47,7 +48,7 @@ const CreateTest = () => {
       setIsOptionsLoading(true);
       try {
         const calibreResponse = await axios.get(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-calibre"
+         API_URLS.GET_CALIBRE
         );
         if (calibreResponse.data.status) {
           setOptions((prevState) => ({
@@ -167,7 +168,7 @@ const CreateTest = () => {
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/store-test",
+       API_URLS.STORE_TEST,
         form,
         {
           headers: {

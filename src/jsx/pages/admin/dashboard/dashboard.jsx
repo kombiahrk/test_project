@@ -98,7 +98,7 @@ const exportLocationDetailsCSV = () => {
   const fetchLocations = async () => {
     try {
       const response = await axios.get(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/get-locations"
+        API_URLS.GET_LOCATIONS
       );
       if (response.data.status && Array.isArray(response.data.data)) {
         setLocations(response.data.data);
@@ -126,7 +126,7 @@ const fetchConceptsByLocation = async (locationId) => {
 
   try {
     const response = await fetch(
-      "https://darkviolet-sardine-199164.hostingersite.com/api/get-concept-locations",
+     API_URLS.GET_CONCEPT_LOCATIONS,
       {
         method: "POST",
         headers: {
@@ -389,7 +389,7 @@ const fetchConceptsByLocation = async (locationId) => {
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
         <h5 className="mb-3 pb-2 border-bottom">Tests</h5>
         <div className="row g-3">
-          <div className="col-md-6 col-lg-4">
+          <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
               style={{ backgroundColor: "#4285F4" }}
@@ -404,7 +404,7 @@ const fetchConceptsByLocation = async (locationId) => {
             </Card>
           </div>
 
-          <div className="col-md-6 col-lg-4">
+          <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
               style={{ backgroundColor: "#00C7BE" }}
@@ -419,7 +419,7 @@ const fetchConceptsByLocation = async (locationId) => {
             </Card>
           </div>
 
-          <div className="col-md-6 col-lg-4">
+          <div className="col-md-6 col-lg-3">
             <Card
               className="border-0 text-white"
               style={{ backgroundColor: "#F4B428" }}
@@ -431,6 +431,22 @@ const fetchConceptsByLocation = async (locationId) => {
                     {tests?.assessment_tests || 0}
                   </h3>
                   <p className="mb-0">Assessment Tests</p>
+                </div>
+              </Card.Body>
+            </Card>
+          </div>
+            <div className="col-md-6 col-lg-3">
+            <Card
+              className="border-0 text-white"
+                style={{ backgroundColor: "#FF3B30" }}
+            >
+              <Card.Body className="d-flex align-items-center justify-content-between p-3">
+                <i className="bi bi-file-earmark-text-fill fs-2 me-2"></i>
+                <div className="text-end">
+                  <h3 className="mb-0 text-white">
+                    {tests?.rapidTests || 0}
+                  </h3>
+                  <p className="mb-0">Rapid Tests</p>
                 </div>
               </Card.Body>
             </Card>
@@ -464,54 +480,56 @@ const fetchConceptsByLocation = async (locationId) => {
 
         <div className="table-responsive">
           <Table striped bordered hover className="mb-0">
-            <thead className="table-light">
-              <tr>
-                <th rowSpan="2" className="align-middle text-center">LOCATION</th>
-                <th colSpan={calibreHeaders.length} className="text-center">CALIBRE</th>
-                <th rowSpan="2" className="align-middle text-center">Total</th>
-              </tr>
-              <tr>
-                {calibreHeaders.map((header) => (
-                  <th key={header} style={{ minWidth: "100px" }}>
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filteredLocationDetails && Object.keys(filteredLocationDetails).length > 0 ? (
-                Object.keys(filteredLocationDetails).map((locationName) => {
-                  const details = filteredLocationDetails[locationName];
-                  return (
-                    <tr key={locationName}>
-                      <td>{locationName}</td>
-                      {calibreHeaders.map((header) => (
-                        <td key={header}>
-                          {details[header] !== undefined ? details[header] : 0}
-                        </td>
-                      ))}
-                      <td>{details?.total || 0}</td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={calibreHeaders.length + 2} className="text-center p-4">
-                    No matching locations found.
-                  </td>
-                </tr>
-              )}
+           <thead className="table-light">
+  <tr>
+    <th rowSpan="2" className="align-middle text-center">LOCATION</th>
+    <th rowSpan="2" className="align-middle text-center">Total</th> {/* Move Total here */}
+    <th colSpan={calibreHeaders.length} className="text-center">CALIBRE</th>
+  </tr>
+  <tr>
+    {calibreHeaders.map((header) => (
+      <th key={header} style={{ minWidth: "100px" }}>
+        {header}
+      </th>
+    ))}
+  </tr>
+</thead>
 
-              {stud_count && (
-                <tr style={{ fontWeight: "bold", backgroundColor: "#f8f9fa" }}>
-                  <td>Total</td>
-                  {calibreHeaders.map((header) => (
-                    <td key={header}>{stud_count[header] || 0}</td>
-                  ))}
-                  <td>{grandTotal}</td>
-                </tr>
-              )}
-            </tbody>
+            <tbody>
+  {filteredLocationDetails && Object.keys(filteredLocationDetails).length > 0 ? (
+    Object.keys(filteredLocationDetails).map((locationName) => {
+      const details = filteredLocationDetails[locationName];
+      return (
+        <tr key={locationName}>
+          <td>{locationName}</td>
+          <td>{details?.total || 0}</td> {/* Total immediately after LOCATION */}
+          {calibreHeaders.map((header) => (
+            <td key={header}>
+              {details[header] !== undefined ? details[header] : 0}
+            </td>
+          ))}
+        </tr>
+      );
+    })
+  ) : (
+    <tr>
+      <td colSpan={calibreHeaders.length + 2} className="text-center p-4">
+        No matching locations found.
+      </td>
+    </tr>
+  )}
+
+  {stud_count && (
+    <tr style={{ fontWeight: "bold", backgroundColor: "#f8f9fa" }}>
+      <td>Total</td>
+      <td>{grandTotal}</td> {/* Total column immediately after LOCATION */}
+      {calibreHeaders.map((header) => (
+        <td key={header}>{stud_count[header] || 0}</td>
+      ))}
+    </tr>
+  )}
+</tbody>
+
           </Table>
         </div>
       </div>

@@ -40,6 +40,7 @@ const [fees, setFees] = useState([]);
 const [feesLoading, setFeesLoading] = useState(true);
 const [bookIssues, setBookIssues] = useState([]);
 const navigate = useNavigate();
+const [newCalibreId, setNewCalibreId] = useState('');
 
 
 const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
@@ -49,7 +50,7 @@ useEffect(() => {
   const fetchBookIssues = async () => {
     try {
       const res = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/show-book-issue",
+        API_URLS.SHOW_BOOK_ISSUE,
         { user_id: id },
         { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
@@ -82,7 +83,7 @@ const updateBookIssueField = (index, field, value) => {
   const updated = [...bookIssues];
   const rowId = updated[index].id;
   updated[index][field] = value;
-  setBookIssues(updated);
+  setBookIssues(updated); 
   setModifiedBookIds(prev => new Set(prev).add(rowId));
 };
 
@@ -92,7 +93,7 @@ useEffect(() => {
   const fetchFees = async () => {
     try {
       const res = await axios.get(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/get-fees-status",
+       API_URLS.GET_FEES_STATUS,
         {
           params: { user_id: id },
          
@@ -119,7 +120,7 @@ useEffect(() => {
   const fetchRapidTests = async () => {
     try {
       const res = await axios.get(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/get-rapid-test-results`,
+        API_URLS.RAPID_TEST_RESULTS,
         {
           params: { user_id: id },
           headers: { Authorization: `Bearer ${TOKEN}` },
@@ -145,7 +146,7 @@ useEffect(() => {
   const fetchAttendances = async () => {
     try {
       const res = await axios.get(
-        `https://darkviolet-sardine-199164.hostingersite.com/api/get-last-attendances`,
+        API_URLS.GET_LAST_ATTENDANCES,
         {
           params: { user_id: id },
          
@@ -173,7 +174,7 @@ useEffect(() => {
     const fetchPerformance = async () => {
       try {
         const res = await axios.get(
-  "https://darkviolet-sardine-199164.hostingersite.com/api/get-performance-data",
+  API_URLS.PERFORMANCE_DATA,
   {
     params: { user_id: id }, 
    
@@ -200,7 +201,7 @@ useEffect(() => {
       const fetchTestResults = async () => {
         try {
         const res = await axios.post(
-      "https://darkviolet-sardine-199164.hostingersite.com/api/get-test-results",
+      API_URLS.TEST_RESULTS,
       { user_id: id }, 
       {
         headers: {
@@ -229,7 +230,7 @@ useEffect(() => {
   const fetchBookResults = async () => {
     try {
       const res = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/get-book-results",
+        API_URLS.GET_BOOK_RESULTS,
         { user_id: id }, 
         { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
@@ -322,9 +323,10 @@ const submitBookIssues = async () => {
         const payload = {
           user_id: Number(id),
           answer_id: Number(a.id),
-          result: String(a.score),
+          result: String(a.result),
+           toper_rank: a.toper_rank || null,
           book_issue_date: a.book_issue_date,
-         new_level_id: a.new_level_id,
+          new_level_id: Number(newCalibreId) ? Number(newCalibreId) : a.new_level_id,
 
           payment: {
             receipt_date: a.receipt_date || null,
@@ -333,7 +335,7 @@ const submitBookIssues = async () => {
           },
         };
         return axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/update-book-issue",
+          API_URLS.UPDATE_BOOK_ISSUE,
           payload,
           { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
@@ -529,107 +531,172 @@ const submitBookIssues = async () => {
                     )}
                   </Tab>
 
-              <Tab eventKey="bookIssues" title="Book Issue Records">
-                {bookIssues.length === 0 ? (
-                  <div className="alert alert-info text-center">No book issues found!</div>
-                ) : (
-                  <>
-                    <Table bordered hover responsive>
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Test Name / Book</th>
-                          <th>Score</th>
-                          <th>Total Questions</th>
-                          <th>Receipt Date</th>
-                          <th>Status</th>
-                          <th>Amount</th>
-                          <th>Book Issue Date</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {bookIssues.map((a, index) => (
-                          <tr
-                            key={a.id}
-                            style={
-                              modifiedBookIds.has(a.id)
-                                ? { backgroundColor: "#e8f5e9" }
-                                : {}
-                            }
-                          >
-                            <td>{index + 1}</td>
-                            <td>{a.test_name}</td>
-                            <td>{a.score}</td>
-                            <td>{a.total_questions}</td>
-                            <td>
-                              <DatePicker
-                                selected={a.receipt_date ? new Date(a.receipt_date) : null}
-                                onChange={(date) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "receipt_date",
-                                    date?.toISOString().split("T")[0]
-                                  )
-                                }
-                                dateFormat="yyyy-MM-dd"
-                                className="form-control"
-                                placeholderText="Select date"
-                              />
-                            </td>
-                            <td>
-                              <Form.Select
-                                value={a.status || "unpaid"}
-                                onChange={(e) =>
-                                  updateBookIssueField(index, "status", e.target.value)
-                                }
-                              >
-                                <option value="paid">Paid</option>
-                                <option value="unpaid">Unpaid</option>
-                              </Form.Select>
-                            </td>
-                            <td>
-                              <Form.Control
-                                type="number"
-                                value={a.amount || ""}
-                                onChange={(e) =>
-                                  updateBookIssueField(index, "amount", e.target.value)
-                                }
-                              />
-                            </td>
-                            <td>
-                              <DatePicker
-                                selected={
-                                  a.book_issue_date ? new Date(a.book_issue_date) : null
-                                }
-                                onChange={(date) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "book_issue_date",
-                                    date?.toISOString().split("T")[0]
-                                  )
-                                }
-                                dateFormat="yyyy-MM-dd"
-                                className="form-control"
-                                placeholderText="Select date"
-                              />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
+<Tab eventKey="bookIssues" title="Book Issue Records">
+    {bookIssues.length === 0 ? (
+      <div className="alert alert-info text-center">No book issues found!</div>
+    ) : (
+      <>
+        <Table bordered hover responsive>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Test Name / Book</th>
+              <th>Score</th>
+              <th>Total Questions</th>
+              <th>Receipt Date</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Book Issue Date</th>
+              {/* Added Result Column */}
+              <th>Result</th> 
+              {/* 🚀 NEW COLUMN FOR TOPER */}
+              <th>Toper</th> 
+            </tr>
+          </thead>
+          <tbody>
+            {bookIssues.map((a, index) => (
+              <tr
+                key={a.id}
+                style={
+                  modifiedBookIds.has(a.id)
+                    ? { backgroundColor: "#e8f5e9" }
+                    : {}
+                }
+              >
+                <td>{index + 1}</td>
+                <td>{a.test_name}</td>
+                <td>{a.score}</td>
+                <td>{a.total_questions}</td>
+                <td>
+                  <DatePicker
+                    selected={a.receipt_date ? new Date(a.receipt_date) : null}
+                    onChange={(date) =>
+                      updateBookIssueField(
+                        index,
+                        "receipt_date",
+                        date?.toISOString().split("T")[0]
+                      )
+                    }
+                    dateFormat="yyyy-MM-dd"
+                    className="form-control"
+                    placeholderText="Select date"
+                  />
+                </td>
+                <td>
+                  <Form.Select
+                    value={a.status || "unpaid"}
+                    onChange={(e) =>
+                      updateBookIssueField(index, "status", e.target.value)
+                    }
+                  >
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid</option>
+                  </Form.Select>
+                </td>
+                <td>
+                  <Form.Control
+                    type="number"
+                    value={a.amount || ""}
+                    onChange={(e) =>
+                      updateBookIssueField(index, "amount", e.target.value)
+                    }
+                  />
+                </td>
+                <td>
+                  <DatePicker
+                    selected={
+                      a.book_issue_date ? new Date(a.book_issue_date) : null
+                    }
+                    onChange={(date) =>
+                      updateBookIssueField(
+                        index,
+                        "book_issue_date",
+                        date?.toISOString().split("T")[0]
+                      )
+                    }
+                    dateFormat="yyyy-MM-dd"
+                    className="form-control"
+                    placeholderText="Select date"
+                  />
+                </td>
+                
+                {/* Result Cell */}
+                <td>
+                  <Form.Select
+  value={a.result ? a.result.trim().toUpperCase() : ""}
+  onChange={(e) =>
+    updateBookIssueField(index, "result", e.target.value)
+  }
+>
+  <option value="">Select</option>
+  <option value="CHAMPION">CHAMPION</option>
+  <option value="CO-CHAMPION">Co-CHAMPION</option>
+  <option value="ACHIEVER">ACHIEVER</option>
+  <option value="WINNER">WINNER</option>
+  <option value="SURVIVOR">SURVIVOR</option>
+</Form.Select>
 
-                    <div className="d-flex justify-content-end">
-                      <Button
-                        variant="success"
-                        onClick={submitBookIssues}
-                        disabled={submittingBooks}
-                      >
-                        {submittingBooks ? "Submitting..." : "Submit Changes"}
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </Tab>
+                </td>
+                
+                {/* 🚀 NEW TOPER CELL */}
+                <td>
+                  <Form.Select
+                    // Bind to a new property, 'toper_rank' (adjust property name if needed)
+                    value={a.toper_rank || ""} 
+                    // Update the new field
+                    onChange={(e) =>
+                      updateBookIssueField(index, "toper_rank", e.target.value)
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                  </Form.Select>
+                </td>
+                {/* ------------------- */}
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+
+        <div className="d-flex justify-content-end">
+          <div style={{ marginRight: '15px' }}>
+                                <label htmlFor="new_level" className="me-2 mb-0">
+                                  <b>New Calibre:</b>
+                                </label>
+                                <Form.Select 
+                                  id="new_level" 
+                                  name="new_level" 
+                                  style={{ display: 'inline-block', width: 'auto' }} // Adjust styling to keep it compact
+                                  value={newCalibreId} 
+                                  onChange={(e) => setNewCalibreId(e.target.value)} 
+                                >
+                                  <option value="">Select</option>
+                                  <option value="1">Nimble</option>
+                                  <option value="2">Winner</option>
+                                  <option value="3">Proficient</option>
+                                  <option value="4">Ace</option>
+                                  <option value="5">Master</option>
+                                  <option value="6">Adroit</option>
+                                  <option value="7">Wizard</option>
+                                  <option value="8">Virtuoso</option>
+                                  <option value="9">Adept</option>
+                                  <option value="10">Genius</option>
+                                  <option value="11">Prodigy</option>
+                                </Form.Select>
+                              </div>
+          <Button
+            variant="success"
+            onClick={submitBookIssues}
+            disabled={submittingBooks}
+          >
+            {submittingBooks ? "Submitting..." : "Submit Changes"}
+          </Button>
+        </div>
+      </>
+    )}
+</Tab>
                   <Tab eventKey="speed" title="Speed Results">
                     {performance?.speed_test_result?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>

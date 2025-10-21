@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
+import "bootstrap-icons/font/bootstrap-icons.css"; 
 import { useNavigate, useParams } from "react-router-dom";
+import { API_URLS } from "../../../constant/Constants";
 
 const TestResults = () => {
   const [testResults, setTestResults] = useState([]);
@@ -39,7 +40,7 @@ const TestResults = () => {
       try {
         // ✅ Pass userId in POST body and headers separately
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-test-results",
+          API_URLS.TEST_RESULTS,
           { user_id: userId },
           {
             headers: {

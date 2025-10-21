@@ -3,6 +3,7 @@ import React, { useState, useRef, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
 
 
 const CreateRapidTest = () => {
@@ -28,7 +29,7 @@ const CreateRapidTest = () => {
   }, []);
 
   const API_URL =
-    "https://darkviolet-sardine-199164.hostingersite.com/api/create-rapid-test";
+   API_URLS.CREATE_RAPID_TESTS;
 
   const handleSubmit = async (e) => {
     e.preventDefault();

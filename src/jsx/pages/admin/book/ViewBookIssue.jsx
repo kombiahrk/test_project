@@ -14,6 +14,7 @@ import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
 
 const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
@@ -51,7 +52,7 @@ const ViewBookIssue = () => {
     setLoading(true);
     try {
       const res = await axios.post(
-        `${API_BASE}/show-book-issue`,
+       API_URLS.SHOW_BOOK_ISSUE,
         { user_id: id },
         { headers: { Authorization: `Bearer ${token}` } }
       );

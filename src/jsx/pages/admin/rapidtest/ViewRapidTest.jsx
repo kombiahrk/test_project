@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Button } from "react-bootstrap";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_URLS } from "../../../constant/Constants";
 // FontAwesome
 import {
   FaRocket,
@@ -35,7 +36,7 @@ const ViewRapidTest = () => {
     const fetchRapidTest = async () => {
       try {
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-rapid-test",
+          API_URLS.GET_RAPID_TESTS,
           { id: id || 1 },
           { headers: { Authorization: `Bearer ${token}` } }
         );

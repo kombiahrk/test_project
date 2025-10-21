@@ -3,6 +3,7 @@ import { Row, Col, Card, Form, Button } from "react-bootstrap";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
 
 const EditTest = () => {
   const { id } = useParams();
@@ -52,7 +53,7 @@ const EditTest = () => {
     const fetchTestData = async () => {
       try {
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/edit-test",
+          API_URLS.EDIT_TEST,
           { id: id },
           {
             headers: {
@@ -131,7 +132,7 @@ const EditTest = () => {
 
     try {
       const response = await axios.post(
-        "https://darkviolet-sardine-199164.hostingersite.com/api/update-test",
+        API_URLS.UPDATE_TEST,
         formData,
         {
           headers: {

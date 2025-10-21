@@ -38,14 +38,7 @@ const Header = ({ onNote }) => {
             <div className="collapse navbar-collapse justify-content-between">
               <div className="header-left">                
                 <div className="search_bar dropdown">
-                    <span className="search_icon p-3 c-pointer" data-bs-toggle="dropdown">
-                        <i className="mdi mdi-magnify"></i>
-                    </span>
-                    <div className="dropdown-menu p-0 m-0">
-                        <form>
-                            <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
-                        </form>
-                    </div>
+                  
                 </div>
               </div>
               <ul className="navbar-nav header-right ">	

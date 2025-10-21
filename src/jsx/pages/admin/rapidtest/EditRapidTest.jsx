@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { DOMAIN_URL } from "../../../constant/Constants";
 
 // 🔹 Centralized Axios instance
 const api = axios.create({
-  baseURL: "https://darkviolet-sardine-199164.hostingersite.com/api",
+  baseURL: DOMAIN_URL,
 });
 
 api.interceptors.request.use((config) => {

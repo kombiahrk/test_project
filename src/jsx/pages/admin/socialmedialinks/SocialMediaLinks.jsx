@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import { API_URLS } from "../../../constant/Constants";
 
-const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
 
 const SocialMediaLinks = () => {
   // ---------------- State ----------------
@@ -57,7 +57,7 @@ const SocialMediaLinks = () => {
     }
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE}/get-socialmedia`, {
+      const res = await axios.get(API_URLS.GET_SOCIAL_MEDIA, {
         headers: { Authorization: TOKEN },
       });
       if (res.data.status && Array.isArray(res.data.data)) {
@@ -94,7 +94,7 @@ const SocialMediaLinks = () => {
         link: form.link,
         order_no: Number(form.order_no) || 0,
       };
-      const res = await axios.post(`${API_BASE}/save-socialmedia`, payload, {
+      const res = await axios.post(API_URLS.SAVE_SOCIAL_MEDIA, payload, {
         headers: { Authorization: TOKEN },
       });
       if (res.data.status) {
@@ -128,7 +128,7 @@ const SocialMediaLinks = () => {
   const handleToggle = async (item) => {
     try {
       const res = await axios.post(
-        `${API_BASE}/toggle-socialmedia`,
+        API_URLS.TOGGLE_SOCIALMEDIA,
         { id: item.id },
         { headers: { Authorization: TOKEN } }
       );

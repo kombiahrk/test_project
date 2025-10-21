@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import axios from "axios";
+import { DOMAIN_URL } from "../../../constant/Constants";
 
-const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
-const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
+
 
 const Gallery = () => {
+  const API_BASE = 'https://darkviolet-sardine-199164.hostingersite.com/api';
+const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
   const [form, setForm] = useState({
     id: null,
     title: "",

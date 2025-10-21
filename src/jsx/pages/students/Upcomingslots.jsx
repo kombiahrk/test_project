@@ -387,7 +387,7 @@ didOpen: () => {
 
     try {
       const response = await axios.post(
-        API_URLS.CHECK_AVAILABLE_SLOTS,
+        API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
         { concept_id: selectedConcept, date: formattedDate },
         { headers: { Authorization: `Bearer ${TOKEN}` } }
       );

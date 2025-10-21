@@ -123,6 +123,10 @@ export const MenuList = [
         title: "Create Time Slot",
         to: "create-time-slot",
       },
+       {
+        title: "Documents",
+        to: "upload-documents",
+      },
       
     ],
   },

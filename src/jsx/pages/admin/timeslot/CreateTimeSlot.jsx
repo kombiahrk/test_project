@@ -34,7 +34,7 @@ const CreateTimeSlot = () => {
         const data = await res.json();
         if (data.status && data.data) {
           const activeConcepts = data.data.filter(
-            (c) => c.is_active === 1 && c.deleted_at === null
+            (c) => c.is_active === 1
           );
           setConcepts(activeConcepts);
           if (activeConcepts.length > 0) setConceptId(activeConcepts[0].id);

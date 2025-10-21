@@ -64,6 +64,7 @@ import ViewBookIssue from "../pages/admin/book/ViewBookIssue";
 //Time Slot
 import AllTimeSlot from "./../pages/admin/timeslot/AllTimeSlot.jsx";
 import CreateTimeSlot from "./../pages/admin/timeslot/CreateTimeSlot.jsx";
+import DocumentUpload from "../pages/admin/timeslot/DocumentUpload.jsx";
 import EditTimeSlot from "./../pages/admin/timeslot/EditTimeSlot.jsx";
 import ViewTimeSlots from "./../pages/admin/timeslot/ViewTimeSlots.jsx";
 
@@ -329,6 +330,7 @@ const Markup = () => {
      //AllTimeSlot
      { url: "all-time-slot", component: <AllTimeSlot /> },
      { url: "create-time-slot", component: <CreateTimeSlot /> },
+      { url: "upload-documents", component: <DocumentUpload /> },
      { url: "edit-time-slot/:id", component: <EditTimeSlot /> },
      { url: "view-time-slot/:id", component: <ViewTimeSlots /> },
      
