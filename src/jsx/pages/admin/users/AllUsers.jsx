@@ -443,7 +443,8 @@ const PaginationComponent = () => {
                               </Badge>
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
-                              <div>{user.name}</div>
+                             <div>{user.name.toUpperCase()}</div>
+
                               {user.subrole && (
                                 <Badge bg="primary">{user.subrole}</Badge>
                               )}
@@ -491,16 +492,16 @@ const PaginationComponent = () => {
                               )}
 
                               {user.actions.includes("block") && (
-  <Button
-    variant="warning"
-    size="sm"
-    className="me-1"
-    onClick={() => blockUser(user.id)}
-    title="block"
-  >
-    <i className="bi bi-lock-fill text-white"></i>
-  </Button>
-)}
+                                      <Button
+                                        variant="warning"
+                                        size="sm"
+                                        className="me-1"
+                                        onClick={() => blockUser(user.id)}
+                                        title="block"
+                                      >
+                                        <i className="bi bi-lock-fill text-white"></i>
+                                      </Button>
+                                    )}
 
 
                               {user.actions.includes("delete") && (

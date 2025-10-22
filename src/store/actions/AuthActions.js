@@ -31,7 +31,7 @@ export function signupAction(name, email, password, navigate) {
             dispatch(confirmedSignupAction(response.data));
            setTimeout(() => {
                 navigate('/dashboard');
-            }, 50);
+            }, 100); 
 			//history.push('/dashboard');
         })
         .catch((error) => {
@@ -68,6 +68,9 @@ export function loginAction(email, password, navigate) {
                     navigate,
                 );
                 dispatch(loginConfirmedAction(response.data));	
+                setTimeout(() => {
+                   
+                }, 2000); 
                 
                 if(response.data.userType === "admin")		              
                     navigate('/admin-dashboard');  

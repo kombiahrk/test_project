@@ -46,10 +46,20 @@ const CourseAssignmentBox = ({
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
   ]);
 
-  const getFilteredTimeslots = (day) => {
-    if (!day) return [];
-    return course.timeslots.filter((ts) => ts.day === day);
-  };
+ const getFilteredTimeslots = (day, currentIndex) => {
+  if (!day) return [];
+
+  // Slots for this day in the course
+  const slotsForDay = course.timeslots.filter(ts => ts.day === day);
+
+  // Get all slots already selected in other rows for the same day
+  const usedSlotIds = slotSelections
+    .filter((s, i) => i !== currentIndex && s.day === day && s.fullSlot)
+    .map(s => s.fullSlot);
+
+  return slotsForDay.filter(ts => !usedSlotIds.includes(ts.id));
+};
+
 
   const daysForCourse = useMemo(() => {
     const relevantTimeslots = course.timeslots || [];
@@ -90,18 +100,32 @@ const CourseAssignmentBox = ({
   const handleDayChange = (index, dayValue) => {
     const updatedSlots = [...slotSelections];
     updatedSlots[index].day = dayValue;
-    updatedSlots[index].fullSlot = ""; // Reset time slot when day changes
+    updatedSlots[index].fullSlot = ""; 
     updatedSlots[index].from = "";
     updatedSlots[index].to = "";
     setSlotSelections(updatedSlots);
     onSlotChange(course.name, index, updatedSlots[index]);
   };
 
-  const handleTimeChange = (index, slotId) => {
-  const updatedSlots = [...slotSelections];
-  const selectedSlot = allTimeslots.find(ts => ts.id === slotId); // find by ID
+ const handleTimeChange = (index, slotId) => {
+ 
+  const isDuplicate = slotSelections.some(
+    (s, i) => i !== index && s.day === slotSelections[index].day && s.fullSlot === slotId
+  );
 
-  updatedSlots[index].fullSlot = slotId; // store ID
+  if (isDuplicate) {
+    Swal.fire({
+      icon: "warning",
+      title: "Duplicate Slot",
+      text: "You cannot select the same day and time slot more than once for the same course.",
+    });
+    return;
+  }
+
+  const updatedSlots = [...slotSelections];
+  const selectedSlot = allTimeslots.find(ts => ts.id === slotId); 
+
+  updatedSlots[index].fullSlot = slotId; 
   if (selectedSlot) {
     const { from, to } = parseSlotTimes(selectedSlot.slot);
     updatedSlots[index].from = from;
@@ -114,6 +138,7 @@ const CourseAssignmentBox = ({
   setSlotSelections(updatedSlots);
   onSlotChange(course.name, index, updatedSlots[index]);
 };
+
 
 
   return (
@@ -159,18 +184,19 @@ const CourseAssignmentBox = ({
       </Col>
       <Col>
         <InputGroup>
-          <Form.Select
-            value={slot.fullSlot}
-            onChange={(e) => handleTimeChange(index, e.target.value)}
-            disabled={!slot.day}
-          >
-            <option value="">Select Time</option>
-            {getFilteredTimeslots(slot.day).map((ts) => (
-              <option key={ts.id} value={ts.id}>
-                {ts.slot}
-              </option>
-            ))}
-          </Form.Select>
+         <Form.Select
+  value={slot.fullSlot}
+  onChange={(e) => handleTimeChange(index, e.target.value)}
+  disabled={!slot.day}
+>
+  <option value="">Select Time</option>
+  {getFilteredTimeslots(slot.day, index).map((ts) => (
+    <option key={ts.id} value={ts.id}>
+      {ts.slot}
+    </option>
+  ))}
+</Form.Select>
+
         </InputGroup>
       </Col>
       <Col xs={12} md={"auto"}>
@@ -333,26 +359,25 @@ const handleAccessDownloadFileChange = (e, fileKey) => {
     }
   }, [TOKEN]);
   const filteredConcepts = useMemo(() => {
-    // If no location is selected yet, return an empty array
-    if (!formData.location || locations.length === 0 || concepts.length === 0) {
-      return [];
-    }
+  if (!formData.location || locations.length === 0 || concepts.length === 0) {
+    return [];
+  }
 
-    // Find the full location object based on the selected location name
-    const selectedLocation = locations.find(
-      (loc) => loc.name === formData.location
-    );
+  const selectedLocation = locations.find(
+    (loc) => loc.name === formData.location
+  );
 
-    // If we can't find the location object, return an empty array
-    if (!selectedLocation) {
-      return [];
-    }
+  if (!selectedLocation) return [];
 
-    // Filter the concepts array to only include concepts matching the selected location's ID
-    return concepts.filter(
-      (concept) => concept.location_id === selectedLocation.id
-    );
-  }, [formData.location, locations, concepts]);
+  if (formData.type === "admin") {
+    return concepts; // show all concepts regardless of location
+  }
+
+  return concepts.filter(
+    (concept) => concept.location_id === selectedLocation.id
+  );
+}, [formData.location, locations, concepts, formData.type]);
+
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
@@ -635,6 +660,28 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
     if (formData.type === "student") {
         alert("Please choose at least one concept.");
         return; // Stop submission
+    }
+  }
+  if (formData.type === "student") {
+    for (const courseName in formData.courseDetails) {
+      const courseDetail = formData.courseDetails[courseName];
+      const concept = concepts.find((c) => c.name === courseName);
+  
+      if (courseDetail.isActive && concept) {
+        const slotsForThisConcept = courseDetail.slots || [];
+  
+        for (let i = 0; i < slotsForThisConcept.length; i++) {
+          const slot = slotsForThisConcept[i];
+          if (slot && slot.day && slot.fullSlot && !slot.faculty) {
+            Swal.fire({
+              icon: "warning",
+              title: "Faculty Required",
+              text: `Please assign a faculty for ${concept.name}, Slot ${i + 1}.`,
+            });
+            return; // 🚫 Stop submission
+          }
+        }
+      }
     }
   }
 
@@ -1227,9 +1274,9 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
               </Col>
             </Row>
     
+ 
 
-
-            {formData.location && (
+            {formData.location && formData.type !== "admin" &&  (
               <>
                 <Row>
                   {filteredConcepts.map((concept) => (

@@ -155,4 +155,5 @@ export const API_URLS = {
   GET_RAPID_TESTS: `${DOMAIN_URL}/api/get-rapid-test`,
   CREATE_RAPID_TESTS: `${DOMAIN_URL}/api/create-rapid-test`,
   TOGGLE_SOCIALMEDIA: `${DOMAIN_URL}/api/toggle-socialmedia`,
+  ASSIGNED_RAPID_TESTS_ADMIN: `${DOMAIN_URL}/api/assigned-rapid-tests-admin`,
 };

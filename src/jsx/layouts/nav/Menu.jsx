@@ -127,6 +127,11 @@ export const MenuList = [
         title: "Documents",
         to: "upload-documents",
       },
+      {
+        title: "Permanent Requests",
+        to: "permanent-slots-requests",
+      },
+      
       
     ],
   },

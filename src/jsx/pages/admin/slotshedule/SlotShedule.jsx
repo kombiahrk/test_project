@@ -758,7 +758,8 @@ const LeaveTempDropdowns = () => {
               
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
-                {(selectedDay === "All Days" ? daysOrder : daysOrder.filter(d => d.abbr === selectedDay))
+                {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter(d => d.abbr === selectedDay)
+)
                     .map((dayObj, index) => {
                       const dataForDay = groupedByDay[dayObj.abbr] || [];
                       const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
