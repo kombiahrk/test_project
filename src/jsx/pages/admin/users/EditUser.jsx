@@ -54,14 +54,13 @@ Your details for *Prodigy Academy* are below:
 };
 
 
-
 const CourseAssignmentBox = ({
   course,
   isActive,
   onToggle,
   onSlotChange,
   allStaffs,
-  allTimeslots,
+  allTimeslots, 
   slots,
 }) => {
   const boxStyle = {
@@ -71,52 +70,85 @@ const CourseAssignmentBox = ({
     padding: "1rem",
     transition: "background-color 0.3s ease",
   };
-  const [slotSelections, setSlotSelections] = useState([
-    { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-    { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-    { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-    { day: "", fullSlot: "", from: "", to: "", faculty: "" },
-  ]);
+
 
   const getFilteredTimeslots = useCallback(
     (day) => {
-      if (!day) return [];
-      return course.timeslots.filter((ts) => ts.day === day);
+      console.group(`  CourseAssignmentBox (${course.name}): getFilteredTimeslots for day "${day}"`);
+      console.log("    Concept's ALL timeslots (`course.timeslots`):", course.timeslots);
+      if (!day) {
+        console.log("    No day selected. Returning empty array.");
+        console.groupEnd();
+        return [];
+      }
+      const filtered = course.timeslots.filter((ts) => ts.day === day);
+      return filtered;
     },
-    [course.timeslots]
+    [course.timeslots, course.name]
   );
+
   const daysForCourse = useMemo(() => {
     const relevantTimeslots = course.timeslots || [];
     const uniqueDays = [...new Set(relevantTimeslots.map((ts) => ts.day))];
     return uniqueDays;
   }, [course.timeslots]);
+
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
-      ? course.staffs 
-      : allStaffs; 
+      ? course.staffs
+      : allStaffs;
   }, [course.staffs, allStaffs]);
 
   const handleDayChange = (index, dayValue) => {
     const updatedSlot = {
-      ...slots[index], 
+      ...slots[index],
       day: dayValue,
       fullSlot: "", 
       from: "",
       to: "",
     };
-    onSlotChange(course.name, index, updatedSlot); 
-  };
-
-  const handleTimeChange = (index, fullSlotValue) => {
-    const { from, to } = parseSlotTimes(fullSlotValue);
-    const updatedSlot = {
-      ...slots[index],
-      fullSlot: fullSlotValue,
-      from: from,
-      to: to,
-    };
     onSlotChange(course.name, index, updatedSlot);
   };
+
+const handleTimeChange = (index, fullSlotValue) => {
+  const selectedDay = slots[index].day;
+
+  if (!selectedDay || !fullSlotValue) return;
+
+  const filteredSlots = getFilteredTimeslots(selectedDay);
+
+  const selectedTimeslot = filteredSlots.find((ts) => ts.slot === fullSlotValue);
+
+  if (!selectedTimeslot) return;
+
+  // Check for duplicates
+  const isDuplicate = slots.some(
+    (s, i) =>
+      i !== index && s.day === selectedDay && s.fullSlot === fullSlotValue
+  );
+
+  if (isDuplicate) {
+    Swal.fire({
+      icon: "warning",
+      title: "Duplicate Slot",
+      text: "You cannot select the same day and time slot more than once for the same course.",
+    });
+    return; 
+  }
+
+  const { from, to } = parseSlotTimes(fullSlotValue);
+
+  const updatedSlot = {
+    ...slots[index],
+    fullSlot: fullSlotValue,
+    from,
+    to,
+    timeslotId: selectedTimeslot.id, // store the id if needed
+  };
+
+
+  onSlotChange(course.name, index, updatedSlot);
+};
 
   const handleFacultyChange = (index, value) => {
     const updatedSlot = {
@@ -169,6 +201,7 @@ const CourseAssignmentBox = ({
                   onChange={(e) => handleTimeChange(index, e.target.value)}
                 >
                   <option value="">Select Time</option>
+                  {/* The core filtering happens here */}
                   {getFilteredTimeslots(slot.day).map((ts) => (
                     <option key={ts.id} value={ts.slot}>
                       {ts.slot}
@@ -199,6 +232,7 @@ const CourseAssignmentBox = ({
     </div>
   );
 };
+
 const EditUser = () => {
   const [timeslots, setTimeslots] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState([]);
@@ -309,8 +343,6 @@ const EditUser = () => {
 
       const userData = userRes.data.data.user;
       setUser(userData);
-
-      // Wait until books & tests are loaded before populating selected arrays
        document.title = `${userData.name} - Edit User`;
      const initialFormData = {
   name: userData.name || "",
@@ -528,11 +560,10 @@ const handleTestSelection = (testType, testId) => {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      // Remove Authorization if not required
-      // Authorization: `Bearer ${TOKEN}`,
+    
     },
     body: JSON.stringify({
-      user_id: id, // send the user_id here
+      user_id: id, 
     }),
   }
 );
@@ -632,11 +663,8 @@ const handleTestSelection = (testType, testId) => {
   };
   const handleSlotChange = (courseName, slotIndex, slotData) => {
     setFormData((prev) => {
-      // Create a deep copy to avoid mutation
       const newCourseDetails = { ...prev.courseDetails };
       const course = { ...(newCourseDetails[courseName] || {}) };
-
-      // Ensure the slots array exists and has the required length
       const currentSlots = course.slots || [];
       const updatedSlots = [...currentSlots];
       while (updatedSlots.length <= slotIndex) {
@@ -648,11 +676,7 @@ const handleTestSelection = (testType, testId) => {
           faculty: "",
         });
       }
-
-      // Update the specific slot
       updatedSlots[slotIndex] = slotData;
-
-      // Reassemble the copied objects
       course.slots = updatedSlots;
       newCourseDetails[courseName] = course;
 
@@ -677,17 +701,6 @@ const handleTestSelection = (testType, testId) => {
       [testId]: value,
     }));
   };
-  
-
-  
-  const handleAccessDownloadFileChange = (e, fileKey) => {
-    const file = e.target.files[0];
-    setAccessDownloadsFiles((prev) => ({
-      ...prev,
-      [fileKey]: file,
-    }));
-  };
-
   const handleCalibreChange = (courseName, calibreIdString) => {
     setFormData((prev) => {
       const newCourseDetails = { ...prev.courseDetails };
@@ -749,12 +762,15 @@ const handleTestSelection = (testType, testId) => {
       ...formData.selectedTests.assessment,
     ];
     submitData.append("allowed_tests", combinedAllowedTests.join(",") || "");
-    submitData.append(
-      "allowed_rapid_tests",
-      Array.isArray(formData.selectedTests.rapid)
-        ? formData.selectedTests.rapid.join(",")
-        : ""
-    );
+
+   // Suppose you already have the user's existing rapid tests in formData.existingRapidTests
+const existingRapidTests = formData.existingRapidTests || []; // e.g. [1,2,3,4,5]
+const selectedRapidTests = formData.selectedTests.rapid || [];
+
+const mergedRapidTests = Array.from(new Set([...existingRapidTests, ...selectedRapidTests]));
+
+submitData.append("allowed_rapid_tests", mergedRapidTests.join(","));
+
   if (Array.isArray(formData.selectedBooks)) {
   formData.selectedBooks.forEach((bookId) => {
     submitData.append("allowed_books[]", String(bookId));
@@ -788,19 +804,15 @@ const handleTestSelection = (testType, testId) => {
     }
 
     const slotsForThisConcept = courseDetail.slots || [];
-    for (let i = 0; i < 4; i++) {
-      const slot = slotsForThisConcept[i];
-      let slotIdForSubmit = "";
-      if (slot && slot.day && slot.fullSlot && slot.faculty) {
-        // Find the timeslot ID corresponding to the selected slot string
-        const matchedTimeslot = concept.timeslots.find(ts => ts.slot === slot.fullSlot);
-        slotIdForSubmit = matchedTimeslot ? matchedTimeslot.id : "";
-      }
+  for (let i = 0; i < 4; i++) {
+  const slot = slotsForThisConcept[i] || {}; // ensure slot is at least an empty object
+  const slotIdForSubmit = slot.timeslotId ?? null; // send null if undefined or empty
+  const facultyForSubmit = slot.faculty ?? null;  // send null if undefined or empty
 
-      // ✅ Send slots per concept (with concept.id suffix)
-      submitData.append(`slot_${i + 1}${concept.id}`, slotIdForSubmit);
-      submitData.append(`slot_${i + 1}_staff${concept.id}`, slot?.faculty || "");
-    }
+  submitData.append(`slot_${i + 1}${concept.id}`, slotIdForSubmit);
+  submitData.append(`slot_${i + 1}_staff${concept.id}`, facultyForSubmit);
+}
+
 
     submitData.append(`staff_assigned${concept.id}`, "");
   }
@@ -814,19 +826,14 @@ const handleTestSelection = (testType, testId) => {
   })
 );
 
-// If your backend expects a serialized PHP string, you can either:
-// 1️⃣ Send as JSON and unserialize on server with json_decode
 submitData.append("assmt_expiry_info", JSON.stringify(assmtExpiryInfoArray));
 
-// Prepare rapid test times array for backend
 const rapidTestTimeArray = Object.entries(rapidTestTimes).map(
   ([testId, timeValue]) => ({
     test_id: String(testId),
-    time: timeValue || "", // store empty string if not selected
+    time: timeValue || "", 
   })
 );
-
-// Serialize as JSON for backend
 submitData.append("rapid_test_times", JSON.stringify(rapidTestTimeArray));
 
     activeConceptIds.forEach((conceptId) => {
@@ -845,10 +852,34 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
       console.log(formData.type);
     if (formData.type === "student") {
         alert("Please choose at least one concept.");
-        return; // Stop submission
+        return; 
     }
     }
     console.log("FormData contents being sent for update:");
+
+if (formData.type === "student") {
+  for (const courseName in formData.courseDetails) {
+    const courseDetail = formData.courseDetails[courseName];
+    const concept = concepts.find((c) => c.name === courseName);
+
+    if (courseDetail.isActive && concept) {
+      const slotsForThisConcept = courseDetail.slots || [];
+
+      for (let i = 0; i < slotsForThisConcept.length; i++) {
+        const slot = slotsForThisConcept[i];
+        if (slot && slot.day && slot.fullSlot && !slot.faculty) {
+          Swal.fire({
+            icon: "warning",
+            title: "Faculty Required",
+            text: `Please assign a faculty for ${concept.name}, Slot ${i + 1}.`,
+          });
+          return;
+        }
+      }
+    }
+  }
+}
+
     for (let pair of submitData.entries()) {
       console.log(pair[0] + ": " + pair[1]);
     }
@@ -1037,7 +1068,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
               
           <Col md={4} className="text-center">
             {formData.studentPhoto ? (
-              // Preview newly selected photo
+             
               <img
                 src={URL.createObjectURL(formData.studentPhoto)}
                 alt="Profile Preview"
@@ -1045,7 +1076,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                 style={{ width: "120px", height: "120px", objectFit: "cover", borderRadius: "50%" }}
               />
             ) : user?.photo_url ? (
-              // Show existing photo from API
+             
               <img
                 src={user.photo_url}
                 alt="Profile"
@@ -1143,8 +1174,6 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                           checked={isSelected}
                           onChange={() => handleTestSelection("assessment", t.id)}
                         />
-                
-                        {/* Show Date & Time pickers only when selected */}
                         {isSelected && (
                           <div
                             className="d-flex align-items-center mt-2 gap-2"
@@ -1523,7 +1552,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
             </Row>
                 
             
-            {formData.location && (
+             {formData.location && formData.type !== "admin" && (
               <>
                 <Row>
                   {filteredConcepts.map((concept) => (

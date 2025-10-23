@@ -100,7 +100,7 @@ const StudentProfile = () => {
           <div className="col-md-12"><strong>Address:</strong><br />{profile.address || "-"}</div>
         </div>
 
-        {/* Assigned Tests */}
+        {/* Assigned Tests
         <div className="mb-4 fs-5" style={{fontSize: "18px" , marginTop: "40px"}} >
           <strong>Assigned Tests:</strong><br />
           {profile.allowed_tests &&
@@ -113,7 +113,7 @@ const StudentProfile = () => {
                 {test.trim()}
               </span>
             ))}
-        </div>
+        </div> */}
         <div className="col-lg-12 col-md-12 col-sm-12 mt-3">
   <h5>Downloads</h5>
   {profile.access_to_downloads === 1 && profile.access_to_download_one && (

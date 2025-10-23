@@ -25,27 +25,34 @@ const Dashboard = () => {
   );
   const [tokenReady, setTokenReady] = useState(false);
 
-  useEffect(() => {
-    const checkToken = () => {
-      const tokenDetailsString = localStorage.getItem("userDetails");
+useEffect(() => {
+  const checkToken = () => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
 
-      if (tokenDetailsString) {
-        try {
-          const tokenDetails = JSON.parse(tokenDetailsString);
-          const token = tokenDetails?.idToken;
+    if (tokenDetailsString) {
+      try {
+        const tokenDetails = JSON.parse(tokenDetailsString);
+        const token = tokenDetails?.idToken;
 
-          if (token) {
-            setTokenReady(true);
-            return;
-          }
-        } catch (e) {
-          console.error("Error parsing userDetails from localStorage", e);
+        if (token) {
+          setTokenReady(true);
+          return;
         }
+      } catch (e) {
+        console.error("Error parsing userDetails from localStorage", e);
       }
-      window.location.reload(true);
-    };
-    checkToken();
-  }, []);
+    }
+
+    // Instead of window.location.reload(), redirect to login or clear state
+    localStorage.removeItem("userDetails"); 
+    setTokenReady(false); 
+    // optionally redirect:
+    window.location.href = "/login"; 
+  };
+
+  checkToken();
+}, []);
+
 
   // ✅ whenever activeKey changes, persist it
   useEffect(() => {

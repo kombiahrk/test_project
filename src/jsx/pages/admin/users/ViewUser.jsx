@@ -33,6 +33,7 @@ const ViewUser = () => {
   const [bookResults, setBookResults] = useState([]);
   const [bookLoading, setBookLoading] = useState(true);
   const [rapidTests, setRapidTests] = useState([]);
+  const [userdata, setUserdata] = useState(null);
   const [rapidLoading, setRapidLoading] = useState(true);
   const [attendances, setAttendances] = useState([]);
 const [attLoading, setAttLoading] = useState(true);
@@ -41,6 +42,9 @@ const [feesLoading, setFeesLoading] = useState(true);
 const [bookIssues, setBookIssues] = useState([]);
 const navigate = useNavigate();
 const [newCalibreId, setNewCalibreId] = useState('');
+const [levelBookIssues, setLevelBookIssues] = useState([]);
+const [levelBookLoading, setLevelBookLoading] = useState(true);
+
 
 
 const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
@@ -78,6 +82,34 @@ useEffect(() => {
 
   if (id) fetchBookIssues();
 }, [id]);
+
+useEffect(() => {
+  const fetchLevelBookIssues = async () => {
+    try {
+      const res = await axios.get(
+        `${API_URLS.LEVEL_BOOK_RESULTS}?user_id=${id}`,
+       
+      );
+
+      if (res.data?.status) {
+        setLevelBookIssues(res.data.level_book_issue || []);
+        
+      } else {
+        console.error("Failed to fetch level book issues");
+      }
+    } catch (err) {
+      console.error("Error fetching level book issue data:", err);
+    } finally {
+      setLevelBookLoading(false);
+    }
+  };
+
+  if (id) fetchLevelBookIssues();
+}, [id]);
+const lastLevelBookDiff = levelBookIssues.length
+  ? levelBookIssues[levelBookIssues.length - 1].diff_in_doj
+  : null;
+
 
 const updateBookIssueField = (index, field, value) => {
   const updated = [...bookIssues];
@@ -129,6 +161,8 @@ useEffect(() => {
 
       if (res.data?.status) {
         setRapidTests(res.data.data.results || []);
+        setUserdata(res.data.data.user || null); 
+        
       } else {
         console.error("Failed to fetch rapid test results");
       }
@@ -295,6 +329,7 @@ useEffect(() => {
               ? `${u.slot_2_day} (${u.slot_2_from} - ${u.slot_2_to})`
               : "-",
             address: u.address,
+            concept_slots: u.concept_slots || [],
           });
         }
       } catch (error) {
@@ -360,6 +395,13 @@ const submitBookIssues = async () => {
       <Link to="/all-user" className="btn btn-primary">
         Users
       </Link>
+       <Link to={`/edit-user/${Number(id)}`} className="btn btn-primary" style={{
+                  backgroundColor: "#7E4BF4",
+                  borderColor: "#7E4BF4",
+                }}>
+        Edit
+      </Link>
+     
       <Link to="/blocked-user" className="btn btn-warning">
         Block
       </Link>
@@ -418,7 +460,14 @@ const submitBookIssues = async () => {
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
           {user.fullName}  <Badge bg="info">{user.calibre}</Badge> 
-          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>{user.rollNumber}</span>
+          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>{user.rollNumber}</span>   <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
+            {user?.concept_slots?.[0]?.slot_1_day || ""},  {user?.concept_slots?.[0]?.slot_2_day || ""}  {user?.concept_slots?.[0]?.slot_3_day || ""} {lastLevelBookDiff !== null && (
+      <span style={{ marginLeft: "10px", color: "green" }}>
+        ({lastLevelBookDiff})
+      </span>
+    )}
+          </span>
+
         </h5>
 
           <ActionButtons />
@@ -515,14 +564,14 @@ const submitBookIssues = async () => {
                               <td className="text-center">
                               {/* 👇 View Icon Button */}
                               <Button
-                  variant="primary"
-                  size="sm"
-                  className="me-1"
-                  title="View"
-                  onClick={() => navigate(`/book-view/${item.id}`)}
-                >
-                  <i className="bi bi-eye-fill"></i>
-                </Button>
+                                variant="primary"
+                                size="sm"
+                                className="me-1"
+                                title="View"
+                                 onClick={() => window.open(`/panel/book-view/${item.id}`, "_blank")}
+                              >
+                                <i className="bi bi-eye-fill"></i>
+                              </Button>
                             </td>
                             </tr>
                           ))}
@@ -530,174 +579,175 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
-
-<Tab eventKey="bookIssues" title="Book Issue Records">
-    {bookIssues.length === 0 ? (
-      <div className="alert alert-info text-center">No book issues found!</div>
-    ) : (
-      <>
-        <Table bordered hover responsive>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Test Name / Book</th>
-              <th>Score</th>
-              <th>Total Questions</th>
-              <th>Receipt Date</th>
-              <th>Status</th>
-              <th>Amount</th>
-              <th>Book Issue Date</th>
-              {/* Added Result Column */}
-              <th>Result</th> 
-              {/* 🚀 NEW COLUMN FOR TOPER */}
-              <th>Toper</th> 
-            </tr>
-          </thead>
-          <tbody>
-            {bookIssues.map((a, index) => (
-              <tr
-                key={a.id}
-                style={
-                  modifiedBookIds.has(a.id)
-                    ? { backgroundColor: "#e8f5e9" }
-                    : {}
-                }
-              >
-                <td>{index + 1}</td>
-                <td>{a.test_name}</td>
-                <td>{a.score}</td>
-                <td>{a.total_questions}</td>
-                <td>
-                  <DatePicker
-                    selected={a.receipt_date ? new Date(a.receipt_date) : null}
-                    onChange={(date) =>
-                      updateBookIssueField(
-                        index,
-                        "receipt_date",
-                        date?.toISOString().split("T")[0]
-                      )
-                    }
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select date"
-                  />
-                </td>
-                <td>
-                  <Form.Select
-                    value={a.status || "unpaid"}
+                  <Tab eventKey="bookIssues" title="Book Issue Records">
+                      {bookIssues.length === 0 ? (
+                        <div className="alert alert-info text-center">No book issues found!</div>
+                      ) : (
+                        <>
+                          <Table bordered hover responsive>
+                            <thead>
+                              <tr>
+                                <th>#</th>
+                                <th>Test Name / Book</th>
+                                <th>Score</th>
+                                <th>Total Questions</th>
+                                <th>Start Date</th>
+                                <th>Receipt Date</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Book Issue Date</th>
+                                {/* Added Result Column */}
+                                <th>Result</th> 
+                                {/* 🚀 NEW COLUMN FOR TOPER */}
+                                <th>Toper</th> 
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {bookIssues.map((a, index) => (
+                                <tr
+                                  key={a.id}
+                                  style={
+                                    modifiedBookIds.has(a.id)
+                                      ? { backgroundColor: "#e8f5e9" }
+                                      : {}
+                                  }
+                                >
+                                  <td>{index + 1}</td>
+                                  <td>{a.test_name}</td>
+                                  <td>{a.score}</td>
+                                  <td>{a.total_questions}</td>
+                                  <td>{a.test_start_date} {a.test_start_time}</td>
+                                  <td>
+                                    <DatePicker
+                                      selected={a.receipt_date ? new Date(a.receipt_date) : null}
+                                      onChange={(date) =>
+                                        updateBookIssueField(
+                                          index,
+                                          "receipt_date",
+                                          date?.toISOString().split("T")[0]
+                                        )
+                                      }
+                                      dateFormat="yyyy-MM-dd"
+                                      className="form-control"
+                                      placeholderText="Select date"
+                                    />
+                                  </td>
+                                  <td style={{minWidth:"100px"}}>
+                                    <Form.Select
+                                      value={a.status || "unpaid"}
+                                      onChange={(e) =>
+                                        updateBookIssueField(index, "status", e.target.value)
+                                      }
+                                    >
+                                      <option value="paid">Paid</option>
+                                      <option value="unpaid">Unpaid</option>
+                                    </Form.Select>
+                                  </td>
+                                  <td style={{minWidth:"100px"}}>
+                                    <Form.Control
+                                      type="number"
+                                      value={a.amount || ""}
+                                      onChange={(e) =>
+                                        updateBookIssueField(index, "amount", e.target.value)
+                                      }
+                                    />
+                                  </td>
+                                  <td style={{minWidth:"80px"}}>
+                                    <DatePicker
+                                      selected={
+                                        a.book_issue_date ? new Date(a.book_issue_date) : null
+                                      }
+                                      onChange={(date) =>
+                                        updateBookIssueField(
+                                          index,
+                                          "book_issue_date",
+                                          date?.toISOString().split("T")[0]
+                                        )
+                                      }
+                                      dateFormat="yyyy-MM-dd"
+                                      className="form-control"
+                                      placeholderText="Select date"
+                                    />
+                                  </td>
+                                  
+                                  {/* Result Cell */}
+                                  <td style={{minWidth:"150px"}}>
+                                    <Form.Select
+                    value={a.result ? a.result.trim().toUpperCase() : ""}
                     onChange={(e) =>
-                      updateBookIssueField(index, "status", e.target.value)
-                    }
-                  >
-                    <option value="paid">Paid</option>
-                    <option value="unpaid">Unpaid</option>
-                  </Form.Select>
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    value={a.amount || ""}
-                    onChange={(e) =>
-                      updateBookIssueField(index, "amount", e.target.value)
-                    }
-                  />
-                </td>
-                <td>
-                  <DatePicker
-                    selected={
-                      a.book_issue_date ? new Date(a.book_issue_date) : null
-                    }
-                    onChange={(date) =>
-                      updateBookIssueField(
-                        index,
-                        "book_issue_date",
-                        date?.toISOString().split("T")[0]
-                      )
-                    }
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select date"
-                  />
-                </td>
-                
-                {/* Result Cell */}
-                <td>
-                  <Form.Select
-  value={a.result ? a.result.trim().toUpperCase() : ""}
-  onChange={(e) =>
-    updateBookIssueField(index, "result", e.target.value)
-  }
->
-  <option value="">Select</option>
-  <option value="CHAMPION">CHAMPION</option>
-  <option value="CO-CHAMPION">Co-CHAMPION</option>
-  <option value="ACHIEVER">ACHIEVER</option>
-  <option value="WINNER">WINNER</option>
-  <option value="SURVIVOR">SURVIVOR</option>
-</Form.Select>
-
-                </td>
-                
-                {/* 🚀 NEW TOPER CELL */}
-                <td>
-                  <Form.Select
-                    // Bind to a new property, 'toper_rank' (adjust property name if needed)
-                    value={a.toper_rank || ""} 
-                    // Update the new field
-                    onChange={(e) =>
-                      updateBookIssueField(index, "toper_rank", e.target.value)
+                      updateBookIssueField(index, "result", e.target.value)
                     }
                   >
                     <option value="">Select</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
+                    <option value="CHAMPION">CHAMPION</option>
+                    <option value="CO-CHAMPION">Co-CHAMPION</option>
+                    <option value="ACHIEVER">ACHIEVER</option>
+                    <option value="WINNER">WINNER</option>
+                    <option value="SURVIVOR">SURVIVOR</option>
                   </Form.Select>
-                </td>
-                {/* ------------------- */}
-              </tr>
-            ))}
-          </tbody>
-        </Table>
 
-        <div className="d-flex justify-content-end">
-          <div style={{ marginRight: '15px' }}>
-                                <label htmlFor="new_level" className="me-2 mb-0">
-                                  <b>New Calibre:</b>
-                                </label>
-                                <Form.Select 
-                                  id="new_level" 
-                                  name="new_level" 
-                                  style={{ display: 'inline-block', width: 'auto' }} // Adjust styling to keep it compact
-                                  value={newCalibreId} 
-                                  onChange={(e) => setNewCalibreId(e.target.value)} 
-                                >
-                                  <option value="">Select</option>
-                                  <option value="1">Nimble</option>
-                                  <option value="2">Winner</option>
-                                  <option value="3">Proficient</option>
-                                  <option value="4">Ace</option>
-                                  <option value="5">Master</option>
-                                  <option value="6">Adroit</option>
-                                  <option value="7">Wizard</option>
-                                  <option value="8">Virtuoso</option>
-                                  <option value="9">Adept</option>
-                                  <option value="10">Genius</option>
-                                  <option value="11">Prodigy</option>
-                                </Form.Select>
-                              </div>
-          <Button
-            variant="success"
-            onClick={submitBookIssues}
-            disabled={submittingBooks}
-          >
-            {submittingBooks ? "Submitting..." : "Submit Changes"}
-          </Button>
-        </div>
-      </>
-    )}
-</Tab>
-                  <Tab eventKey="speed" title="Speed Results">
+                                  </td>
+                                  
+                                  {/* 🚀 NEW TOPER CELL */}
+                                  <td style={{minWidth:"80px"}}>
+                                    <Form.Select
+                                      // Bind to a new property, 'toper_rank' (adjust property name if needed)
+                                      value={a.toper_rank || ""} 
+                                      // Update the new field
+                                      onChange={(e) =>
+                                        updateBookIssueField(index, "toper_rank", e.target.value)
+                                      }
+                                    >
+                                      <option value="">Select</option>
+                                      <option value="1">1</option>
+                                      <option value="2">2</option>
+                                      <option value="3">3</option>
+                                    </Form.Select>
+                                  </td>
+                                  {/* ------------------- */}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </Table>
+
+                          <div className="d-flex justify-content-end">
+                            <div style={{ marginRight: '15px' }}>
+                                                  <label htmlFor="new_level" className="me-2 mb-0">
+                                                    <b>New Calibre:</b>
+                                                  </label>
+                                                  <Form.Select 
+                                                    id="new_level" 
+                                                    name="new_level" 
+                                                    style={{ display: 'inline-block', width: 'auto' }} // Adjust styling to keep it compact
+                                                    value={newCalibreId} 
+                                                    onChange={(e) => setNewCalibreId(e.target.value)} 
+                                                  >
+                                                    <option value="">Select</option>
+                                                    <option value="1">Nimble</option>
+                                                    <option value="2">Winner</option>
+                                                    <option value="3">Proficient</option>
+                                                    <option value="4">Ace</option>
+                                                    <option value="5">Master</option>
+                                                    <option value="6">Adroit</option>
+                                                    <option value="7">Wizard</option>
+                                                    <option value="8">Virtuoso</option>
+                                                    <option value="9">Adept</option>
+                                                    <option value="10">Genius</option>
+                                                    <option value="11">Prodigy</option>
+                                                  </Form.Select>
+                                                </div>
+                            <Button
+                              variant="success"
+                              onClick={submitBookIssues}
+                              disabled={submittingBooks}
+                            >
+                              {submittingBooks ? "Submitting..." : "Submit Changes"}
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                  </Tab>
+                  <Tab eventKey="speed" title="Speed Performance">
                     {performance?.speed_test_result?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
                     ) : (
@@ -722,7 +772,6 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
-
                    <Tab eventKey="attendance" title="Attendance Records">
               {attLoading ? (
                 <div className="d-flex justify-content-center align-items-center">
@@ -760,9 +809,7 @@ const submitBookIssues = async () => {
                   </tbody>
                 </Table>
               )}
-            </Tab>
-
-
+                    </Tab>
                   {/* TAB 7: Rapid Test Results */}
                   <Tab eventKey="rapidTests" title="Rapid Results">
                     {rapidLoading ? (
@@ -783,6 +830,8 @@ const submitBookIssues = async () => {
                             <th>Answered</th>
                             <th>Score</th>
                             <th>Time Taken</th>
+                            <th>Action</th>
+
                           </tr>
                         </thead>
                         <tbody>
@@ -796,6 +845,20 @@ const submitBookIssues = async () => {
                               <td>{item.answered}</td>
                               <td>{item.score}</td>
                               <td>{item.time_taken}</td>
+                              <td>
+                                   <Button
+                                          variant="primary"
+                                          size="sm"
+                                          className="me-1"
+                                          title="View"
+                                          onClick={() =>
+                                            window.open(`/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`, "_blank")
+                                          }
+                                        >
+                                          <i className="bi bi-eye-fill"></i>
+                                        </Button>
+
+                                  </td>
                             </tr>
                           ))}
                         </tbody>
@@ -803,7 +866,7 @@ const submitBookIssues = async () => {
                     )}
                   </Tab>
                   {/* TAB 5: Test Results */}
-                  <Tab eventKey="testResults" title="Speed Performance">
+                  <Tab eventKey="testResults" title="Speed Results">
                     {testLoading ? (
                       <div className="d-flex justify-content-center align-items-center">
                         <Spinner animation="border" />
@@ -835,14 +898,14 @@ const submitBookIssues = async () => {
                               <td className="text-center">
                               {/* 👇 View Icon Button */}
                               <Button
-                  variant="primary"
-                  size="sm"
-                  className="me-1"
-                  title="View"
-                  onClick={() => navigate(`/test-view/${item.id}`)}
-                >
-                  <i className="bi bi-eye-fill"></i>
-                </Button>
+                                  variant="primary"
+                                  size="sm"
+                                  className="me-1"
+                                  title="View"
+                                 onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
+                                >
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
 
                             </td>
                             </tr>
@@ -878,10 +941,8 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
-
-
                   {/* TAB 2: Five PP Score */}
-                  <Tab eventKey="fivepp" title="5P Performance">
+                  <Tab eventKey="fivepp" title="5P">
                     {performance?.five_pp_score?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
                     ) : (
@@ -908,8 +969,7 @@ const submitBookIssues = async () => {
                     )}
                   </Tab>
 
-                 
-
+                
                   {/* TAB 4: Assessment Test Results
                   <Tab eventKey="assessment" title="Assessment Test Results">
                     {performance?.assesment_test_result?.length === 0 ? (
@@ -945,6 +1005,48 @@ const submitBookIssues = async () => {
 
                     {/* TAB 8: Book Issue Records */}
               {/* TAB 9: Attendance Records */}
+
+              <Tab eventKey="levelBookIssues" title="Level Book Issue Records">
+  {levelBookLoading ? (
+    <div className="d-flex justify-content-center align-items-center">
+      <Spinner animation="border" />
+    </div>
+  ) : levelBookIssues.length === 0 ? (
+    <div className="alert alert-info text-center">No level book issue records found!</div>
+  ) : (
+    <Table striped bordered hover responsive>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Level</th>
+          <th>Book Issue Date</th>
+          <th>Result</th>
+           <th>SCORE</th>
+            <th>DAYS</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {levelBookIssues.map((item, idx) => (
+          <tr key={idx}>
+            <td>{idx + 1}</td>
+            <td>{item.level}</td>
+            <td>{item.book_issue_date || "-"}</td>
+            <td>{item.result || "-"}</td>
+             <td>{item.total_score || "-"}</td>
+              <td>{item.diff_in_doj || "-"}</td>
+            <td>
+              {item.created_at
+                ? new Date(item.created_at).toLocaleString()
+                : "-"}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  )}
+</Tab>
+
            
 
 

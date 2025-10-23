@@ -68,6 +68,8 @@ import DocumentUpload from "../pages/admin/timeslot/DocumentUpload.jsx";
 import EditTimeSlot from "./../pages/admin/timeslot/EditTimeSlot.jsx";
 import ViewTimeSlots from "./../pages/admin/timeslot/ViewTimeSlots.jsx";
 
+import PermanentSlotRequest from "./../pages/admin/slotshedule/PermanentSlotRequest";
+
 //rapid test
 import AllRapidTest from "./../pages/admin/rapidtest/AllRapidTest";
 import CreateRapidTest from "./../pages/admin/rapidtest/CreateRapidTest.jsx";
@@ -154,6 +156,7 @@ import ViewUser from "./../pages/admin/users/ViewUser";
 import EditUser from "./../pages/admin/users/EditUser";
 import TestView from "./../pages/admin/users/TestView";
 import BookView from "./../pages/admin/users/BookView";
+import RapidView from "./../pages/admin/users/RapidView";
 
 //Location
 import AllLocations from "./../pages/admin/location/AllLocation";
@@ -329,6 +332,7 @@ const Markup = () => {
 
      //AllTimeSlot
      { url: "all-time-slot", component: <AllTimeSlot /> },
+      { url: "permanent-slots-requests", component: <PermanentSlotRequest /> },
      { url: "create-time-slot", component: <CreateTimeSlot /> },
       { url: "upload-documents", component: <DocumentUpload /> },
      { url: "edit-time-slot/:id", component: <EditTimeSlot /> },
@@ -425,6 +429,7 @@ const Markup = () => {
      { url: "/test-results/:userId", component: <TestResults /> },
      { url: "/test-view/:ansId", component: <TestView /> },
      { url: "/book-view/:resultId", component: <BookView /> },
+     { url: "/rapid-view/:resultId", component: <RapidView /> },
 
     
      

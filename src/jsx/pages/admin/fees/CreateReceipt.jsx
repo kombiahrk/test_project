@@ -436,17 +436,19 @@ const exportToCSV = () => {
                                                 <th>Fees</th>
                                                 <th>Status</th>
                                                 <th>Receipt Date</th> 
-                                                <th>Collected Amount</th>
-                                                <th>Balance Amount</th>
+                                                <th>Collected</th>
+                                               
                                                 <th>Card</th>
                                                 <th>Cash</th>
                                                 <th>UPI</th>
                                                 <th>Plan</th>
                                                 <th>Start date</th>
-                                                <th>End date</th>
-                                                <th>Note</th>
-                                                <th>Release</th>
+                                                 <th>Release</th>
                                                 <th>WhatsApp</th>
+                                                <th>End date</th>
+                                                 <th>Balance</th>
+                                                <th>Note</th>
+                                               
                                                   <th>Branch</th>
                                                    <th>Calibre</th>
                                             </tr>
@@ -460,7 +462,7 @@ const exportToCSV = () => {
                                                    
                                                     <td>{s.fees}</td>
                                                      <td>
-                                                        <select style={{ minWidth: "100px" }} className="form-select" value={s.payment_status_payment || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, payment_status_payment:e.target.value}:st))}>
+                                                        <select style={{ minWidth: "80px" }} className="form-select" value={s.payment_status_payment || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, payment_status_payment:e.target.value}:st))}>
                                                             <option value="">Select</option>
                                                             <option value="Paid">Paid</option>
                                                             <option value="Unpaid">UnPaid</option>
@@ -468,25 +470,23 @@ const exportToCSV = () => {
                                                         </select>
                                                     </td> 
                                                    
-                                                    <td><input type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split('T')[0]} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, receipt_date:e.target.value}:st))}/></td>
-                                                    <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.amount || ""} readOnly/></td>
-                                                    <td><input type="number" className="form-control" value={s.balance_amount || ""} readOnly/></td>
+                                                    <td><input  type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split('T')[0]} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, receipt_date:e.target.value}:st))}/></td>
+                                                    <td><input style={{ minWidth: "40px" }}  type="number" className="form-control" value={s.amount || ""} readOnly/></td>
                                                    
-                                                      <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.card || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, card:e.target.value}:st))}/></td>
-                                                        <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.cash || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, cash:e.target.value}:st))}/></td>
-                                                          <td><input style={{ minWidth: "100px" }}  type="number" className="form-control" value={s.upi || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, upi:e.target.value}:st))}/></td>
+                                                   
+                                                      <td><input style={{ minWidth: "70px" }}  type="number" className="form-control" value={s.card || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, card:e.target.value}:st))}/></td>
+                                                        <td><input style={{ minWidth: "70px" }}  type="number" className="form-control" value={s.cash || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, cash:e.target.value}:st))}/></td>
+                                                          <td><input style={{ minWidth: "70px" }}  type="number" className="form-control" value={s.upi || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, upi:e.target.value}:st))}/></td>
                                                     <td>
-                                                        <select style={{ minWidth: "100px" }} className="form-select" value={s.plan_month || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, plan_month:e.target.value}:st))}>
+                                                        <select  style={{ minWidth: "60px" }} className="form-select" value={s.plan_month || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, plan_month:e.target.value}:st))}>
                                                             <option value="">Select</option>
                                                             <option value="1">1</option>
                                                             <option value="2">2</option>
                                                             <option value="3">3</option>
                                                         </select>
                                                     </td>
-                                                    <td><input type="date" className="form-control" value={s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2,"0")}-01`} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, start_date:e.target.value}:st))}/></td>
-                                                    <td><input type="date" className="form-control" value={s.end_date || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, end_date:e.target.value}:st))}/></td>
-                                                    <td><input style={{ minWidth: "200px" }} type="text" className="form-control" value={s.notes || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, notes:e.target.value}:st))}/></td>
-                                                    <td className="text-center">
+                                                    <td><input style={{ maxWidth: "100px" }}  type="date" className="form-control" value={s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2,"0")}-01`} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, start_date:e.target.value}:st))}/></td>
+                                                     <td className="text-center">
                                                         <Button size="sm" variant="success" onClick={async () => {
                                                             const payload = {payment_id: s.payment_id, user_id: s.id, concept_id: s.concept_id, receipt_date: s.receipt_date || new Date().toISOString().split('T')[0], start_date: s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2,"0")}-01`, amount: s.amount, mode_of_payment: s.mode, plan_month: s.plan_month, notes: s.notes, release:1, payment_status:s.payment_status_payment,
                                                         card:s.card, cash:s.cash, upi:s.upi, };
@@ -502,6 +502,10 @@ const exportToCSV = () => {
                                                             <a href={`https://wa.me/${s.contact_1.replace(/\D/g,"")}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm"><i className="bi bi-whatsapp"></i></a>
                                                         ) : "-"}
                                                     </td>
+                                                    <td><input type="date" className="form-control" value={s.end_date || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, end_date:e.target.value}:st))}/></td>
+                                                     <td><input type="number" className="form-control" value={s.balance_amount || ""} readOnly/></td>
+                                                    <td><input style={{ minWidth: "100px" }} type="text" className="form-control" value={s.notes || ""} onChange={e => setStudents(prev => prev.map((st, idx) => idx===i?{...st, notes:e.target.value}:st))}/></td>
+                                                   
                                                      <td>{s.location}</td>
                                                       <td>{s.level}</td>
                                                 </tr>

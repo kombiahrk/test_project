@@ -92,53 +92,40 @@ const Performance = () => {
         },
       };
 
-      try {
-        const [perfResponse, levelBookResponse, assessmentResponse] =
-          await Promise.all([
-            axios.get(
-              id
-                ? `${API_URLS.PERFORMANCE_DATA}/${id}`
-                : API_URLS.PERFORMANCE_DATA,
-              config
-            ),
-            axios.get(
-              id
-                ? `${API_URLS.LEVEL_BOOK_RESULTS}/${id}`
-                : API_URLS.LEVEL_BOOK_RESULTS,
-              config
-            ),
-            axios.get(
-              id
-                ? `${API_URLS.ASSESSMENT_TEST_RESULTS}/${id}`
-                : API_URLS.ASSESSMENT_TEST_RESULTS,
-              config
-            ),
-          ]);
+    try {
+  const [perfResponse, assessmentResponse] = await Promise.all([
+    axios.get(
+      id
+        ? `${API_URLS.PERFORMANCE_DATA}/${id}`
+        : API_URLS.PERFORMANCE_DATA,
+      config
+    ),
+    axios.get(
+      id
+        ? `${API_URLS.ASSESSMENT_TEST_RESULTS}/${id}`
+        : API_URLS.ASSESSMENT_TEST_RESULTS,
+      config
+    ),
+  ]);
 
-        if (perfResponse.data.status) {
-          const fetchedData = perfResponse.data.data;
-          setPerformanceData(fetchedData);
-        } else {
-          console.error("Failed to fetch main performance data");
-        }
+  if (perfResponse?.data?.status) {
+    setPerformanceData(perfResponse.data.data);
+  } else {
+    console.error("Failed to fetch main performance data");
+  }
 
-        if (levelBookResponse.data.status) {
-          setLevelBookData(levelBookResponse.data);
-        } else {
-          console.error("Failed to fetch level book data");
-        }
+  if (assessmentResponse?.data?.status) {
+    setAssessmentData(assessmentResponse.data);
+  } else {
+    console.error("Failed to fetch assessment data");
+  }
+} catch (err) {
+  console.error("Error fetching performance data:", err);
+  setError("An error occurred while fetching data.");
+} finally {
+  setLoading(false);
+}
 
-        if (assessmentResponse.data.status) {
-          setAssessmentData(assessmentResponse.data);
-        } else {
-          console.error("Failed to fetch assessment data");
-        }
-      } catch (err) {
-        console.error("Error fetching performance data:", err);
-        setError("An error occurred while fetching data.");
-      } finally {
-        setLoading(false);
-      }
     };
 
     fetchAllPerformanceData();
