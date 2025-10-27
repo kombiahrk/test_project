@@ -246,15 +246,17 @@ useEffect(() => {
 
   fetchSlots();
 }, [selectedConcept]); 
-  const eventClick = (eventClick) => {
-    const userType = localStorage.getItem("userType");
-  
-    const isOnLeave = eventClick.event.extendedProps.on_leave === true;
-    const isTemporary = eventClick.event.extendedProps.type === "temporary";
-    const slotType = eventClick.event.extendedProps.slot_type;
-     const showDateSelection = slotType !== "secondary";
-    if (userType !== "premium") return;
-     if (isOnLeave || isTemporary) {
+ const eventClick = (eventClick) => {
+  const userType = localStorage.getItem("userType");
+
+  const isOnLeave = eventClick.event.extendedProps.on_leave === true;
+  const isTemporary = eventClick.event.extendedProps.type === "temporary";
+  const slotType = eventClick.event.extendedProps.slot_type;
+  const showDateSelection = slotType !== "secondary";
+
+  if (userType !== "premium") return;
+
+  if (isOnLeave || isTemporary) {
     Swal.fire({
       icon: "info",
       title: "Leave Request Not Allowed",
@@ -265,226 +267,140 @@ useEffect(() => {
     });
     return;
   }
-    const replacementSlots = [];
-    Object.keys(slots).forEach((day) => {
-      slots[day].forEach((slot) => {
-        if (!slot.booked && !slot.on_leave) {
-          replacementSlots.push({ ...slot, day });
-        }
-      });
-    });
-    const now = new Date();
-    const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-    const checkboxHTML = replacementSlots
-      .map((s, idx) => {
-        const today = new Date();
-        const todayDay = today.getDay();
-        const slotDay = dayMap[s.day];
-        let diff = slotDay - todayDay;
-        if (diff < 0) diff += 7; 
-        const slotDate = new Date(today);
-        slotDate.setDate(today.getDate() + diff);
-        const [startTimeStr] = s.slot.split(" - ");
-        const { hours, minutes } = parseTime(startTimeStr);
-        slotDate.setHours(hours, minutes, 0, 0);
-        const disabled = slotDate <= now;
-        return `
-          <div>
-            <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${
-          disabled ? "disabled" : ""
-        }/>
-            <label for="slot_${idx}" ${disabled ? 'style="color: #ccc;"' : ""}>${
-          s.day
-        } - ${s.slot}</label>
-          </div>
-        `;
-      })
-      .join("");
+
   Swal.fire({
-  title: eventClick.event.title,
-  html: `
-    <div class="table-responsive">
-      <table class="table">
-        <tbody>
-          <tr>
-            <td>Date</td>
-            <td><strong>${eventClick.event.start.toDateString()}</strong></td>
-          </tr>
-          <tr>
-            <td>Slot</td>
-            <td><strong>${eventClick.event.title}</strong></td>
-          </tr>
-        </tbody>
-      </table>
+    title: eventClick.event.title,
+    html: `
+      <div class="table-responsive">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td>Date</td>
+              <td><strong>${eventClick.event.start.toDateString()}</strong></td>
+            </tr>
+            <tr>
+              <td>Slot</td>
+              <td><strong>${eventClick.event.title}</strong></td>
+            </tr>
+          </tbody>
+        </table>
 
-        ${showDateSelection ? `
-        <div class="mt-3">
-          <label><strong>Select Date:</strong></label>
-          <div id="replacementDateContainer"></div>
-          <button type="button" id="checkSlotsBtn" class="btn btn-primary btn-sm mt-2">
-            🔍 Check Slots
-          </button>
-        </div>
-
-        <div id="replacementSlotsContainer" class="mt-3" style="display:none;">
+        <div id="replacementSlotsContainer" class="mt-3">
           <p><strong>Select replacement slot:</strong></p>
-          <div id="replacementSlots"></div>
-        </div>` : ``}
-  `,
-  showCancelButton: true,
-  cancelButtonText: "Close",
-  cancelButtonColor: "#412774",
-  showConfirmButton: false,
-  confirmButtonText: "Submit Leave Request",
-  confirmButtonColor: "#28a745",
-didOpen: () => {
-  const container = document.getElementById("replacementDateContainer");
-  const dateRef = { current: null };
+          <div id="replacementSlots"><p class="text-muted">Loading slots...</p></div>
+        </div>
+      </div>
+    `,
+    showCancelButton: true,
+    cancelButtonText: "Close",
+    cancelButtonColor: "#412774",
+    showConfirmButton: false,
+    confirmButtonText: "Submit Leave Request",
+    confirmButtonColor: "#28a745",
 
- function DatePickerWrapper() {
-  const [selectedDate, setSelectedDate] = useState(null);
+    didOpen: async () => {
+      const slotsContainer = document.getElementById("replacementSlots");
 
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate()); 
-   const disableMonthEndDays = (date) => {
-    const day = date.getDate();
-    return day < 29; // only allow days 1–28
-  };
+      try {
+        // Directly call API without date
+        const response = await axios.post(
+          API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
+          { concept_id: selectedConcept },
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
 
-  return (
-    <DatePicker
-      selected={selectedDate}
-      onChange={(date) => {
-        setSelectedDate(date);
-        dateRef.current = date;
-      }}
-      dateFormat="yyyy-MM-dd"
-      placeholderText="Select a date"
-      className="form-control"
-      minDate={tomorrow} 
-      maxDate={new Date(new Date().setDate(new Date().getDate() + 30))} 
-       
-      filterDate={disableMonthEndDays} 
-    />
-  );
-}
+        const availableSlotsData = response.data.available_slots || {};
+        const slots = Object.values(availableSlotsData).flat();
+        let slotHTML = "";
 
+        if (slots.length > 0) {
+          Swal.getConfirmButton().style.display = "inline-block";
 
-  const root = createRoot(container);
-  root.render(<DatePickerWrapper />);
+          slots.forEach((s, idx) => {
+            slotHTML += `
+              <div>
+                <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
+                <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
+                  ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
+                </label>
+              </div>
+            `;
+          });
+        } else {
+          slotHTML = "<p class='text-danger'>No slots available.</p>";
+          Swal.getConfirmButton().style.display = "none";
+        }
 
-  document.getElementById("checkSlotsBtn").addEventListener("click", async () => {
-    const selectedDate = dateRef.current; 
-    if (!selectedDate) {
-      Swal.showValidationMessage("⚠️ Please select a date first.");
-      return;
-    }
-
-    const formattedDate = selectedDate.toISOString().split("T")[0];
-    const slotsContainer = document.getElementById("replacementSlots");
-    slotsContainer.innerHTML = "<p class='text-muted'>Loading slots...</p>";
-    document.getElementById("replacementSlotsContainer").style.display = "block";
-
-    try {
-      const response = await axios.post(
-        API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
-        { concept_id: selectedConcept, date: formattedDate },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
-
-      const availableSlotsData = response.data.available_slots || {};
-      const slots = Object.values(availableSlotsData).flat();
-      let slotHTML = "";
-
-      if (slots.length > 0) {
-        Swal.getConfirmButton().style.display = "inline-block";
-
-        slots.forEach((s, idx) => {
-          slotHTML += `
-            <div>
-              <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
-              <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
-                ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
-              </label>
-            </div>
-          `;
-        });
-      } else {
-        slotHTML = "<p class='text-danger'>No slots available for this date.</p>";
+        slotsContainer.innerHTML = slotHTML;
+      } catch (err) {
+        console.error("Failed to fetch slots:", err);
+        slotsContainer.innerHTML = "<p class='text-danger'>Error loading slots.</p>";
         Swal.getConfirmButton().style.display = "none";
       }
+    },
 
-      slotsContainer.innerHTML = slotHTML;
+    preConfirm: () => {
+      if (isOnLeave) return null;
+      const selectedSlot = document.querySelector('input[name="replacementSlot"]:checked');
+      if (!selectedSlot) {
+        Swal.showValidationMessage("Please select a replacement slot.");
+        return;
+      }
+      return [selectedSlot.value];
+    },
+  }).then(async (result) => {
+    if (!isOnLeave && result.isConfirmed) {
+      try {
+        const response = await axios.post(
+          API_URLS.LEAVE_REQUEST,
+          {
+            concept_id: selectedConcept,
+            slot_id: eventClick.event.id,
+            replacement_slots: result.value,
+          },
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
 
-    } catch (err) {
-      console.error("Failed to fetch slots:", err);
-      slotsContainer.innerHTML = "<p class='text-danger'>Error loading slots.</p>";
-      Swal.getConfirmButton().style.display = "none";
-    }
-  });
-}
-,
-  preConfirm: () => {
-    if (isOnLeave) return null;
-    const selectedSlot = document.querySelector('input[name="replacementSlot"]:checked');
-    if (!selectedSlot) {
-      Swal.showValidationMessage("Please select a replacement slot.");
-      return;
-    }
-    return [selectedSlot.value];
-  }
-}).then(async (result) => {
-      if (!isOnLeave && result.isConfirmed) {
-        try {
-          const response = await axios.post(
-           API_URLS.LEAVE_REQUEST,
-            {
-              concept_id: selectedConcept,
-              slot_id: eventClick.event.id,
-              replacement_slots: result.value,
-            },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
-
-          if (response.data.status) {
-            try {
-              await axios.post(
-                API_URLS.TIMESLOT_CHANGE,
-                { concept_id: selectedConcept, slot_id: result.value[0]},
-                { headers: { Authorization: `Bearer ${TOKEN}` } }
-              );
-              console.log("Timeslot change API called successfully");
-            } catch (changeError) {
-              console.error("Timeslot change API failed:", changeError);
-            }
-
-            Swal.fire({
-              icon: "success",
-              title: "Leave request submitted!",
-              text: response.data.message,
-              confirmButtonColor: "#28a745",
-            }).then(() => {
-              location.reload();
-            });
-          } else {
-            Swal.fire({
-              icon: "error",
-              title: "Leave request failed",
-              text: response.data.message,
-              confirmButtonColor: "#dc3545",
-            });
+        if (response.data.status) {
+          try {
+            await axios.post(
+              API_URLS.TIMESLOT_CHANGE,
+              { concept_id: selectedConcept, slot_id: result.value[0] },
+              { headers: { Authorization: `Bearer ${TOKEN}` } }
+            );
+            console.log("Timeslot change API called successfully");
+          } catch (changeError) {
+            console.error("Timeslot change API failed:", changeError);
           }
-        } catch (error) {
+
+          Swal.fire({
+            icon: "success",
+            title: "Leave request submitted!",
+            text: response.data.message,
+            confirmButtonColor: "#28a745",
+          }).then(() => {
+            location.reload();
+          });
+        } else {
           Swal.fire({
             icon: "error",
             title: "Leave request failed",
-            text: error.response?.data?.message || "Unable to submit leave request.",
+            text: response.data.message,
             confirmButtonColor: "#dc3545",
           });
         }
+      } catch (error) {
+        Swal.fire({
+          icon: "error",
+          title: "Leave request failed",
+          text: error.response?.data?.message || "Unable to submit leave request.",
+          confirmButtonColor: "#dc3545",
+        });
       }
-    });
-  };
+    }
+  });
+};
+
 const visibleDays = events.length
   ? [0,1,2,3,4,5,6].filter(d => events.some(e => e.start.getDay() === d))
   : [0,1,2,3,4,5,6];
