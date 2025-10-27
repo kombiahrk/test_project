@@ -16,15 +16,22 @@ const AllTimeSlot = () => {
   const itemsPerPage = 10;
 
   // ✅ Filtered slots
-  const filteredTimeSlots = useMemo(
-    () =>
-      timeSlots.filter(
-        (slot) =>
-          slot.slot?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          slot.day?.toLowerCase().includes(searchTerm.toLowerCase())
-      ),
-    [timeSlots, searchTerm]
-  );
+ // ✅ Filtered slots (search across all columns)
+const filteredTimeSlots = useMemo(
+  () =>
+    timeSlots.filter((slot) =>
+      Object.values({
+        day: slot.day,
+        concept_id: slot.concept_id,
+        slot: slot.slot,
+        max_capacity: slot.max_capacity,
+      })
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+    ),
+  [timeSlots, searchTerm]
+);
 
   const totalPages = Math.ceil(filteredTimeSlots.length / itemsPerPage);
   const paginatedSlots = filteredTimeSlots.slice(

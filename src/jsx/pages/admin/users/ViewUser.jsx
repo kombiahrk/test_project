@@ -9,7 +9,7 @@ import {
   Tab,
   Tabs,
   Table,
-  Form
+  Form, Pagination
 } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
@@ -44,11 +44,33 @@ const navigate = useNavigate();
 const [newCalibreId, setNewCalibreId] = useState('');
 const [levelBookIssues, setLevelBookIssues] = useState([]);
 const [levelBookLoading, setLevelBookLoading] = useState(true);
+ const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
 
 
 
 const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
 const [submittingBooks, setSubmittingBooks] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 30;
+
+  // Calculate total pages
+  const totalPages = Math.ceil(rapidTests.length / itemsPerPage);
+
+  // Slice data for current page
+  const currentItems = rapidTests.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
+
+
+
+  // Total pages
+  const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
+
+
 
 useEffect(() => {
   const fetchBookIssues = async () => {
@@ -93,6 +115,7 @@ useEffect(() => {
 
       if (res.data?.status) {
         setLevelBookIssues(res.data.level_book_issue || []);
+        setLastLevelBookDiff(res.data.level_bi_last_date || null);
         
       } else {
         console.error("Failed to fetch level book issues");
@@ -106,9 +129,7 @@ useEffect(() => {
 
   if (id) fetchLevelBookIssues();
 }, [id]);
-const lastLevelBookDiff = levelBookIssues.length
-  ? levelBookIssues[levelBookIssues.length - 1].diff_in_doj
-  : null;
+
 
 
 const updateBookIssueField = (index, field, value) => {
@@ -402,12 +423,7 @@ const submitBookIssues = async () => {
         Edit
       </Link>
      
-      <Link to="/blocked-user" className="btn btn-warning">
-        Block
-      </Link>
-      <Link to="/deleted-user" className="btn btn-danger">
-        Delete
-      </Link>
+    
     </div>
   );
 
@@ -460,7 +476,7 @@ const submitBookIssues = async () => {
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
           {user.fullName}  <Badge bg="info">{user.calibre}</Badge> 
-          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>{user.rollNumber}</span>   <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
+          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
             {user?.concept_slots?.[0]?.slot_1_day || ""},  {user?.concept_slots?.[0]?.slot_2_day || ""}  {user?.concept_slots?.[0]?.slot_3_day || ""} {lastLevelBookDiff !== null && (
       <span style={{ marginLeft: "10px", color: "green" }}>
         ({lastLevelBookDiff})
@@ -579,6 +595,110 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
+                           <Tab eventKey="testResults" title="Speed Results">
+  {testLoading ? (
+    <div className="d-flex justify-content-center align-items-center">
+      <Spinner animation="border" />
+    </div>
+  ) : testResults.length === 0 ? (
+    <div className="alert alert-info text-center">No data found!</div>
+  ) : (
+    <>
+      <Table striped bordered hover responsive>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Test Name</th>
+            <th>Start Date</th>
+            <th>Start Time</th>
+            <th>Time Taken (min)</th>
+            <th>Score</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {testResults
+            .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+            .map((item, idx) => (
+              <tr key={item.id || idx}>
+                <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                <td>{item.test_name}</td>
+                <td>{item.test_start_date}</td>
+                <td>{item.test_start_time}</td>
+                <td>{item.time_taken}</td>
+                <td>{item.score}</td>
+                <td className="text-center">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="me-1"
+                    title="View"
+                    onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
+                  >
+                    <i className="bi bi-eye-fill"></i>
+                  </Button>
+                </td>
+              </tr>
+            ))}
+        </tbody>
+      </Table>
+
+      {/* Pagination */}
+      <div className="d-flex justify-content-center">
+        <Pagination>
+          {Array.from({ length: totalresultsPages }, (_, i) => (
+            <Pagination.Item
+              key={i + 1}
+              active={i + 1 === currentPage}
+              onClick={() => setCurrentPage(i + 1)}
+            >
+              {i + 1}
+            </Pagination.Item>
+          ))}
+        </Pagination>
+      </div>
+    </>
+  )}
+</Tab>
+ <Tab eventKey="attendance" title="Attendance Records">
+              {attLoading ? (
+                <div className="d-flex justify-content-center align-items-center">
+                  <Spinner animation="border" />
+                </div>
+              ) : attendances.length === 0 ? (
+                <div className="alert alert-info text-center">No attendance records found!</div>
+              ) : (
+                <Table striped bordered hover responsive>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Date</th>
+                      <th>Level</th>
+                      <th>Present</th>
+                      <th>Time</th>
+                      <th>Hours</th>
+                      <th>HW</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attendances.map((item, idx) => (
+                      <tr key={item.id}>
+                        <td>{idx + 1}</td>
+                        <td>{new Date(item.date).toLocaleDateString()}</td>
+                        <td>{item.level}</td>
+                        <td>{item.present}</td>
+                        <td>{item.time}</td>
+                        <td>{item.hours}</td>
+                        <td>{item.hw}</td>
+                        <td>{item.score}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )}
+                    </Tab>
+
                   <Tab eventKey="bookIssues" title="Book Issue Records">
                       {bookIssues.length === 0 ? (
                         <div className="alert alert-info text-center">No book issues found!</div>
@@ -747,6 +867,79 @@ const submitBookIssues = async () => {
                         </>
                       )}
                   </Tab>
+                          {/* TAB 7: Rapid Test Results */}
+                    <Tab eventKey="rapidTests" title="Rapid Results">
+      {rapidLoading ? (
+        <div className="d-flex justify-content-center align-items-center">
+          <Spinner animation="border" />
+        </div>
+      ) : rapidTests.length === 0 ? (
+        <div className="alert alert-info text-center">No data found!</div>
+      ) : (
+        <>
+          <Table striped bordered hover responsive>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Test Name</th>
+                <th>Date</th>
+                <th>Question Time</th>
+                <th>Total Questions</th>
+                <th>Answered</th>
+                <th>Score</th>
+                <th>Time Taken</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentItems.map((item, idx) => (
+                <tr key={item.id}>
+                  <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                  <td>{item.test_name}</td>
+                  <td>{item.rapid_test_date}</td>
+                  <td>{item.question_time}</td>
+                  <td>{item.total_questions}</td>
+                  <td>{item.answered}</td>
+                  <td>{item.score}</td>
+                  <td>{item.time_taken}</td>
+                  <td>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="me-1"
+                      title="View"
+                      onClick={() =>
+                        window.open(
+                          `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
+                          "_blank"
+                        )
+                      }
+                    >
+                      <i className="bi bi-eye-fill"></i>
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          {/* Pagination */}
+          <div className="d-flex justify-content-center">
+            <Pagination>
+              {Array.from({ length: totalPages }, (_, i) => (
+                <Pagination.Item
+                  key={i + 1}
+                  active={i + 1 === currentPage}
+                  onClick={() => handlePageChange(i + 1)}
+                >
+                  {i + 1}
+                </Pagination.Item>
+              ))}
+            </Pagination>
+          </div>
+        </>
+      )}
+    </Tab>
                   <Tab eventKey="speed" title="Speed Performance">
                     {performance?.speed_test_result?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
@@ -772,148 +965,11 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
-                   <Tab eventKey="attendance" title="Attendance Records">
-              {attLoading ? (
-                <div className="d-flex justify-content-center align-items-center">
-                  <Spinner animation="border" />
-                </div>
-              ) : attendances.length === 0 ? (
-                <div className="alert alert-info text-center">No attendance records found!</div>
-              ) : (
-                <Table striped bordered hover responsive>
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Date</th>
-                      <th>Level</th>
-                      <th>Present</th>
-                      <th>Time</th>
-                      <th>Hours</th>
-                      <th>HW</th>
-                      <th>Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendances.map((item, idx) => (
-                      <tr key={item.id}>
-                        <td>{idx + 1}</td>
-                        <td>{new Date(item.date).toLocaleDateString()}</td>
-                        <td>{item.level}</td>
-                        <td>{item.present}</td>
-                        <td>{item.time}</td>
-                        <td>{item.hours}</td>
-                        <td>{item.hw}</td>
-                        <td>{item.score}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-                    </Tab>
-                  {/* TAB 7: Rapid Test Results */}
-                  <Tab eventKey="rapidTests" title="Rapid Results">
-                    {rapidLoading ? (
-                      <div className="d-flex justify-content-center align-items-center">
-                        <Spinner animation="border" />
-                      </div>
-                    ) : rapidTests.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Test Name</th>
-                            <th>Date</th>
-                            <th>Question Time</th>
-                            <th>Total Questions</th>
-                            <th>Answered</th>
-                            <th>Score</th>
-                            <th>Time Taken</th>
-                            <th>Action</th>
-
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {rapidTests.map((item, idx) => (
-                            <tr key={item.id}>
-                              <td>{idx + 1}</td>
-                              <td>{item.test_name}</td>
-                              <td>{item.rapid_test_date}</td>
-                              <td>{item.question_time}</td>
-                              <td>{item.total_questions}</td>
-                              <td>{item.answered}</td>
-                              <td>{item.score}</td>
-                              <td>{item.time_taken}</td>
-                              <td>
-                                   <Button
-                                          variant="primary"
-                                          size="sm"
-                                          className="me-1"
-                                          title="View"
-                                          onClick={() =>
-                                            window.open(`/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`, "_blank")
-                                          }
-                                        >
-                                          <i className="bi bi-eye-fill"></i>
-                                        </Button>
-
-                                  </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
+                  
+          
                   {/* TAB 5: Test Results */}
-                  <Tab eventKey="testResults" title="Speed Results">
-                    {testLoading ? (
-                      <div className="d-flex justify-content-center align-items-center">
-                        <Spinner animation="border" />
-                      </div>
-                    ) : testResults.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Test Name</th>
-                            <th>Start Date</th>
-                            <th>Start Time</th>
-                            <th>Time Taken (min)</th>
-                            <th>Score</th>
-                            <th>Action</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {testResults.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.test_name}</td>
-                              <td>{item.test_start_date}</td>
-                              <td>{item.test_start_time}</td>
-                              <td>{item.time_taken}</td>
-                              <td>{item.score}</td>
-                              <td className="text-center">
-                              {/* 👇 View Icon Button */}
-                              <Button
-                                  variant="primary"
-                                  size="sm"
-                                  className="me-1"
-                                  title="View"
-                                 onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
-                                >
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
+       
 
-                            </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
                    {/* TAB 3: Rapid Test Performance */}
                   <Tab eventKey="rapid" title="Rapid Performance">
                     {performance?.rapid_test_perf?.length === 0 ? (
@@ -942,7 +998,7 @@ const submitBookIssues = async () => {
                     )}
                   </Tab>
                   {/* TAB 2: Five PP Score */}
-                  <Tab eventKey="fivepp" title="5P">
+                  <Tab eventKey="fivepp" title="5PP">
                     {performance?.five_pp_score?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
                     ) : (
@@ -1006,7 +1062,7 @@ const submitBookIssues = async () => {
                     {/* TAB 8: Book Issue Records */}
               {/* TAB 9: Attendance Records */}
 
-              <Tab eventKey="levelBookIssues" title="Level Book Issue Records">
+              <Tab eventKey="levelBookIssues" title="Level Performance">
   {levelBookLoading ? (
     <div className="d-flex justify-content-center align-items-center">
       <Spinner animation="border" />

@@ -44,6 +44,7 @@ const CourseAssignmentBox = ({
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
     { day: "", fullSlot: "", from: "", to: "", faculty: "" },
+    
   ]);
 
  const getFilteredTimeslots = (day, currentIndex) => {
@@ -362,6 +363,7 @@ const handleAccessDownloadFileChange = (e, fileKey) => {
   if (!formData.location || locations.length === 0 || concepts.length === 0) {
     return [];
   }
+
 
   const selectedLocation = locations.find(
     (loc) => loc.name === formData.location
@@ -994,7 +996,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                                   placeholderText="Select Date"
                                   className="form-control form-control-sm"
                                   minDate={new Date()} 
-                                  maxDate={addDays(new Date(), 30)} 
+                                  // maxDate={addDays(new Date(), 30)} 
                                 />
 
                                 {/* Time Picker */}
@@ -1282,6 +1284,7 @@ if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownlo
                   {filteredConcepts.map((concept) => (
                     <Col lg={6} className="mb-4" key={concept.id}>
                       <CourseAssignmentBox
+                      
                         course={concept}
                         isActive={
                           formData.courseDetails[concept.name]?.isActive ||
