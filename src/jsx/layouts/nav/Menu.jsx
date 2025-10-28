@@ -11,9 +11,8 @@ export const MenuList = [
     to: "admin-dashboard",
     // classsChange: 'mm-collapse',
     iconStyle: <i className="la la-home" />,
-   
   },
-   //Slot Shedule
+  //Slot Shedule
   {
     title: "Slot Schedule",
     to: "slot-shedule",
@@ -56,7 +55,7 @@ export const MenuList = [
 
     iconStyle: <i className="fa fa-edit" />,
     content: [
-       {
+      {
         title: "All Books",
         to: "all-books",
       },
@@ -72,7 +71,7 @@ export const MenuList = [
         title: "Create Test",
         to: "create-test",
       },
-       {
+      {
         title: "All Rapid Tests",
         to: "/get-all-rapid-test-data",
       },
@@ -80,7 +79,6 @@ export const MenuList = [
         title: "Create Rapid Test",
         to: "create-rapid-test",
       },
-     
     ],
   },
 
@@ -111,7 +109,7 @@ export const MenuList = [
 
   //Time Slot
   {
-    title: "Time Slot",
+    title: "Time Slot & docs",
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-clock" />, // Clock icon
     content: [
@@ -123,7 +121,7 @@ export const MenuList = [
         title: "Create Time Slot",
         to: "create-time-slot",
       },
-       {
+      {
         title: "Documents",
         to: "upload-documents",
       },
@@ -131,8 +129,6 @@ export const MenuList = [
         title: "Permanent Requests",
         to: "permanent-slots-requests",
       },
-      
-      
     ],
   },
 
@@ -148,7 +144,6 @@ export const MenuList = [
       },
     ],
   },
-
 
   //Location
   {
@@ -184,7 +179,7 @@ export const MenuList = [
     ],
   },
 
-   {
+  {
     title: "Front End",
     classsChange: "mm-collapse",
     iconStyle: <i className="fa fa-list-alt" />,
@@ -194,7 +189,7 @@ export const MenuList = [
         to: "banners",
       },
 
-       {
+      {
         title: "Courses",
         to: "courses",
       },
@@ -206,19 +201,17 @@ export const MenuList = [
         title: "Testimonials",
         to: "testimonials",
       },
-       {
+      {
         title: "Branch Address",
         to: "branches",
       },
 
-       {
+      {
         title: "Contact Requests",
         to: "contact-requests",
       },
-      
     ],
   },
-
 
   // {
   //   title: "Social Media Links",
@@ -226,5 +219,4 @@ export const MenuList = [
   //   classsChange: "mm-collapse",
   //   iconStyle: <i className="fa fa-list-alt" />,
   // },
- 
 ];
