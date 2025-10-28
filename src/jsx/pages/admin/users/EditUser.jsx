@@ -254,6 +254,7 @@ const EditUser = () => {
   const [slot2, setSlot2] = useState(null);
   const [slot3, setSlot3] = useState(null);
   const [slot4, setSlot4] = useState(null);
+  const [openBookGroup, setOpenBookGroup] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -282,6 +283,9 @@ const EditUser = () => {
     courseDetails: {},
     assessmentDates: {},
   });
+  const toggleBookGroup = (groupName) => {
+    setOpenBookGroup((prev) => (prev === groupName ? null : groupName));
+  };
 
   const filteredConcepts = useMemo(() => {
     if (!formData.location || locations.length === 0 || concepts.length === 0) {
@@ -305,7 +309,6 @@ const EditUser = () => {
     );
   }, [formData.location, locations, concepts, formData.type]);
 
-  
   useEffect(() => {
     const fetchEditData = async () => {
       setLoading(true);
@@ -351,11 +354,11 @@ const EditUser = () => {
           }),
         ]);
 
-         const fetchedSpeedTests = speedRes.data.data || [];
+        const fetchedSpeedTests = speedRes.data.data || [];
         const fetchedAssessmentTests = assessRes.data.data || [];
         const fetchedRapidTests = rapidRes.data.data || [];
 
-        setSpeedTests(fetchedSpeedTests); 
+        setSpeedTests(fetchedSpeedTests);
         setAssessmentTests(fetchedAssessmentTests);
         setRapidTests(fetchedRapidTests);
 
@@ -376,7 +379,9 @@ const EditUser = () => {
               .filter(Boolean) // Filter out any empty strings that might result from split
               .map(Number);
 
-        const userAllowedRapidTestIds = Array.isArray(userData.allowed_rapid_tests)
+        const userAllowedRapidTestIds = Array.isArray(
+          userData.allowed_rapid_tests
+        )
           ? userData.allowed_rapid_tests.map(Number)
           : String(userData.allowed_rapid_tests || "")
               .split(",")
@@ -698,6 +703,31 @@ const EditUser = () => {
       },
     }));
   };
+  const groupedBooks = useMemo(() => {
+    return books.reduce((acc, book) => {
+      const parts = book.name.split("-");
+
+      if (parts.length > 2) {
+        const groupCandidate = parts[1].trim();
+        if (
+          parts.some(
+            (part, index) => index > 2 && part.trim() === groupCandidate
+          )
+        ) {
+          console.warn("Skipping malformed book name:", book.name);
+          return acc;
+        }
+      }
+
+      const groupName = parts.length > 1 ? parts[1].trim() : "Other Books";
+
+      if (!acc[groupName]) {
+        acc[groupName] = [];
+      }
+      acc[groupName].push(book);
+      return acc;
+    }, {});
+  }, [books]);
 
   const handleBookSelection = (bookId) => {
     bookId = Number(bookId); // ensure number
@@ -1252,22 +1282,69 @@ const EditUser = () => {
                     Books
                   </Dropdown.Toggle>
                   <Dropdown.Menu
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                    // Rationale: Removed fixed width to allow menu to grow, increased max height for more visibility.
+                    style={{
+                      maxHeight: "600px",
+                      overflowY: "auto",
+                      minWidth: "350px",
+                    }}
                   >
-                    {books.map((b) => (
-                      <Dropdown.Item
-                        as="div"
-                        key={b.id}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Form.Check
-                          type="checkbox"
-                          label={b.name}
-                          checked={formData.selectedBooks.includes(b.id)}
-                          onChange={() => handleBookSelection(b.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
+                    {Object.entries(groupedBooks).map(
+                      ([groupName, booksInGroup]) => (
+                        <div key={groupName}>
+                          <Dropdown.Header
+                            className="text-uppercase fw-bold pt-2 pb-1"
+                            style={{
+                              cursor: "pointer",
+                              backgroundColor:
+                                openBookGroup === groupName
+                                  ? "#e9ecef"
+                                  : "transparent",
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleBookGroup(groupName);
+                            }}
+                          >
+                            {groupName}
+                            <span>
+                              {openBookGroup === groupName ? "▲" : "▼"}
+                            </span>
+                          </Dropdown.Header>
+
+                          {openBookGroup === groupName && (
+                            <div style={{ paddingLeft: "0.5rem" }}>
+                              {booksInGroup.map((b) => (
+                                <Dropdown.Item
+                                  as="div"
+                                  key={b.id}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="py-1" // Use minimal vertical padding
+                                >
+                                  <Form.Check
+                                    type="checkbox"
+                                    // Use style on label to prevent wrapping if needed, but often removing width fixes it.
+                                    label={
+                                      <span style={{ whiteSpace: "nowrap" }}>
+                                        {b.name}
+                                      </span>
+                                    }
+                                    checked={formData.selectedBooks.includes(
+                                      b.id
+                                    )}
+                                    onChange={() => handleBookSelection(b.id)}
+                                  />
+                                </Dropdown.Item>
+                              ))}
+                            </div>
+                          )}
+                          <Dropdown.Divider className="my-1" />
+                        </div>
+                      )
+                    )}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
