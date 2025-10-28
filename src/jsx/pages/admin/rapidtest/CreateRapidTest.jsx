@@ -151,10 +151,10 @@ const CreateRapidTest = () => {
 
           {/* CSV Upload */}
           <div className="mb-3">
-            <label className="form-label">Rapid Test Lessons (CSV) *</label>
+            <label className="form-label">Rapid Test Lessons *</label>
             <input
               type="file"
-              accept=".csv"
+              accept=".xlsx"
               className="form-control"
               ref={fileInputRef}
               onChange={(e) => setRapidTestFile(e.target.files[0])}
