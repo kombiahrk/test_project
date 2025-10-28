@@ -34,6 +34,20 @@ const CreateReceipt = () => {
   const [totalAmount, setTotalAmount] = useState(0);
   const [bookissuetotal, setbookTotalAmount] = useState(0);
   const [finalamout, setfinalAmount] = useState(0);
+  const [isSticky, setIsSticky] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsSticky(true);
+      } else {
+        setIsSticky(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Function to handle horizontal scroll with a smooth effect
   const scrollTable = (direction) => {
@@ -183,175 +197,203 @@ const CreateReceipt = () => {
         <Col lg={12}>
           <Card>
             <Card.Header>
-              <Card.Title>Enter Fee Info</Card.Title>
+              <div
+                className="filter-section"
+                style={{
+                  position: isSticky ? "fixed" : "relative",
+                  top: isSticky ? "63px" : "auto",
+                  left: isSticky ? "260px" : "auto",
+                  right: isSticky ? "30px" : "auto",
+                  background: "#fff",
+                  zIndex: 100,
+                  padding: "10px 15px",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                <Card.Title>Enter Fee Info</Card.Title>
+              </div>
             </Card.Header>
             <Card.Body>
               {/* Filters */}
-              <Form>
-                <Row className="align-items-end">
-                  {/* Month */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Month</Form.Label>
-                      <Form.Select value={selectedMonth} onChange={(e) => setSelectedMonth(Number(e.target.value))}>
-                        {Array.from({ length: 12 }, (_, i) => (
-                          <option key={i + 1} value={i + 1}>
-                            {new Date(0, i).toLocaleString("default", { month: "short" })}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Year */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Year</Form.Label>
-                      <Form.Select value={selectedYear} onChange={(e) => setSelectedYear(Number(e.target.value))}>
-                        {[2023, 2024, 2025, 2026].map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Location */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>All Location</Form.Label>
-                      <Form.Select
-                        value={selectedLocation}
-                        onChange={(e) => {
-                          const locName = e.target.value;
-                          setSelectedLocation(locName);
-                          setSelectedConcept("");
-                          const locObj = locations.find((loc) => loc.name === locName);
-                          if (locObj) fetchConcepts(locObj.id);
-                          else setConcepts([]);
-                        }}
-                      >
-                        <option value="">All Location</option>
-                        {locations.map((loc) => (
-                          <option key={loc.id} value={loc.name}>
-                            {loc.name}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Concept */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>All Concepts</Form.Label>
-                      <Form.Select value={selectedConcept} onChange={(e) => setSelectedConcept(e.target.value)}>
-                        <option value="">All Concepts</option>
-                        {concepts.map((con) => (
-                          <option key={con.id} value={con.id}>
-                            {con.name}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Payment Mode */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Payment mode</Form.Label>
-                      <Form.Select value={selectedPaymentMode} onChange={(e) => setSelectedPaymentMode(e.target.value)}>
-                        <option value="">All Mode</option>
-                        <option value="cash">Cash</option>
-                        <option value="card">Card</option>
-                        <option value="upi">UPI</option>
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Payment Status */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Payment Status</Form.Label>
-                      <Form.Select value={selectedPaymentStatus} onChange={(e) => setSelectedPaymentStatus(e.target.value)}>
-                        <option value="">All Status</option>
-                        <option value="paid">Paid</option>
-                        <option value="unpaid">Unpaid</option>
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  {/* Receipt Date Range */}
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Receipt From</Form.Label>
-                      <DatePicker selected={selectedFromDate} onChange={setSelectedFromDate} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="From date" />
-                    </Form.Group>
-                  </Col>
-
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label>Receipt To</Form.Label>
-                      <DatePicker selected={selectedToDate} onChange={setSelectedToDate} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="To date" />
-                    </Form.Group>
-                  </Col>
-
-                  {/* Total Amount */}
-                  {totalAmount > 0 && (
-                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
-                      <div>
-                        <div style={{ fontWeight: "bold" }}>Fees Amount:</div>
-                        <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{totalAmount.toLocaleString()}</div>
-                      </div>
+              <div
+                className="filter-section"
+                style={{
+                  position: isSticky ? "fixed" : "relative",
+                  top: isSticky ? "107px" : "auto",
+                  left: isSticky ? "260px" : "auto",
+                  right: isSticky ? "30px" : "auto",
+                  background: "#fff",
+                  zIndex: 100,
+                  padding: "10px 15px",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                <Form>
+                  <Row className="align-items-end">
+                    {/* Month */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Month</Form.Label>
+                        <Form.Select value={selectedMonth} onChange={(e) => setSelectedMonth(Number(e.target.value))}>
+                          {Array.from({ length: 12 }, (_, i) => (
+                            <option key={i + 1} value={i + 1}>
+                              {new Date(0, i).toLocaleString("default", { month: "short" })}
+                            </option>
+                          ))}
+                        </Form.Select>
+                      </Form.Group>
                     </Col>
-                  )}
 
-                  {bookissuetotal > 0 && (
-                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
-                      <div>
-                        <div style={{ fontWeight: "bold" }}>Book Issue Amount:</div>
-                        <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{bookissuetotal.toLocaleString()}</div>
-                      </div>
+                    {/* Year */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Year</Form.Label>
+                        <Form.Select value={selectedYear} onChange={(e) => setSelectedYear(Number(e.target.value))}>
+                          {[2023, 2024, 2025, 2026].map((y) => (
+                            <option key={y} value={y}>
+                              {y}
+                            </option>
+                          ))}
+                        </Form.Select>
+                      </Form.Group>
                     </Col>
-                  )}
 
-                  {finalamout > 0 && (
-                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
-                      <div>
-                        <div style={{ fontWeight: "bold" }}>Total Amount:</div>
-                        <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{finalamout.toLocaleString()}</div>
-                      </div>
+                    {/* Location */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>All Location</Form.Label>
+                        <Form.Select
+                          value={selectedLocation}
+                          onChange={(e) => {
+                            const locName = e.target.value;
+                            setSelectedLocation(locName);
+                            setSelectedConcept("");
+                            const locObj = locations.find((loc) => loc.name === locName);
+                            if (locObj) fetchConcepts(locObj.id);
+                            else setConcepts([]);
+                          }}
+                        >
+                          <option value="">All Location</option>
+                          {locations.map((loc) => (
+                            <option key={loc.id} value={loc.name}>
+                              {loc.name}
+                            </option>
+                          ))}
+                        </Form.Select>
+                      </Form.Group>
                     </Col>
-                  )}
-                  {/* Search and Scroll Buttons (Layout adjusted) */}
 
-                  <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
-                    <Button variant="secondary" className="ms-2" onClick={exportToCSV} title="Export to CSV">
-                      <i className="bi bi-download me-1"></i>Export CSV
-                    </Button>
-                  </Col>
+                    {/* Concept */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>All Concepts</Form.Label>
+                        <Form.Select value={selectedConcept} onChange={(e) => setSelectedConcept(e.target.value)}>
+                          <option value="">All Concepts</option>
+                          {concepts.map((con) => (
+                            <option key={con.id} value={con.id}>
+                              {con.name}
+                            </option>
+                          ))}
+                        </Form.Select>
+                      </Form.Group>
+                    </Col>
 
-                  <Col xl={3} lg={4} md={6} sm={12} className="mb-3 ms-auto" style={{ width: "30%" }}>
-                    <div className="d-flex align-items-end">
-                      {/* Left Scroll Button */}
-                      <Button variant="outline-secondary" className="me-2" onClick={() => scrollTable("left")} title="Scroll Table Left">
-                        <i className="bi bi-arrow-left"></i>
+                    {/* Payment Mode */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Payment mode</Form.Label>
+                        <Form.Select value={selectedPaymentMode} onChange={(e) => setSelectedPaymentMode(e.target.value)}>
+                          <option value="">All Mode</option>
+                          <option value="cash">Cash</option>
+                          <option value="card">Card</option>
+                          <option value="upi">UPI</option>
+                        </Form.Select>
+                      </Form.Group>
+                    </Col>
+
+                    {/* Payment Status */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Payment Status</Form.Label>
+                        <Form.Select value={selectedPaymentStatus} onChange={(e) => setSelectedPaymentStatus(e.target.value)}>
+                          <option value="">All Status</option>
+                          <option value="paid">Paid</option>
+                          <option value="unpaid">Unpaid</option>
+                        </Form.Select>
+                      </Form.Group>
+                    </Col>
+
+                    {/* Receipt Date Range */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Receipt From</Form.Label>
+                        <DatePicker selected={selectedFromDate} onChange={setSelectedFromDate} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="From date" />
+                      </Form.Group>
+                    </Col>
+
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Receipt To</Form.Label>
+                        <DatePicker selected={selectedToDate} onChange={setSelectedToDate} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="To date" />
+                      </Form.Group>
+                    </Col>
+
+                    {/* Total Amount */}
+                    {totalAmount > 0 && (
+                      <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                        <div>
+                          <div style={{ fontWeight: "bold" }}>Fees Amount:</div>
+                          <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{totalAmount.toLocaleString()}</div>
+                        </div>
+                      </Col>
+                    )}
+
+                    {bookissuetotal > 0 && (
+                      <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                        <div>
+                          <div style={{ fontWeight: "bold" }}>Book Issue Amount:</div>
+                          <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{bookissuetotal.toLocaleString()}</div>
+                        </div>
+                      </Col>
+                    )}
+
+                    {finalamout > 0 && (
+                      <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                        <div>
+                          <div style={{ fontWeight: "bold" }}>Total Amount:</div>
+                          <div style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>₹{finalamout.toLocaleString()}</div>
+                        </div>
+                      </Col>
+                    )}
+                    {/* Search and Scroll Buttons (Layout adjusted) */}
+
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
+                      <Button variant="secondary" className="ms-2" onClick={exportToCSV} title="Export to CSV">
+                        <i className="bi bi-download me-1"></i>Export CSV
                       </Button>
+                    </Col>
 
-                      {/* Right Scroll Button */}
-                      <Button variant="outline-secondary" className="me-3" onClick={() => scrollTable("right")} title="Scroll Table Right">
-                        <i className="bi bi-arrow-right"></i>
-                      </Button>
+                    <Col xl={3} lg={4} md={6} sm={12} className="mb-3 ms-auto" style={{ width: "30%" }}>
+                      <div className="d-flex align-items-end">
+                        {/* Left Scroll Button */}
+                        <Button variant="outline-secondary" className="me-2" onClick={() => scrollTable("left")} title="Scroll Table Left">
+                          <i className="bi bi-arrow-left"></i>
+                        </Button>
 
-                      {/* Search Input */}
-                      <InputGroup className="flex-grow-1">
-                        <Form.Control type="text" placeholder="Search by Name or Roll No" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-                      </InputGroup>
-                    </div>
-                  </Col>
-                </Row>
-              </Form>
+                        {/* Right Scroll Button */}
+                        <Button variant="outline-secondary" className="me-3" onClick={() => scrollTable("right")} title="Scroll Table Right">
+                          <i className="bi bi-arrow-right"></i>
+                        </Button>
+
+                        {/* Search Input */}
+                        <InputGroup className="flex-grow-1">
+                          <Form.Control type="text" placeholder="Search by Name or Roll No" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+                        </InputGroup>
+                      </div>
+                    </Col>
+                  </Row>
+                </Form>
+              </div>
 
               {/* Scrollable Header */}
               <div ref={topScrollRef} style={{ overflowX: "auto", overflowY: "hidden", height: "16px", marginBottom: "5px" }} onScroll={(e) => (tableScrollRef.current.scrollLeft = e.target.scrollLeft)}>
@@ -369,7 +411,20 @@ const CreateReceipt = () => {
                   // Syntax Fix: The comment has been moved outside the curly braces of the ternary result.
                   <Table striped hover className="custom-table">
                     <thead>
-                      <tr>
+                      <tr
+                        style={{
+                          borderBottom: isSticky ? "none" : "1px solid var(--bs-border-color, black)",
+                          position: isSticky ? "fixed" : "relative",
+                          top: isSticky ? "270px" : "auto",
+                          left: isSticky ? "260px" : "auto",
+                          right: isSticky ? "30px" : "auto",
+                          background: "#fff",
+                          zIndex: 100,
+                          padding: "10px 15px",
+                          transition: "all 0.3s ease",
+                          overflowX: "scroll",
+                        }}
+                      >
                         <th>#</th>
 
                         <th>Name</th>
