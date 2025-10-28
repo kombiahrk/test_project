@@ -33,6 +33,7 @@ export const API_URLS = {
   GET_DAYS: `${DOMAIN_URL}/api/get-days`,
   GET_LOCATIONS: `${DOMAIN_URL}/api/get-locations`,
   GET_CONCEPTS: `${DOMAIN_URL}/api/get-concepts`,
+  GET_CONCEPTS_FOR_SLOTS: `${DOMAIN_URL}/api/get-concepts-for-slots`,
   GET_STAFFS: `${DOMAIN_URL}/api/get-staffs`,
   GET_CONCEPT_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,
   STORE_ATTENDANCE: `${DOMAIN_URL}/api/store-attendance`,

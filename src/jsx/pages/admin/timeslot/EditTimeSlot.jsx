@@ -23,7 +23,7 @@ const EditTimeSlot = () => {
   useEffect(() => {
     const fetchConcepts = async () => {
       try {
-        const res = await fetch(API_URLS.GET_CONCEPTS, {
+        const res = await fetch(API_URLS.GET_CONCEPTS_FOR_SLOTS, {
           headers: {
             Authorization: `Bearer ${authToken}`,
             "Content-Type": "application/json",

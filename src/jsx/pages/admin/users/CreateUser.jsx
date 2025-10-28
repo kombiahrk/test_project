@@ -891,15 +891,34 @@ const CreateUser = () => {
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
-                <Form.Group>
-                  <Form.Label>E-mail Address</Form.Label>
-                  <Form.Control
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
+                <Form autoComplete="off">
+                    {/* Dummy hidden inputs to confuse Chrome autofill */}
+                    <input
+                      type="text"
+                      name="hidden_username"
+                      autoComplete="username"
+                      style={{ display: "none" }} 
+                    />
+                    <input
+                      type="password"
+                      name="hidden_password"
+                      autoComplete="new-password"
+                      style={{ display: "none" }}
+                    />
+
+                    <Form.Group>
+                      <Form.Label>E-mail Address</Form.Label>
+                      <Form.Control
+                        type="email"
+                        name="contact_email"       
+                        autoComplete="new-email"   
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                    </Form.Group>
+                  </Form>
+
+
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
