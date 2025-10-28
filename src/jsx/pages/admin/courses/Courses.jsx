@@ -2,11 +2,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import axios from "axios";
-
-const API_BASE =
-  "https://darkviolet-sardine-199164.hostingersite.com/api";
-const TOKEN =
-  "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2Rhcmt2aW9sZXQtc2FyZGluZS0xOTkxNjQuaG9zdGluZ2Vyc2l0ZS5jb20vYXBpL2xvZ2luIiwiaWF0IjoxNzU5MjAxNzczLCJleHAiOjE3NTkyMDUzNzMsIm5iZiI6MTc1OTIwMTc3MywianRpIjoiUnBZQUZXTWlvbklUTjhzOSIsInN1YiI6IjUyOSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.36djXTn2b-d_Od-Zk6UyuFm30tJaa3Z_5MOvaHN96ug";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 const Courses = () => {
   const [form, setForm] = useState({
@@ -31,7 +28,7 @@ const Courses = () => {
 
   const fetchCourses = async () => {
     try {
-      const res = await axios.get(`${API_BASE}/get-all-courses`, {
+      const res = await axios.get(API_URLS.GET_ALL_COURSES, {
         headers: { Authorization: TOKEN },
       });
       if (res.data.status_code === 200) setCourses(res.data.data || []);
@@ -81,7 +78,7 @@ const Courses = () => {
       formData.append("old_course_image", form.old_course_image);
 
     try {
-      const res = await axios.post(`${API_BASE}/save-course`, formData, {
+      const res = await axios.post(API_URLS.SAVE_COURSES, formData, {
         headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
       });
 
@@ -118,7 +115,7 @@ const Courses = () => {
     try {
       const formData = new FormData();
       formData.append("id", id);
-      const res = await axios.post(`${API_BASE}/view-course`, formData, {
+      const res = await axios.post(API_URLS.VIEW_COURSE, formData, {
         headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
       });
 
@@ -131,7 +128,7 @@ const Courses = () => {
           description: c.description || "",
           order_no: c.order_no || "",
           course_image: null,
-          preview: c.course_image ? `${API_BASE}/images/${c.course_image}` : null,
+          preview: c.course_image ? `${c.course_image}` : null,
           old_course_image: c.course_image || null,
         });
         setErrors({});
@@ -147,7 +144,7 @@ const Courses = () => {
     try {
       const formData = new FormData();
       formData.append("id", id);
-      const res = await axios.post(`${API_BASE}/enable-disable-course`, formData, {
+      const res = await axios.post(API_URLS.TOGGLE_COURSE, formData, {
         headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
       });
 

@@ -5,7 +5,7 @@ export const API_URLS = {
   REGISTER: `${DOMAIN_URL}/api/register`, 
   GET_HOMEWORK_DATA: `${DOMAIN_URL}/api/get-homework-data`,
   OPEN_BOOKS: `${DOMAIN_URL}/api/open-book`,
-  BOOK_ANSWERS: `${DOMAIN_URL}/api/book-answers`,
+  BOOK_ANSWERS: `${DOMAIN_URL}/api/book-answers`, 
   ASSIGNED_BOOKS: `${DOMAIN_URL}/api/assigned-books`,
   ASSIGNED_TESTS: `${DOMAIN_URL}/api/assigned-tests`,
   RAPID_RAPID_TEST: `${DOMAIN_URL}/api/assigned-rapid-tests`,
@@ -115,6 +115,7 @@ export const API_URLS = {
   TOGGLE_BANNER: `${DOMAIN_URL}/api/toggle-banner`,
   GET_ALL_COURSES: `${DOMAIN_URL}/api/get-all-courses`,
   SHOW_COURSE: `${DOMAIN_URL}/api/show-course`,
+  VIEW_COURSE: `${DOMAIN_URL}/api/view-course`,
   SAVE_COURSES: `${DOMAIN_URL}/api/save-course`,
   UPDATE_COURSE: `${DOMAIN_URL}/api/update-course`,
   TOGGLE_COURSE: `${DOMAIN_URL}/api/enable-disable-course`,
@@ -156,4 +157,6 @@ export const API_URLS = {
   CREATE_RAPID_TESTS: `${DOMAIN_URL}/api/create-rapid-test`,
   TOGGLE_SOCIALMEDIA: `${DOMAIN_URL}/api/toggle-socialmedia`,
   ASSIGNED_RAPID_TESTS_ADMIN: `${DOMAIN_URL}/api/assigned-rapid-tests-admin`,
+  GET_SLOTS_REQUESTS: `${DOMAIN_URL}/api/get-slot-requests`,
+   UPDATE_SLOT_CHANGE: `${DOMAIN_URL}/api/update-slot-change`,
 };

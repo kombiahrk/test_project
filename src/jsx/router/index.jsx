@@ -58,8 +58,7 @@ import EditTest from "./../pages/admin/test/EditTest";
 import DeleteTest from "./../pages/admin/test/DeleteTest";
 
 //Book Issue
-import BookIssue from "../pages/admin/book/BookIssue.jsx";
-import ViewBookIssue from "../pages/admin/book/ViewBookIssue";
+
 
 //Time Slot
 import AllTimeSlot from "./../pages/admin/timeslot/AllTimeSlot.jsx";
@@ -325,8 +324,8 @@ const Markup = () => {
     { url: "delete-test", component: <DeleteTest /> },
 
     //Book Issue
-     { url: "book-issue", component: <BookIssue /> },
-     { url: "view-book-issue/:id", component: <ViewBookIssue /> },
+     
+   
 
 
 

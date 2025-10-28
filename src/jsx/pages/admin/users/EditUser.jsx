@@ -304,6 +304,8 @@ const EditUser = () => {
         concept.location_ids.includes(selectedLocationId)
     );
   }, [formData.location, locations, concepts, formData.type]);
+
+  
   useEffect(() => {
     const fetchEditData = async () => {
       setLoading(true);
@@ -349,9 +351,13 @@ const EditUser = () => {
           }),
         ]);
 
-        setSpeedTests(speedRes.data.data || []);
-        setAssessmentTests(assessRes.data.data || []);
-        setRapidTests(rapidRes.data.data || []);
+         const fetchedSpeedTests = speedRes.data.data || [];
+        const fetchedAssessmentTests = assessRes.data.data || [];
+        const fetchedRapidTests = rapidRes.data.data || [];
+
+        setSpeedTests(fetchedSpeedTests); 
+        setAssessmentTests(fetchedAssessmentTests);
+        setRapidTests(fetchedRapidTests);
 
         const userRes = await axios.post(
           API_URLS.VIEW_USER,
@@ -362,6 +368,29 @@ const EditUser = () => {
         const userData = userRes.data.data.user;
         setUser(userData);
         document.title = `${userData.name} - Edit User`;
+
+        const userAllowedTestIds = Array.isArray(userData.allowed_tests)
+          ? userData.allowed_tests.map(Number)
+          : String(userData.allowed_tests || "")
+              .split(",")
+              .filter(Boolean) // Filter out any empty strings that might result from split
+              .map(Number);
+
+        const userAllowedRapidTestIds = Array.isArray(userData.allowed_rapid_tests)
+          ? userData.allowed_rapid_tests.map(Number)
+          : String(userData.allowed_rapid_tests || "")
+              .split(",")
+              .filter(Boolean)
+              .map(Number);
+
+        // Filter the user's allowed tests against the full lists of available tests
+        const initialSelectedSpeedTests = userAllowedTestIds.filter((testId) =>
+          fetchedSpeedTests.some((st) => st.id === testId)
+        );
+
+        const initialSelectedAssessmentTests = userAllowedTestIds.filter(
+          (testId) => fetchedAssessmentTests.some((at) => at.id === testId)
+        );
         const initialFormData = {
           name: userData.name || "",
           roll_no: userData.roll_no || "",
@@ -379,16 +408,8 @@ const EditUser = () => {
           accessToDownloads: [],
           studentPhoto: null,
           selectedTests: {
-            speed: Array.isArray(userData.allowed_tests)
-              ? userData.allowed_tests
-              : String(userData.allowed_tests || "")
-                  .split(",")
-                  .map(Number),
-            assessment: Array.isArray(userData.allowed_tests)
-              ? userData.allowed_tests
-              : String(userData.allowed_tests || "")
-                  .split(",")
-                  .map(Number),
+            speed: initialSelectedSpeedTests, // Use the correctly filtered list
+            assessment: initialSelectedAssessmentTests,
             rapid: Array.isArray(userData.allowed_rapid_tests)
               ? userData.allowed_rapid_tests
               : String(userData.allowed_rapid_tests || "")

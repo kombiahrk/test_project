@@ -2,9 +2,10 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Table, InputGroup, Form, Button, Pagination } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import axios from "axios"; 
 import { TOKEN } from "../../../constant/Token";
 import { FaEye, FaEdit, FaTrash, FaCheck } from "react-icons/fa";
+import { API_URLS } from "../../../constant/Constants";
 
 
 const PermanentSlotRequest = () => {
@@ -20,7 +21,7 @@ const PermanentSlotRequest = () => {
       setLoading(true);
       try {
         const response = await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/get-slot-requests",
+          API_URLS.GET_SLOTS_REQUESTS,
           {
             headers: {
               Authorization: `Bearer ${TOKEN}`,
@@ -57,7 +58,7 @@ const handleApprove = (id) => {
       try {
         // Call your update API
         await axios.post(
-          "https://darkviolet-sardine-199164.hostingersite.com/api/update-slot-change",
+          API_URLS.UPDATE_SLOT_CHANGE,
           { request_slot_id: id, status: 1 },
           { headers: { Authorization: `Bearer ${TOKEN}` } }
         );

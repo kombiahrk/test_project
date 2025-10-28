@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import axios from "axios";
 import { DOMAIN_URL } from "../../../constant/Constants";
+import { API_URLS } from "../../../constant/Constants";
+import { TOKEN } from "../../../constant/Token";
 
 
 
 const Gallery = () => {
-  const API_BASE = 'https://darkviolet-sardine-199164.hostingersite.com/api';
-const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
+
   const [form, setForm] = useState({
     id: null,
     title: "",
@@ -35,7 +36,7 @@ const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
   const fetchAlbums = async () => {
     if (!token) return;
     try {
-      const res = await axios.get(`${API_BASE}/get-all-gallery`, {
+      const res = await axios.get(API_URLS.GET_ALL, {
         headers: { Authorization: token },
       });
       if (res.data?.status_code === 200) {
@@ -87,7 +88,7 @@ const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
       formData.append("order_no", form.order);
       if (form.album instanceof File) formData.append("banner_image", form.album);
 
-      const res = await axios.post(`${API_BASE}/save-gallery`, formData, {
+      const res = await axios.post(API_URLS.SAVE, formData, {
         headers: { Authorization: token, "Content-Type": "multipart/form-data" },
       });
 
@@ -124,7 +125,7 @@ const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
     );
     try {
       await axios.post(
-        `${API_BASE}/enable-disable-gallery`,
+        API_URLS.TOGGLE,
         { id: album.id },
         { headers: { Authorization: token } }
       );
@@ -138,7 +139,7 @@ const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
     if (viewAlbum?.id === album.id) return setViewAlbum(null);
     try {
       const res = await axios.post(
-        `${API_BASE}/view-gallery`,
+        API_URLS.VIEW,
         { id: album.id },
         { headers: { Authorization: token } }
       );
@@ -293,7 +294,7 @@ const IMG_BASE = "https://darkviolet-sardine-199164.hostingersite.com/gallery/";
                         </p>
                         {viewAlbum.details?.banner_image && (
                           <img
-                            src={`${IMG_BASE}${viewAlbum.details.banner_image}`}
+                            src={`${viewAlbum.details.banner_image}`}
                             alt="album"
                             style={{
                               maxWidth: "100%",
