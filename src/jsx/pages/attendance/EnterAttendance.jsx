@@ -94,7 +94,7 @@ const EnterAttendance = () => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${TOKEN}`,
             },
-            body: JSON.stringify({ location_id: filters.locationId }),
+            body: JSON.stringify({  location_id: parseInt(filters.locationId, 10),}),
           });
           if (!response.ok) throw new Error(`Server error: ${response.status}`);
           const conceptsData = await response.json();

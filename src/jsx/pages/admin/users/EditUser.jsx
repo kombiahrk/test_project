@@ -381,6 +381,27 @@ const EditUser = () => {
   courseDetails: {},
    assessmentDates: {},
 };
+if (userData.location && initialLocations.length > 0) {
+  const normalizedUserLocation = userData.location.toLowerCase().trim(); 
+  const matchedLocation = initialLocations.find(loc =>
+    loc.name.toLowerCase().trim() === normalizedUserLocation
+  );
+  if (matchedLocation) {
+    initialFormData.location = matchedLocation.name;
+  }
+}
+if (userData.doj) {
+  const dateObj = new Date(userData.doj);
+  
+  dateObj.setDate(dateObj.getDate() + 1);
+  initialFormData.doj = dateObj;
+}
+if (userData.dob) {
+  const dateObj = new Date(userData.dob);
+  dateObj.setDate(dateObj.getDate() + 1);
+  initialFormData.dob = dateObj;
+}
+setFormData(initialFormData);
 
  const fetchedAssessmentDates = {};
       if (Array.isArray(userData.assmt_expiry_info)) {
@@ -731,12 +752,24 @@ const handleTestSelection = (testType, testId) => {
     submitData.append("id", id);
     submitData.append("name", formData.name);
     submitData.append("roll_no", formData.roll_no);
-    submitData.append("doj", formData.doj);
+ if (formData.doj) {
+  const dojDate = new Date(formData.doj);
+  dojDate.setDate(dojDate.getDate() - 1); // subtract 1 day
+  submitData.append("doj", dojDate.toISOString().split("T")[0]);
+} else {
+  submitData.append("doj", ""); // Send empty if not selected
+}
     submitData.append("email", formData.email);
     submitData.append("location", formData.location);
     submitData.append("type", formData.type);
     submitData.append("parent", formData.parent);
-    submitData.append("dob", formData.dob);
+   if (formData.dob) {
+  const dobDate = new Date(formData.dob);
+  dobDate.setDate(dobDate.getDate() - 1); // subtract 1 day
+  submitData.append("dob", dobDate.toISOString().split("T")[0]);
+} else {
+  submitData.append("dob", ""); // Send empty if not selected
+}
     submitData.append("address", formData.address);
     submitData.append("sex", formData.sex);
     submitData.append("contact_1", formData.contact_1);
@@ -771,11 +804,12 @@ const mergedRapidTests = Array.from(new Set([...existingRapidTests, ...selectedR
 
 submitData.append("allowed_rapid_tests", mergedRapidTests.join(","));
 
-  if (Array.isArray(formData.selectedBooks)) {
-  formData.selectedBooks.forEach((bookId) => {
-    submitData.append("allowed_books[]", String(bookId));
-  });
-} 
+ if (Array.isArray(formData.selectedBooks) && formData.selectedBooks.length > 0) {
+  submitData.append("allowed_books", formData.selectedBooks.join(","));
+} else {
+  // If no books are selected, send an empty string or omit the field, depending on your API
+  submitData.append("allowed_books", ""); 
+}
 
     submitData.append(
       "allowed_rapid_tests_time",
@@ -1028,12 +1062,12 @@ if (formData.type === "student") {
                     Date of Joining <span className="text-danger">*</span>
                   </Form.Label>
                       <DatePicker
-                        selected={formData.doj ? new Date(formData.doj) : null}
-                        onChange={(date) =>
-                          handleChange({
-                            target: { name: "doj", value: date.toISOString().split("T")[0] },
-                          })
-                        }
+                         selected={formData.doj instanceof Date ? formData.doj : (formData.doj ? new Date(formData.doj + "T00:00:00Z") : null)}
+  onChange={(date) =>
+    handleChange({
+      target: { name: "doj", value: date ? date.toISOString().split("T")[0] : "" }, // Send back as YYYY-MM-DD string
+    })
+  }
                         dateFormat="yyyy-MM-dd"
                         className="form-control"
                         placeholderText="Select date"
@@ -1123,6 +1157,27 @@ if (formData.type === "student") {
        
             </Row>
             <Row className="my-4">
+               <Col xs={6} lg={3} className="mb-2">
+                <Dropdown>
+                  <Dropdown.Toggle variant="primary" id="d-b" className="w-100">
+                    Books
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    style={{ maxHeight: "200px", overflowY: "auto" }}
+                  >
+                    {books.map((b) => (
+                      <Dropdown.Item as="div" key={b.id} onClick={(e) => e.stopPropagation()}>
+                        <Form.Check
+                          type="checkbox"
+                          label={b.name}
+                          checked={formData.selectedBooks.includes(b.id)}
+                          onChange={() => handleBookSelection(b.id)}
+                        />
+                      </Dropdown.Item>
+                    ))}
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Col>
               <Col xs={6} lg={3} className="mb-2">
                 <Dropdown>
                   <Dropdown.Toggle
@@ -1197,7 +1252,7 @@ if (formData.type === "student") {
                               placeholderText="Select Date"
                               className="form-control form-control-sm"
                               minDate={new Date()} 
-                               maxDate={addDays(new Date(), 30)} 
+                              
                             />
                 
                             {/* Time Picker */}
@@ -1217,27 +1272,7 @@ if (formData.type === "student") {
                 </Dropdown.Menu>
                 </Dropdown>
               </Col>
-              <Col xs={6} lg={3} className="mb-2">
-                <Dropdown>
-                  <Dropdown.Toggle variant="primary" id="d-b" className="w-100">
-                    Books
-                  </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
-                  >
-                    {books.map((b) => (
-                      <Dropdown.Item as="div" key={b.id} onClick={(e) => e.stopPropagation()}>
-                        <Form.Check
-                          type="checkbox"
-                          label={b.name}
-                          checked={formData.selectedBooks.includes(b.id)}
-                          onChange={() => handleBookSelection(b.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
-                  </Dropdown.Menu>
-                </Dropdown>
-              </Col>
+             
               <Col xs={6} lg={3} className="mb-2">
                  <Dropdown>
                <Dropdown.Toggle variant="primary" id="d-r-t" className="w-100">

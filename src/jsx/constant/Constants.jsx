@@ -34,7 +34,7 @@ export const API_URLS = {
   GET_LOCATIONS: `${DOMAIN_URL}/api/get-locations`,
   GET_CONCEPTS: `${DOMAIN_URL}/api/get-concepts`,
   GET_STAFFS: `${DOMAIN_URL}/api/get-staffs`,
-  GET_CONCEPT_LOCATIONS: `${DOMAIN_URL}/api/get-concept-locations`,
+  GET_CONCEPT_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,
   STORE_ATTENDANCE: `${DOMAIN_URL}/api/store-attendance`,
   STUDENT_ATTENDANCE_SEARCH: `${DOMAIN_URL}/api/student-attendance-search-data`,
   GET_STUDENTS_FOR_ATTENDANCE: `${DOMAIN_URL}/api/get-students-for-attendance`,
