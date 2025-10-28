@@ -203,7 +203,8 @@ const AssignedTests = ({ isActive }) => {
                       <h4 className="card-title">{test.name}</h4>
                       <div className="card-content">
                         <div className="sweetalert">
-                          {test.test_taken_today == true &&  test.type == 'Speed' ? (
+                          {test.test_taken_today == true &&
+                          test.type == "Speed" ? (
                             <button
                               className="btn btn-secondary"
                               disabled
