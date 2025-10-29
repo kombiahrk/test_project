@@ -132,37 +132,32 @@ const ViewRapidTest = () => {
                 Q & A : <span className="text-primary">{rapidTest.name}</span>
               </h6>
               <div className="mb-4 d-flex flex-wrap gap-2">
-                {sections.map((sec) => (
+                 {rapidTest.questions.map((section) => (
                   <Button
-                    key={sec}
+                    key={section.key}
                     variant="primary"
                     size="sm"
                     onClick={() =>
                       document
-                        .getElementById(`section-${sec}`)
+                        .getElementById(`section-${section.key}`)
                         ?.scrollIntoView({ behavior: "smooth" })
                     }
                   >
-                    {sec}
+                    {section.key}
                   </Button>
                 ))}
               </div>
 
               {/* Render Sections */}
-              {sections.map((sec) => {
-                const section = rapidTest.questions[sec];
-                const sectionQuestions = section.questions || {};
-                const questionKeys = Object.keys(sectionQuestions);
-
-                return (
-                  <div id={`section-${sec}`} key={sec} className="mb-5">
+              {rapidTest.questions.map((section, sectionIndex) => (
+                  <div id={`section-${section.key}`} key={section.key} className="mb-5">
                     <Button variant="outline-primary" className="mb-3">
-                      {section.title || sec}
+                      {section.title || section.key}
                     </Button>
 
                     {/* Column-based layout (like ViewAllTest) */}
                     <div className="d-flex flex-wrap justify-content-start">
-                      {questionKeys.map((qKey, colIndex) => (
+                      {section.questions.map((questionColumn, colIndex) => (
                         <div
                           key={colIndex}
                           className="d-flex flex-column mb-3"
@@ -179,11 +174,11 @@ const ViewRapidTest = () => {
                               backgroundColor: "#f0f0f0",
                             }}
                           >
-                            {sec}-{qKey}
+                            {section.key}-{colIndex + 1}
                           </div>
 
                           {/* Options */}
-                          {sectionQuestions[qKey].map((option, rowIndex) => (
+                          {questionColumn.map((option, rowIndex) => (
                             <div
                               key={rowIndex}
                               className="d-flex align-items-center justify-content-center border p-2"
@@ -210,7 +205,7 @@ const ViewRapidTest = () => {
                               marginTop: "-1px",
                             }}
                           >
-                            {section.answers[qKey] ?? ""}
+                             {section.answers[colIndex] ?? ""}
                           </div>
                         </div>
                       ))}
@@ -218,8 +213,7 @@ const ViewRapidTest = () => {
 
                     <hr style={{ borderColor: "grey", margin: "1.5rem 0" }} />
                   </div>
-                );
-              })}
+                ))}
 
               {/* ✅ Bottom Right Buttons */}
               <div className="d-flex justify-content-end mt-4 gap-2">
