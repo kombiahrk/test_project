@@ -9,7 +9,8 @@ import {
   Tab,
   Tabs,
   Table,
-  Form, Pagination
+  Form,
+  Pagination,
 } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
@@ -19,7 +20,6 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
-
 
 const ViewUser = () => {
   const { id } = useParams();
@@ -36,20 +36,18 @@ const ViewUser = () => {
   const [userdata, setUserdata] = useState(null);
   const [rapidLoading, setRapidLoading] = useState(true);
   const [attendances, setAttendances] = useState([]);
-const [attLoading, setAttLoading] = useState(true);
-const [fees, setFees] = useState([]);
-const [feesLoading, setFeesLoading] = useState(true);
-const [bookIssues, setBookIssues] = useState([]);
-const navigate = useNavigate();
-const [newCalibreId, setNewCalibreId] = useState('');
-const [levelBookIssues, setLevelBookIssues] = useState([]);
-const [levelBookLoading, setLevelBookLoading] = useState(true);
- const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
+  const [attLoading, setAttLoading] = useState(true);
+  const [fees, setFees] = useState([]);
+  const [feesLoading, setFeesLoading] = useState(true);
+  const [bookIssues, setBookIssues] = useState([]);
+  const navigate = useNavigate();
+  const [newCalibreId, setNewCalibreId] = useState("");
+  const [levelBookIssues, setLevelBookIssues] = useState([]);
+  const [levelBookLoading, setLevelBookLoading] = useState(true);
+  const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
 
-
-
-const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
-const [submittingBooks, setSubmittingBooks] = useState(false);
+  const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
+  const [submittingBooks, setSubmittingBooks] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 30;
@@ -65,176 +63,149 @@ const [submittingBooks, setSubmittingBooks] = useState(false);
 
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
-
-
   // Total pages
   const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
 
+  useEffect(() => {
+    const fetchBookIssues = async () => {
+      try {
+        const res = await axios.post(
+          API_URLS.SHOW_BOOK_ISSUE,
+          { user_id: id },
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
 
-
-useEffect(() => {
-  const fetchBookIssues = async () => {
-    try {
-      const res = await axios.post(
-        API_URLS.SHOW_BOOK_ISSUE,
-        { user_id: id },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
-
-      if (res.data.status) {
-        const userLevelId = res.data.user?.level_id || 0; 
-        const answers = (res.data.answers || []).map((a) => ({
-          ...a,
-          status: a.payment?.status ? a.payment.status.toLowerCase() : "unpaid",
-          amount: a.payment?.amount || "",
-          receipt_date: a.payment?.receipt_date || null,
-          book_issue_date: a.book_issue_date || null,
+        if (res.data.status) {
+          const userLevelId = res.data.user?.level_id || 0;
+          const answers = (res.data.answers || []).map((a) => ({
+            ...a,
+            status: a.payment?.status
+              ? a.payment.status.toLowerCase()
+              : "unpaid",
+            amount: a.payment?.amount || "",
+            receipt_date: a.payment?.receipt_date || null,
+            book_issue_date: a.book_issue_date || null,
             new_level_id: a.new_level_id || userLevelId,
-          
-        }));
-        setBookIssues(answers);
-        setModifiedBookIds(new Set());
-      } else {
-        console.error(res.data.message || "Failed to fetch book issues");
-      }
-    } catch (err) {
-      console.error("Error fetching book issues:", err);
-    }
-  };
-
-  if (id) fetchBookIssues();
-}, [id]);
-
-useEffect(() => {
-  const fetchLevelBookIssues = async () => {
-    try {
-      const res = await axios.get(
-        `${API_URLS.LEVEL_BOOK_RESULTS}?user_id=${id}`,
-       
-      );
-
-      if (res.data?.status) {
-        setLevelBookIssues(res.data.level_book_issue || []);
-        setLastLevelBookDiff(res.data.level_bi_last_date || null);
-        
-      } else {
-        console.error("Failed to fetch level book issues");
-      }
-    } catch (err) {
-      console.error("Error fetching level book issue data:", err);
-    } finally {
-      setLevelBookLoading(false);
-    }
-  };
-
-  if (id) fetchLevelBookIssues();
-}, [id]);
-
-
-
-const updateBookIssueField = (index, field, value) => {
-  const updated = [...bookIssues];
-  const rowId = updated[index].id;
-  updated[index][field] = value;
-  setBookIssues(updated); 
-  setModifiedBookIds(prev => new Set(prev).add(rowId));
-};
-
-
-
-useEffect(() => {
-  const fetchFees = async () => {
-    try {
-      const res = await axios.get(
-       API_URLS.GET_FEES_STATUS,
-        {
-          params: { user_id: id },
-         
+          }));
+          setBookIssues(answers);
+          setModifiedBookIds(new Set());
+        } else {
+          console.error(res.data.message || "Failed to fetch book issues");
         }
-      );
-
-      if (res.data?.status) {
-        setFees(res.data.data || []);
-      } else {
-        console.error("Failed to fetch fees");
+      } catch (err) {
+        console.error("Error fetching book issues:", err);
       }
-    } catch (err) {
-      console.error("Error fetching fees:", err);
-    } finally {
-      setFeesLoading(false);
-    }
+    };
+
+    if (id) fetchBookIssues();
+  }, [id]);
+
+  useEffect(() => {
+    const fetchLevelBookIssues = async () => {
+      try {
+        const res = await axios.get(
+          `${API_URLS.LEVEL_BOOK_RESULTS}?user_id=${id}`
+        );
+
+        if (res.data?.status) {
+          setLevelBookIssues(res.data.level_book_issue || []);
+          setLastLevelBookDiff(res.data.level_bi_last_date || null);
+        } else {
+          console.error("Failed to fetch level book issues");
+        }
+      } catch (err) {
+        console.error("Error fetching level book issue data:", err);
+      } finally {
+        setLevelBookLoading(false);
+      }
+    };
+
+    if (id) fetchLevelBookIssues();
+  }, [id]);
+
+  const updateBookIssueField = (index, field, value) => {
+    const updated = [...bookIssues];
+    const rowId = updated[index].id;
+    updated[index][field] = value;
+    setBookIssues(updated);
+    setModifiedBookIds((prev) => new Set(prev).add(rowId));
   };
 
-  if (id) fetchFees();
-}, [id]);
+  useEffect(() => {
+    const fetchFees = async () => {
+      try {
+        const res = await axios.get(API_URLS.GET_FEES_STATUS, {
+          params: { user_id: id },
+        });
 
+        if (res.data?.status) {
+          setFees(res.data.data || []);
+        } else {
+          console.error("Failed to fetch fees");
+        }
+      } catch (err) {
+        console.error("Error fetching fees:", err);
+      } finally {
+        setFeesLoading(false);
+      }
+    };
 
-useEffect(() => {
-  const fetchRapidTests = async () => {
-    try {
-      const res = await axios.get(
-        API_URLS.RAPID_TEST_RESULTS,
-        {
+    if (id) fetchFees();
+  }, [id]);
+
+  useEffect(() => {
+    const fetchRapidTests = async () => {
+      try {
+        const res = await axios.get(API_URLS.RAPID_TEST_RESULTS, {
           params: { user_id: id },
           headers: { Authorization: `Bearer ${TOKEN}` },
+        });
+
+        if (res.data?.status) {
+          setRapidTests(res.data.data.results || []);
+          setUserdata(res.data.data.user || null);
+        } else {
+          console.error("Failed to fetch rapid test results");
         }
-      );
-
-      if (res.data?.status) {
-        setRapidTests(res.data.data.results || []);
-        setUserdata(res.data.data.user || null); 
-        
-      } else {
-        console.error("Failed to fetch rapid test results");
+      } catch (err) {
+        console.error("Error fetching rapid test results:", err);
+      } finally {
+        setRapidLoading(false);
       }
-    } catch (err) {
-      console.error("Error fetching rapid test results:", err);
-    } finally {
-      setRapidLoading(false);
-    }
-  };
+    };
 
-  if (id) fetchRapidTests();
-}, [id]);
+    if (id) fetchRapidTests();
+  }, [id]);
 
-useEffect(() => {
-  const fetchAttendances = async () => {
-    try {
-      const res = await axios.get(
-        API_URLS.GET_LAST_ATTENDANCES,
-        {
+  useEffect(() => {
+    const fetchAttendances = async () => {
+      try {
+        const res = await axios.get(API_URLS.GET_LAST_ATTENDANCES, {
           params: { user_id: id },
-         
+        });
+
+        if (res.data?.status) {
+          setAttendances(res.data.data || []);
+        } else {
+          console.error("Failed to fetch attendance records");
         }
-      );
-
-      if (res.data?.status) {
-        setAttendances(res.data.data || []);
-      } else {
-        console.error("Failed to fetch attendance records");
+      } catch (err) {
+        console.error("Error fetching attendance records:", err);
+      } finally {
+        setAttLoading(false);
       }
-    } catch (err) {
-      console.error("Error fetching attendance records:", err);
-    } finally {
-      setAttLoading(false);
-    }
-  };
+    };
 
-  if (id) fetchAttendances();
-}, [id]);
-
+    if (id) fetchAttendances();
+  }, [id]);
 
   // --- Fetch performance results ---
   useEffect(() => {
     const fetchPerformance = async () => {
       try {
-        const res = await axios.get(
-  API_URLS.PERFORMANCE_DATA,
-  {
-    params: { user_id: id }, 
-   
-  }
-);
+        const res = await axios.get(API_URLS.PERFORMANCE_DATA, {
+          params: { user_id: id },
+        });
 
         if (res.data?.status) {
           setPerformance(res.data.data);
@@ -252,62 +223,58 @@ useEffect(() => {
     if (id) fetchPerformance();
   }, [id]);
 
-    useEffect(() => {
-      const fetchTestResults = async () => {
-        try {
+  useEffect(() => {
+    const fetchTestResults = async () => {
+      try {
         const res = await axios.post(
-      API_URLS.TEST_RESULTS,
-      { user_id: id }, 
-      {
-        headers: {
-          Authorization: `Bearer ${TOKEN}`,
-        },
+          API_URLS.TEST_RESULTS,
+          { user_id: id },
+          {
+            headers: {
+              Authorization: `Bearer ${TOKEN}`,
+            },
+          }
+        );
+
+        if (res.data?.status) {
+          setTestResults(res.data.answers || []);
+        } else {
+          console.error("Failed to fetch test results");
+        }
+      } catch (err) {
+        console.error("Error fetching test results:", err);
+      } finally {
+        setTestLoading(false);
       }
-    );
+    };
 
+    if (id) fetchTestResults();
+  }, [id]);
 
-      if (res.data?.status) {
-        setTestResults(res.data.answers || []);
-      } else {
-        console.error("Failed to fetch test results");
+  useEffect(() => {
+    const fetchBookResults = async () => {
+      try {
+        const res = await axios.post(
+          API_URLS.GET_BOOK_RESULTS,
+          { user_id: id },
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+
+        if (res.data?.status) {
+          setBookResults(res.data.book_answers || []);
+        } else {
+          setError("Failed to fetch book results");
+        }
+      } catch (err) {
+        console.error("Error fetching book results:", err);
+        setError("Failed to load book results");
+      } finally {
+        setBookLoading(false);
       }
-    } catch (err) {
-      console.error("Error fetching test results:", err);
-    } finally {
-      setTestLoading(false);
-    }
-  };
+    };
 
-  if (id) fetchTestResults();
-}, [id]);
-
-useEffect(() => {
-  const fetchBookResults = async () => {
-    try {
-      const res = await axios.post(
-        API_URLS.GET_BOOK_RESULTS,
-        { user_id: id }, 
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
-
-      if (res.data?.status) {
-        setBookResults(res.data.book_answers || []);
-      } else {
-        setError("Failed to fetch book results");
-      }
-    } catch (err) {
-      console.error("Error fetching book results:", err);
-      setError("Failed to load book results");
-    } finally {
-      setBookLoading(false);
-    }
-  };
-
-  if (id) fetchBookResults();
-}, [id]);
-
-
-
+    if (id) fetchBookResults();
+  }, [id]);
 
   // --- Fetch user details ---
   useEffect(() => {
@@ -363,67 +330,76 @@ useEffect(() => {
     fetchUser();
   }, [id]);
 
+  const submitBookIssues = async () => {
+    if (modifiedBookIds.size === 0) {
+      alert("No changes to submit!");
+      return;
+    }
 
-const submitBookIssues = async () => {
-  if (modifiedBookIds.size === 0) {
-    alert("No changes to submit!");
-    return;
-  }
+    setSubmittingBooks(true);
 
-  setSubmittingBooks(true);
+    try {
+      const promises = bookIssues
+        .filter((a) => modifiedBookIds.has(a.id))
+        .map((a) => {
+          const payload = {
+            user_id: Number(id),
+            answer_id: Number(a.id),
+            result: String(a.result),
+            toper_rank: a.toper_rank || null,
+            book_issue_date: a.book_issue_date,
+            new_level_id: Number(newCalibreId)
+              ? Number(newCalibreId)
+              : a.new_level_id,
 
-  try {
-    const promises = bookIssues
-      .filter(a => modifiedBookIds.has(a.id))
-      .map(a => {
-        const payload = {
-          user_id: Number(id),
-          answer_id: Number(a.id),
-          result: String(a.result),
-           toper_rank: a.toper_rank || null,
-          book_issue_date: a.book_issue_date,
-          new_level_id: Number(newCalibreId) ? Number(newCalibreId) : a.new_level_id,
+            payment: {
+              receipt_date: a.receipt_date || null,
+              amount: Number(a.amount || 0),
+              status: a.status?.toLowerCase() === "paid" ? "paid" : "unpaid",
+            },
+          };
+          return axios.post(API_URLS.UPDATE_BOOK_ISSUE, payload, {
+            headers: { Authorization: `Bearer ${TOKEN}` },
+          });
+        });
 
-          payment: {
-            receipt_date: a.receipt_date || null,
-            amount: Number(a.amount || 0),
-            status: a.status?.toLowerCase() === "paid" ? "paid" : "unpaid",
-          },
-        };
-        return axios.post(
-          API_URLS.UPDATE_BOOK_ISSUE,
-          payload,
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
-      });
+      await Promise.all(promises);
+      alert("Book issues updated successfully!");
 
-    await Promise.all(promises);
-    alert("Book issues updated successfully!");
-
-    setModifiedBookIds(new Set());
-    
-  } catch (err) {
-    console.error(err);
-    alert("Error submitting book issues");
-  } finally {
-    setSubmittingBooks(false);
-  }
-};
-
+      setModifiedBookIds(new Set());
+    } catch (err) {
+      console.error(err);
+      alert("Error submitting book issues");
+    } finally {
+      setSubmittingBooks(false);
+    }
+  };
 
   const ActionButtons = () => (
     <div className="d-flex justify-content-end mt-3" style={{ gap: "10px" }}>
       <Link to="/all-user" className="btn btn-primary">
         Users
       </Link>
-       <Link to={`/edit-user/${Number(id)}`} className="btn btn-primary" style={{
-                  backgroundColor: "#7E4BF4",
-                  borderColor: "#7E4BF4",
-                }}>
+      <Link
+        to={`/edit-user/${Number(id)}`}
+        className="btn btn-primary"
+        style={{
+          backgroundColor: "#7E4BF4",
+          borderColor: "#7E4BF4",
+        }}
+      >
         Edit
       </Link>
-     
-    
+      <Link
+        to={`/show-homework/${Number(id)}`}
+        className="btn btn-primary"
+        style={{
+          backgroundColor: "#28A745",
+          borderColor: "#28A745",
+        }}
+      >
+        Homeworks
+      </Link>
     </div>
   );
 
@@ -475,16 +451,18 @@ const submitBookIssues = async () => {
           }}
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-          {user.fullName}  <Badge bg="info">{user.calibre}</Badge> 
-          <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
-            {user?.concept_slots?.[0]?.slot_1_day || ""},  {user?.concept_slots?.[0]?.slot_2_day || ""}  {user?.concept_slots?.[0]?.slot_3_day || ""} {lastLevelBookDiff !== null && (
-      <span style={{ marginLeft: "10px", color: "green" }}>
-        ({lastLevelBookDiff})
-      </span>
-    )}
-          </span>
-
-        </h5>
+            {user.fullName} <Badge bg="info">{user.calibre}</Badge>
+            <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
+              {user?.concept_slots?.[0]?.slot_1_day || ""},{" "}
+              {user?.concept_slots?.[0]?.slot_2_day || ""}{" "}
+              {user?.concept_slots?.[0]?.slot_3_day || ""}{" "}
+              {lastLevelBookDiff !== null && (
+                <span style={{ marginLeft: "10px", color: "green" }}>
+                  ({lastLevelBookDiff})
+                </span>
+              )}
+            </span>
+          </h5>
 
           <ActionButtons />
         </div>
@@ -492,12 +470,11 @@ const submitBookIssues = async () => {
         <Row>
           <Col md={12}>
             <Row>
-              
               <Col md={3}>
                 <h4>User ID</h4>
                 <div className="text-muted">{user.userId}</div>
               </Col>
-              
+
               <Col md={3}>
                 <h4>Date of Joining</h4>
                 <div className="text-muted">{user.dateOfJoining}</div>
@@ -506,7 +483,7 @@ const submitBookIssues = async () => {
                 <h4>Location</h4>
                 <div className="text-muted">{user.location}</div>
               </Col>
-            
+
               <Col md={3}>
                 <h4>Parent's Name</h4>
                 <div className="text-muted">{user.parentName}</div>
@@ -515,11 +492,11 @@ const submitBookIssues = async () => {
                 <h4>Email</h4>
                 <div className="text-muted">{user.email}</div>
               </Col>
-               <Col md={3}>
+              <Col md={3}>
                 <h4>Date of Birth</h4>
                 <div className="text-muted">{user.dob}</div>
               </Col>
-               <Col md={3}>
+              <Col md={3}>
                 <h4>Contact</h4>
                 <div className="text-muted">{user.contact}</div>
               </Col>
@@ -527,18 +504,16 @@ const submitBookIssues = async () => {
                 <h4>Whatsapp</h4>
                 <div className="text-muted">{user.whatsapp}</div>
               </Col>
-               {/* <Col md={12}>
+              {/* <Col md={12}>
                 <h4>Address</h4>
                 <div className="text-muted">{user.address}</div>
               </Col> */}
             </Row>
           </Col>
-          
         </Row>
 
         {/* --- RESULTS SECTION --- */}
         <div className="mt-5">
-        
           {perfLoading ? (
             <div className="d-flex justify-content-center align-items-center">
               <Spinner animation="border" />
@@ -546,487 +521,534 @@ const submitBookIssues = async () => {
           ) : error ? (
             <div className="alert alert-danger">{error}</div>
           ) : (
-     <Tabs defaultActiveKey="speed" className="mb-3">
-
-                   {/* TAB 6: Book Results */}
-                  <Tab eventKey="books" title="Book Results">
-                    {bookLoading ? (
-                      <div className="d-flex justify-content-center align-items-center">
-                        <Spinner animation="border" />
-                      </div>
-                    ) : bookResults.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Book Name</th>
-                            <th>Created At</th>
-                            <th>Score</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                          
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {bookResults.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.book_name}</td>
-                              <td>{item.created_at}</td>
+            <Tabs defaultActiveKey="speed" className="mb-3">
+              {/* TAB 6: Book Results */}
+              <Tab eventKey="books" title="Book Results">
+                {bookLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : bookResults.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Book Name</th>
+                        <th>Created At</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bookResults.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.book_name}</td>
+                          <td>{item.created_at}</td>
+                          <td>{item.score}</td>
+                          <td>{item.status_label}</td>
+                          <td className="text-center">
+                            {/* 👇 View Icon Button */}
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              className="me-1"
+                              title="View"
+                              onClick={() =>
+                                window.open(
+                                  `/panel/book-view/${item.id}`,
+                                  "_blank"
+                                )
+                              }
+                            >
+                              <i className="bi bi-eye-fill"></i>
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+              <Tab eventKey="testResults" title="Speed Results">
+                {testLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : testResults.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <>
+                    <Table striped bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Test Name</th>
+                          <th>Start Date</th>
+                          <th>Start Time</th>
+                          <th>Time Taken (min)</th>
+                          <th>Score</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {testResults
+                          .slice(
+                            (currentPage - 1) * itemsPerPage,
+                            currentPage * itemsPerPage
+                          )
+                          .map((item, idx) => (
+                            <tr key={item.id || idx}>
+                              <td>
+                                {(currentPage - 1) * itemsPerPage + idx + 1}
+                              </td>
+                              <td>{item.test_name}</td>
+                              <td>{item.test_start_date}</td>
+                              <td>{item.test_start_time}</td>
+                              <td>{item.time_taken}</td>
                               <td>{item.score}</td>
-                              <td>{item.status_label}</td>
                               <td className="text-center">
-                              {/* 👇 View Icon Button */}
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  className="me-1"
+                                  title="View"
+                                  onClick={() =>
+                                    window.open(
+                                      `/panel/test-view/${item.id}`,
+                                      "_blank"
+                                    )
+                                  }
+                                >
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </Table>
+
+                    {/* Pagination */}
+                    <div className="d-flex justify-content-center">
+                      <Pagination>
+                        {Array.from({ length: totalresultsPages }, (_, i) => (
+                          <Pagination.Item
+                            key={i + 1}
+                            active={i + 1 === currentPage}
+                            onClick={() => setCurrentPage(i + 1)}
+                          >
+                            {i + 1}
+                          </Pagination.Item>
+                        ))}
+                      </Pagination>
+                    </div>
+                  </>
+                )}
+              </Tab>
+              <Tab eventKey="attendance" title="Attendance Records">
+                {attLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : attendances.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No attendance records found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Level</th>
+                        <th>Present</th>
+                        <th>Time</th>
+                        <th>Hours</th>
+                        <th>HW</th>
+                        <th>Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attendances.map((item, idx) => (
+                        <tr key={item.id}>
+                          <td>{idx + 1}</td>
+                          <td>{new Date(item.date).toLocaleDateString()}</td>
+                          <td>{item.level}</td>
+                          <td>{item.present}</td>
+                          <td>{item.time}</td>
+                          <td>{item.hours}</td>
+                          <td>{item.hw}</td>
+                          <td>{item.score}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+
+              <Tab eventKey="bookIssues" title="Book Issue Records">
+                {bookIssues.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No book issues found!
+                  </div>
+                ) : (
+                  <>
+                    <Table bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Test Name / Book</th>
+                          <th>Score</th>
+                          <th>Total Questions</th>
+                          <th>Start Date</th>
+                          <th>Receipt Date</th>
+                          <th>Status</th>
+                          <th>Amount</th>
+                          <th>Book Issue Date</th>
+                          {/* Added Result Column */}
+                          <th>Result</th>
+                          {/* 🚀 NEW COLUMN FOR TOPER */}
+                          <th>Toper</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookIssues.map((a, index) => (
+                          <tr
+                            key={a.id}
+                            style={
+                              modifiedBookIds.has(a.id)
+                                ? { backgroundColor: "#e8f5e9" }
+                                : {}
+                            }
+                          >
+                            <td>{index + 1}</td>
+                            <td>{a.test_name}</td>
+                            <td>{a.score}</td>
+                            <td>{a.total_questions}</td>
+                            <td>
+                              {a.test_start_date} {a.test_start_time}
+                            </td>
+                            <td>
+                              <DatePicker
+                                selected={
+                                  a.receipt_date
+                                    ? new Date(a.receipt_date)
+                                    : null
+                                }
+                                onChange={(date) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "receipt_date",
+                                    date?.toISOString().split("T")[0]
+                                  )
+                                }
+                                dateFormat="yyyy-MM-dd"
+                                className="form-control"
+                                placeholderText="Select date"
+                              />
+                            </td>
+                            <td style={{ minWidth: "100px" }}>
+                              <Form.Select
+                                value={a.status || "unpaid"}
+                                onChange={(e) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "status",
+                                    e.target.value
+                                  )
+                                }
+                              >
+                                <option value="paid">Paid</option>
+                                <option value="unpaid">Unpaid</option>
+                              </Form.Select>
+                            </td>
+                            <td style={{ minWidth: "100px" }}>
+                              <Form.Control
+                                type="number"
+                                value={a.amount || ""}
+                                onChange={(e) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "amount",
+                                    e.target.value
+                                  )
+                                }
+                              />
+                            </td>
+                            <td style={{ minWidth: "80px" }}>
+                              <DatePicker
+                                selected={
+                                  a.book_issue_date
+                                    ? new Date(a.book_issue_date)
+                                    : null
+                                }
+                                onChange={(date) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "book_issue_date",
+                                    date?.toISOString().split("T")[0]
+                                  )
+                                }
+                                dateFormat="yyyy-MM-dd"
+                                className="form-control"
+                                placeholderText="Select date"
+                              />
+                            </td>
+
+                            {/* Result Cell */}
+                            <td style={{ minWidth: "150px" }}>
+                              <Form.Select
+                                value={
+                                  a.result ? a.result.trim().toUpperCase() : ""
+                                }
+                                onChange={(e) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "result",
+                                    e.target.value
+                                  )
+                                }
+                              >
+                                <option value="">Select</option>
+                                <option value="CHAMPION">CHAMPION</option>
+                                <option value="CO-CHAMPION">Co-CHAMPION</option>
+                                <option value="ACHIEVER">ACHIEVER</option>
+                                <option value="WINNER">WINNER</option>
+                                <option value="SURVIVOR">SURVIVOR</option>
+                              </Form.Select>
+                            </td>
+
+                            <td style={{ minWidth: "80px" }}>
+                              <Form.Select
+                                value={a.toper_rank || ""}
+                                onChange={(e) =>
+                                  updateBookIssueField(
+                                    index,
+                                    "toper_rank",
+                                    e.target.value
+                                  )
+                                }
+                              >
+                                <option value="">Select</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                              </Form.Select>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+
+                    <div className="d-flex justify-content-end">
+                      <div style={{ marginRight: "15px" }}>
+                        <label htmlFor="new_level" className="me-2 mb-0">
+                          <b>New Calibre:</b>
+                        </label>
+                        <Form.Select
+                          id="new_level"
+                          name="new_level"
+                          style={{ display: "inline-block", width: "auto" }}
+                          value={newCalibreId}
+                          onChange={(e) => setNewCalibreId(e.target.value)}
+                        >
+                          <option value="">Select</option>
+                          <option value="1">Nimble</option>
+                          <option value="2">Winner</option>
+                          <option value="3">Proficient</option>
+                          <option value="4">Ace</option>
+                          <option value="5">Master</option>
+                          <option value="6">Adroit</option>
+                          <option value="7">Wizard</option>
+                          <option value="8">Virtuoso</option>
+                          <option value="9">Adept</option>
+                          <option value="10">Genius</option>
+                          <option value="11">Prodigy</option>
+                        </Form.Select>
+                      </div>
+                      <Button
+                        variant="success"
+                        onClick={submitBookIssues}
+                        disabled={submittingBooks}
+                      >
+                        {submittingBooks ? "Submitting..." : "Submit Changes"}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </Tab>
+              <Tab eventKey="rapidTests" title="Rapid Results">
+                {rapidLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : rapidTests.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <>
+                    <Table striped bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Test Name</th>
+                          <th>Date</th>
+                          <th>Question Time</th>
+                          <th>Total Questions</th>
+                          <th>Answered</th>
+                          <th>Score</th>
+                          <th>Time Taken</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentItems.map((item, idx) => (
+                          <tr key={item.id}>
+                            <td>
+                              {(currentPage - 1) * itemsPerPage + idx + 1}
+                            </td>
+                            <td>{item.test_name}</td>
+                            <td>{item.rapid_test_date}</td>
+                            <td>{item.question_time}</td>
+                            <td>{item.total_questions}</td>
+                            <td>{item.answered}</td>
+                            <td>{item.score}</td>
+                            <td>{item.time_taken}</td>
+                            <td>
                               <Button
                                 variant="primary"
                                 size="sm"
                                 className="me-1"
                                 title="View"
-                                 onClick={() => window.open(`/panel/book-view/${item.id}`, "_blank")}
+                                onClick={() =>
+                                  window.open(
+                                    `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
+                                    "_blank"
+                                  )
+                                }
                               >
                                 <i className="bi bi-eye-fill"></i>
                               </Button>
                             </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
-                           <Tab eventKey="testResults" title="Speed Results">
-  {testLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : testResults.length === 0 ? (
-    <div className="alert alert-info text-center">No data found!</div>
-  ) : (
-    <>
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name</th>
-            <th>Start Date</th>
-            <th>Start Time</th>
-            <th>Time Taken (min)</th>
-            <th>Score</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {testResults
-            .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-            .map((item, idx) => (
-              <tr key={item.id || idx}>
-                <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                <td>{item.test_name}</td>
-                <td>{item.test_start_date}</td>
-                <td>{item.test_start_time}</td>
-                <td>{item.time_taken}</td>
-                <td>{item.score}</td>
-                <td className="text-center">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="me-1"
-                    title="View"
-                    onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
-                  >
-                    <i className="bi bi-eye-fill"></i>
-                  </Button>
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </Table>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
 
-      {/* Pagination */}
-      <div className="d-flex justify-content-center">
-        <Pagination>
-          {Array.from({ length: totalresultsPages }, (_, i) => (
-            <Pagination.Item
-              key={i + 1}
-              active={i + 1 === currentPage}
-              onClick={() => setCurrentPage(i + 1)}
-            >
-              {i + 1}
-            </Pagination.Item>
-          ))}
-        </Pagination>
-      </div>
-    </>
-  )}
-</Tab>
- <Tab eventKey="attendance" title="Attendance Records">
-              {attLoading ? (
-                <div className="d-flex justify-content-center align-items-center">
-                  <Spinner animation="border" />
-                </div>
-              ) : attendances.length === 0 ? (
-                <div className="alert alert-info text-center">No attendance records found!</div>
-              ) : (
-                <Table striped bordered hover responsive>
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Date</th>
-                      <th>Level</th>
-                      <th>Present</th>
-                      <th>Time</th>
-                      <th>Hours</th>
-                      <th>HW</th>
-                      <th>Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendances.map((item, idx) => (
-                      <tr key={item.id}>
-                        <td>{idx + 1}</td>
-                        <td>{new Date(item.date).toLocaleDateString()}</td>
-                        <td>{item.level}</td>
-                        <td>{item.present}</td>
-                        <td>{item.time}</td>
-                        <td>{item.hours}</td>
-                        <td>{item.hw}</td>
-                        <td>{item.score}</td>
+                    {/* Pagination */}
+                    <div className="d-flex justify-content-center">
+                      <Pagination>
+                        {Array.from({ length: totalPages }, (_, i) => (
+                          <Pagination.Item
+                            key={i + 1}
+                            active={i + 1 === currentPage}
+                            onClick={() => handlePageChange(i + 1)}
+                          >
+                            {i + 1}
+                          </Pagination.Item>
+                        ))}
+                      </Pagination>
+                    </div>
+                  </>
+                )}
+              </Tab>
+              <Tab eventKey="speed" title="Speed Performance">
+                {performance?.speed_test_result?.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Level Name</th>
+                        <th>Score</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-                    </Tab>
+                    </thead>
+                    <tbody>
+                      {performance?.speed_test_result?.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.level_name}</td>
+                          <td>{item.score}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
 
-                  <Tab eventKey="bookIssues" title="Book Issue Records">
-                      {bookIssues.length === 0 ? (
-                        <div className="alert alert-info text-center">No book issues found!</div>
-                      ) : (
-                        <>
-                          <Table bordered hover responsive>
-                            <thead>
-                              <tr>
-                                <th>#</th>
-                                <th>Test Name / Book</th>
-                                <th>Score</th>
-                                <th>Total Questions</th>
-                                <th>Start Date</th>
-                                <th>Receipt Date</th>
-                                <th>Status</th>
-                                <th>Amount</th>
-                                <th>Book Issue Date</th>
-                                {/* Added Result Column */}
-                                <th>Result</th> 
-                                {/* 🚀 NEW COLUMN FOR TOPER */}
-                                <th>Toper</th> 
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {bookIssues.map((a, index) => (
-                                <tr
-                                  key={a.id}
-                                  style={
-                                    modifiedBookIds.has(a.id)
-                                      ? { backgroundColor: "#e8f5e9" }
-                                      : {}
-                                  }
-                                >
-                                  <td>{index + 1}</td>
-                                  <td>{a.test_name}</td>
-                                  <td>{a.score}</td>
-                                  <td>{a.total_questions}</td>
-                                  <td>{a.test_start_date} {a.test_start_time}</td>
-                                  <td>
-                                    <DatePicker
-                                      selected={a.receipt_date ? new Date(a.receipt_date) : null}
-                                      onChange={(date) =>
-                                        updateBookIssueField(
-                                          index,
-                                          "receipt_date",
-                                          date?.toISOString().split("T")[0]
-                                        )
-                                      }
-                                      dateFormat="yyyy-MM-dd"
-                                      className="form-control"
-                                      placeholderText="Select date"
-                                    />
-                                  </td>
-                                  <td style={{minWidth:"100px"}}>
-                                    <Form.Select
-                                      value={a.status || "unpaid"}
-                                      onChange={(e) =>
-                                        updateBookIssueField(index, "status", e.target.value)
-                                      }
-                                    >
-                                      <option value="paid">Paid</option>
-                                      <option value="unpaid">Unpaid</option>
-                                    </Form.Select>
-                                  </td>
-                                  <td style={{minWidth:"100px"}}>
-                                    <Form.Control
-                                      type="number"
-                                      value={a.amount || ""}
-                                      onChange={(e) =>
-                                        updateBookIssueField(index, "amount", e.target.value)
-                                      }
-                                    />
-                                  </td>
-                                  <td style={{minWidth:"80px"}}>
-                                    <DatePicker
-                                      selected={
-                                        a.book_issue_date ? new Date(a.book_issue_date) : null
-                                      }
-                                      onChange={(date) =>
-                                        updateBookIssueField(
-                                          index,
-                                          "book_issue_date",
-                                          date?.toISOString().split("T")[0]
-                                        )
-                                      }
-                                      dateFormat="yyyy-MM-dd"
-                                      className="form-control"
-                                      placeholderText="Select date"
-                                    />
-                                  </td>
-                                  
-                                  {/* Result Cell */}
-                                  <td style={{minWidth:"150px"}}>
-                                    <Form.Select
-                    value={a.result ? a.result.trim().toUpperCase() : ""}
-                    onChange={(e) =>
-                      updateBookIssueField(index, "result", e.target.value)
-                    }
-                  >
-                    <option value="">Select</option>
-                    <option value="CHAMPION">CHAMPION</option>
-                    <option value="CO-CHAMPION">Co-CHAMPION</option>
-                    <option value="ACHIEVER">ACHIEVER</option>
-                    <option value="WINNER">WINNER</option>
-                    <option value="SURVIVOR">SURVIVOR</option>
-                  </Form.Select>
+              {/* TAB 5: Test Results */}
 
-                                  </td>
-                                  
-                                  {/* 🚀 NEW TOPER CELL */}
-                                  <td style={{minWidth:"80px"}}>
-                                    <Form.Select
-                                      // Bind to a new property, 'toper_rank' (adjust property name if needed)
-                                      value={a.toper_rank || ""} 
-                                      // Update the new field
-                                      onChange={(e) =>
-                                        updateBookIssueField(index, "toper_rank", e.target.value)
-                                      }
-                                    >
-                                      <option value="">Select</option>
-                                      <option value="1">1</option>
-                                      <option value="2">2</option>
-                                      <option value="3">3</option>
-                                    </Form.Select>
-                                  </td>
-                                  {/* ------------------- */}
-                                </tr>
-                              ))}
-                            </tbody>
-                          </Table>
+              {/* TAB 3: Rapid Test Performance */}
+              <Tab eventKey="rapid" title="Rapid Performance">
+                {performance?.rapid_test_perf?.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Test Name</th>
+                        <th>Max Score</th>
+                        <th>Frequency</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {performance?.rapid_test_perf?.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.name}</td>
+                          <td>{item.max_score}</td>
+                          <td>{item.frequency} Sec</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+              {/* TAB 2: Five PP Score */}
+              <Tab eventKey="fivepp" title="5PP">
+                {performance?.five_pp_score?.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Month</th>
+                        <th>Score</th>
+                        <th>Total Days</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {performance?.five_pp_score?.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.month_year}</td>
+                          <td>{item.score}</td>
+                          <td>{item.total_days}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
 
-                          <div className="d-flex justify-content-end">
-                            <div style={{ marginRight: '15px' }}>
-                                                  <label htmlFor="new_level" className="me-2 mb-0">
-                                                    <b>New Calibre:</b>
-                                                  </label>
-                                                  <Form.Select 
-                                                    id="new_level" 
-                                                    name="new_level" 
-                                                    style={{ display: 'inline-block', width: 'auto' }} // Adjust styling to keep it compact
-                                                    value={newCalibreId} 
-                                                    onChange={(e) => setNewCalibreId(e.target.value)} 
-                                                  >
-                                                    <option value="">Select</option>
-                                                    <option value="1">Nimble</option>
-                                                    <option value="2">Winner</option>
-                                                    <option value="3">Proficient</option>
-                                                    <option value="4">Ace</option>
-                                                    <option value="5">Master</option>
-                                                    <option value="6">Adroit</option>
-                                                    <option value="7">Wizard</option>
-                                                    <option value="8">Virtuoso</option>
-                                                    <option value="9">Adept</option>
-                                                    <option value="10">Genius</option>
-                                                    <option value="11">Prodigy</option>
-                                                  </Form.Select>
-                                                </div>
-                            <Button
-                              variant="success"
-                              onClick={submitBookIssues}
-                              disabled={submittingBooks}
-                            >
-                              {submittingBooks ? "Submitting..." : "Submit Changes"}
-                            </Button>
-                          </div>
-                        </>
-                      )}
-                  </Tab>
-                          {/* TAB 7: Rapid Test Results */}
-                    <Tab eventKey="rapidTests" title="Rapid Results">
-      {rapidLoading ? (
-        <div className="d-flex justify-content-center align-items-center">
-          <Spinner animation="border" />
-        </div>
-      ) : rapidTests.length === 0 ? (
-        <div className="alert alert-info text-center">No data found!</div>
-      ) : (
-        <>
-          <Table striped bordered hover responsive>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Test Name</th>
-                <th>Date</th>
-                <th>Question Time</th>
-                <th>Total Questions</th>
-                <th>Answered</th>
-                <th>Score</th>
-                <th>Time Taken</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentItems.map((item, idx) => (
-                <tr key={item.id}>
-                  <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                  <td>{item.test_name}</td>
-                  <td>{item.rapid_test_date}</td>
-                  <td>{item.question_time}</td>
-                  <td>{item.total_questions}</td>
-                  <td>{item.answered}</td>
-                  <td>{item.score}</td>
-                  <td>{item.time_taken}</td>
-                  <td>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="me-1"
-                      title="View"
-                      onClick={() =>
-                        window.open(
-                          `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
-                          "_blank"
-                        )
-                      }
-                    >
-                      <i className="bi bi-eye-fill"></i>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-
-          {/* Pagination */}
-          <div className="d-flex justify-content-center">
-            <Pagination>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <Pagination.Item
-                  key={i + 1}
-                  active={i + 1 === currentPage}
-                  onClick={() => handlePageChange(i + 1)}
-                >
-                  {i + 1}
-                </Pagination.Item>
-              ))}
-            </Pagination>
-          </div>
-        </>
-      )}
-    </Tab>
-                  <Tab eventKey="speed" title="Speed Performance">
-                    {performance?.speed_test_result?.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Level Name</th>
-                            <th>Score</th>
-                            
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {performance?.speed_test_result?.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.level_name}</td>
-                              <td>{item.score}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
-                  
-          
-                  {/* TAB 5: Test Results */}
-       
-
-                   {/* TAB 3: Rapid Test Performance */}
-                  <Tab eventKey="rapid" title="Rapid Performance">
-                    {performance?.rapid_test_perf?.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Test Name</th>
-                            <th>Max Score</th>
-                            <th>Frequency</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {performance?.rapid_test_perf?.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.name}</td>
-                              <td>{item.max_score}</td>
-                              <td>{item.frequency} Sec</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
-                  {/* TAB 2: Five PP Score */}
-                  <Tab eventKey="fivepp" title="5PP">
-                    {performance?.five_pp_score?.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Month</th>
-                            <th>Score</th>
-                            <th>Total Days</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {performance?.five_pp_score?.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.month_year}</td>
-                              <td>{item.score}</td>
-                              <td>{item.total_days}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab>
-
-                
-                  {/* TAB 4: Assessment Test Results
+              {/* TAB 4: Assessment Test Results
                   <Tab eventKey="assessment" title="Assessment Test Results">
                     {performance?.assesment_test_result?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
@@ -1056,147 +1078,143 @@ const submitBookIssues = async () => {
                     )}
                   </Tab> */}
 
-                  
-                 
-
-                    {/* TAB 8: Book Issue Records */}
+              {/* TAB 8: Book Issue Records */}
               {/* TAB 9: Attendance Records */}
 
               <Tab eventKey="levelBookIssues" title="Level Performance">
-  {levelBookLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : levelBookIssues.length === 0 ? (
-    <div className="alert alert-info text-center">No level book issue records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Level</th>
-          <th>Book Issue Date</th>
-          <th>Result</th>
-           <th>SCORE</th>
-            <th>DAYS</th>
-          <th>Created At</th>
-        </tr>
-      </thead>
-      <tbody>
-        {levelBookIssues.map((item, idx) => (
-          <tr key={idx}>
-            <td>{idx + 1}</td>
-            <td>{item.level}</td>
-            <td>{item.book_issue_date || "-"}</td>
-            <td>{item.result || "-"}</td>
-             <td>{item.total_score || "-"}</td>
-              <td>{item.diff_in_doj || "-"}</td>
-            <td>
-              {item.created_at
-                ? new Date(item.created_at).toLocaleString()
-                : "-"}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</Tab>
-
-           
-
-
-</Tabs>
-
-
-
+                {levelBookLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : levelBookIssues.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No level book issue records found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Level</th>
+                        <th>Book Issue Date</th>
+                        <th>Result</th>
+                        <th>SCORE</th>
+                        <th>DAYS</th>
+                        <th>Created At</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {levelBookIssues.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.level}</td>
+                          <td>{item.book_issue_date || "-"}</td>
+                          <td>{item.result || "-"}</td>
+                          <td>{item.total_score || "-"}</td>
+                          <td>{item.diff_in_doj || "-"}</td>
+                          <td>
+                            {item.created_at
+                              ? new Date(item.created_at).toLocaleString()
+                              : "-"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+            </Tabs>
           )}
           {/* --- Last 8 Attendances Section --- */}
-<div className="mt-5">
-  <h4 className="mb-3">Recent Attendance Records</h4>
+          <div className="mt-5">
+            <h4 className="mb-3">Recent Attendance Records</h4>
 
-  {attLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : attendances.length === 0 ? (
-    <div className="alert alert-info text-center">No attendance records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Date</th>
-          <th>Level</th>
-          <th>Present</th>
-          <th>Time</th>
-          <th>Hours</th>
-          <th>HW</th>
-          <th>Score</th>
-        </tr>
-      </thead>
-      <tbody>
-        {attendances.slice(0, 8).map((item, idx) => (
-          <tr key={item.id}>
-            <td>{idx + 1}</td>
-            <td>{new Date(item.date).toLocaleDateString()}</td>
-            <td>{item.level}</td>
-            <td>{item.present}</td>
-            <td>{item.time}</td>
-            <td>{item.hours}</td>
-            <td>{item.hw}</td>
-            <td>{item.score}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</div>
+            {attLoading ? (
+              <div className="d-flex justify-content-center align-items-center">
+                <Spinner animation="border" />
+              </div>
+            ) : attendances.length === 0 ? (
+              <div className="alert alert-info text-center">
+                No attendance records found!
+              </div>
+            ) : (
+              <Table striped bordered hover responsive>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Level</th>
+                    <th>Present</th>
+                    <th>Time</th>
+                    <th>Hours</th>
+                    <th>HW</th>
+                    <th>Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {attendances.slice(0, 8).map((item, idx) => (
+                    <tr key={item.id}>
+                      <td>{idx + 1}</td>
+                      <td>{new Date(item.date).toLocaleDateString()}</td>
+                      <td>{item.level}</td>
+                      <td>{item.present}</td>
+                      <td>{item.time}</td>
+                      <td>{item.hours}</td>
+                      <td>{item.hw}</td>
+                      <td>{item.score}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
+          </div>
 
-<div className="mt-5">
-  <h4 className="mb-3">Fee Records</h4>
+          <div className="mt-5">
+            <h4 className="mb-3">Fee Records</h4>
 
-  {feesLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : fees.length === 0 ? (
-    <div className="alert alert-info text-center">No fee records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Receipt UUID</th>
-          <th>Receipt Date</th>
-          <th>Collected Amount</th>
-           <th>Card</th>
-            <th>Cash</th>
-             <th>UPI</th>
-          <th>Start Date</th>
-          <th>End Date</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fees.map((item, idx) => (
-          <tr key={item.id}>
-            <td>{idx + 1}</td>
-            <td>{item.receipt_uuid}</td>
-            <td>{item.receipt_date}</td>
-            <td>{item.amount}</td>
-            <td>{item.card}</td>
-              <td>{item.cash}</td>
-                <td>{item.upi}</td>
-            <td>{item.start_date}</td>
-            <td>{item.end_date}</td>
-            <td>{item.payment_status}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</div>
+            {feesLoading ? (
+              <div className="d-flex justify-content-center align-items-center">
+                <Spinner animation="border" />
+              </div>
+            ) : fees.length === 0 ? (
+              <div className="alert alert-info text-center">
+                No fee records found!
+              </div>
+            ) : (
+              <Table striped bordered hover responsive>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Receipt UUID</th>
+                    <th>Receipt Date</th>
+                    <th>Collected Amount</th>
+                    <th>Card</th>
+                    <th>Cash</th>
+                    <th>UPI</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fees.map((item, idx) => (
+                    <tr key={item.id}>
+                      <td>{idx + 1}</td>
+                      <td>{item.receipt_uuid}</td>
+                      <td>{item.receipt_date}</td>
+                      <td>{item.amount}</td>
+                      <td>{item.card}</td>
+                      <td>{item.cash}</td>
+                      <td>{item.upi}</td>
+                      <td>{item.start_date}</td>
+                      <td>{item.end_date}</td>
+                      <td>{item.payment_status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
+          </div>
         </div>
 
         {/* Bottom Buttons */}
