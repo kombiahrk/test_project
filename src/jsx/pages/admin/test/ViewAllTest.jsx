@@ -400,7 +400,12 @@ const ViewAllTest = () => {
                             marginTop: "-1px",
                           }}
                         >
-                          {row[colIndex]}{" "}
+                          {typeof row[colIndex] === "number"
+                            ? (Math.round(row[colIndex] * 100) / 100)
+                                .toString()
+                                .replace(/(\.\d*?[1-9])0+$/, "$1")
+                            : row[colIndex]}
+                            {" "}
                         </div>
                       ))}
                     </div>

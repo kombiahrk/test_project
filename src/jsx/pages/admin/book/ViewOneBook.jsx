@@ -257,7 +257,11 @@ const ViewOneBook = () => {
                               borderBottom: "1px solid #eee",
                             }}
                           >
-                            {num}
+                            {typeof num === "number"
+                            ? (Math.round(num * 100) / 100)
+                                .toString()
+                                .replace(/(\.\d*?[1-9])0+$/, "$1")
+                            : num}
                           </p>
                         ))}
                         <p
@@ -268,7 +272,11 @@ const ViewOneBook = () => {
                             fontWeight: "bold",
                           }}
                         >
-                          {answer}
+                          {typeof answer === "number"
+                            ? (Math.round(answer * 100) / 100)
+                                .toString()
+                                .replace(/(\.\d*?[1-9])0+$/, "$1")
+                            : answer}
                         </p>
                       </div>
                     </div>
