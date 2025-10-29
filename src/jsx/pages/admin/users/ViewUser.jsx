@@ -665,7 +665,7 @@ const submitBookIssues = async () => {
                                       size="sm"
                                       className="me-1"
                                       title="View"
-                                      onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
+                                      onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}
                                     >
                                       <i className="bi bi-eye-fill"></i>
                                     </Button>

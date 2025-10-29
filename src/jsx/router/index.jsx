@@ -298,7 +298,7 @@ const Markup = () => {
     { url: "edit-user/:id", component: <EditUser /> },
     { url: "/book-results/:userId", component: <BookResults /> },
     { url: "/test-results/:userId", component: <TestResults /> },
-    { url: "/test-view/:ansId", component: <TestView /> },
+    { url: "/test-view/:ansId/:userId", component: <TestView /> },
     { url: "/book-view/:resultId", component: <BookView /> },
     { url: "/rapid-view/:resultId", component: <RapidView /> },
     { url: "/show-homework/:id", component: <ShowHomework /> },

@@ -8,7 +8,8 @@ import { API_URLS } from "../../../constant/Constants";
 
 const TestView = () => {
   // ... (Your existing state and hooks)
-  const { ansId } = useParams();
+  const { ansId, userId } = useParams();
+
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -36,7 +37,7 @@ const TestView = () => {
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append("user_id", 529); 
+      formData.append("user_id", userId); 
       formData.append("ans_id", ansId);
 
       const response = await axios.post(
