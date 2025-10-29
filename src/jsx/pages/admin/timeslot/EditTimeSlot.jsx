@@ -84,6 +84,15 @@ const EditTimeSlot = () => {
 
     if (authToken) fetchSlot();
   }, [authToken, id, navigate]);
+  
+  useEffect(() => {
+  if (concepts.length > 0 && conceptId && isNaN(conceptId)) {
+    const matchedConcept = concepts.find((c) => c.name === conceptId);
+    if (matchedConcept) {
+      setConceptId(matchedConcept.id);
+    }
+  }
+}, [concepts, conceptId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
