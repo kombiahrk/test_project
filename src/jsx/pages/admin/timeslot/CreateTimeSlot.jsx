@@ -24,8 +24,8 @@ const CreateTimeSlot = () => {
      document.title = "Create Time Slot | Prodigy Academy";
     const fetchConcepts = async () => {
       try {
-        const res = await fetch(API_URLS.GET_CONCEPTS, {
-          headers: {
+        const res = await fetch(API_URLS.GET_CONCEPTS_FOR_SLOTS, {
+          headers: { 
             Authorization: `Bearer ${authToken}`,
             "Content-Type": "application/json",
           },
