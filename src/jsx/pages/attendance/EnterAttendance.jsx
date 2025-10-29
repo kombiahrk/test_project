@@ -398,9 +398,14 @@ const EnterAttendance = () => {
                 <Alert variant="danger" className="mb-3" onClose={() => setApiError("")} dismissible>{apiError}</Alert>
               )}
 
+          <div style={{ 
+                    maxHeight: 'calc(80vh - 300px)', 
+                    overflowY: 'auto',
+                    border: '1px solid #dee2e6',
+                    borderRadius: '0.25rem'
+                }}>
               <Table responsive striped hover>
-                <thead className="table-light">
-                  <tr>
+                  <thead className="table-light" style={{ position: 'sticky', top: 0, zIndex: 1, backgroundColor: '#f8f9fa' }}>                  <tr>
                     <th>Branch</th>
                     <th>Roll Number</th>
                     <th>Name</th>
@@ -462,6 +467,7 @@ const EnterAttendance = () => {
                   )}
                 </tbody>
               </Table>
+              </div>
             </Card.Body>
           </Card>
            <GoToTopButton />
