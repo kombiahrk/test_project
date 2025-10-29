@@ -288,9 +288,9 @@ const EditTest = () => {
                   <input
                     type="number"
                     className="form-control"
-                    name="rapid_test_duration"     // ✅ important!
-                    value={rapid_test_duration || ""}
-                    onChange={(e) => setrapid_test_duration(e.target.value)}
+                    name="test_duration"     // ✅ important!
+                    value={testDuration || ""}
+                    onChange={(e) => setTestDuration(e.target.value)}
                     required
                   />
                 </div>
