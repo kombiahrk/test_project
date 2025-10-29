@@ -392,20 +392,56 @@ const CreateUser = () => {
       }));
     }
   };
+  // Locate the existing function:
+  // const handleTestSelection = (testType, testId) => { ... }
+
   const handleTestSelection = (testType, testId) => {
     const id = Number(testId); // normalize to number
+
     setFormData((prev) => {
       const currentTests = prev.selectedTests[testType];
-      const updatedTests = currentTests.includes(id)
-        ? currentTests.filter((x) => x !== id)
-        : [...currentTests, id];
-      return {
+      // Check if the test is currently selected (i.e., user is about to deselect)
+      const isSelected = currentTests.includes(id);
+      // isSelecting is true if it's NOT in the list (meaning it's being added now)
+      const isSelecting = !isSelected;
+
+      const updatedTests = isSelected
+        ? currentTests.filter((x) => x !== id) // Deselect: remove from list
+        : [...currentTests, id]; // Select: add to list
+
+      let newFormData = {
         ...prev,
         selectedTests: {
           ...prev.selectedTests,
           [testType]: updatedTests,
         },
       };
+
+      if (testType === "assessment") {
+        const currentAssessmentDates = prev.assessmentDates || {};
+        let newAssessmentDates = { ...currentAssessmentDates };
+
+        if (isSelecting) {
+          // --- NEW LOGIC START: Calculate the date 45 days from today ---
+          const date45DaysLater = addDays(new Date(), 45)
+            .toISOString()
+            .split("T")[0];
+
+          newAssessmentDates[id] = {
+            date: date45DaysLater, // Set the date 45 days later
+            time: currentAssessmentDates[id]?.time || "", // Keep any existing time or default to empty
+          };
+          // --- NEW LOGIC END ---
+        } else {
+          // Deselecting the test: remove the date entry to clean up state
+          const { [id]: removedEntry, ...rest } = newAssessmentDates;
+          newAssessmentDates = rest;
+        }
+
+        newFormData.assessmentDates = newAssessmentDates;
+      }
+
+      return newFormData;
     });
   };
 
@@ -517,6 +553,87 @@ const CreateUser = () => {
       return acc;
     }, {});
   }, [books]);
+
+  const groupedSpeedTests = useMemo(() => {
+    return speedTests.reduce((acc, test) => {
+      const name =
+        test.name || test.test_name || test.title || `Speed Test ${test.id}`;
+      const parts = name.split("-").map((p) => p.trim());
+      let groupName = parts.length > 1 ? parts[1] : "Other Speed Tests";
+      groupName = groupName.toUpperCase();
+
+      if (!acc[groupName]) {
+        acc[groupName] = [];
+      }
+      acc[groupName].push(test);
+      return acc;
+    }, {});
+  }, [speedTests]);
+
+  const groupedAssessmentTests = useMemo(() => {
+    return assessmentTests.reduce((acc, test) => {
+      const name =
+        test.name ||
+        test.test_name ||
+        test.title ||
+        `Assessment Test ${test.id}`;
+      const parts = name.split("-").map((p) => p.trim());
+      const groupName = parts.length > 1 ? parts[1] : "Other Assessment Tests";
+
+      if (!acc[groupName]) {
+        acc[groupName] = [];
+      }
+      acc[groupName].push(test);
+      return acc;
+    }, {});
+  }, [assessmentTests]);
+
+  const sortedRapidTests = useMemo(() => {
+    // Regex to capture the number before 'D' and the remaining part
+    // Example: "Rapid 2D 10R" -> ['2', '10R']
+    const regex = /(\d+)[Dd]\s*(.*)/;
+    const numberRegex = /(\d+)/; // To extract numbers from the secondary part
+
+    return [...rapidTests].sort((a, b) => {
+      // Fallback name generation
+      const nameA = a.name || a.test_name || a.title || `Rapid ${a.id}`;
+      const nameB = b.name || b.test_name || b.title || `Rapid ${b.id}`;
+
+      const matchA = nameA.match(regex);
+      const matchB = nameB.match(regex);
+
+      // Handle tests that don't match the expected naming convention
+      if (!matchA || !matchB) return nameA.localeCompare(nameB);
+
+      // 1. Primary Sort Key: The number before 'D' (e.g., 1 in 1D)
+      const primaryA = parseInt(matchA[1]);
+      const primaryB = parseInt(matchB[1]);
+
+      if (primaryA !== primaryB) {
+        return primaryA - primaryB;
+      }
+
+      // 2. Secondary Sort Key: The rest of the string (e.g., '15R' or 'x 1D')
+      const secondaryA = matchA[2].trim();
+      const secondaryB = matchB[2].trim();
+
+      // Try numerical comparison for the secondary key (e.g., for '8R' vs '10R')
+      const numMatchA = secondaryA.match(numberRegex);
+      const numMatchB = secondaryB.match(numberRegex);
+
+      if (numMatchA && numMatchB) {
+        const numA = parseInt(numMatchA[1]);
+        const numB = parseInt(numMatchB[1]);
+
+        if (numA !== numB) {
+          return numA - numB;
+        }
+      }
+
+      // Fallback to alphabetical comparison
+      return secondaryA.localeCompare(secondaryB);
+    });
+  }, [rapidTests]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -892,33 +1009,31 @@ const CreateUser = () => {
               </Col>
               <Col md={4} className="mb-3">
                 <Form autoComplete="off">
-                    {/* Dummy hidden inputs to confuse Chrome autofill */}
-                    <input
-                      type="text"
-                      name="hidden_username"
-                      autoComplete="username"
-                      style={{ display: "none" }} 
+                  {/* Dummy hidden inputs to confuse Chrome autofill */}
+                  <input
+                    type="text"
+                    name="hidden_username"
+                    autoComplete="username"
+                    style={{ display: "none" }}
+                  />
+                  <input
+                    type="password"
+                    name="hidden_password"
+                    autoComplete="new-password"
+                    style={{ display: "none" }}
+                  />
+
+                  <Form.Group>
+                    <Form.Label>E-mail Address</Form.Label>
+                    <Form.Control
+                      type="email"
+                      name="email"
+                      autoComplete="new-email"
+                      value={formData.email}
+                      onChange={handleChange}
                     />
-                    <input
-                      type="password"
-                      name="hidden_password"
-                      autoComplete="new-password"
-                      style={{ display: "none" }}
-                    />
-
-                    <Form.Group>
-                      <Form.Label>E-mail Address</Form.Label>
-                      <Form.Control
-                        type="email"
-                        name="contact_email"       
-                        autoComplete="new-email"   
-                        value={formData.email}
-                        onChange={handleChange}
-                      />
-                    </Form.Group>
-                  </Form>
-
-
+                  </Form.Group>
+                </Form>
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
@@ -943,9 +1058,8 @@ const CreateUser = () => {
                     Books
                   </Dropdown.Toggle>
                   <Dropdown.Menu
-                    // Rationale: Removed fixed width to allow menu to grow, increased max height for more visibility.
                     style={{
-                      maxHeight: "600px",
+                      maxHeight: "300px",
                       overflowY: "auto",
                       minWidth: "350px",
                     }}
@@ -1019,22 +1133,71 @@ const CreateUser = () => {
                     Speed Tests
                   </Dropdown.Toggle>
                   <Dropdown.Menu
-                    style={{ maxHeight: "500px", overflowY: "auto" }}
+                    style={{
+                      maxHeight: "300px",
+                      overflowY: "auto",
+                      minWidth: "350px",
+                    }}
                   >
-                    {speedTests.map((t) => (
-                      <Dropdown.Item
-                        as="div"
-                        key={t.id}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Form.Check
-                          type="checkbox"
-                          label={t.name || t.test_name || t.title}
-                          checked={formData.selectedTests.speed.includes(t.id)}
-                          onChange={() => handleTestSelection("speed", t.id)}
-                        />
-                      </Dropdown.Item>
-                    ))}
+                    {Object.entries(groupedSpeedTests).map(
+                      ([groupName, testsInGroup]) => (
+                        <div key={groupName}>
+                          <Dropdown.Item
+                            as="div"
+                            className="d-flex justify-content-between align-items-center fw-normal"
+                            style={{
+                              cursor: "pointer",
+                              textTransform: "uppercase",
+                              padding: "0.5rem 1rem",
+                              backgroundColor:
+                                openBookGroup === `speed-${groupName}`
+                                  ? "#f0f0f0"
+                                  : "transparent",
+                              borderBottom: "1px solid #dee2e6",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleBookGroup(`speed-${groupName}`);
+                            }}
+                          >
+                            {groupName}
+                            <span>
+                              {openBookGroup === `speed-${groupName}`
+                                ? "▲"
+                                : "▼"}
+                            </span>
+                          </Dropdown.Item>
+
+                          {openBookGroup === `speed-${groupName}` && (
+                            <div style={{ paddingLeft: "1.5rem" }}>
+                              {testsInGroup.map((t) => (
+                                <Dropdown.Item
+                                  as="div"
+                                  key={t.id}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="py-1"
+                                >
+                                  <Form.Check
+                                    type="checkbox"
+                                    label={
+                                      <span style={{ whiteSpace: "nowrap" }}>
+                                        {t.name || t.test_name || t.title}
+                                      </span>
+                                    }
+                                    checked={formData.selectedTests.speed.includes(
+                                      t.id
+                                    )}
+                                    onChange={() =>
+                                      handleTestSelection("speed", t.id)
+                                    }
+                                  />
+                                </Dropdown.Item>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    )}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
@@ -1049,77 +1212,131 @@ const CreateUser = () => {
                   </Dropdown.Toggle>
 
                   <Dropdown.Menu
-                    style={{ maxHeight: "500px", overflowY: "auto" }}
+                    style={{
+                      maxHeight: "300px",
+                      overflowY: "auto",
+                      minWidth: "350px",
+                    }}
                   >
-                    {assessmentTests.map((t) => {
-                      const isSelected =
-                        formData.selectedTests.assessment.includes(t.id);
+                    {/* --- NEW: Grouped Assessment Tests --- */}
+                    {Object.entries(groupedAssessmentTests).map(
+                      ([groupName, testsInGroup]) => (
+                        <div key={groupName}>
+                          <Dropdown.Header
+                            className="text-uppercase fw-bold pt-2 pb-1"
+                            style={{
+                              cursor: "pointer",
+                              backgroundColor:
+                                openBookGroup === `assessment-${groupName}` // Use a unique key
+                                  ? "#e9ecef"
+                                  : "transparent",
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleBookGroup(`assessment-${groupName}`); // Toggle with unique key
+                            }}
+                          >
+                            {groupName}
+                            <span>
+                              {openBookGroup === `assessment-${groupName}`
+                                ? "▲"
+                                : "▼"}
+                            </span>
+                          </Dropdown.Header>
 
-                      return (
-                        <Dropdown.Item
-                          as="div"
-                          key={t.id}
-                          onClick={(e) => e.stopPropagation()}
-                          className="p-2"
-                        >
-                          <Form.Check
-                            type="checkbox"
-                            label={t.name || t.test_name || t.title}
-                            checked={isSelected}
-                            onChange={() =>
-                              handleTestSelection("assessment", t.id)
-                            }
-                          />
+                          {openBookGroup === `assessment-${groupName}` && (
+                            <div style={{ paddingLeft: "0.5rem" }}>
+                              {testsInGroup.map((t) => {
+                                const isSelected =
+                                  formData.selectedTests.assessment.includes(
+                                    t.id
+                                  );
 
-                          {/* Show Date & Time pickers only when selected */}
-                          {isSelected && (
-                            <div
-                              className="d-flex align-items-center mt-2 gap-2"
-                              style={{ paddingLeft: "1.5rem" }}
-                            >
-                              {/* Date Picker */}
-                              <DatePicker
-                                selected={
-                                  formData.assessmentDates?.[t.id]?.date
-                                    ? new Date(
-                                        formData.assessmentDates[t.id].date
-                                      )
-                                    : null
-                                }
-                                onChange={(date) =>
-                                  handleDateTimeChange(
-                                    t.id,
-                                    "date",
-                                    date ? date.toISOString().split("T")[0] : ""
-                                  )
-                                }
-                                dateFormat="yyyy-MM-dd"
-                                placeholderText="Select Date"
-                                className="form-control form-control-sm"
-                                minDate={new Date()}
-                                // maxDate={addDays(new Date(), 30)}
-                              />
+                                return (
+                                  <Dropdown.Item
+                                    as="div"
+                                    key={t.id}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="py-1"
+                                  >
+                                    <Form.Check
+                                      type="checkbox"
+                                      label={
+                                        <span style={{ whiteSpace: "nowrap" }}>
+                                          {t.name || t.test_name || t.title}
+                                        </span>
+                                      }
+                                      checked={isSelected}
+                                      onChange={() =>
+                                        handleTestSelection("assessment", t.id)
+                                      }
+                                    />
 
-                              {/* Time Picker */}
-                              <Form.Control
-                                type="time"
-                                size="sm"
-                                value={
-                                  formData.assessmentDates?.[t.id]?.time || ""
-                                }
-                                onChange={(e) =>
-                                  handleDateTimeChange(
-                                    t.id,
-                                    "time",
-                                    e.target.value
-                                  )
-                                }
-                              />
+                                    {/* Show Date & Time pickers only when selected (Kept existing logic) */}
+                                    {isSelected && (
+                                      <div
+                                        className="d-flex align-items-center mt-2 gap-2"
+                                        style={{ paddingLeft: "1.5rem" }}
+                                      >
+                                        {/* Date Picker */}
+                                        <DatePicker
+                                          selected={
+                                            formData.assessmentDates?.[t.id]
+                                              ?.date
+                                              ? new Date(
+                                                  formData.assessmentDates[
+                                                    t.id
+                                                  ].date
+                                                )
+                                              : null
+                                          }
+                                          onChange={(date) =>
+                                            handleDateTimeChange(
+                                              t.id,
+                                              "date",
+                                              date
+                                                ? date
+                                                    .toISOString()
+                                                    .split("T")[0]
+                                                : ""
+                                            )
+                                          }
+                                          dateFormat="yyyy-MM-dd"
+                                          placeholderText="Select Date"
+                                          className="form-control form-control-sm"
+                                          minDate={new Date()}
+                                        />
+
+                                        {/* Time Picker */}
+                                        <Form.Control
+                                          type="time"
+                                          size="sm"
+                                          value={
+                                            formData.assessmentDates?.[t.id]
+                                              ?.time || ""
+                                          }
+                                          onChange={(e) =>
+                                            handleDateTimeChange(
+                                              t.id,
+                                              "time",
+                                              e.target.value
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    )}
+                                  </Dropdown.Item>
+                                );
+                              })}
                             </div>
                           )}
-                        </Dropdown.Item>
-                      );
-                    })}
+                          <Dropdown.Divider className="my-1" />
+                        </div>
+                      )
+                    )}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
@@ -1137,7 +1354,7 @@ const CreateUser = () => {
                     className="p-2"
                     style={{ maxHeight: "400px", overflowY: "auto" }}
                   >
-                    {rapidTests.map((t) => {
+                    {sortedRapidTests.map((t) => {
                       const isSelected = formData.selectedTests.rapid.includes(
                         t.id
                       );
