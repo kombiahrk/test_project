@@ -184,26 +184,18 @@ const CreateReceipt = () => {
 
   return (
     <>
-      <div className="page-titles">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item">
-            <Link to="/dashboard">Home</Link>
-          </li>
-          <li className="breadcrumb-item active">Fee Info</li>
-        </ol>
-      </div>
-
+    
       <Row>
         <Col lg={12}>
           <Card>
-            <Card.Header>
+            <Card.Header style={{padding: 0}}>
               <div
                 className="filter-section"
                 style={{
-                  position: isSticky ? "fixed" : "relative",
-                  top: isSticky ? "63px" : "auto",
-                  left: isSticky ? "260px" : "auto",
-                  right: isSticky ? "30px" : "auto",
+                  // position: isSticky ? "fixed" : "relative",
+                  // top: isSticky ? "63px" : "auto",
+                  // left: isSticky ? "260px" : "auto",
+                  // right: isSticky ? "30px" : "auto",
                   background: "#fff",
                   zIndex: 100,
                   padding: "10px 15px",
@@ -219,7 +211,7 @@ const CreateReceipt = () => {
                 className="filter-section"
                 style={{
                   position: isSticky ? "fixed" : "relative",
-                  top: isSticky ? "107px" : "auto",
+                  top: isSticky ? "60px" : "auto",
                   left: isSticky ? "260px" : "auto",
                   right: isSticky ? "30px" : "auto",
                   background: "#fff",
@@ -413,11 +405,7 @@ const CreateReceipt = () => {
                     <thead>
                       <tr
                         style={{
-                          borderBottom: isSticky ? "none" : "1px solid var(--bs-border-color, black)",
-                          position: isSticky ? "fixed" : "relative",
-                          top: isSticky ? "270px" : "auto",
-                          left: isSticky ? "260px" : "auto",
-                          right: isSticky ? "30px" : "auto",
+                          
                           background: "#fff",
                           zIndex: 100,
                           padding: "10px 15px",

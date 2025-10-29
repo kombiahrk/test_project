@@ -4,10 +4,7 @@ import { DOMAIN_URL } from "../../../constant/Constants";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
 
-
-
 const Gallery = () => {
-
   const [form, setForm] = useState({
     id: null,
     title: "",
@@ -31,6 +28,13 @@ const Gallery = () => {
       return null;
     }
   }, []);
+
+  // ✅ Helper to detect video files
+  const isVideoFile = (url) => {
+    if (!url) return false;
+    const ext = url.split(".").pop().toLowerCase();
+    return ["mp4", "mov", "avi", "mkv", "webm"].includes(ext);
+  };
 
   // Fetch albums
   const fetchAlbums = async () => {
@@ -157,7 +161,6 @@ const Gallery = () => {
         <form onSubmit={handleSubmit}>
           <h4 className="mb-3">{form.id ? "Edit Album" : "Add Album"}</h4>
 
-          {/* Success / Error messages */}
           {success && <div className="alert alert-success">{success}</div>}
           {error && <div className="alert alert-danger">{error}</div>}
 
@@ -187,13 +190,14 @@ const Gallery = () => {
           ))}
 
           <div className="mb-3">
-            <label className="form-label">Album Image</label>
+            <label className="form-label">Album Image / Video</label>
             <input
               type="file"
               className="form-control"
               name="album"
               ref={fileInputRef}
               onChange={handleChange}
+              accept="image/*,video/*"
             />
           </div>
 
@@ -224,16 +228,26 @@ const Gallery = () => {
                     <td>{a.sub_title || "-"}</td>
                     <td>
                       {a.banner_image ? (
-                        <img
-                          src={`${a.banner_image}`}
-                          alt="album"
-                          style={{
-                            width: 100,
-                            height: 70,
-                            objectFit: "cover",
-                            borderRadius: 4,
-                          }}
-                        />
+                        isVideoFile(a.banner_image) ? (
+                          <video
+                            src={a.banner_image}
+                            width="100"
+                            height="70"
+                            controls
+                            style={{ borderRadius: 4, objectFit: "cover" }}
+                          />
+                        ) : (
+                          <img
+                            src={`${a.banner_image}`}
+                            alt="album"
+                            style={{
+                              width: 100,
+                              height: 70,
+                              objectFit: "cover",
+                              borderRadius: 4,
+                            }}
+                          />
+                        )
                       ) : (
                         "-"
                       )}
@@ -292,17 +306,31 @@ const Gallery = () => {
                           <strong>Order:</strong>{" "}
                           {viewAlbum.details?.order_no || "—"}
                         </p>
+
                         {viewAlbum.details?.banner_image && (
-                          <img
-                            src={`${viewAlbum.details.banner_image}`}
-                            alt="album"
-                            style={{
-                              maxWidth: "100%",
-                              maxHeight: 200,
-                              objectFit: "cover",
-                              borderRadius: 6,
-                            }}
-                          />
+                          isVideoFile(viewAlbum.details.banner_image) ? (
+                            <video
+                              src={viewAlbum.details.banner_image}
+                              controls
+                              style={{
+                                maxWidth: "100%",
+                                maxHeight: 300,
+                                borderRadius: 6,
+                                objectFit: "cover",
+                              }}
+                            />
+                          ) : (
+                            <img
+                              src={`${viewAlbum.details.banner_image}`}
+                              alt="album"
+                              style={{
+                                maxWidth: "100%",
+                                maxHeight: 300,
+                                objectFit: "cover",
+                                borderRadius: 6,
+                              }}
+                            />
+                          )
                         )}
                       </td>
                     </tr>

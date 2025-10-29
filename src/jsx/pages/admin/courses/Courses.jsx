@@ -12,9 +12,9 @@ const Courses = () => {
     sub_title: "",
     description: "",
     order_no: "",
-    course_image: null,
+    banner_image: null,
     preview: null,
-    old_course_image: null,
+    old_banner_image: null,
   });
 
   const [courses, setCourses] = useState([]);
@@ -39,10 +39,10 @@ const Courses = () => {
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (name === "course_image" && files.length > 0) {
+    if (name === "banner_image" && files.length > 0) {
       setForm((prev) => ({
         ...prev,
-        course_image: files[0],
+        banner_image: files[0],
         preview: URL.createObjectURL(files[0]),
       }));
     } else {
@@ -59,9 +59,9 @@ const Courses = () => {
     let tempErrors = {};
 
     if (!form.title.trim()) tempErrors.title = "Title is required";
-    if (!form.sub_title.trim()) tempErrors.sub_title = "Subtitle is required";
-    if (!form.course_image && !form.id)
-      tempErrors.course_image = "Course image is required";
+ 
+    if (!form.banner_image && !form.id)
+      tempErrors.banner_image = "Course image is required";
 
     setErrors(tempErrors);
     if (Object.keys(tempErrors).length > 0) return;
@@ -73,9 +73,9 @@ const Courses = () => {
     formData.append("description", form.description);
     formData.append("order_no", form.order_no || 0);
 
-    if (form.course_image) formData.append("banner_image", form.course_image);
-    else if (form.old_course_image)
-      formData.append("old_course_image", form.old_course_image);
+    if (form.banner_image) formData.append("banner_image", form.banner_image);
+    else if (form.old_banner_image)
+      formData.append("old_banner_image", form.old_banner_image);
 
     try {
       const res = await axios.post(API_URLS.SAVE_COURSES, formData, {
@@ -92,9 +92,20 @@ const Courses = () => {
         setErrors({ submit: res.data.message || "Save failed" });
       }
     } catch (err) {
-      setErrors({ submit: "Server error. Check console for details." });
-      console.error(err);
-    }
+  if (err.response && err.response.data) {
+    const serverError = err.response.data;
+    const firstError =
+      serverError.errors && typeof serverError.errors === "object"
+        ? Object.values(serverError.errors).flat()[0]
+        : serverError.message || "Something went wrong";
+
+    setErrors({ submit: firstError });
+  } else {
+    setErrors({ submit: "Network or server error" });
+  }
+  console.error("Save course error:", err.response?.data || err);
+}
+
   };
 
   const resetForm = () => {
@@ -104,9 +115,9 @@ const Courses = () => {
       sub_title: "",
       description: "",
       order_no: "",
-      course_image: null,
+      banner_image: null,
       preview: null,
-      old_course_image: null,
+      old_banner_image: null,
     });
     setErrors({});
   };
@@ -127,9 +138,9 @@ const Courses = () => {
           sub_title: c.sub_title || "",
           description: c.description || "",
           order_no: c.order_no || "",
-          course_image: null,
-          preview: c.course_image ? `${c.course_image}` : null,
-          old_course_image: c.course_image || null,
+          banner_image: null,
+          preview: c.banner_image ? `${c.banner_image}` : null,
+          old_banner_image: c.banner_image || null,
         });
         setErrors({});
       } else {
@@ -170,9 +181,9 @@ const Courses = () => {
           <td>{c.title}</td>
           <td>{c.sub_title || "—"}</td>
           <td>
-            {c.banner_image1 ? (
+            {c.banner_image ? (
               <img
-                src={`${c.banner_image1}`}
+                src={`${c.banner_image}`}
                 alt=""
                 style={{ width: "60px", height: "40px", objectFit: "cover" }}
               />
@@ -261,11 +272,11 @@ const Courses = () => {
               <label>Course Image</label>
               <input
                 type="file"
-                className={`form-control ${errors.course_image ? "is-invalid" : ""}`}
-                name="course_image"
+                className={`form-control ${errors.banner_image ? "is-invalid" : ""}`}
+                name="banner_image"
                 onChange={handleChange}
               />
-              {errors.course_image && <div className="invalid-feedback">{errors.course_image}</div>}
+              {errors.banner_image && <div className="invalid-feedback">{errors.banner_image}</div>}
             </div>
 
             {form.preview && (
