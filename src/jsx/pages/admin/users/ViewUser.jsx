@@ -71,6 +71,8 @@ const [submittingBooks, setSubmittingBooks] = useState(false);
   // Total pages
   const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
   const totalattendancePages = Math.ceil(attendances.length / itemsPerPage);
+  // console.log("totalresultsPages:", totalresultsPages);
+  // console.log("totalattendancePages:", totalattendancePages);
 
 
 
@@ -712,9 +714,10 @@ const submitBookIssues = async () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {attendances.map((item, idx) => (
+                        {attendances.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
+                        // {attendances.map((item, idx) => (
                           <tr key={item.id}>
-                            <td>{idx + 1}</td>
+                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
                             <td>{new Date(item.date).toLocaleDateString()}</td>
                             <td>{item.level}</td>
                             <td>{item.present}</td>
@@ -1233,6 +1236,7 @@ const submitBookIssues = async () => {
         {/* Bottom Buttons */}
         <ActionButtons />
       </Card>
+      <GoToTopButton />
     </>
   );
 };
