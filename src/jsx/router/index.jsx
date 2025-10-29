@@ -43,7 +43,7 @@ import EnterAttendance from "./../pages/attendance/EnterAttendance";
 import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import AttendanceHistory from "./../pages/attendance/AttendanceHistory";
 import EditAttendance from "./../pages/attendance/EditAttendance";
-import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry"; 
+import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 //Test
@@ -56,7 +56,6 @@ import EditTest from "./../pages/admin/test/EditTest";
 import DeleteTest from "./../pages/admin/test/DeleteTest";
 
 //Book Issue
-
 
 //Time Slot
 import AllTimeSlot from "./../pages/admin/timeslot/AllTimeSlot.jsx";
@@ -135,6 +134,7 @@ import EditUser from "./../pages/admin/users/EditUser";
 import TestView from "./../pages/admin/users/TestView";
 import BookView from "./../pages/admin/users/BookView";
 import RapidView from "./../pages/admin/users/RapidView";
+import ShowHomework from "./../pages/admin/users/ShowHomework";
 
 //Location
 import AllLocations from "./../pages/admin/location/AllLocation";
@@ -148,7 +148,6 @@ import CreateConcept from "./../pages/admin/concepts/CreateConcepts";
 import EditConcept from "./../pages/admin/concepts/EditConcepts";
 import ManageConceptLevels from "./../pages/admin/concepts/ManageConceptLevels";
 import EditConceptLevel from "./../pages/admin/concepts/EditConceptLevel";
-
 
 //Books
 import AllBooks from "./../pages/admin/book/AllBooks.jsx";
@@ -207,11 +206,12 @@ const Markup = () => {
     { url: "view-attendance", component: <ViewAttendance /> },
     { url: "attendance/history/:userId", component: <AttendanceHistory /> },
     { url: "edit-attendance", component: <EditAttendance /> },
-    { url: "attendance/edit-entry/:attendanceId", component: <EditAttendanceEntry /> },
+    {
+      url: "attendance/edit-entry/:attendanceId",
+      component: <EditAttendanceEntry />,
+    },
     { url: "delete-attendance", component: <DeleteAttendance /> },
 
- 
-    
     //Test
 
     { url: "get-all-test-data", component: <AllTest /> },
@@ -224,52 +224,45 @@ const Markup = () => {
     { url: "delete-test", component: <DeleteTest /> },
 
     //Book Issue
-     
-   
 
+    //AllTimeSlot
+    { url: "all-time-slot", component: <AllTimeSlot /> },
+    { url: "permanent-slots-requests", component: <PermanentSlotRequest /> },
+    { url: "create-time-slot", component: <CreateTimeSlot /> },
+    { url: "upload-documents", component: <DocumentUpload /> },
+    { url: "edit-time-slot/:id", component: <EditTimeSlot /> },
+    { url: "view-time-slot/:id", component: <ViewTimeSlots /> },
 
-
-     //AllTimeSlot
-     { url: "all-time-slot", component: <AllTimeSlot /> },
-      { url: "permanent-slots-requests", component: <PermanentSlotRequest /> },
-     { url: "create-time-slot", component: <CreateTimeSlot /> },
-      { url: "upload-documents", component: <DocumentUpload /> },
-     { url: "edit-time-slot/:id", component: <EditTimeSlot /> },
-     { url: "view-time-slot/:id", component: <ViewTimeSlots /> },
-     
-
-     //RapidTest
+    //RapidTest
 
     { url: "/get-all-rapid-test-data", component: <AllRapidTest /> },
-    { url: "create-rapid-test", component: <CreateRapidTest />},
-     { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
-     { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
+    { url: "create-rapid-test", component: <CreateRapidTest /> },
+    { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
+    { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
 
-     //Rapid Test Result
-     { url: "rapid-test-result", component: <RapidTestResult /> },
-    
-     //banners
-     { url: "banners", component: <Banners /> },
+    //Rapid Test Result
+    { url: "rapid-test-result", component: <RapidTestResult /> },
 
-     //courses
-     { url: "courses", component: <Courses /> },
+    //banners
+    { url: "banners", component: <Banners /> },
 
-     //Gallery
-     { url: "gallery", component: <Gallery /> },
+    //courses
+    { url: "courses", component: <Courses /> },
 
-     //Testimonials
-     { url: "testimonials", component: <Testimonials /> },
+    //Gallery
+    { url: "gallery", component: <Gallery /> },
 
-     //branches
-     { url: "branches", component: <Branches /> },
+    //Testimonials
+    { url: "testimonials", component: <Testimonials /> },
 
-     //SocialMediaLinks
-     { url: "social-media-links", component: <SocialMediaLinks /> },
+    //branches
+    { url: "branches", component: <Branches /> },
 
-     //ContactRequests
-     { url: "contact-requests", component: <ContactRequests /> },
+    //SocialMediaLinks
+    { url: "social-media-links", component: <SocialMediaLinks /> },
 
-
+    //ContactRequests
+    { url: "contact-requests", component: <ContactRequests /> },
 
     //Books
     { url: "book-results", component: <BookResults /> },
@@ -295,23 +288,20 @@ const Markup = () => {
 
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },
-  
 
     //Users
     { url: "all-user", component: <AllUsers /> },
     { url: "create-user", component: <CreateUser /> },
     { url: "blocked-user", component: <BlockedUser /> },
     { url: "deleted-user", component: <DeletedUser /> },
-     { url: "view-user/:id", component: <ViewUser /> },
-     { url: "edit-user/:id", component: <EditUser /> },
-     { url: "/book-results/:userId", component: <BookResults /> },
-     { url: "/test-results/:userId", component: <TestResults /> },
-     { url: "/test-view/:ansId", component: <TestView /> },
-     { url: "/book-view/:resultId", component: <BookView /> },
-     { url: "/rapid-view/:resultId", component: <RapidView /> },
-
-    
-     
+    { url: "view-user/:id", component: <ViewUser /> },
+    { url: "edit-user/:id", component: <EditUser /> },
+    { url: "/book-results/:userId", component: <BookResults /> },
+    { url: "/test-results/:userId", component: <TestResults /> },
+    { url: "/test-view/:ansId", component: <TestView /> },
+    { url: "/book-view/:resultId", component: <BookView /> },
+    { url: "/rapid-view/:resultId", component: <RapidView /> },
+    { url: "/show-homework/:id", component: <ShowHomework /> },
 
     //Location
     { url: "all-location", component: <AllLocations /> },
@@ -323,15 +313,17 @@ const Markup = () => {
     { url: "all-concepts", component: <AllConcepts /> },
     { url: "create-concepts", component: <CreateConcept /> },
     { url: "edit-concept/:id", component: <EditConcept /> },
-    { url: "manage-concept-levels/:conceptId", component: <ManageConceptLevels /> },
+    {
+      url: "manage-concept-levels/:conceptId",
+      component: <ManageConceptLevels />,
+    },
     { url: "edit-concept-level/:levelId", component: <EditConceptLevel /> },
 
     //Books
-    { url: "all-books", component: <AllBooks/> },
+    { url: "all-books", component: <AllBooks /> },
     { url: "create-book", component: <CreateBook /> },
     { url: "edit-book/:id", component: <EditBook /> },
-      { url: "admin/books/show/:id", component: <ViewOneBook /> }, 
-
+    { url: "admin/books/show/:id", component: <ViewOneBook /> },
 
 
     /// pages

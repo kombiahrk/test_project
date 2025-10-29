@@ -11,8 +11,18 @@ import { API_URLS } from "../../constant/Constants";
 const parseDate = (dateStr) => {
   const [day, monthStr, year] = dateStr.split("-");
   const months = {
-    Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-    Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+    Jan: 0,
+    Feb: 1,
+    Mar: 2,
+    Apr: 3,
+    May: 4,
+    Jun: 5,
+    Jul: 6,
+    Aug: 7,
+    Sep: 8,
+    Oct: 9,
+    Nov: 10,
+    Dec: 11,
   };
   return new Date(year, months[monthStr], day);
 };
@@ -21,21 +31,17 @@ const HomeWorkCalendar = ({ isActive }) => {
   const [events, setEvents] = useState([]);
   const calendarRef = useRef(null);
 
-
   useEffect(() => {
     if (isActive) {
       const fetchHomework = async () => {
         try {
-          const response = await fetch(
-           API_URLS.GET_HOMEWORK_DATA,
-            {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${TOKEN}`,
-              },
-            }
-          );
+          const response = await fetch(API_URLS.GET_HOMEWORK_DATA, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${TOKEN}`,
+            },
+          });
 
           if (!response.ok) throw new Error("Failed to fetch data");
 
@@ -45,7 +51,7 @@ const HomeWorkCalendar = ({ isActive }) => {
           const mappedEvents =
             responseData?.data?.home_work?.map((item, index) => ({
               id: index.toString(),
-              title: item.home_work ? item.home_work : "Title not found",
+              title: item.home_work ? item.home_work : "HomeWork not Assigned",
               start: parseDate(item.date),
               rawDate: item.date,
               color: item.home_work ? "#412774" : "#412774",
@@ -89,8 +95,8 @@ const HomeWorkCalendar = ({ isActive }) => {
   const handleQuickClick = (event) => {
     if (calendarRef.current) {
       const api = calendarRef.current.getApi();
-      api.gotoDate(event.start); 
-      api.select(event.start);   
+      api.gotoDate(event.start);
+      api.select(event.start);
     }
   };
 
@@ -104,7 +110,7 @@ const HomeWorkCalendar = ({ isActive }) => {
               <FullCalendar
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-               initialView="dayGridWeek"
+                initialView="dayGridWeek"
                 headerToolbar={{
                   start: "prev,next today",
                   center: "title",
