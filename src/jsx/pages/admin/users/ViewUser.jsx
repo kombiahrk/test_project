@@ -428,14 +428,26 @@ const submitBookIssues = async () => {
       <Link to="/all-user" className="btn btn-primary">
         Users
       </Link>
-       <Link to={`/edit-user/${Number(id)}`} className="btn btn-primary" style={{
-                  backgroundColor: "#7E4BF4",
-                  borderColor: "#7E4BF4",
-                }}>
+      <Link
+        to={`/edit-user/${Number(id)}`}
+        className="btn btn-primary"
+        style={{
+          backgroundColor: "#7E4BF4",
+          borderColor: "#7E4BF4",
+        }}
+      >
         Edit
       </Link>
-     
-    
+      <Link
+        to={`/show-homework/${Number(id)}`}
+        className="btn btn-primary"
+        style={{
+          backgroundColor: "#28A745",
+          borderColor: "#28A745",
+        }}
+      >
+        Homeworks
+      </Link>
     </div>
   );
 

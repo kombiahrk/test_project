@@ -86,7 +86,7 @@ const EditRapidTest = () => {
         payload.append("questions", formData.questions);
       }
 
-      const res = await api.post("/update-rapid-test", payload, {
+      const res = await api.post("/api/update-rapid-test", payload, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
