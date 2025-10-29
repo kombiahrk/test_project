@@ -45,6 +45,7 @@ const ViewUser = () => {
   const [levelBookIssues, setLevelBookIssues] = useState([]);
   const [levelBookLoading, setLevelBookLoading] = useState(true);
   const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
+  const [userSelectedSlot, setUserSelectedSlot] = useState(null);
 
   const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
   const [submittingBooks, setSubmittingBooks] = useState(false);
@@ -65,6 +66,7 @@ const ViewUser = () => {
 
   // Total pages
   const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
+  const totalattendancePages = Math.ceil(attendances.length / itemsPerPage);
 
   useEffect(() => {
     const fetchBookIssues = async () => {
@@ -110,6 +112,17 @@ const ViewUser = () => {
         if (res.data?.status) {
           setLevelBookIssues(res.data.level_book_issue || []);
           setLastLevelBookDiff(res.data.level_bi_last_date || null);
+          console.log(res.data.slot_data);
+          if (res.data.slot_data && Array.isArray(res.data.slot_data)) {
+            const formattedSlots = res.data.slot_data
+              .filter(Boolean)
+              .slice(0, 2)
+              .join(", ");
+
+            setUserSelectedSlot(formattedSlots || null);
+          } else {
+            setUserSelectedSlot(null);
+          }
         } else {
           console.error("Failed to fetch level book issues");
         }
@@ -453,13 +466,13 @@ const ViewUser = () => {
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
             {user.fullName} <Badge bg="info">{user.calibre}</Badge>
             <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
-              {user?.concept_slots?.[0]?.slot_1_day || ""},{" "}
-              {user?.concept_slots?.[0]?.slot_2_day || ""}{" "}
-              {user?.concept_slots?.[0]?.slot_3_day || ""}{" "}
-              {lastLevelBookDiff !== null && (
+              {userSelectedSlot !== null && (
                 <span style={{ marginLeft: "10px", color: "green" }}>
-                  ({lastLevelBookDiff})
+                  ({userSelectedSlot})
                 </span>
+              )}
+              {lastLevelBookDiff !== null && (
+                <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>
               )}
             </span>
           </h5>
@@ -662,34 +675,53 @@ const ViewUser = () => {
                     No attendance records found!
                   </div>
                 ) : (
-                  <Table striped bordered hover responsive>
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Date</th>
-                        <th>Level</th>
-                        <th>Present</th>
-                        <th>Time</th>
-                        <th>Hours</th>
-                        <th>HW</th>
-                        <th>Score</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {attendances.map((item, idx) => (
-                        <tr key={item.id}>
-                          <td>{idx + 1}</td>
-                          <td>{new Date(item.date).toLocaleDateString()}</td>
-                          <td>{item.level}</td>
-                          <td>{item.present}</td>
-                          <td>{item.time}</td>
-                          <td>{item.hours}</td>
-                          <td>{item.hw}</td>
-                          <td>{item.score}</td>
+                  <>
+                    <Table striped bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Date</th>
+                          <th>Level</th>
+                          <th>Present</th>
+                          <th>Time</th>
+                          <th>Hours</th>
+                          <th>HW</th>
+                          <th>Score</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </Table>
+                      </thead>
+                      <tbody>
+                        {attendances.map((item, idx) => (
+                          <tr key={item.id}>
+                            <td>{idx + 1}</td>
+                            <td>{new Date(item.date).toLocaleDateString()}</td>
+                            <td>{item.level}</td>
+                            <td>{item.present}</td>
+                            <td>{item.time}</td>
+                            <td>{item.hours}</td>
+                            <td>{item.hw}</td>
+                            <td>{item.score}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                    {/* Pagination */}
+                    <div className="d-flex justify-content-center">
+                      <Pagination>
+                        {Array.from(
+                          { length: totalattendancePages },
+                          (_, i) => (
+                            <Pagination.Item
+                              key={i + 1}
+                              active={i + 1 === currentPage}
+                              onClick={() => setCurrentPage(i + 1)}
+                            >
+                              {i + 1}
+                            </Pagination.Item>
+                          )
+                        )}
+                      </Pagination>
+                    </div>
+                  </>
                 )}
               </Tab>
 
@@ -825,9 +857,12 @@ const ViewUser = () => {
                               </Form.Select>
                             </td>
 
+                            {/* 🚀 NEW TOPER CELL */}
                             <td style={{ minWidth: "80px" }}>
                               <Form.Select
+                                // Bind to a new property, 'toper_rank' (adjust property name if needed)
                                 value={a.toper_rank || ""}
+                                // Update the new field
                                 onChange={(e) =>
                                   updateBookIssueField(
                                     index,
@@ -842,6 +877,7 @@ const ViewUser = () => {
                                 <option value="3">3</option>
                               </Form.Select>
                             </td>
+                            {/* ------------------- */}
                           </tr>
                         ))}
                       </tbody>
@@ -855,7 +891,7 @@ const ViewUser = () => {
                         <Form.Select
                           id="new_level"
                           name="new_level"
-                          style={{ display: "inline-block", width: "auto" }}
+                          style={{ display: "inline-block", width: "auto" }} // Adjust styling to keep it compact
                           value={newCalibreId}
                           onChange={(e) => setNewCalibreId(e.target.value)}
                         >
@@ -884,6 +920,7 @@ const ViewUser = () => {
                   </>
                 )}
               </Tab>
+              {/* TAB 7: Rapid Test Results */}
               <Tab eventKey="rapidTests" title="Rapid Results">
                 {rapidLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
@@ -1123,100 +1160,96 @@ const ViewUser = () => {
                   </Table>
                 )}
               </Tab>
+              <Tab
+                eventKey="RecentAttendanceRecords"
+                title="Recent Attendance Records"
+              >
+                {attLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : attendances.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No attendance records found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Level</th>
+                        <th>Present</th>
+                        <th>Time</th>
+                        <th>Hours</th>
+                        <th>HW</th>
+                        <th>Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attendances.slice(0, 8).map((item, idx) => (
+                        <tr key={item.id}>
+                          <td>{idx + 1}</td>
+                          <td>{new Date(item.date).toLocaleDateString()}</td>
+                          <td>{item.level}</td>
+                          <td>{item.present}</td>
+                          <td>{item.time}</td>
+                          <td>{item.hours}</td>
+                          <td>{item.hw}</td>
+                          <td>{item.score}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+              <Tab eventKey="FeeRecords" title="Fee Records">
+                {feesLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : attendances.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No fee records found!
+                  </div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Receipt UUID</th>
+                        <th>Receipt Date</th>
+                        <th>Collected Amount</th>
+                        <th>Card</th>
+                        <th>Cash</th>
+                        <th>UPI</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fees.map((item, idx) => (
+                        <tr key={item.id}>
+                          <td>{idx + 1}</td>
+                          <td>{item.receipt_uuid}</td>
+                          <td>{item.receipt_date}</td>
+                          <td>{item.amount}</td>
+                          <td>{item.card}</td>
+                          <td>{item.cash}</td>
+                          <td>{item.upi}</td>
+                          <td>{item.start_date}</td>
+                          <td>{item.end_date}</td>
+                          <td>{item.payment_status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
             </Tabs>
           )}
-          {/* --- Last 8 Attendances Section --- */}
-          <div className="mt-5">
-            <h4 className="mb-3">Recent Attendance Records</h4>
-
-            {attLoading ? (
-              <div className="d-flex justify-content-center align-items-center">
-                <Spinner animation="border" />
-              </div>
-            ) : attendances.length === 0 ? (
-              <div className="alert alert-info text-center">
-                No attendance records found!
-              </div>
-            ) : (
-              <Table striped bordered hover responsive>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Date</th>
-                    <th>Level</th>
-                    <th>Present</th>
-                    <th>Time</th>
-                    <th>Hours</th>
-                    <th>HW</th>
-                    <th>Score</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {attendances.slice(0, 8).map((item, idx) => (
-                    <tr key={item.id}>
-                      <td>{idx + 1}</td>
-                      <td>{new Date(item.date).toLocaleDateString()}</td>
-                      <td>{item.level}</td>
-                      <td>{item.present}</td>
-                      <td>{item.time}</td>
-                      <td>{item.hours}</td>
-                      <td>{item.hw}</td>
-                      <td>{item.score}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-          </div>
-
-          <div className="mt-5">
-            <h4 className="mb-3">Fee Records</h4>
-
-            {feesLoading ? (
-              <div className="d-flex justify-content-center align-items-center">
-                <Spinner animation="border" />
-              </div>
-            ) : fees.length === 0 ? (
-              <div className="alert alert-info text-center">
-                No fee records found!
-              </div>
-            ) : (
-              <Table striped bordered hover responsive>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Receipt UUID</th>
-                    <th>Receipt Date</th>
-                    <th>Collected Amount</th>
-                    <th>Card</th>
-                    <th>Cash</th>
-                    <th>UPI</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fees.map((item, idx) => (
-                    <tr key={item.id}>
-                      <td>{idx + 1}</td>
-                      <td>{item.receipt_uuid}</td>
-                      <td>{item.receipt_date}</td>
-                      <td>{item.amount}</td>
-                      <td>{item.card}</td>
-                      <td>{item.cash}</td>
-                      <td>{item.upi}</td>
-                      <td>{item.start_date}</td>
-                      <td>{item.end_date}</td>
-                      <td>{item.payment_status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-          </div>
         </div>
-
         {/* Bottom Buttons */}
         <ActionButtons />
       </Card>
