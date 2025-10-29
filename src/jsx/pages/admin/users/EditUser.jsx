@@ -71,13 +71,13 @@ const CourseAssignmentBox = ({
 
   const getFilteredTimeslots = useCallback(
     (day) => {
-      console.group(
-        `  CourseAssignmentBox (${course.name}): getFilteredTimeslots for day "${day}"`
-      );
-      console.log(
-        "    Concept's ALL timeslots (`course.timeslots`):",
-        course.timeslots
-      );
+      // console.group(
+      //   `  CourseAssignmentBox (${course.name}): getFilteredTimeslots for day "${day}"`
+      // );
+      // console.log(
+      //   "    Concept's ALL timeslots (`course.timeslots`):",
+      //   course.timeslots
+      // );
       if (!day) {
         console.log("    No day selected. Returning empty array.");
         console.groupEnd();
@@ -239,6 +239,7 @@ const CourseAssignmentBox = ({
 const EditUser = () => {
   const [timeslots, setTimeslots] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState([]);
+  const [selectedMigSlots, setSelectedMigSlots] = useState([]);
   const { id } = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -556,12 +557,20 @@ const EditUser = () => {
         setFormData(initialFormData);
 
         let premiumStudentTimeslotIds = [];
+        let availableMigTimeslotIds = [];
         if (userData.concept_slots && Array.isArray(userData.concept_slots)) {
           userData.concept_slots.forEach((cs) => {
             if (Array.isArray(cs.timeslot_ids)) {
               premiumStudentTimeslotIds = [
                 ...premiumStudentTimeslotIds,
                 ...cs.timeslot_ids.map(Number),
+              ];
+            }
+            // console.log(cs.allowed_migration_slots);
+            if (Array.isArray(cs.allowed_migration_slots)) {
+              availableMigTimeslotIds = [
+                ...availableMigTimeslotIds,
+                ...cs.allowed_migration_slots.map(Number),
               ];
             }
           });
@@ -572,7 +581,21 @@ const EditUser = () => {
             premiumStudentTimeslotIds.includes(slot.value)
           );
           setSelectedSlots(preSelectedPremiumSlots);
+
+          const preSelectedMigSlots = formattedTimeslots.filter((slot) =>
+            availableMigTimeslotIds.includes(slot.value)
+          );
+          setSelectedMigSlots(preSelectedMigSlots);
         }
+
+        // const migrationSlots = await axios.post(
+        //   API_URLS.CHECK_AVAILABLE_SLOTS,
+        //   { id },
+        //   { headers: { Authorization: `Bearer ${TOKEN}` } }
+        // );
+        // console.log(migrationSlots);
+        // const migTimeslot = migrationSlots.data.data.allowed_migration_slots;
+        // setUser(migTimeslot);
       } catch (err) {
         console.error("Error fetching data for EditUser:", err);
         alert(
@@ -1155,7 +1178,6 @@ const EditUser = () => {
           "Content-Type": "multipart/form-data",
         },
       });
-      console.log("API Response:", response.data);
       Swal.fire({
         title: "Success!",
         text: "User updated successfully.",
@@ -1953,7 +1975,7 @@ const EditUser = () => {
               </Col>
             </Row>
             <Row className="align-items-center mb-4">
-              <Col md={6}>
+              <Col md={2}>
                 <Form.Group>
                   <Form.Label>Access to downloads</Form.Label>
                   <div>
@@ -1987,7 +2009,7 @@ const EditUser = () => {
                   </div>
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={5}>
                 <div
                   style={{
                     width: "400px",
@@ -2027,6 +2049,72 @@ const EditUser = () => {
 
                       try {
                         const res = await fetch(API_URLS.ADD_ASSIGN_TIMESLOTS, {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                          },
+                          body: JSON.stringify({
+                            user_id: id, // make sure userId is available in scope
+                            timeslot_ids: timeslot_ids,
+                          }),
+                        });
+
+                        const result = await res.json();
+                        if (result.status) {
+                          alert("Timeslots successfully assigned!");
+                        } else {
+                          alert("Error: " + result.message);
+                        }
+                      } catch (err) {
+                        console.error(err);
+                        alert("Something went wrong while assigning timeslots");
+                      }
+                    }}
+                  >
+                    Update
+                  </Button>
+                </div>
+              </Col>
+              <Col md={5}>
+                <div
+                  style={{
+                    width: "400px",
+                    margin: "50px auto",
+                    fontFamily: "sans-serif",
+                  }}
+                >
+                  <h2 style={{ fontSize: "15px" }}>
+                    Set Available Timeslots for Migration
+                  </h2>
+
+                  <Select
+                    isMulti
+                    options={timeslots}
+                    value={selectedMigSlots}
+                    onChange={setSelectedMigSlots}
+                    placeholder="Choose time slots..."
+                  />
+
+                  {/* --- Update Button --- */}
+                  <Button
+                    variant="primary"
+                    style={{
+                      marginTop: "20px",
+                      backgroundColor: "#0D9E81",
+                      borderColor: "#0D9E81",
+                    }}
+                    onClick={async () => {
+                      if (selectedMigSlots.length === 0) {
+                        alert("Please select at least one timeslot");
+                        return;
+                      }
+
+                      const timeslot_ids = selectedMigSlots.map(
+                        (slot) => slot.value
+                      );
+
+                      try {
+                        const res = await fetch(API_URLS.SET_MIGRATION_TIMESLOTS, {
                           method: "POST",
                           headers: {
                             "Content-Type": "application/json",

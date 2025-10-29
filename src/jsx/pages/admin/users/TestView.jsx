@@ -261,44 +261,55 @@ const updateAnswerAPI = async () => {
                           );
                         })}
 
-                     <div
-  className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${
-    item.status === "correct" ? "bg-success text-white" : "bg-danger text-white"
-  }`}
-  style={{
-    height: "35px",
-    minWidth: "70px",
-    fontSize: "0.9rem",
-    borderColor: "#dee2e6",
-    marginTop: "-1px",
-  }}
->
-  {item.status === "correct" ? (
-    
-    item.correct_answer
-  ) : (
-   
-   <input
-  type="text"
-  // 🔑 Key is consistent here: `${secIndex}-${qIndex}`
-  value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
-  onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
-  style={{
-    width: "70px",       
-    height: "35px",    
-    border: "none",
-    outline: "none",
-    background: "transparent",
-    color: "#fff",
-    textAlign: "center",
-    fontWeight: "bold",
-    boxSizing: "border-box", 
-  }}
-/>
-
-  )}
-</div>
-
+                     <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold 
+                     ${ item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white" }`}
+                     
+                          style={{
+                            height: "35px",
+                            minWidth: "70px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            marginTop: "-1px",
+                          }}
+                        >
+                          {item.status === "correct" ? (
+                            item.correct_answer
+                          ) : item.status === "not_answered" ? (
+                          <input
+                            type="text"
+                            value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
+                            onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
+                            style={{
+                              width: "70px",       
+                              height: "35px",    
+                              border: "none",
+                              outline: "none",
+                              background: "transparent",
+                              color: "#000",
+                              textAlign: "center",
+                              fontWeight: "bold",
+                              boxSizing: "border-box", 
+                            }}
+                          />
+                          ) : (
+                          <input
+                            type="text"
+                            value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
+                            onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
+                            style={{
+                              width: "70px",       
+                              height: "35px",    
+                              border: "none",
+                              outline: "none",
+                              background: "transparent",
+                              color: "#fff",
+                              textAlign: "center",
+                              fontWeight: "bold",
+                              boxSizing: "border-box", 
+                            }}
+                          />
+                          )}
+                        </div>
                       </div>
                     );
                   })}
