@@ -27,26 +27,30 @@ const Dashboard = () => {
 
 useEffect(() => {
   const checkToken = () => {
+
     const tokenDetailsString = localStorage.getItem("userDetails");
 
     if (tokenDetailsString) {
       try {
         const tokenDetails = JSON.parse(tokenDetailsString);
         const token = tokenDetails?.idToken;
+           
 
         if (token) {
           setTokenReady(true);
           return;
         }
+        window.location.reload(true);
+
       } catch (e) {
         console.error("Error parsing userDetails from localStorage", e);
       }
     }
 
-    // Instead of window.location.reload(), redirect to login or clear state
+
     localStorage.removeItem("userDetails"); 
     setTokenReady(false); 
-    // optionally redirect:
+
     window.location.href = "/login"; 
   };
 
@@ -54,7 +58,6 @@ useEffect(() => {
 }, []);
 
 
-  // ✅ whenever activeKey changes, persist it
   useEffect(() => {
     if (activeKey) {
       localStorage.setItem("activeTab", activeKey);
