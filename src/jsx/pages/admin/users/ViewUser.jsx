@@ -44,7 +44,8 @@ const navigate = useNavigate();
 const [newCalibreId, setNewCalibreId] = useState('');
 const [levelBookIssues, setLevelBookIssues] = useState([]);
 const [levelBookLoading, setLevelBookLoading] = useState(true);
- const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
+const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
+const [userSelectedSlot, setUserSelectedSlot] = useState(null);
 
 
 
@@ -69,6 +70,7 @@ const [submittingBooks, setSubmittingBooks] = useState(false);
 
   // Total pages
   const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
+  const totalattendancePages = Math.ceil(attendances.length / itemsPerPage);
 
 
 
@@ -116,7 +118,17 @@ useEffect(() => {
       if (res.data?.status) {
         setLevelBookIssues(res.data.level_book_issue || []);
         setLastLevelBookDiff(res.data.level_bi_last_date || null);
-        
+        console.log(res.data.slot_data);
+        if (res.data.slot_data && Array.isArray(res.data.slot_data)) {
+          const formattedSlots = res.data.slot_data
+            .filter(Boolean)
+            .slice(0, 2)
+            .join(", ");
+
+          setUserSelectedSlot(formattedSlots || null);
+        } else {
+          setUserSelectedSlot(null);
+        }        
       } else {
         console.error("Failed to fetch level book issues");
       }
@@ -477,11 +489,16 @@ const submitBookIssues = async () => {
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
           {user.fullName}  <Badge bg="info">{user.calibre}</Badge> 
           <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
-            {user?.concept_slots?.[0]?.slot_1_day || ""},  {user?.concept_slots?.[0]?.slot_2_day || ""}  {user?.concept_slots?.[0]?.slot_3_day || ""} {lastLevelBookDiff !== null && (
-      <span style={{ marginLeft: "10px", color: "green" }}>
-        ({lastLevelBookDiff})
-      </span>
-    )}
+            {userSelectedSlot !== null && (
+              <span style={{ marginLeft: "10px", color: "green" }}>
+                ({userSelectedSlot})
+              </span>
+            )}
+            {lastLevelBookDiff !== null && (
+              <span style={{ color: "green" }}>
+                , ({lastLevelBookDiff})
+              </span>
+            )}
           </span>
 
         </h5>
@@ -546,7 +563,7 @@ const submitBookIssues = async () => {
           ) : error ? (
             <div className="alert alert-danger">{error}</div>
           ) : (
-     <Tabs defaultActiveKey="speed" className="mb-3">
+                <Tabs defaultActiveKey="speed" className="mb-3">
 
                    {/* TAB 6: Book Results */}
                   <Tab eventKey="books" title="Book Results">
@@ -595,109 +612,125 @@ const submitBookIssues = async () => {
                       </Table>
                     )}
                   </Tab>
-                           <Tab eventKey="testResults" title="Speed Results">
-  {testLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : testResults.length === 0 ? (
-    <div className="alert alert-info text-center">No data found!</div>
-  ) : (
-    <>
-      <Table striped bordered hover responsive>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Test Name</th>
-            <th>Start Date</th>
-            <th>Start Time</th>
-            <th>Time Taken (min)</th>
-            <th>Score</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {testResults
-            .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-            .map((item, idx) => (
-              <tr key={item.id || idx}>
-                <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                <td>{item.test_name}</td>
-                <td>{item.test_start_date}</td>
-                <td>{item.test_start_time}</td>
-                <td>{item.time_taken}</td>
-                <td>{item.score}</td>
-                <td className="text-center">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="me-1"
-                    title="View"
-                    onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
-                  >
-                    <i className="bi bi-eye-fill"></i>
-                  </Button>
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </Table>
+                  <Tab eventKey="testResults" title="Speed Results">
+                    {testLoading ? (
+                      <div className="d-flex justify-content-center align-items-center">
+                        <Spinner animation="border" />
+                      </div>
+                    ) : testResults.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <>
+                        <Table striped bordered hover responsive>
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>Test Name</th>
+                              <th>Start Date</th>
+                              <th>Start Time</th>
+                              <th>Time Taken (min)</th>
+                              <th>Score</th>
+                              <th>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {testResults
+                              .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                              .map((item, idx) => (
+                                <tr key={item.id || idx}>
+                                  <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                                  <td>{item.test_name}</td>
+                                  <td>{item.test_start_date}</td>
+                                  <td>{item.test_start_time}</td>
+                                  <td>{item.time_taken}</td>
+                                  <td>{item.score}</td>
+                                  <td className="text-center">
+                                    <Button
+                                      variant="primary"
+                                      size="sm"
+                                      className="me-1"
+                                      title="View"
+                                      onClick={() => window.open(`/panel/test-view/${item.id}`, "_blank")}
+                                    >
+                                      <i className="bi bi-eye-fill"></i>
+                                    </Button>
+                                  </td>
+                                </tr>
+                              ))}
+                          </tbody>
+                        </Table>
 
-      {/* Pagination */}
-      <div className="d-flex justify-content-center">
-        <Pagination>
-          {Array.from({ length: totalresultsPages }, (_, i) => (
-            <Pagination.Item
-              key={i + 1}
-              active={i + 1 === currentPage}
-              onClick={() => setCurrentPage(i + 1)}
-            >
-              {i + 1}
-            </Pagination.Item>
-          ))}
-        </Pagination>
-      </div>
-    </>
-  )}
-</Tab>
- <Tab eventKey="attendance" title="Attendance Records">
+                        {/* Pagination */}
+                        <div className="d-flex justify-content-center">
+                          <Pagination>
+                            {Array.from({ length: totalresultsPages }, (_, i) => (
+                              <Pagination.Item
+                                key={i + 1}
+                                active={i + 1 === currentPage}
+                                onClick={() => setCurrentPage(i + 1)}
+                              >
+                                {i + 1}
+                              </Pagination.Item>
+                            ))}
+                          </Pagination>
+                        </div>
+                      </>
+                    )}
+                  </Tab>
+            <Tab eventKey="attendance" title="Attendance Records">
               {attLoading ? (
                 <div className="d-flex justify-content-center align-items-center">
                   <Spinner animation="border" />
                 </div>
-              ) : attendances.length === 0 ? (
-                <div className="alert alert-info text-center">No attendance records found!</div>
-              ) : (
-                <Table striped bordered hover responsive>
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Date</th>
-                      <th>Level</th>
-                      <th>Present</th>
-                      <th>Time</th>
-                      <th>Hours</th>
-                      <th>HW</th>
-                      <th>Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendances.map((item, idx) => (
-                      <tr key={item.id}>
-                        <td>{idx + 1}</td>
-                        <td>{new Date(item.date).toLocaleDateString()}</td>
-                        <td>{item.level}</td>
-                        <td>{item.present}</td>
-                        <td>{item.time}</td>
-                        <td>{item.hours}</td>
-                        <td>{item.hw}</td>
-                        <td>{item.score}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-                    </Tab>
+                  ) : attendances.length === 0 ? (
+                    <div className="alert alert-info text-center">No attendance records found!</div>
+                  ) : (
+                    <>
+                    <Table striped bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Date</th>
+                          <th>Level</th>
+                          <th>Present</th>
+                          <th>Time</th>
+                          <th>Hours</th>
+                          <th>HW</th>
+                          <th>Score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {attendances.map((item, idx) => (
+                          <tr key={item.id}>
+                            <td>{idx + 1}</td>
+                            <td>{new Date(item.date).toLocaleDateString()}</td>
+                            <td>{item.level}</td>
+                            <td>{item.present}</td>
+                            <td>{item.time}</td>
+                            <td>{item.hours}</td>
+                            <td>{item.hw}</td>
+                            <td>{item.score}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                    {/* Pagination */}
+                        <div className="d-flex justify-content-center">
+                          <Pagination>
+                            {Array.from({ length: totalattendancePages }, (_, i) => (
+                              <Pagination.Item
+                                key={i + 1}
+                                active={i + 1 === currentPage}
+                                onClick={() => setCurrentPage(i + 1)}
+                              >
+                                {i + 1}
+                              </Pagination.Item>
+                            ))}
+                          </Pagination>
+                        </div>
+                      </>
+                  )}
+                  </Tab>
 
                   <Tab eventKey="bookIssues" title="Book Issue Records">
                       {bookIssues.length === 0 ? (
@@ -867,79 +900,79 @@ const submitBookIssues = async () => {
                         </>
                       )}
                   </Tab>
-                          {/* TAB 7: Rapid Test Results */}
-                    <Tab eventKey="rapidTests" title="Rapid Results">
-      {rapidLoading ? (
-        <div className="d-flex justify-content-center align-items-center">
-          <Spinner animation="border" />
-        </div>
-      ) : rapidTests.length === 0 ? (
-        <div className="alert alert-info text-center">No data found!</div>
-      ) : (
-        <>
-          <Table striped bordered hover responsive>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Test Name</th>
-                <th>Date</th>
-                <th>Question Time</th>
-                <th>Total Questions</th>
-                <th>Answered</th>
-                <th>Score</th>
-                <th>Time Taken</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentItems.map((item, idx) => (
-                <tr key={item.id}>
-                  <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                  <td>{item.test_name}</td>
-                  <td>{item.rapid_test_date}</td>
-                  <td>{item.question_time}</td>
-                  <td>{item.total_questions}</td>
-                  <td>{item.answered}</td>
-                  <td>{item.score}</td>
-                  <td>{item.time_taken}</td>
-                  <td>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="me-1"
-                      title="View"
-                      onClick={() =>
-                        window.open(
-                          `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
-                          "_blank"
-                        )
-                      }
-                    >
-                      <i className="bi bi-eye-fill"></i>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+                  {/* TAB 7: Rapid Test Results */}
+                  <Tab eventKey="rapidTests" title="Rapid Results">
+                    {rapidLoading ? (
+                      <div className="d-flex justify-content-center align-items-center">
+                        <Spinner animation="border" />
+                      </div>
+                    ) : rapidTests.length === 0 ? (
+                      <div className="alert alert-info text-center">No data found!</div>
+                    ) : (
+                      <>
+                        <Table striped bordered hover responsive>
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>Test Name</th>
+                              <th>Date</th>
+                              <th>Question Time</th>
+                              <th>Total Questions</th>
+                              <th>Answered</th>
+                              <th>Score</th>
+                              <th>Time Taken</th>
+                              <th>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {currentItems.map((item, idx) => (
+                              <tr key={item.id}>
+                                <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                                <td>{item.test_name}</td>
+                                <td>{item.rapid_test_date}</td>
+                                <td>{item.question_time}</td>
+                                <td>{item.total_questions}</td>
+                                <td>{item.answered}</td>
+                                <td>{item.score}</td>
+                                <td>{item.time_taken}</td>
+                                <td>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    className="me-1"
+                                    title="View"
+                                    onClick={() =>
+                                      window.open(
+                                        `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
+                                        "_blank"
+                                      )
+                                    }
+                                  >
+                                    <i className="bi bi-eye-fill"></i>
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </Table>
 
-          {/* Pagination */}
-          <div className="d-flex justify-content-center">
-            <Pagination>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <Pagination.Item
-                  key={i + 1}
-                  active={i + 1 === currentPage}
-                  onClick={() => handlePageChange(i + 1)}
-                >
-                  {i + 1}
-                </Pagination.Item>
-              ))}
-            </Pagination>
-          </div>
-        </>
-      )}
-    </Tab>
+                        {/* Pagination */}
+                        <div className="d-flex justify-content-center">
+                          <Pagination>
+                            {Array.from({ length: totalPages }, (_, i) => (
+                              <Pagination.Item
+                                key={i + 1}
+                                active={i + 1 === currentPage}
+                                onClick={() => handlePageChange(i + 1)}
+                              >
+                                {i + 1}
+                              </Pagination.Item>
+                            ))}
+                          </Pagination>
+                        </div>
+                      </>
+                    )}
+                  </Tab>
                   <Tab eventKey="speed" title="Speed Performance">
                     {performance?.speed_test_result?.length === 0 ? (
                       <div className="alert alert-info text-center">No data found!</div>
@@ -1063,142 +1096,128 @@ const submitBookIssues = async () => {
               {/* TAB 9: Attendance Records */}
 
               <Tab eventKey="levelBookIssues" title="Level Performance">
-  {levelBookLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : levelBookIssues.length === 0 ? (
-    <div className="alert alert-info text-center">No level book issue records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Level</th>
-          <th>Book Issue Date</th>
-          <th>Result</th>
-           <th>SCORE</th>
-            <th>DAYS</th>
-          <th>Created At</th>
-        </tr>
-      </thead>
-      <tbody>
-        {levelBookIssues.map((item, idx) => (
-          <tr key={idx}>
-            <td>{idx + 1}</td>
-            <td>{item.level}</td>
-            <td>{item.book_issue_date || "-"}</td>
-            <td>{item.result || "-"}</td>
-             <td>{item.total_score || "-"}</td>
-              <td>{item.diff_in_doj || "-"}</td>
-            <td>
-              {item.created_at
-                ? new Date(item.created_at).toLocaleString()
-                : "-"}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</Tab>
-
-           
-
-
-</Tabs>
-
-
-
+                {levelBookLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : levelBookIssues.length === 0 ? (
+                  <div className="alert alert-info text-center">No level book issue records found!</div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Level</th>
+                        <th>Book Issue Date</th>
+                        <th>Result</th>
+                        <th>SCORE</th>
+                          <th>DAYS</th>
+                        <th>Created At</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {levelBookIssues.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{idx + 1}</td>
+                          <td>{item.level}</td>
+                          <td>{item.book_issue_date || "-"}</td>
+                          <td>{item.result || "-"}</td>
+                          <td>{item.total_score || "-"}</td>
+                            <td>{item.diff_in_doj || "-"}</td>
+                          <td>
+                            {item.created_at
+                              ? new Date(item.created_at).toLocaleString()
+                              : "-"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+              <Tab eventKey="RecentAttendanceRecords" title="Recent Attendance Records">
+                {attLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : attendances.length === 0 ? (
+                  <div className="alert alert-info text-center">No attendance records found!</div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Level</th>
+                        <th>Present</th>
+                        <th>Time</th>
+                        <th>Hours</th>
+                        <th>HW</th>
+                        <th>Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attendances.slice(0, 8).map((item, idx) => (
+                        <tr key={item.id}>
+                          <td>{idx + 1}</td>
+                          <td>{new Date(item.date).toLocaleDateString()}</td>
+                          <td>{item.level}</td>
+                          <td>{item.present}</td>
+                          <td>{item.time}</td>
+                          <td>{item.hours}</td>
+                          <td>{item.hw}</td>
+                          <td>{item.score}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+              <Tab eventKey="FeeRecords" title="Fee Records">
+                {feesLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : attendances.length === 0 ? (
+                  <div className="alert alert-info text-center">No fee records found!</div>
+                ) : (
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Receipt UUID</th>
+                        <th>Receipt Date</th>
+                        <th>Collected Amount</th>
+                        <th>Card</th>
+                        <th>Cash</th>
+                        <th>UPI</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fees.map((item, idx) => (
+                        <tr key={item.id}>
+                          <td>{idx + 1}</td>
+                          <td>{item.receipt_uuid}</td>
+                          <td>{item.receipt_date}</td>
+                          <td>{item.amount}</td>
+                          <td>{item.card}</td>
+                          <td>{item.cash}</td>
+                          <td>{item.upi}</td>
+                          <td>{item.start_date}</td>
+                          <td>{item.end_date}</td>
+                          <td>{item.payment_status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                )}
+              </Tab>
+            </Tabs>
           )}
-          {/* --- Last 8 Attendances Section --- */}
-<div className="mt-5">
-  <h4 className="mb-3">Recent Attendance Records</h4>
-
-  {attLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : attendances.length === 0 ? (
-    <div className="alert alert-info text-center">No attendance records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Date</th>
-          <th>Level</th>
-          <th>Present</th>
-          <th>Time</th>
-          <th>Hours</th>
-          <th>HW</th>
-          <th>Score</th>
-        </tr>
-      </thead>
-      <tbody>
-        {attendances.slice(0, 8).map((item, idx) => (
-          <tr key={item.id}>
-            <td>{idx + 1}</td>
-            <td>{new Date(item.date).toLocaleDateString()}</td>
-            <td>{item.level}</td>
-            <td>{item.present}</td>
-            <td>{item.time}</td>
-            <td>{item.hours}</td>
-            <td>{item.hw}</td>
-            <td>{item.score}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</div>
-
-<div className="mt-5">
-  <h4 className="mb-3">Fee Records</h4>
-
-  {feesLoading ? (
-    <div className="d-flex justify-content-center align-items-center">
-      <Spinner animation="border" />
-    </div>
-  ) : fees.length === 0 ? (
-    <div className="alert alert-info text-center">No fee records found!</div>
-  ) : (
-    <Table striped bordered hover responsive>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Receipt UUID</th>
-          <th>Receipt Date</th>
-          <th>Collected Amount</th>
-           <th>Card</th>
-            <th>Cash</th>
-             <th>UPI</th>
-          <th>Start Date</th>
-          <th>End Date</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fees.map((item, idx) => (
-          <tr key={item.id}>
-            <td>{idx + 1}</td>
-            <td>{item.receipt_uuid}</td>
-            <td>{item.receipt_date}</td>
-            <td>{item.amount}</td>
-            <td>{item.card}</td>
-              <td>{item.cash}</td>
-                <td>{item.upi}</td>
-            <td>{item.start_date}</td>
-            <td>{item.end_date}</td>
-            <td>{item.payment_status}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  )}
-</div>
         </div>
-
         {/* Bottom Buttons */}
         <ActionButtons />
       </Card>

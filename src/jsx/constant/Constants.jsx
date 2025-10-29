@@ -139,6 +139,7 @@ export const API_URLS = {
   UPDATE_ANSWER: `${DOMAIN_URL}/api/update-answer`,
   GET_TIMESLOTS_USERS_CONCEPT: `${DOMAIN_URL}/api/get-time-slots-users-cocnept`,
   ADD_ASSIGN_TIMESLOTS: `${DOMAIN_URL}/api/add-assign-timeslots`,
+  SET_MIGRATION_TIMESLOTS: `${DOMAIN_URL}/api/set-migration-timeslots`,
   STUDENT_BOOK_RESULTS: `${DOMAIN_URL}/api/student-book-result`,
   UPDATE_BOOK_RESULT: `${DOMAIN_URL}/api/update-book-result`,
   LOCKANDUNLOCKBOOK: `${DOMAIN_URL}/api/lockandunlockbook`,
