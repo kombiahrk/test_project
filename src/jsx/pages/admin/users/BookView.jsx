@@ -339,6 +339,26 @@ const handleSubmit = async () => {
                     >
                       {questionData.correct_answer}
                     </div>
+                  ) : questionData?.status === "not_answered" ? (
+                   <input
+                      type="text"
+                      defaultValue={questionData.user_answer || ""}
+                      className="border text-center fw-bold"
+                      style={{
+                        height: "35px",
+                        width: "70px",             
+                        fontSize: "0.9rem",
+                        marginTop: "-1px",
+                        backgroundColor: "#fff",
+                        color: "black",
+                        borderColor: "#fff",
+                        boxSizing: "border-box",    
+                        padding: 0,                 
+                      }}
+                      onChange={(e) => {
+                        questionData.user_answer = e.target.value;
+                      }}
+                    />
                   ) : (
                    <input
                       type="text"
@@ -359,7 +379,6 @@ const handleSubmit = async () => {
                         questionData.user_answer = e.target.value;
                       }}
                     />
-
                   )}
                 </div>
               ))}
