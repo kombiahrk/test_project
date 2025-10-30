@@ -160,13 +160,21 @@ const fetchConceptsByLocation = async (locationId) => {
 };
 
 
-
   // 🔹 Initial fetch
   useEffect(() => {
-    document.title = "Dashboard | Prodigy Academy";
-    fetchDashboardData();
-    fetchLocations();
-  }, []);
+  const checkAndFetch = () => {
+    const token = localStorage.getItem("userDetails");
+    if (token) {
+      fetchDashboardData();
+      fetchLocations();
+    } else {
+      console.warn("Token not found yet. Retrying in 500ms...");
+      setTimeout(checkAndFetch, 500);
+    }
+  };
+
+  checkAndFetch();
+}, []);
 
   // 🔁 Auto-refresh once on error
   useEffect(() => {
