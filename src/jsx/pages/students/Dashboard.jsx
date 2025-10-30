@@ -33,7 +33,7 @@ const Dashboard = () => {
 
         if (!tokenDetailsString) {
           setCheckingToken(false);
-          window.location.href = "/login";
+          //  window.location.href = "/login";
           return;
         }
 
@@ -44,7 +44,7 @@ const Dashboard = () => {
           setTokenReady(true);
         } else {
           localStorage.removeItem("userDetails");
-          window.location.href = "/login";
+           window.location.href = "/login";
         }
       } catch (e) {
         console.error("Error parsing userDetails:", e);
