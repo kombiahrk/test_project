@@ -14,6 +14,8 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -38,6 +40,11 @@ const ViewAttendance = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 10;
+
+  const [filters, setFilters] = useState({
+      dateFrom: null,
+      dateTo: null,
+    });
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
@@ -164,6 +171,72 @@ const ViewAttendance = () => {
       setCurrentPage(pageNumber);
     }
   };
+  const ActionButtons = () => (
+      <div className="d-flex">
+          <Button className="btn btn-secondary" onClick={exportToCSV} >
+            <i className="bi bi-download me-1"></i>Export CSV
+          </Button>
+      </div>
+  );
+const handleDateChange = (name, date) => {
+  setFilters((prev) => ({ ...prev, [name]: date }));
+};
+const exportToCSV = async () => {
+  try {
+    if (!filters.dateFrom || !filters.dateTo) {
+          Swal.fire(
+            "Missing Info",
+            "Please select From Date, To Date download.",
+            "warning"
+          );
+          return;
+        }
+    const from_date = filters.dateFrom.toISOString().split("T")[0];
+    const to_date = filters.dateTo.toISOString().split("T")[0];
+    const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
+    url.searchParams.append("from_date", from_date);
+    url.searchParams.append("to_date", to_date);
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${TOKEN}` },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status}`);
+    }
+
+    const responseData = await response.json();
+    const studentsExport = responseData.data || [];
+
+    if (!studentsExport.length) {
+      alert("No student data available to export.");
+      return;
+    }
+
+    const headers = ["ID", "Name", "Roll Number", "Calibre", "Branch"];
+
+    const rows = studentsExport.map((a) => [
+      a.id,
+      a.name,
+      a.roll_no,
+      a.level,
+      a.location,
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((r) => r.map((v) => `"${v ?? ""}"`).join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "attendance.csv");
+
+  } catch (error) {
+    console.error("Export failed:", error);
+    alert("Failed to export CSV. Please try again later.");
+  }
+};
+
+  
 
   return (
     <>
@@ -192,6 +265,27 @@ const ViewAttendance = () => {
                   />
                 </InputGroup>
               </div>
+              <div className="me-3 mb-2 mb-lg-0">
+                <DatePicker
+                  selected={filters.dateFrom}
+                  onChange={(date) => handleDateChange("dateFrom", date)}
+                  placeholderText="From dd-mm-yyyy"
+                  dateFormat="dd-MM-yyyy"
+                  className="form-control"
+                  style={{ width: "180px" }}
+                />
+              </div>
+              <div className="me-3 mb-2 mb-lg-0">
+                <DatePicker
+                  selected={filters.dateTo}
+                  onChange={(date) => handleDateChange("dateTo", date)}
+                  placeholderText="To dd-mm-yyyy"
+                  dateFormat="dd-MM-yyyy"
+                  className="form-control"
+                  style={{ width: "180px" }}
+                />
+              </div>
+              <ActionButtons />
             </Card.Header>
 
             <Card.Body>
