@@ -189,6 +189,8 @@ const EnterAttendance = () => {
     try {
       const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
       url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
+      url.searchParams.append("location_id", filters.locationId);
+      url.searchParams.append("concept_id", filters.conceptId);
 
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${TOKEN}` },
@@ -748,7 +750,10 @@ const EnterAttendance = () => {
                               as="textarea" // Use a textarea for multi-line notes
                               rows={1}
                               value={student.rough_work}
+
+
                               style={{ minWidth: "120px" }}
+
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
@@ -764,7 +769,9 @@ const EnterAttendance = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="10" className="text-center p-4">
+
+                        <td colSpan="11" className="text-center p-4">
+
                           Please select filters and click Search to get student
                           list.
                         </td>
