@@ -27,7 +27,20 @@ const EditAttendanceEntry = () => {
   useEffect(() => {
     if (location.state?.entryData) {
       console.log("Data from previous page:", location.state.entryData);
-      setEntry(location.state.entryData);
+
+      const entryData = location.state.entryData;
+
+      const details = {
+        ...entryData,
+        present: String(entryData.present || "0"),
+        hours: String(entryData.hours || "1"),
+        time: String(entryData.time || "0"),
+        hw: String(entryData.hw || "0"),
+        score: entryData.score || 0,
+        notes: entryData.notes || "",
+      };
+
+      setEntry(details);
       setIsLoading(false);
     } else {
       const fetchEntryDetails = async () => {
@@ -58,6 +71,7 @@ const EditAttendanceEntry = () => {
               time: String(data.data.time || "0"),
               hw: String(data.data.hw || "0"),
               score: data.data.score || 0,
+              notes: data.data.notes || "",
             };
             setEntry(details);
           } else {
@@ -113,6 +127,7 @@ const EditAttendanceEntry = () => {
         hours: entry.hours,
         hw: entry.hw,
         score: entry.score,
+        notes: entry.notes,
         concept_id: entry.concept_id,
       };
 
@@ -264,6 +279,7 @@ const EditAttendanceEntry = () => {
                   <th>Time</th>
                   <th>HW</th>
                   <th>Score</th>
+                  <th>Notes</th>
                   <th>Adjust Score</th>
                 </tr>
               </thead>
@@ -360,6 +376,17 @@ const EditAttendanceEntry = () => {
                       value={entry.score}
                       onChange={handleNumericInputChange}
                       style={{ maxWidth: "80px", margin: "auto" }}
+                    />
+                  </td>
+                  <td style={{ minWidth: "50px" }}>
+                    <Form.Control
+                      as="textarea"
+                      rows={1}
+                      name="notes"
+                      value={entry.notes || ""}
+                      onChange={(e) =>
+                        handleValueChange("notes", e.target.value)
+                      }
                     />
                   </td>
                   <td>

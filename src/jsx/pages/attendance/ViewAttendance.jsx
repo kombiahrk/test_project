@@ -18,7 +18,7 @@ import { API_URLS } from "../../constant/Constants";
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
-     document.title = "View Attendance | Prodigy Academy";
+    document.title = "View Attendance | Prodigy Academy";
     const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);
@@ -146,7 +146,7 @@ const ViewAttendance = () => {
   //             responseData.message || "The record has been deleted.",
   //             "success"
   //           );
-  //           setStudents(currentStudents => 
+  //           setStudents(currentStudents =>
   //               currentStudents.filter(student => student.id !== studentId)
   //           );
   //         }else {
@@ -179,10 +179,15 @@ const ViewAttendance = () => {
       <Row>
         <Col lg={12}>
           <Card>
-           <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
+            <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
               {/* Left: Title + Search */}
-              <div className="d-flex flex-wrap align-items-center" style={{ gap: "1rem" }}>
-                <Card.Title className="mb-2 mb-md-0">All Students Attendance</Card.Title>
+              <div
+                className="d-flex flex-wrap align-items-center"
+                style={{ gap: "1rem" }}
+              >
+                <Card.Title className="mb-2 mb-md-0">
+                  All Students Attendance
+                </Card.Title>
                 <InputGroup style={{ width: "300px" }}>
                   <Form.Control
                     type="search"
@@ -206,6 +211,7 @@ const ViewAttendance = () => {
                     <th>Roll Number</th>
                     <th>Calibre</th>
                     <th>Branch</th>
+                    <th>Latest Notes</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -223,6 +229,18 @@ const ViewAttendance = () => {
                         <td>{student.roll_no}</td>
                         <td>{student.level}</td>
                         <td>{student.location}</td>
+                        <td
+                          className="text-center"
+                          style={{
+                            maxWidth: "200px",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                          title={student.latest_notes}
+                        >
+                          {student.latest_notes || "-"}
+                        </td>
                         <td>
                           <Link
                             to={`/attendance/history/${student.id}`}
