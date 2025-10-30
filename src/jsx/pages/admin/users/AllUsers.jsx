@@ -345,6 +345,17 @@ const PaginationComponent = () => {
         zIndex: 10,
       }}
     >
+      ID
+    </th>
+    <th
+      style={{
+        border: "1px solid #ddd",
+        position: "sticky",
+        top: 0,
+        backgroundColor: "#fff",
+        zIndex: 10,
+      }}
+    >
       User ID
     </th>
     <th
@@ -411,9 +422,9 @@ const PaginationComponent = () => {
         zIndex: 10,
       }}
     >
-      Actions
+      Sex
     </th>
-      <th
+    <th
       style={{
         border: "1px solid #ddd",
         position: "sticky",
@@ -422,7 +433,7 @@ const PaginationComponent = () => {
         zIndex: 10,
       }}
     >
-      Sex
+      Actions
     </th>
      
   </tr>
@@ -430,9 +441,12 @@ const PaginationComponent = () => {
 
                     <tbody>
                       {filteredUsers.length > 0 ? (
-  filteredUsers.map((user, index) => (
+                      filteredUsers.map((user, index) => (
 
                           <tr key={index}>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              <div>{user.id}</div>
+                            </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
                               <Badge
@@ -460,6 +474,9 @@ const PaginationComponent = () => {
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               {user.branch}
+                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {user.sex}
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               {user.actions.includes("view") && (
@@ -502,8 +519,6 @@ const PaginationComponent = () => {
                                         <i className="bi bi-lock-fill text-white"></i>
                                       </Button>
                                     )}
-
-
                               {user.actions.includes("delete") && (
                                 <Button
                                   variant="danger"
@@ -515,13 +530,6 @@ const PaginationComponent = () => {
                                   <i className="bi bi-trash-fill"></i>
                                 </Button>
                               )}
-
-                             
-
-                              
-                            </td>
-                              <td style={{ border: "1px solid #ddd" }}>
-                              {user.sex}
                             </td>
                           </tr>
                         ))

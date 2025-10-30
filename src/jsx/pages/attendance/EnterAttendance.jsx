@@ -750,9 +750,10 @@ const EnterAttendance = () => {
                               as="textarea" // Use a textarea for multi-line notes
                               rows={1}
                               value={student.rough_work}
-                              style={{
-                                minWidth: "120px",
-                              }}
+
+
+                              style={{ minWidth: "120px" }}
+
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
@@ -768,7 +769,9 @@ const EnterAttendance = () => {
                       ))
                     ) : (
                       <tr>
+
                         <td colSpan="11" className="text-center p-4">
+
                           Please select filters and click Search to get student
                           list.
                         </td>
