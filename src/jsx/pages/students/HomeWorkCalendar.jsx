@@ -11,21 +11,30 @@ import { API_URLS } from "../../constant/Constants";
 const parseDate = (dateStr) => {
   const [day, monthStr, year] = dateStr.split("-");
   const months = {
-    Jan: 0,
-    Feb: 1,
-    Mar: 2,
-    Apr: 3,
-    May: 4,
-    Jun: 5,
-    Jul: 6,
-    Aug: 7,
-    Sep: 8,
-    Oct: 9,
-    Nov: 10,
-    Dec: 11,
+    Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+    Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
   };
   return new Date(year, months[monthStr], day);
 };
+
+const renderEventContent = (eventInfo) => {
+  const title = eventInfo.event.title;
+  const breakPoint = title.indexOf(" ");
+
+  if (breakPoint > -1) {
+    const line1 = title.substring(0, breakPoint);
+    const line2 = title.substring(breakPoint + 1);
+    return (
+      <div style={{ lineHeight: '1.2', textAlign: 'center' }}>
+        <div>{line1}</div>
+        <div>{line2}</div>
+      </div>
+    );
+  }
+
+  return <div>{title}</div>;
+};
+
 
 const HomeWorkCalendar = ({ isActive }) => {
   const [events, setEvents] = useState([]);
@@ -47,11 +56,11 @@ const HomeWorkCalendar = ({ isActive }) => {
 
           const responseData = await response.json();
 
-          // Map API data to events
           const mappedEvents =
             responseData?.data?.home_work?.map((item, index) => ({
               id: index.toString(),
-              title: item.home_work ? item.home_work : "HomeWork not Assigned",
+               title: item.home_work ? item.home_work.replace("12a ", "") : "HomeWork not Assigned",
+              // title: item.home_work ? item.home_work : "HomeWork not Assigned",
               start: parseDate(item.date),
               rawDate: item.date,
               color: item.home_work ? "#412774" : "#412774",
@@ -118,6 +127,7 @@ const HomeWorkCalendar = ({ isActive }) => {
                 }}
                 events={events}
                 eventClick={eventClick}
+                eventContent={renderEventContent}
                 height="auto"
               />
             </div>

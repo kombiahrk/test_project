@@ -2083,20 +2083,20 @@ const EditUser = () => {
                     fontFamily: "sans-serif",
                   }}
                 >
-                  <h2 style={{ fontSize: "15px" }}>
+                  {/* <h2 style={{ fontSize: "15px" }}>
                     Set Available Timeslots for Migration
-                  </h2>
+                  </h2> */}
 
-                  <Select
+                  {/* <Select
                     isMulti
                     options={timeslots}
                     value={selectedMigSlots}
                     onChange={setSelectedMigSlots}
                     placeholder="Choose time slots..."
-                  />
+                  /> */}
 
                   {/* --- Update Button --- */}
-                  <Button
+                  {/* <Button
                     variant="primary"
                     style={{
                       marginTop: "20px",
@@ -2138,7 +2138,7 @@ const EditUser = () => {
                     }}
                   >
                     Update
-                  </Button>
+                  </Button> */}
                 </div>
               </Col>
             </Row>
