@@ -9,7 +9,7 @@ import Performance from "./Performance";
 import Upcomingslots from "./Upcomingslots";
 import GoToTopButton from "../../components/GoToTopButton"; 
 import FetchPaymentWrapper from "../../constant/FetchPaymentWrapper";
- 
+
 const tabData = [
   { name: "Assigned Books", icon: "book", component: <AssignedBooks /> },
   { name: "Assigned Tests", icon: "pen-fancy", component: <AssignedTests /> },
@@ -24,39 +24,39 @@ const Dashboard = () => {
     () => localStorage.getItem("activeTab") || tabData[0].name.toLowerCase()
   );
   const [tokenReady, setTokenReady] = useState(false);
+  const [checkingToken, setCheckingToken] = useState(true);
 
-useEffect(() => {
-  const checkToken = () => {
-
-    const tokenDetailsString = localStorage.getItem("userDetails");
-
-    if (tokenDetailsString) {
+  useEffect(() => {
+    const checkToken = () => {
       try {
+        const tokenDetailsString = localStorage.getItem("userDetails");
+
+        if (!tokenDetailsString) {
+          setCheckingToken(false);
+          window.location.href = "/login";
+          return;
+        }
+
         const tokenDetails = JSON.parse(tokenDetailsString);
         const token = tokenDetails?.idToken;
-           
 
         if (token) {
           setTokenReady(true);
-          return;
+        } else {
+          localStorage.removeItem("userDetails");
+          window.location.href = "/login";
         }
-        window.location.reload(true);
-
       } catch (e) {
-        console.error("Error parsing userDetails from localStorage", e);
+        console.error("Error parsing userDetails:", e);
+        localStorage.removeItem("userDetails");
+        window.location.href = "/login";
+      } finally {
+        setCheckingToken(false);
       }
-    }
+    };
 
-
-    localStorage.removeItem("userDetails"); 
-    setTokenReady(false); 
-
-    window.location.href = "/login"; 
-  };
-
-  checkToken();
-}, []);
-
+    checkToken();
+  }, []);
 
   useEffect(() => {
     if (activeKey) {
@@ -64,12 +64,16 @@ useEffect(() => {
     }
   }, [activeKey]);
 
-  if (!tokenReady) {
+  if (checkingToken) {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">
         <Spinner animation="border" />
       </div>
     );
+  }
+
+  if (!tokenReady) {
+    return null; // Already redirected
   }
 
   const activeTab = tabData.find(
