@@ -40,6 +40,7 @@ export const API_URLS = {
   STUDENT_ATTENDANCE_SEARCH: `${DOMAIN_URL}/api/student-attendance-search-data`,
   GET_STUDENTS_FOR_ATTENDANCE: `${DOMAIN_URL}/api/get-students-for-attendance`,
   GET_STUDENTS_FOR_ATTENDANCE_DATA: `${DOMAIN_URL}/api/get-students-for-attendance-data`,
+  GET_STUDENTS_FOR_ATTENDANCE_EXPORT_DATA: `${DOMAIN_URL}/api/get-students-for-attendance-export`,
   GET_STUDENT_ATTENDANCE: `${DOMAIN_URL}/api/get-student-attendance`,
   GET_ATTENDANCE_SEARCH_DETAILS: `${DOMAIN_URL}/api/get-attendance-search-details`,
   EDIT_ATTENDANCE: `${DOMAIN_URL}/api/edit-attendance`,
