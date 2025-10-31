@@ -156,7 +156,7 @@ const filteredTimeSlots = useMemo(
                       <th>Day</th>
                       <th>Concept Id</th>
                       <th>Slot</th>
-                      <th>Location</th>
+                      {/* <th>Location</th> */}
                       <th>Max Capacity</th>
                       <th>Actions</th>
                     </tr>
@@ -168,7 +168,7 @@ const filteredTimeSlots = useMemo(
                           <td>{slot.day}</td>
                           <td>{slot.concept_id}</td>
                           <td>{slot.slot}</td>
-                          <td>{slot.location}</td>
+                          {/* <td>{slot.location}</td> */}
                           <td>{slot.max_capacity}</td>
                           <td>
                             <div className="d-flex gap-2">

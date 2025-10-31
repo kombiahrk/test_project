@@ -54,22 +54,47 @@ const AllUsers = () => {
         );
 
         if (res.data.status_code === 200 && Array.isArray(res.data.data)) {
-          const mappedUsers = res.data.data.map((u) => ({
-            id: u.id,
-            userId: u.user_id,
-            name: u.name,
-            role: u.type,
-            subrole: u.type === "student" ? "ABACUS" : "",
-            roll: u.roll_no,
-            calibre: u.level,
-            doj: u.doj,
-            branch: u.location,
-            actions:
-              u.type === "admin"
-                ? ["view", "edit", "key", "block"]
-                : ["view", "edit", "key", "block", "delete"],
-                  sex: u.sex,
-          }));
+          const mappedUsers = res.data.data.map((u) => {
+            let dobMonth = "";
+
+            if (u.dob) {
+              const dateObj = new Date(u.dob);
+              const monthName = dateObj.toLocaleString("default", { month: "long" });
+              const monthNumber = dateObj.getMonth() + 1;
+              dobMonth = `${monthName}-${monthNumber}`;
+            }
+
+            return {
+              id: u.id,
+              userId: u.user_id,
+              name: u.name,
+              email: u.email,
+              role: u.type,
+              subrole: u.type === "student" ? "ABACUS" : "",
+              roll: u.roll_no,
+              calibre: u.level,
+              doj: u.doj,
+              dob: u.dob,
+              dob_month: dobMonth,
+              parent: u.parent,
+              slot_1_day: u.slot_1_day,
+              slot_2_day: u.slot_2_day,
+              slot_1_from: u.slot_1_from,
+              slot_1_to: u.slot_1_to,
+              slot_2_from: u.slot_2_from,
+              slot_2_to: u.slot_2_to,
+              branch: u.location,
+              sex: u.sex,
+              contact_1: u.contact_1 || "",
+              contact_2: u.contact_2 || "",
+              test_names: u.test_names || "",
+              status: (u.status == 1) ? "NO" : "YES",
+              actions:
+                u.type === "admin"
+                  ? ["view", "edit", "key", "block"]
+                  : ["view", "edit", "key", "block", "delete"],
+            };
+          });
           setUsers(mappedUsers);
         } else {
           setUsers([]);
@@ -208,19 +233,32 @@ const AllUsers = () => {
 const exportToCSV = () => {
   if (users.length === 0) return;
 
-  const headers = ["User ID", "Name", "Roll Number", "Calibre", "DOJ", "Branch", "Role", "Subrole", "Sex"];
-
-  const rows = users.map((u) => [
+  const headers = ["S.No", "User ID", "Roll Number", "Student Name", "Email", "Sex", "Calibre", "Branch", "DOJ", "DOB", "DOB MONTH", "Parent Name", "Slot 1 Day", "Slot 1 From", "Slot 1 To", "Slot 2 Day", "Slot 2 From", "Slot 2 To", "Address", "Contact", "Whatsapp", "Allowed Tests", "Blocked User"];
+  console.log(users);
+  const rows = users.map((u, index) => [
+    index + 1,
     u.userId,
-    u.name,
     u.roll,
-    u.calibre,
-    u.doj,
-    u.branch,
-    
-    u.role,
-    u.subrole || "",
-     u.sex || "",
+    u.name,
+    u.email || "",
+    u.sex || "",
+    u.calibre|| "",
+    u.branch|| "",
+    u.doj|| "",
+    u.dob|| "",
+    u.dob_month|| "",
+    u.parent|| "",
+    u.slot_1_day || "",
+    u.slot_1_from || "",
+    u.slot_1_to || "",
+    u.slot_2_day || "",
+    u.slot_2_from || "",
+    u.slot_2_to || "",
+    u.address|| "",
+    u.contact_1 || "",
+    u.contact_2 || "",
+    u.test_names || "",
+    u.status || "",
   ]);
 
   const csvContent = [
@@ -228,7 +266,7 @@ const exportToCSV = () => {
     ...rows.map((r) => r.map((v) => `"${v}"`).join(",")), 
   ].join("\n");
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
   saveAs(blob, "users.csv");
 };
 
