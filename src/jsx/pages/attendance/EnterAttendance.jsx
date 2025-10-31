@@ -151,8 +151,27 @@ const EnterAttendance = () => {
 
   const handleAttendanceChange = (studentId, field, value) => {
     setStudents((prev) =>
-      prev.map((s) => (s.id === studentId ? { ...s, [field]: value } : s))
+      prev.map((s) => {
+        if (s.id !== studentId) return s;
+
+        let updatedStudent = { ...s, [field]: value };
+
+        // Adjust score automatically when 'hw' or 'time' changes
+        if (field === "hw" || field === "time") {
+          const currentScore = parseInt(s.score, 10) || 0;
+          const val = parseInt(value, 10);
+
+          if (val === 0) {
+            updatedStudent.score = Math.max(0, currentScore - 1); // minus 1
+          } else if (val === 1) {
+            updatedStudent.score = currentScore + 1; // add 1
+          }
+        }
+
+        return updatedStudent;
+      })
     );
+
   };
 
   const handleAdjustScore = (studentId, operation, value) => {
@@ -214,9 +233,9 @@ const EnterAttendance = () => {
           calibre: student.level || "N/A",
           present: "0",
           hours: "1",
-          time: "0",
-          hw: "0",
-          score: 0,
+          time: "1",
+          hw: "1",
+          score: 4,
           rough_work: "",
         }));
         setStudents(formattedStudents);
@@ -619,10 +638,10 @@ const EnterAttendance = () => {
                             <Form.Check
                               inline
                               type="radio"
-                              label="0"
+                              label="1"
                               name={`time-${student.id}`}
-                              value="0"
-                              checked={student.time === "0"}
+                              value="1"
+                              checked={student.time === "1"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
@@ -635,10 +654,10 @@ const EnterAttendance = () => {
                             <Form.Check
                               inline
                               type="radio"
-                              label="1"
+                              label="0"
                               name={`time-${student.id}`}
-                              value="1"
-                              checked={student.time === "1"}
+                              value="0"
+                              checked={student.time === "0"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
@@ -653,10 +672,10 @@ const EnterAttendance = () => {
                             <Form.Check
                               inline
                               type="radio"
-                              label="0"
+                              label="1"
                               name={`hw-${student.id}`}
-                              value="0"
-                              checked={student.hw === "0"}
+                              value="1"
+                              checked={student.hw === "1"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
@@ -669,10 +688,10 @@ const EnterAttendance = () => {
                             <Form.Check
                               inline
                               type="radio"
-                              label="1"
+                              label="0"
                               name={`hw-${student.id}`}
-                              value="1"
-                              checked={student.hw === "1"}
+                              value="0"
+                              checked={student.hw === "0"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
