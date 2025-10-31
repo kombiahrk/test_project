@@ -6,16 +6,16 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import Swal from "sweetalert2";
 import { TOKEN } from "../../constant/Token";
-import axios from "axios"; 
+import axios from "axios";
 import { API_URLS } from "../../constant/Constants";
 import DatePicker from "react-datepicker";
 import { createRoot } from "react-dom/client";
 import "react-datepicker/dist/react-datepicker.css";
 
-const Upcomingslots = ({ isActive }) => { 
+const Upcomingslots = ({ isActive }) => {
   const [userSlots, setUserSlots] = useState([]);
   const [selectedUserSlot, setSelectedUserSlot] = useState(null);
-  const [availableSlotsForConcept, setAvailableSlotsForConcept] = useState([]); 
+  const [availableSlotsForConcept, setAvailableSlotsForConcept] = useState([]);
   const [selectedAvailableSlot, setSelectedAvailableSlot] = useState(null);
   const [permanentRequest, setPermanentRequest] = useState(null);
   const [userType, setUserType] = useState(localStorage.getItem("userType") || "");
@@ -24,10 +24,10 @@ const Upcomingslots = ({ isActive }) => {
   const [loadingSlots, setLoadingSlots] = useState(true);
   const calendarRef = useRef(null);
   const activeDays = new Set(events.map(e => e.start.getDay()));
-  const [concepts, setConcepts] = useState([]);  
-  const [selectedConcept, setSelectedConcept] = useState(null); 
+  const [concepts, setConcepts] = useState([]);
+  const [selectedConcept, setSelectedConcept] = useState(null);
 
-    // pagination states
+  // pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const totalPages = Math.ceil(availableSlotsForConcept.length / itemsPerPage);
@@ -46,40 +46,40 @@ const Upcomingslots = ({ isActive }) => {
     if (modifier === "AM" && hours === 12) hours = 0;
     return { hours, minutes };
   };
- 
-  useEffect(() => {
-  const fetchPermanentRequest = async () => {
-        const userType = localStorage.getItem("userType");
-    try {
-      const response = await axios.get(
-       API_URLS.GET_PERMANENT_SLOT_REQUEST,
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
 
-      if (response.data.status && response.data.requested) {
-        setPermanentRequest(response.data);
-      } else {
-        setPermanentRequest({ requested: false });
-      }
-    } catch (err) {
-      console.error("Failed to fetch permanent slot request:", err);
-      setPermanentRequest({ requested: false });
-    }
-  };
-
-  fetchPermanentRequest();
-}, []);
   useEffect(() => {
-    const fetchConcepts = async () => { 
+    const fetchPermanentRequest = async () => {
+      const userType = localStorage.getItem("userType");
       try {
         const response = await axios.get(
-         API_URLS.GET_USER_CONCEPTS,
+          API_URLS.GET_PERMANENT_SLOT_REQUEST,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+
+        if (response.data.status && response.data.requested) {
+          setPermanentRequest(response.data);
+        } else {
+          setPermanentRequest({ requested: false });
+        }
+      } catch (err) {
+        console.error("Failed to fetch permanent slot request:", err);
+        setPermanentRequest({ requested: false });
+      }
+    };
+
+    fetchPermanentRequest();
+  }, []);
+  useEffect(() => {
+    const fetchConcepts = async () => {
+      try {
+        const response = await axios.get(
+          API_URLS.GET_USER_CONCEPTS,
           { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
         if (response.data.status) {
           setConcepts(response.data.concepts);
           if (response.data.concepts.length > 0) {
-            setSelectedConcept(response.data.concepts[0].id); 
+            setSelectedConcept(response.data.concepts[0].id);
           }
         }
       } catch (error) {
@@ -90,187 +90,187 @@ const Upcomingslots = ({ isActive }) => {
   }, []);
 
   useEffect(() => {
- const fetchAvailableSlots = async () => {
-  try {
-    const response = await axios.post(
-      API_URLS.CHECK_AVAILABLE_SLOTS,
-      { concept_id: selectedConcept },
-      { headers: { Authorization: `Bearer ${TOKEN}` } }
-    );
-
-    const availableSlotsData = response.data.available_slots || {};
-    const bookingslots = Object.values(availableSlotsData)
-      .flat()
-      .filter(s => !s.on_leave && !s.booked && !s.existing);
-
-    setAvailableSlotsForConcept(bookingslots);
-    setCurrentPage(1); 
-  } catch (err) {
-    console.error("Failed to fetch available slots:", err);
-    setAvailableSlotsForConcept([]);
-  }
-};
-  fetchAvailableSlots();
-}, [ selectedConcept]);
-
-const handleMigrateSlot = async () => {
-  if (!selectedUserSlot || !selectedAvailableSlot) return;
-
-  try {
-    const response = await axios.post(
-      API_URLS.MIGRATE_SLOT, 
-      {
-        old_slot_id: selectedUserSlot.slot_id,
-        new_slot_id: selectedAvailableSlot.id,
-        concept_id: selectedConcept
-      },
-      { headers: { Authorization: `Bearer ${TOKEN}` } }
-    );
-
-    if (response.data.status) {
-       Swal.fire({
-    icon: "success",
-    title: "Migration request submitted successfully!",
-    confirmButtonColor: "#28a745"
-  }).then(() => {
-    setSelectedUserSlot(null);
-    setSelectedAvailableSlot(null);
-    setAvailableSlotsForConcept([]);
-    location.reload();
-  });
-    } else {
-      Swal.fire({
-        icon: "error",
-        title: "Migration failed",
-        text: response.data.message,
-        confirmButtonColor: "#dc3545"
-      });
-    }
-  } catch (err) {
-    console.error(err);
-    Swal.fire({
-      icon: "error",
-      title: "Migration failed",
-      text: "Something went wrong",
-      confirmButtonColor: "#dc3545"
-    });
-  }
-};
-
-useEffect(() => {
-  if (isActive && selectedConcept) {
-    const fetchUserSlots = async () => {
+    const fetchAvailableSlots = async () => {
       try {
         const response = await axios.post(
-          API_URLS.CHECK_USER_SLOTS,
-          { concept_id: selectedConcept },  
+          API_URLS.CHECK_AVAILABLE_SLOTS,
+          { concept_id: selectedConcept },
           { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
 
-        if (response.data.status) {
-          const slotsData = response.data.slots;
-          const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-          const mappedEvents = [];
-         const userSlotsList = []; 
-          Object.keys(slotsData).forEach((day) => {
-            slotsData[day].forEach((slot) => {
-              const today = new Date();
-              const todayDay = today.getDay();
-              const slotDay = dayMap[day];
-              let diff = slotDay - todayDay;
-              if (diff < 0) diff += 7;
+        const availableSlotsData = response.data.available_slots || {};
+        const bookingslots = Object.values(availableSlotsData)
+          .flat()
+          .filter(s => !s.on_leave && !s.booked && !s.existing);
 
-              const slotDate = new Date(today);
-              slotDate.setDate(today.getDate() + diff);
-              const [startTimeStr, endTimeStr] = slot.time.split(" - ");
-              const start = new Date(slotDate);
-              const end = new Date(slotDate);
-              const startTime = parseTime(startTimeStr);
-              const endTime = parseTime(endTimeStr);
-              start.setHours(startTime.hours, startTime.minutes);
-              end.setHours(endTime.hours, endTime.minutes);
-              mappedEvents.push({
-                id: slot.slot_id,
-                title: slot.time,
-                start,
-                end,
-                color: slot.on_leave
-                  ? "#dc3545"
-                  : slot.type === "temporary"
-                  ? "#ffc107" : slot.slot_type === "primary" 
-                  ? "#28a745" : "#808080" ,
-                textColor: "#fff",
-                on_leave: slot.on_leave,
-                booked: slot.booked,
-                type: slot.type,
-                 slot_type: slot.slot_type,
-              });
-                userSlotsList.push({ ...slot, day });
-            });
-          });
-          setEvents(mappedEvents);
-          setUserSlots(userSlotsList);
-        } else {
-          setEvents([]);
-        }
-      } catch (error) {
-        console.error("Error fetching user slots:", error);
+        setAvailableSlotsForConcept(bookingslots);
+        setCurrentPage(1);
+      } catch (err) {
+        console.error("Failed to fetch available slots:", err);
+        setAvailableSlotsForConcept([]);
       }
     };
-    fetchUserSlots();
-  }
-}, [isActive, selectedConcept]);
+    fetchAvailableSlots();
+  }, [ selectedConcept]);
 
-useEffect(() => {
-  if (!selectedConcept) return;
-  const fetchSlots = async () => {
+  const handleMigrateSlot = async () => {
+    if (!selectedUserSlot || !selectedAvailableSlot) return;
+
     try {
-      setLoadingSlots(true);
       const response = await axios.post(
-        API_URLS.CHECK_AVAILABLE_SLOTS,
-        { concept_id: selectedConcept }, 
+        API_URLS.MIGRATE_SLOT,
+        {
+          old_slot_id: selectedUserSlot.slot_id,
+          new_slot_id: selectedAvailableSlot.id,
+          concept_id: selectedConcept
+        },
         { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
+
       if (response.data.status) {
-        setSlots(response.data.available_slots || {});
+        Swal.fire({
+          icon: "success",
+          title: "Migration request submitted successfully!",
+          confirmButtonColor: "#28a745"
+        }).then(() => {
+          setSelectedUserSlot(null);
+          setSelectedAvailableSlot(null);
+          setAvailableSlotsForConcept([]);
+          location.reload();
+        });
       } else {
-        setSlots({});
+        Swal.fire({
+          icon: "error",
+          title: "Migration failed",
+          text: response.data.message,
+          confirmButtonColor: "#dc3545"
+        });
       }
-    } catch (error) {
-      console.error("Error fetching slots:", error);
-      setSlots({});
-    } finally {
-      setLoadingSlots(false);
+    } catch (err) {
+      console.error(err);
+      Swal.fire({
+        icon: "error",
+        title: "Migration failed",
+        text: "Something went wrong",
+        confirmButtonColor: "#dc3545"
+      });
     }
   };
 
-  fetchSlots();
-}, [selectedConcept]); 
- const eventClick = (eventClick) => {
-  const userType = localStorage.getItem("userType");
+  useEffect(() => {
+    if (isActive && selectedConcept) {
+      const fetchUserSlots = async () => {
+        try {
+          const response = await axios.post(
+            API_URLS.CHECK_USER_SLOTS,
+            { concept_id: selectedConcept },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
 
-  const isOnLeave = eventClick.event.extendedProps.on_leave === true;
-  const isTemporary = eventClick.event.extendedProps.type === "temporary";
-  const slotType = eventClick.event.extendedProps.slot_type;
-  const showDateSelection = slotType !== "secondary";
+          if (response.data.status) {
+            const slotsData = response.data.slots;
+            const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            const mappedEvents = [];
+            const userSlotsList = [];
+            Object.keys(slotsData).forEach((day) => {
+              slotsData[day].forEach((slot) => {
+                const today = new Date();
+                const todayDay = today.getDay();
+                const slotDay = dayMap[day];
+                let diff = slotDay - todayDay;
+                if (diff < 0) diff += 7;
 
-  if (userType !== "premium") return;
+                const slotDate = new Date(today);
+                slotDate.setDate(today.getDate() + diff);
+                const [startTimeStr, endTimeStr] = slot.time.split(" - ");
+                const start = new Date(slotDate);
+                const end = new Date(slotDate);
+                const startTime = parseTime(startTimeStr);
+                const endTime = parseTime(endTimeStr);
+                start.setHours(startTime.hours, startTime.minutes);
+                end.setHours(endTime.hours, endTime.minutes);
+                mappedEvents.push({
+                  id: slot.slot_id,
+                  title: slot.time,
+                  start,
+                  end,
+                  color: slot.on_leave
+                    ? "#dc3545"
+                    : slot.type === "temporary"
+                    ? "#ffc107" : slot.slot_type === "primary"
+                    ? "#28a745" : "#808080" ,
+                  textColor: "#fff",
+                  on_leave: slot.on_leave,
+                  booked: slot.booked,
+                  type: slot.type,
+                  slot_type: slot.slot_type,
+                });
+                userSlotsList.push({ ...slot, day });
+              });
+            });
+            setEvents(mappedEvents);
+            setUserSlots(userSlotsList);
+          } else {
+            setEvents([]);
+          }
+        } catch (error) {
+          console.error("Error fetching user slots:", error);
+        }
+      };
+      fetchUserSlots();
+    }
+  }, [isActive, selectedConcept]);
 
-  if (isOnLeave || isTemporary) {
+  useEffect(() => {
+    if (!selectedConcept) return;
+    const fetchSlots = async () => {
+      try {
+        setLoadingSlots(true);
+        const response = await axios.post(
+          API_URLS.CHECK_AVAILABLE_SLOTS,
+          { concept_id: selectedConcept },
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+        if (response.data.status) {
+          setSlots(response.data.available_slots || {});
+        } else {
+          setSlots({});
+        }
+      } catch (error) {
+        console.error("Error fetching slots:", error);
+        setSlots({});
+      } finally {
+        setLoadingSlots(false);
+      }
+    };
+
+    fetchSlots();
+  }, [selectedConcept]);
+  const eventClick = (eventClick) => {
+    const userType = localStorage.getItem("userType");
+
+    const isOnLeave = eventClick.event.extendedProps.on_leave === true;
+    const isTemporary = eventClick.event.extendedProps.type === "temporary";
+    const slotType = eventClick.event.extendedProps.slot_type;
+    const showDateSelection = slotType !== "secondary";
+
+    if (userType !== "premium") return;
+
+    if (isOnLeave || isTemporary) {
+      Swal.fire({
+        icon: "info",
+        title: "Leave Request Not Allowed",
+        text: isOnLeave
+          ? "⚠️ You have already requested leave for this slot."
+          : "⚠️ Leave requests are not allowed for temporary slots.",
+        confirmButtonColor: "#412774",
+      });
+      return;
+    }
+
     Swal.fire({
-      icon: "info",
-      title: "Leave Request Not Allowed",
-      text: isOnLeave
-        ? "⚠️ You have already requested leave for this slot."
-        : "⚠️ Leave requests are not allowed for temporary slots.",
-      confirmButtonColor: "#412774",
-    });
-    return;
-  }
-
-  Swal.fire({
-    title: eventClick.event.title,
-    html: `
+      title: eventClick.event.title,
+      html: `
       <div class="table-responsive">
         <table class="table">
           <tbody>
@@ -291,33 +291,33 @@ useEffect(() => {
         </div>
       </div>
     `,
-    showCancelButton: true,
-    cancelButtonText: "Close",
-    cancelButtonColor: "#412774",
-    showConfirmButton: false,
-    confirmButtonText: "Submit Leave Request",
-    confirmButtonColor: "#28a745",
+      showCancelButton: true,
+      cancelButtonText: "Close",
+      cancelButtonColor: "#412774",
+      showConfirmButton: false,
+      confirmButtonText: "Submit Leave Request",
+      confirmButtonColor: "#28a745",
 
-    didOpen: async () => {
-      const slotsContainer = document.getElementById("replacementSlots");
+      didOpen: async () => {
+        const slotsContainer = document.getElementById("replacementSlots");
 
-      try {
-        // Directly call API without date
-        const response = await axios.post(
-          API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
-          { concept_id: selectedConcept },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        try {
+          // Directly call API without date
+          const response = await axios.post(
+            API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
+            { concept_id: selectedConcept },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
 
-        const availableSlotsData = response.data.available_slots || {};
-        const slots = Object.values(availableSlotsData).flat();
-        let slotHTML = "";
+          const availableSlotsData = response.data.available_slots || {};
+          const slots = Object.values(availableSlotsData).flat();
+          let slotHTML = "";
 
-        if (slots.length > 0) {
-          Swal.getConfirmButton().style.display = "inline-block";
+          if (slots.length > 0) {
+            Swal.getConfirmButton().style.display = "inline-block";
 
-          slots.forEach((s, idx) => {
-            slotHTML += `
+            slots.forEach((s, idx) => {
+              slotHTML += `
               <div>
                 <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
                 <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
@@ -325,91 +325,91 @@ useEffect(() => {
                 </label>
               </div>
             `;
-          });
-        } else {
-          slotHTML = "<p class='text-danger'>No slots available.</p>";
-          Swal.getConfirmButton().style.display = "none";
-        }
-
-        slotsContainer.innerHTML = slotHTML;
-      } catch (err) {
-        console.error("Failed to fetch slots:", err);
-        slotsContainer.innerHTML = "<p class='text-danger'>Error loading slots.</p>";
-        Swal.getConfirmButton().style.display = "none";
-      }
-    },
-
-    preConfirm: () => {
-      if (isOnLeave) return null;
-      const selectedSlot = document.querySelector('input[name="replacementSlot"]:checked');
-      if (!selectedSlot) {
-        Swal.showValidationMessage("Please select a replacement slot.");
-        return;
-      }
-      return [selectedSlot.value];
-    },
-  }).then(async (result) => {
-    if (!isOnLeave && result.isConfirmed) {
-      try {
-        const response = await axios.post(
-          API_URLS.LEAVE_REQUEST,
-          {
-            concept_id: selectedConcept,
-            slot_id: eventClick.event.id,
-            replacement_slots: result.value,
-          },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
-
-        if (response.data.status) {
-          try {
-            await axios.post(
-              API_URLS.TIMESLOT_CHANGE,
-              { concept_id: selectedConcept, slot_id: result.value[0] },
-              { headers: { Authorization: `Bearer ${TOKEN}` } }
-            );
-            console.log("Timeslot change API called successfully");
-          } catch (changeError) {
-            console.error("Timeslot change API failed:", changeError);
+            });
+          } else {
+            slotHTML = "<p class='text-danger'>No slots available.</p>";
+            Swal.getConfirmButton().style.display = "none";
           }
 
-          Swal.fire({
-            icon: "success",
-            title: "Leave request submitted!",
-            text: response.data.message,
-            confirmButtonColor: "#28a745",
-          }).then(() => {
-            location.reload();
-          });
-        } else {
+          slotsContainer.innerHTML = slotHTML;
+        } catch (err) {
+          console.error("Failed to fetch slots:", err);
+          slotsContainer.innerHTML = "<p class='text-danger'>Error loading slots.</p>";
+          Swal.getConfirmButton().style.display = "none";
+        }
+      },
+
+      preConfirm: () => {
+        if (isOnLeave) return null;
+        const selectedSlot = document.querySelector('input[name="replacementSlot"]:checked');
+        if (!selectedSlot) {
+          Swal.showValidationMessage("Please select a replacement slot.");
+          return;
+        }
+        return [selectedSlot.value];
+      },
+    }).then(async (result) => {
+      if (!isOnLeave && result.isConfirmed) {
+        try {
+          const response = await axios.post(
+            API_URLS.LEAVE_REQUEST,
+            {
+              concept_id: selectedConcept,
+              slot_id: eventClick.event.id,
+              replacement_slots: result.value,
+            },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
+
+          if (response.data.status) {
+            try {
+              await axios.post(
+                API_URLS.TIMESLOT_CHANGE,
+                { concept_id: selectedConcept, slot_id: result.value[0] },
+                { headers: { Authorization: `Bearer ${TOKEN}` } }
+              );
+              console.log("Timeslot change API called successfully");
+            } catch (changeError) {
+              console.error("Timeslot change API failed:", changeError);
+            }
+
+            Swal.fire({
+              icon: "success",
+              title: "Leave request submitted!",
+              text: response.data.message,
+              confirmButtonColor: "#28a745",
+            }).then(() => {
+              location.reload();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Leave request failed",
+              text: response.data.message,
+              confirmButtonColor: "#dc3545",
+            });
+          }
+        } catch (error) {
           Swal.fire({
             icon: "error",
             title: "Leave request failed",
-            text: response.data.message,
+            text: error.response?.data?.message || "Unable to submit leave request.",
             confirmButtonColor: "#dc3545",
           });
         }
-      } catch (error) {
-        Swal.fire({
-          icon: "error",
-          title: "Leave request failed",
-          text: error.response?.data?.message || "Unable to submit leave request.",
-          confirmButtonColor: "#dc3545",
-        });
       }
-    }
-  });
-};
+    });
+  };
 
-const visibleDays = events.length
-  ? [0,1,2,3,4,5,6].filter(d => events.some(e => e.start.getDay() === d))
-  : [0,1,2,3,4,5,6];
+  const visibleDays = events.length
+    ? [0,1,2,3,4,5,6].filter(d => events.some(e => e.start.getDay() === d))
+    : [0,1,2,3,4,5,6];
   return (
     <Row>
       <Col xl="12" lg="8" md="12">
         <Card>
           <Card.Body>
-             <Row className="mb-3" style={{justifyContent:"end"}}>
+            <Row className="mb-3" style={{justifyContent:"end"}}>
               <Col md={4}>
                 <Form.Group>
                   <Form.Label>Select Concept</Form.Label>
@@ -431,8 +431,8 @@ const visibleDays = events.length
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                 initialView="dayGridWeek"
-                initialDate={new Date()} 
-                firstDay={new Date().getDay()} 
+                initialDate={new Date()}
+                firstDay={new Date().getDay()}
                 headerToolbar={{
                   start: "",
                   center: "title",
@@ -441,7 +441,7 @@ const visibleDays = events.length
                 events={events}
                 eventClick={eventClick}
                 height="auto"
-                 displayEventTime={false} 
+                displayEventTime={false}
                 dayHeaderFormat={{ weekday: 'short', month: 'short', day: 'numeric' }}
                 hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
               />
@@ -449,79 +449,88 @@ const visibleDays = events.length
           </Card.Body>
         </Card>
       </Col>
-       {userType === "normal" ? null : permanentRequest === null ? (
-          <p>Loading...</p>
-        ) : permanentRequest.requested ? (
-          <Card className="mt-3">
-            <Card.Body style={{textAlign:"center"}}>
-              <h5>Permanent Slot Request Already Submitted</h5>
+      {userType === "normal" ? null : permanentRequest === null ? (
+        <p>Loading...</p>
+      ) : permanentRequest.requested ? (
+        <Card className="mt-3">
+          <Card.Body style={{textAlign:"center"}}>
+            <h5>Permanent Slot Request Already Submitted</h5>
             <p>
-          You have already submitted a permanent slot status request for{" "}
-          <span
-            style={{
-                color: permanentRequest.request_status === 0 ? "green" : "inherit",
-                fontWeight: permanentRequest.request_status === 0 ? "bold" : "normal",
-              }}
-            >
-              {permanentRequest.request_status === 0
-                ? "Pending"
-                : permanentRequest.request_status === 1
-                ? "Approved"
-                : "Rejected"}
-            </span>.
-          </p>
-            </Card.Body>
-          </Card>
-        ) : (
-              <Row className="mt-4">
-            <Col md={6}>
-              <Card>
-                <Card.Body>
-                  <h5>Your Slots</h5>
-                  {userSlots.length === 0 ? (
-                    <p>No slots assigned.</p>
-                  ) : (
-                    <ul className="list-group">
-                      {userSlots.map((slot, idx) => {
-                        const isDisabled =  slot.booked;
-                        const isSelected = selectedUserSlot?.slot_id === slot.slot_id;
+              You have already submitted a permanent slot status request for{" "}
+              <span
+                style={{
+                  color: permanentRequest.request_status === 0 ? "green" : "inherit",
+                  fontWeight: permanentRequest.request_status === 0 ? "bold" : "normal",
+                }}
+              >
+                {permanentRequest.request_status === 0
+                  ? "Pending"
+                  : permanentRequest.request_status === 1
+                    ? "Approved"
+                    : "Rejected"}
+              </span>.
+            </p>
+          </Card.Body>
+        </Card>
+      ) : (
+        <Row className="mt-4">
+          <Col md={6}>
+            <Card>
+              <Card.Body>
+                <h5>Your Slots</h5>
+                {userSlots.length === 0 ? (
+                  <p>No slots assigned.</p>
+                ) : (
+                  <ul className="list-group">
+                    {userSlots.map((slot, idx) => {
+                      const isDisabled =  slot.booked;
+                      const isSelected = selectedUserSlot?.slot_id === slot.slot_id;
 
-                        return (
-                          <li
-                            key={idx}
-                            className="list-group-item"
-                            onClick={() => !isDisabled && setSelectedUserSlot(slot)}
-                            style={{
-                              cursor: isDisabled ? "not-allowed" : "pointer",
-                              opacity: isDisabled ? 0.7 : 1,
-                              backgroundColor: isDisabled
-                                ? "#e9ecef"
-                                : isSelected
-                                ? "#d1e7dd" 
+                      let slotExtraInfo = '';
+                      if (slot.on_leave) {
+                        slotExtraInfo = ' (On Leave)';
+                      } else if (isDisabled) {
+                        slotExtraInfo = ' (Booked)';
+                      } else if (slot.slot_type) {
+                        slotExtraInfo = ` (${slot.slot_type})`;
+                      }
+
+                      return (
+                        <li
+                          key={idx}
+                          className="list-group-item"
+                          onClick={() => !isDisabled && setSelectedUserSlot(slot)}
+                          style={{
+                            cursor: isDisabled ? "not-allowed" : "pointer",
+                            opacity: isDisabled ? 0.7 : 1,
+                            backgroundColor: isDisabled
+                              ? "#e9ecef"
+                              : isSelected
+                                ? "#d1e7dd"
                                 : "inherit",
-                              border: isSelected
-                                ? "2px solid #28a745" 
-                                : "1px solid #dee2e6", 
-                              color: isDisabled ? "#6c757d" : "inherit",
-                              borderRadius: "5px",
-                              marginBottom: "4px",
-                            }}
-                          >
-                            {slot.day} - {slot.time} ({slot.slot_type})
-                            {isDisabled && (
+                            border: isSelected
+                              ? "2px solid #28a745"
+                              : "1px solid #dee2e6",
+                            color: isDisabled ? "#6c757d" : "inherit",
+                            borderRadius: "5px",
+                            marginBottom: "4px",
+                          }}
+                        >
+                          {slot.day} - {slot.time}{slotExtraInfo}
+                          {/* {isDisabled && (
                               <span className="ms-2">
                                 {slot.on_leave ? "(On Leave)" : "(Booked)"}
                               </span>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </Card.Body>
-              </Card>
-            </Col>
-             <Col md={6}>
+                            )} */}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={6}>
             <Card>
               <Card.Body>
                 <h5>Available Slots for Migration</h5>
@@ -588,10 +597,10 @@ const visibleDays = events.length
               </Card.Body>
             </Card>
           </Col>
-            </Row>
-          
-                )}
-          </Row>
+        </Row>
+
+      )}
+    </Row>
   );
 };
 

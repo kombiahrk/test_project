@@ -11,8 +11,11 @@ import {
   Alert,
 } from "react-bootstrap";
 import { Link, useParams, useLocation } from "react-router-dom";
+import Swal from "sweetalert2"; 
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const AttendanceHistory = () => {
   const { userId } = useParams();
@@ -29,6 +32,8 @@ const AttendanceHistory = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -116,7 +121,7 @@ const AttendanceHistory = () => {
         if (responseData.status && Array.isArray(responseData.data)) {
           const data = responseData.data;
           setHistory(data);
-          setFilteredHistory(data);
+           setFilteredHistory(data);
           if (data.length === 0) {
             setError("No attendance history found for this concept.");
           }
@@ -153,21 +158,69 @@ const AttendanceHistory = () => {
     return days[new Date(dateString).getDay()];
   };
 
-  useEffect(() => {
-    const results = searchTerm
-      ? history.filter(
-          (record) =>
-            formatDate(record.date)
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase()) ||
-            getDayOfWeek(record.date)
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())
-        )
-      : history;
+  const exportHistoryCSV = () => {
+    if (!filteredHistory || filteredHistory.length === 0) {
+      Swal.fire({
+        icon: "info",
+        title: "No Data",
+        text: "No attendance history available to export.",
+      });
+      return;
+    }
+
+    const headers = ["No", "Date", "Day", "Present", "Hours", "Time", "HW", "Score"];
+    const rows = filteredHistory.map((record, index) => [
+      index + 1,
+      formatDate(record.date),
+      getDayOfWeek(record.date),
+      record.present === "1" ? "Y" : "N",
+      record.hours,
+      record.time,
+      record.hw,
+      record.score,
+    ]);
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers, ...rows].map((e) => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    const fileName = `AttendanceHistory_${studentDetails.name || 'Student'}_${formatDate(new Date())}.csv`;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+
+ useEffect(() => {
+    let results = [...history];
+
+    if (startDate) {
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        results = results.filter(record => new Date(record.date) >= start);
+    }
+    if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        results = results.filter(record => new Date(record.date) <= end);
+    }
+
+    if (searchTerm) {
+      const lowercasedTerm = searchTerm.toLowerCase();
+      results = results.filter(
+        (record) =>
+          formatDate(record.date).toLowerCase().includes(lowercasedTerm) ||
+          getDayOfWeek(record.date).toLowerCase().includes(lowercasedTerm)
+      );
+    }
+
     setFilteredHistory(results);
     setCurrentPage(1);
-  }, [searchTerm, history]);
+  }, [searchTerm, history, startDate, endDate]);
 
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -237,94 +290,130 @@ const AttendanceHistory = () => {
       </Row>
 
       <Card>
-        <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-          <Card.Title className="mb-2 mb-md-0">Attendance History</Card.Title>
-          <div className="d-flex align-items-center">
-            <InputGroup style={{ width: "200px" }} className="me-2">
-              <Form.Select
-                value={selectedConcept}
-                onChange={(e) => setSelectedConcept(e.target.value)}
-                disabled={concepts.length === 0 || isLoading}
-              >
-                {concepts.length > 0 ? (
-                  concepts.map((concept) => (
-                    <option key={concept.id} value={concept.id}>
-                      {" "}
-                      {concept.name}{" "}
-                    </option>
+         
+       <Card.Body>
+          <Row className="mb-3">
+            <Col>
+              <h4 className="card-title">Attendance History</h4>
+            </Col>
+          </Row>
+
+          <Row className="align-items-end border-top pt-3 mb-3">
+            <Col lg={2} md={4} sm={6} className="mb-2">
+              <Form.Group>
+                <Form.Label className="fw-bold">From:</Form.Label>
+                <DatePicker
+                    selected={startDate}
+                    onChange={(date) => setStartDate(date)}
+                    selectsStart
+                    startDate={startDate}
+                    endDate={endDate}
+                    isClearable
+                    placeholderText="Select start date"
+                    className="form-control"
+                    dateFormat="dd-MM-yyyy"
+                />
+              </Form.Group>
+            </Col>
+            <Col lg={2} md={4} sm={6} className="mb-2">
+              <Form.Group>
+                <Form.Label className="fw-bold">To:</Form.Label>
+                <DatePicker
+                    selected={endDate}
+                    onChange={(date) => setEndDate(date)}
+                    selectsEnd
+                    startDate={startDate}
+                    endDate={endDate}
+                    minDate={startDate}
+                    isClearable
+                    placeholderText="Select end date"
+                    className="form-control"
+                    dateFormat="dd-MM-yyyy"
+                />
+              </Form.Group>
+            </Col>
+            <Col lg={2} md={4} sm={6} className="mb-2">
+              <Form.Group>
+                <Form.Label className="fw-bold">Concept:</Form.Label>
+                <Form.Select
+                    value={selectedConcept}
+                    onChange={(e) => setSelectedConcept(e.target.value)}
+                    disabled={concepts.length === 0 || isLoading}
+                >
+                    {concepts.length > 0 ? (
+                    concepts.map((concept) => (
+                        <option key={concept.id} value={concept.id}>{concept.name}</option>
+                    ))
+                    ) : (
+                    <option>Loading...</option>
+                    )}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col lg={3} md={6} sm={12} className="mb-2">
+              <Form.Group>
+                <Form.Label className="fw-bold">Search:</Form.Label>
+                <Form.Control
+                    type="search"
+                    placeholder="Search by Date or Day..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </Form.Group>
+            </Col>
+            <Col lg={3} md={6} sm={12} className="mb-2 text-lg-end text-center">
+                <Button
+                    variant="success"
+                    className="me-2"
+                    onClick={exportHistoryCSV}
+                    disabled={filteredHistory.length === 0}
+                >
+                    <i className="bi bi-download me-1"></i> Export
+                </Button>
+                <Link to="/view-attendance">
+                    <Button variant="secondary">
+                      <i className="bi bi-arrow-left me-1"></i> Back
+                    </Button>
+                </Link>
+            </Col>
+          </Row>
+
+          {error && !isLoading && <Alert variant="warning">{error}</Alert>}
+          <div className="table-responsive">
+            <Table responsive striped hover>
+              <thead className="table-light">
+                <tr className="text-center">
+                  <th>No</th> <th>Date</th> <th>Day</th> <th>Present</th>
+                  <th>Hours</th> <th>Time</th> <th>HW</th> <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr><td colSpan="8" className="text-center p-5"><Spinner animation="border" /></td></tr>
+                ) : currentItems.length > 0 ? (
+                  currentItems.map((record, index) => (
+                    <tr key={record.id || index} className="text-center">
+                      <td>{indexOfFirstItem + index + 1}</td>
+                      <td>{formatDate(record.date)}</td>
+                      <td>{getDayOfWeek(record.date)}</td>
+                      <td>{record.present === "1" ? "Y" : "N"}</td>
+                      <td>{record.hours}</td>
+                      <td>{record.time}</td>
+                      <td>{record.hw}</td>
+                      <td>{record.score}</td>
+                    </tr>
                   ))
                 ) : (
-                  <option>Loading...</option>
+                  <tr><td colSpan="8" className="text-center p-5">No history to display for the selected criteria.</td></tr>
                 )}
-              </Form.Select>
-            </InputGroup>
-
-            <InputGroup style={{ width: "250px" }} className="me-2">
-              <Form.Control
-                type="search"
-                placeholder="Search..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </InputGroup>
-
-            <Link to="/view-attendance">
-              <Button variant="secondary">
-                {" "}
-                <i className="bi bi-arrow-left me-2"></i> Back{" "}
-              </Button>
-            </Link>
+              </tbody>
+            </Table>
           </div>
-        </Card.Header>
-        <Card.Body>
-          {error && !isLoading && <Alert variant="warning">{error}</Alert>}
-          <Table responsive striped hover>
-            <thead className="table-light">
-              <tr className="text-center">
-                <th>No</th>
-                <th>Date</th>
-                <th>Day</th>
-                <th>Present</th>
-                <th>Hours</th>
-                <th>Time</th>
-                <th>HW</th>
-                <th>Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan="8" className="text-center p-5">
-                    <Spinner animation="border" />
-                  </td>
-                </tr>
-              ) : currentItems.length > 0 ? (
-                currentItems.map((record, index) => (
-                  <tr key={record.id || index} className="text-center">
-                    <td>{indexOfFirstItem + index + 1}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td>{getDayOfWeek(record.date)}</td>
-                    <td>{record.present === "1" ? "Y" : "N"}</td>
-                    <td>{record.hours}</td>
-                    <td>{record.time}</td>
-                    <td>{record.hw}</td>
-                    <td>{record.score}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="8" className="text-center p-5">
-                    No history to display.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </Table>
         </Card.Body>
 
         {!isLoading && totalPages > 1 && (
           <Card.Footer>
-            <div className="d-flex justify-content-center align-items-center">
+             <div className="d-flex justify-content-center align-items-center">
               <Button
                 variant="link"
                 className="text-primary p-0"
