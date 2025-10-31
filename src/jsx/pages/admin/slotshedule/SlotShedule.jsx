@@ -87,47 +87,49 @@ const fetchSlots = async () => {
             const staffEntries = Object.values(slot.staffs);
 
             if (staffEntries.length > 0) {
-             
               staffEntries.forEach((staff) => {
+                // prefer staff-scoped counts if backend provides them, otherwise fall back to slot-level
+                const staffPermanent = staff.permanent_count ?? staff.permanant_count ?? slot.permanant_count ?? 0;
+                const staffTemporary = staff.temporary_count ?? staff.temporary_count ?? slot.temporary_count ?? 0;
+
                 transformedData.push({
                   concept: conceptName,
                   staff: staff.name,
                   location: "All",
                   day: dayAbbr,
                   time: slot.formatted,
-                  students: staff.students.length,
-                  details: staff.students,
+                  students: (staff.students || []).length,
+                  details: staff.students || [],
+                  slot_id: slot.slot_id,
+                  concept_id: slot.concept_id,
+                  max_capacity: slot.max_capacity,
+                  permanant_count: slot.permanant_count,        // keep old slot-level key
+                  temporary_count: slot.temporary_count,        // keep old slot-level key
+                  leave_count: slot.leave_count,
+                  staff_permanent_count: staffPermanent,        // NEW: per-staff permanent count
+                  staff_temporary_count: staffTemporary,        // NEW: per-staff temporary count
+                });
+              });
+            } else {
+              const staffArray = staffEntries.map((staff) => ({
+                  name: staff.name,
+                  students: staff.students,       
+                  day_student_count: staff.day_student_count
+              }));
+              transformedData.push({
+                  concept: conceptName,
+                  staffs: staffArray,
+                  location: "All",
+                  day: dayAbbr,
+                  time: slot.formatted,
                   slot_id: slot.slot_id,
                   concept_id: slot.concept_id,
                   max_capacity: slot.max_capacity,
                   permanant_count: slot.permanant_count,
                   temporary_count: slot.temporary_count,
                   leave_count: slot.leave_count,
-                });
+                  total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0)
               });
-            } else {
-             
-              const staffArray = staffEntries.map((staff) => ({
-              name: staff.name,
-              students: staff.students,       
-              day_student_count: staff.day_student_count
-          }));
-
-transformedData.push({
-    concept: conceptName,
-    staffs: staffArray,
-    location: "All",
-    day: dayAbbr,
-    time: slot.formatted,
-    slot_id: slot.slot_id,
-    concept_id: slot.concept_id,
-    max_capacity: slot.max_capacity,
-    permanant_count: slot.permanant_count,
-    temporary_count: slot.temporary_count,
-    leave_count: slot.leave_count,
-    total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0)
-});
-
             }
           });
         });
@@ -686,7 +688,7 @@ const LeaveTempDropdowns = () => {
       </Card>
        <Row className="mb-3">
   <Col>
-    <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+    <div style={{ display: "flex", gap: "15px", alignItems: "center", minHeight: "37px" }}>
       {/* Color Legend */}
       <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
         <span
@@ -887,25 +889,25 @@ const LeaveTempDropdowns = () => {
                                         }}>
                                           <span style={{color: "rgb(30, 115, 255)"}}>Permanent</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {slot.permanant_count}
-                                      </Badge>
-                                        </div>
-                                         <div style={{
-                                          display: "flex",
-                                          justifyContent: "space-between",
-                                          alignItems: "center",
-                                          marginBottom: "10px",
-                                           cursor: "pointer" ,
-                                           color: "black" 
-                                           
-                                        }}  onClick={() => updatetemproryslot(slot)} >
-                                          <span style={{color: "brown"}}>Temporary</span>
-                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                        <span style={{ fontWeight: "bold" }}>+</span>
-                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {slot.temporary_count}
-                                      </Badge>
-                                       </div>
+                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
+                                          </Badge>
+                                            </div>
+                                            <div style={{
+                                              display: "flex",
+                                              justifyContent: "space-between",
+                                              alignItems: "center",
+                                              marginBottom: "10px",
+                                              cursor: "pointer" ,
+                                              color: "black" 
+                                              
+                                            }}  onClick={() => updatetemproryslot(slot)} >
+                                              <span style={{color: "brown"}}>Temporary</span>
+                                              <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                            <span style={{ fontWeight: "bold" }}>+</span>
+                                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                                {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
+                                              </Badge>
+                                          </div>
                                         </div>
                                       <div
                                       style={{
