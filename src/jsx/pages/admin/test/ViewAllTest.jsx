@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
+import GoToTopButton from "../../../components/GoToTopButton";
 
 const TestInfoCard = ({ icon, label, value }) => {
   return (
@@ -413,6 +414,7 @@ const ViewAllTest = () => {
           )}
         </div>
       </div>
+      <GoToTopButton />
     </div>
   );
 };

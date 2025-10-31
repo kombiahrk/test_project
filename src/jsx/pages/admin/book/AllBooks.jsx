@@ -202,7 +202,7 @@ const AllBooks = () => {
               <Table responsive striped>
                 <thead>
                   <tr>
-                    <th>No</th>
+                    {/* <th>No</th> */}
                     <th>Calibre</th>
                     <th>Name</th>
                     <th>Book No</th>
@@ -217,7 +217,7 @@ const AllBooks = () => {
                   ) : books.length > 0 ? (
                     books.map((book, index) => (
                       <tr key={book.id}>
-                        <td>{paginationData.from + index}</td>
+                        {/* <td>{paginationData.from + index}</td> */}
                         <td>{book.level_name}</td>
                         <td>{book.name}</td>
                         <td>{book.book_no}</td>

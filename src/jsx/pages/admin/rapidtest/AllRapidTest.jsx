@@ -74,7 +74,7 @@ const AllRapidTest = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          `${DOMAIN_URL}/api/get-all-rapid-test?page=${currentPage}`,
+          `${DOMAIN_URL}/api/get-all-rapid-test?page=${currentPage}&search=${encodeURIComponent(searchTerm)}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (response.data.status) {
@@ -91,13 +91,7 @@ const AllRapidTest = () => {
     };
 
     fetchTests();
-  }, [token, currentPage]);
-
-  const filteredTests = tests.filter(
-    (test) =>
-      test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.rapid_test_no.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  }, [token, currentPage, searchTerm]);
 
   return (
     <>
@@ -178,8 +172,8 @@ const AllRapidTest = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredTests.length > 0 ? (
-                        filteredTests.map((test, index) => {
+                      {tests.length > 0 ? (
+                        tests.map((test, index) => {
                           const totalQuestions = Object.values(test.questions || {}).reduce(
                             (sum, rapid) => sum + Object.keys(rapid.questions || {}).length,
                             0

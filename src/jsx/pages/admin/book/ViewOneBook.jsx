@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { Button } from "react-bootstrap";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import GoToTopButton from "../../../components/GoToTopButton";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
@@ -141,10 +143,7 @@ const ViewOneBook = () => {
         </div>
       </div>
 
-      {/* Q & A Card - Dynamic Data */}
-      {questionGroups.map((group, groupIndex) => (
         <div
-          key={groupIndex}
           style={{
             backgroundColor: "#fff",
             padding: "24px",
@@ -164,11 +163,10 @@ const ViewOneBook = () => {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-               {/* <h3 style={{ margin: 0, color: "#444" }}>
-                Q & A : {group.title || `Set ${groupIndex + 1}`}
-              </h3> */}
+               <h3 style={{ margin: 0, color: "#444" }}>
+                Q & A : {bookDetails.alias || `Set ${groupIndex + 1}`}
+              </h3>
             </div>
-            {groupIndex === 0 && (
               <div style={{ display: "flex", gap: "10px" }}>
                 <Link to="/all-books" className="btn btn-secondary">
                   <i className="fas fa-book me-1"></i>Books
@@ -181,10 +179,40 @@ const ViewOneBook = () => {
                   <i className="fas fa-pencil-alt me-1"></i>Edit
                 </Link>
               </div>
-            )}
           </div>
+          <div className="mb-4 d-flex flex-wrap gap-2">
+            {Object.values(bookDetails.questions).map((section) => (
+            <Button
+              key={section.key}
+              variant="primary"
+              size="sm"
+              onClick={() =>
+                document
+                  .getElementById(`section-${section.key}`)
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              {section.key}
+            </Button>
+          ))}
+        </div>
+      </div>
+      {/* Q & A Card - Dynamic Data */}
+      {questionGroups.map((group, groupIndex) => (
+        <div
+          id={`section-${group.key}`}
+          key={group.key || groupIndex}
+          style={{
+            backgroundColor: "#fff",
+            padding: "24px",
+            borderRadius: "8px",
+            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+            marginBottom: "20px",
+          }}
+        >
+          
           <div>
-            {/* <p
+            <p
               style={{
                 color: "white",
                 backgroundColor: "#29b6f6",
@@ -195,7 +223,7 @@ const ViewOneBook = () => {
               }}
             >
               {group.title}
-            </p> */}
+            </p>
             <div
               style={{
                 display: "flex",
@@ -205,21 +233,23 @@ const ViewOneBook = () => {
               }}
             >
               {group.questions &&
-                Object.keys(group.questions).map((questionKey, index) => {
+                Object.keys(group.questions).map((questionKey, colIndex) => {
                   const numbers = group.questions[questionKey]; 
-                  const answer = group.answers
-                    ? group.answers[questionKey]
+                  let answer = group.answers
+                    ? group.answers[colIndex+1]
                     : "N/A"; 
-
-                  if (!numbers || !Array.isArray(numbers)) return null;
+                    
+                  if(answer === null || answer === undefined) {
+                    answer = "N/A";
+                  }
 
                   return (
                     <div
-                      key={index}
+                      key={colIndex}
                       style={{ flex: "0 1 80px", textAlign: "center" }}
                     >
                       <p style={{ fontWeight: "bold", margin: "0 0 10px 0" }}>
-                        {`${String.fromCharCode(65 + groupIndex)}-${index + 1}`}
+                        {`${group.key.replace(/\s/g, "")}-${colIndex + 1}`}
                       </p>
                       <div
                         style={{
@@ -240,10 +270,14 @@ const ViewOneBook = () => {
                           </p>
                         ))}
                         <p
+                        className={` ${
+                            answer !== "N/A"
+                              ? "bg-success text-white"
+                              : "bg-light text-white"
+                          }`}
                           style={{
                             margin: 0,
                             padding: "8px 0",
-                            backgroundColor: "#e0e0e0",
                             fontWeight: "bold",
                           }}
                         >
@@ -257,6 +291,8 @@ const ViewOneBook = () => {
           </div>
         </div>
       ))}
+      
+      <GoToTopButton />
     </div>
   );
 };
