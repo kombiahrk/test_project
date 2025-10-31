@@ -405,6 +405,21 @@ const EnterAttendance = () => {
                     style={{ backgroundColor: "#e9ecef" }}
                   />
                 </Form.Group>
+                 <Form.Group className="me-2 mb-2">
+                  <Form.Label
+                    className="d-block"
+                    style={{ visibility: "hidden" }}
+                  >
+                    Search
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    disabled={students.length === 0}
+                  />
+                </Form.Group>
                 <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
                   <Form.Label>Location</Form.Label>
                   <Form.Select
@@ -439,21 +454,6 @@ const EnterAttendance = () => {
                       </option>
                     ))}
                   </Form.Select>
-                </Form.Group>
-                <Form.Group className="me-2 mb-2">
-                  <Form.Label
-                    className="d-block"
-                    style={{ visibility: "hidden" }}
-                  >
-                    Search
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    placeholder="Search..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    disabled={students.length === 0}
-                  />
                 </Form.Group>
                 <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
                   <Form.Label>Staff</Form.Label>

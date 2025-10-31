@@ -4,7 +4,7 @@ import Skeleton from "@mui/material/Skeleton";
 import { IMAGES } from "../../constant/theme";
 import { Link } from "react-router-dom";
 import { FaCamera, FaPen } from "react-icons/fa";
-import axios from "axios"; 
+import axios from "axios";
 import { API_URLS } from "../../constant/Constants";
 import { TOKEN } from "../../constant/Token";
 
@@ -15,18 +15,18 @@ const StudentSideBar = () => {
   // start with null — so we DON'T show "Expired" until API or fallback decides.
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [paymentLoading, setPaymentLoading] = useState(true);
-    const [selectedConcept, setSelectedConcept] = useState(null); 
-      const [events, setEvents] = useState([]);
+  const [selectedConcept, setSelectedConcept] = useState(null);
+  const [events, setEvents] = useState([]);
 
   const fileInputRef = useRef(null);
   const [preview, setPreview] = useState(null);
-    const [concepts, setConcepts] = useState([]);  
-     const [userSlots, setUserSlots] = useState([]);
+  const [concepts, setConcepts] = useState([]);
+  const [userSlots, setUserSlots] = useState([]);
 
   const tokenDetailsString = localStorage.getItem("userDetails");
   const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
   const token = tokenDetails ? tokenDetails.idToken : null;
- const parseTime = (timeStr) => {
+  const parseTime = (timeStr) => {
     let [time, modifier] = timeStr.split(" ");
     let [hours, minutes] = time.split(":").map(Number);
     if (modifier === "PM" && hours < 12) hours += 12;
@@ -34,68 +34,68 @@ const StudentSideBar = () => {
     return { hours, minutes };
   };
   useEffect(() => {
-  if (selectedConcept) {
-    const fetchUserSlots = async () => {
-      try {
-        const response = await axios.post(
-          API_URLS.CHECK_USER_SLOTS,
-          { concept_id: selectedConcept },  
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+    if (selectedConcept) {
+      const fetchUserSlots = async () => {
+        try {
+          const response = await axios.post(
+            API_URLS.CHECK_USER_SLOTS,
+            { concept_id: selectedConcept },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
 
-        if (response.data.status) {
-          const slotsData = response.data.slots;
-          const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-          const mappedEvents = [];
-         const userSlotsList = []; 
-          Object.keys(slotsData).forEach((day) => {
-            slotsData[day].forEach((slot) => {
-              const today = new Date();
-              const todayDay = today.getDay();
-              const slotDay = dayMap[day];
-              let diff = slotDay - todayDay;
-              if (diff < 0) diff += 7;
+          if (response.data.status) {
+            const slotsData = response.data.slots;
+            const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            const mappedEvents = [];
+            const userSlotsList = [];
+            Object.keys(slotsData).forEach((day) => {
+              slotsData[day].forEach((slot) => {
+                const today = new Date();
+                const todayDay = today.getDay();
+                const slotDay = dayMap[day];
+                let diff = slotDay - todayDay;
+                if (diff < 0) diff += 7;
 
-              const slotDate = new Date(today);
-              slotDate.setDate(today.getDate() + diff);
-              const [startTimeStr, endTimeStr] = slot.time.split(" - ");
-              const start = new Date(slotDate);
-              const end = new Date(slotDate);
-              const startTime = parseTime(startTimeStr);
-              const endTime = parseTime(endTimeStr);
-              start.setHours(startTime.hours, startTime.minutes);
-              end.setHours(endTime.hours, endTime.minutes);
-              mappedEvents.push({
-                id: slot.slot_id,
-                title: slot.time,
-                start,
-                end,
-                color: slot.on_leave
-                  ? "#dc3545"
-                  : slot.type === "temporary"
-                  ? "#ffc107" : slot.slot_type === "primary" 
-                  ? "#28a745" : "#808080" ,
-                textColor: "#fff",
-                on_leave: slot.on_leave,
-                booked: slot.booked,
-                type: slot.type,
-                 slot_type: slot.slot_type,
-              });
+                const slotDate = new Date(today);
+                slotDate.setDate(today.getDate() + diff);
+                const [startTimeStr, endTimeStr] = slot.time.split(" - ");
+                const start = new Date(slotDate);
+                const end = new Date(slotDate);
+                const startTime = parseTime(startTimeStr);
+                const endTime = parseTime(endTimeStr);
+                start.setHours(startTime.hours, startTime.minutes);
+                end.setHours(endTime.hours, endTime.minutes);
+                mappedEvents.push({
+                  id: slot.slot_id,
+                  title: slot.time,
+                  start,
+                  end,
+                  color: slot.on_leave
+                    ? "#dc3545"
+                    : slot.type === "temporary"
+                      ? "#ffc107" : slot.slot_type === "primary"
+                        ? "#28a745" : "#808080",
+                  textColor: "#fff",
+                  on_leave: slot.on_leave,
+                  booked: slot.booked,
+                  type: slot.type,
+                  slot_type: slot.slot_type,
+                });
                 userSlotsList.push({ ...slot, day });
+              });
             });
-          });
-          setEvents(mappedEvents);
-          setUserSlots(userSlotsList);
-        } else {
-          setEvents([]);
+            setEvents(mappedEvents);
+            setUserSlots(userSlotsList);
+          } else {
+            setEvents([]);
+          }
+        } catch (error) {
+          console.error("Error fetching user slots:", error);
         }
-      } catch (error) {
-        console.error("Error fetching user slots:", error);
-      }
-    };
-    fetchUserSlots();
-  }
-}, [selectedConcept]);
+      };
+      fetchUserSlots();
+    }
+  }, [selectedConcept]);
 
   useEffect(() => {
     const savedProfile = localStorage.getItem("studentProfile");
@@ -144,17 +144,17 @@ const StudentSideBar = () => {
         // Try to locate payment info in response (flexible)
         const paymentFromResponse =
           responseData?.data?.payment_status ||
-          responseData?.data?.user_detail?.payment_status ||
-          responseData?.data?.user_detail?.paid !== undefined
+            responseData?.data?.user_detail?.payment_status ||
+            responseData?.data?.user_detail?.paid !== undefined
             ? {
-                paid:
-                  !!(responseData?.data?.payment_status?.paid ||
-                    responseData?.data?.user_detail?.paid),
-                endDate:
-                  responseData?.data?.payment_status?.endDate ||
-                  responseData?.data?.user_detail?.endDate ||
-                  null,
-              }
+              paid:
+                !!(responseData?.data?.payment_status?.paid ||
+                  responseData?.data?.user_detail?.paid),
+              endDate:
+                responseData?.data?.payment_status?.endDate ||
+                responseData?.data?.user_detail?.endDate ||
+                null,
+            }
             : null;
 
         if (paymentFromResponse) {
@@ -215,7 +215,7 @@ const StudentSideBar = () => {
       }
     };
 
-    
+
 
     if (token) {
       // reset paymentLoading each time we start fetching
@@ -243,25 +243,25 @@ const StudentSideBar = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-    useEffect(() => {
-      const fetchConcepts = async () => { 
-        try {
-          const response = await axios.get(
-           API_URLS.GET_USER_CONCEPTS,
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
-          if (response.data.status) {
-            setConcepts(response.data.concepts);
-            if (response.data.concepts.length > 0) {
-              setSelectedConcept(response.data.concepts[0].id); 
-            }
+  useEffect(() => {
+    const fetchConcepts = async () => {
+      try {
+        const response = await axios.get(
+          API_URLS.GET_USER_CONCEPTS,
+          { headers: { Authorization: `Bearer ${TOKEN}` } }
+        );
+        if (response.data.status) {
+          setConcepts(response.data.concepts);
+          if (response.data.concepts.length > 0) {
+            setSelectedConcept(response.data.concepts[0].id);
           }
-        } catch (error) {
-          console.error("Error fetching concepts:", error);
         }
-      };
-      fetchConcepts();
-    }, []);
+      } catch (error) {
+        console.error("Error fetching concepts:", error);
+      }
+    };
+    fetchConcepts();
+  }, []);
 
   // Handle file selection + upload
   const handleFileChange = async (e) => {
@@ -411,41 +411,45 @@ const StudentSideBar = () => {
           </div>
         </li>
         <li className="list-group-item d-flex justify-content-between align-items-center">
-        
-          <div>
-              <h4 className="mb-0" style={{textAlign:'center'}}>Current Slots</h4>
-            {userSlots.length === 0 ? (
-                    <p>No slots assigned.</p>
-                  ) : (
-                    <ul className="list-group">
-                      {userSlots.map((slot, idx) => {
-                        const isDisabled =  slot.booked;
-                       
 
-                        return (
-                          <li
-                            key={idx}
-                            className="list-group-item"
-                            onClick={() => !isDisabled && setSelectedUserSlot(slot)}
-                            style={{
-                             
-                              opacity: isDisabled ? 0.7 : 1,
-                             border: "none",
-                              color: isDisabled ? "#6c757d" : "inherit",
-                              borderRadius: "5px",
-                              marginBottom: "4px",
-                            }}
-                          >
-                            {slot.day} - {slot.time} ({slot.slot_type})
-                           
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
+          <div>
+            <h4 className="mb-0" style={{ textAlign: 'center' }}>Current Slots</h4>
+            {userSlots.length === 0 ? (
+              <p>No slots assigned.</p>
+            ) : (
+              <ul className="list-group">
+                {userSlots.map((slot, idx) => {
+                  const isDisabled = slot.booked;
+
+                  let slotExtraInfo = '';
+                  if (isDisabled) {
+                    slotExtraInfo = ' (Booked)';
+                  } else if (slot.slot_type) {
+                    slotExtraInfo = ` (${slot.slot_type})`;
+                  }
+
+                  return (
+                    <li
+                      key={idx}
+                      className="list-group-item"
+                      onClick={() => !isDisabled && setSelectedUserSlot(slot)}
+                      style={{
+                        opacity: isDisabled ? 0.7 : 1,
+                        border: "none",
+                        color: isDisabled ? "#6c757d" : "inherit",
+                        borderRadius: "5px",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      {slot.day} - {slot.time}{slotExtraInfo}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </li>
-        
+
 
         {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
           <li className="list-group-item d-flex justify-content-between">

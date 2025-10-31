@@ -297,8 +297,8 @@ const CreateReceipt = () => {
                         <Form.Select value={selectedPaymentMode} onChange={(e) => setSelectedPaymentMode(e.target.value)}>
                           <option value="">All Mode</option>
                           <option value="cash">Cash</option>
-                          <option value="card">Card</option>
                           <option value="upi">UPI</option>
+                          <option value="card">Card</option>
                         </Form.Select>
                       </Form.Group>
                     </Col>
