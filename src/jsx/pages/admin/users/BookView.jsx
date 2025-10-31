@@ -69,17 +69,19 @@ const BookView = () => {
 const handleSubmit = async () => {
   if (!bookData) return;
 
-  const keys = [];   // Will contain string keys like "Cw\nA", "Cw\nB", ...
-  const romans = []; // Will contain 1-based indices like 1, 2, 3, ...
-  const answers = [];// Will contain the user's answers
-  
-    bookData.book_info.questions.forEach((section, sectionIndex) => {
-    // For each section, create an inner array of the user's answers.
-    section.questions.forEach((questionData, questionIndex) => {
-      // Return the user's answer, or null if it's empty/undefined.
-      keys.push(sectionIndex);  // e.g., 0, 1, 2...
-      romans.push(questionIndex);  // e.g.,0, 1, 2, 3...
-      answers.push(questionData.user_answer || null); // The answer, or null if empty
+  const keys = [];
+  const romans = [];
+  const answers = [];
+
+  const questionsObj = bookData.book_info.questions;
+
+  Object.entries(questionsObj).forEach(([sectionKey, section]) => {
+    const qs = section.questions || {};
+
+    Object.entries(qs).forEach(([qKey, questionData], idx) => {
+      keys.push(sectionKey);      
+      romans.push(idx + 1);       
+      answers.push(questionData.user_answer || ""); 
     });
   });
 
@@ -103,8 +105,6 @@ const handleSubmit = async () => {
       romans,
       answers,
     };
-    
-    console.log("Submitting payload:", payload); // For debugging
 
     const res = await axios.post(UPDATE_API_URL, payload, {
       headers: {
@@ -137,11 +137,10 @@ const handleSubmit = async () => {
   if (!bookData) return <div className="text-center my-5">No data found</div>;
 
   const book_info = bookData?.book_info || {};
-  
-  const sections = book_info.questions || [];
+  const sectionKeys = Object.keys(book_info.questions || {});
 
-  const topButtons = sections.map((section) => {
-    const cleanKey = section.key.replace(/\s|\n/g, "");
+  const topButtons = sectionKeys.map((key) => {
+    const cleanKey = key.replace(/\s|\n/g, ""); 
     return {
       id: `section-${cleanKey}`,
       label: cleanKey,
@@ -280,14 +279,15 @@ const handleSubmit = async () => {
 
 
       {/* Sections */}
-      {sections.map((section) => {
-        const cleanKey = section.key.replace(/\s|\n/g, "");
+      {sectionKeys.map((sectionKey) => {
+        const section = book_info.questions[sectionKey];
+        const cleanKey = sectionKey.replace(/\s|\n/g, "");
         const questions = section?.questions || {};
 
         return (
-          <Card className="shadow-sm mb-4" key={section.key} id={`section-${cleanKey}`}>
+          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
             <Card.Header>
-              <h6 className="fw-bold mb-0">{section?.title || section.key}</h6>
+              <h6 className="fw-bold mb-0">{section?.title || sectionKey}</h6>
             </Card.Header>
             <Card.Body className="d-flex flex-wrap gap-3">
               {Object.entries(questions).map(([qKey, questionData], idx) => (
@@ -322,13 +322,7 @@ const handleSubmit = async () => {
                         backgroundColor: "#fff",
                       }}
                     >
-                      <span className="text-dark">
-                        {typeof num === "number"
-                            ? (Math.round(num * 100) / 100)
-                                .toString()
-                                .replace(/(\.\d*?[1-9])0+$/, "$1")
-                            : num}
-                      </span>
+                      <span className="text-dark">{num}</span>
                     </div>
                   ))}
 

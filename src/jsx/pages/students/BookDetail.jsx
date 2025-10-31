@@ -277,14 +277,11 @@ const BookDetail = () => {
   const renderQuestions = () => {
     if (!book || !book.questions) return null;
     let inputIndex = 0;
-    
-    
 
     return Object.entries(book.questions).map(([sectionKey, section]) => (
-      console.log("section",  section),
-      <React.Fragment key={section.key}>
+      <React.Fragment key={sectionKey}>
         <h6
-  id={`section-${section.key}`}
+  id={`section-${sectionKey}`}
   className="bg-success text-white px-3 py-1 rounded d-inline-block"
 >
   {section.title}
@@ -311,7 +308,7 @@ const BookDetail = () => {
             inputIndex++;
 
             return (
-              <div key={sectionKey} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
+              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
                 <ul
                   className="stu_book_ques"
                   style={{
@@ -336,7 +333,7 @@ const BookDetail = () => {
                     }}
                   >
                     <b>
-                      {section.key} - {Number(qNo) + 1}
+                      {sectionKey} - {qNo}
                     </b>
                   </li>
 
@@ -379,11 +376,7 @@ const BookDetail = () => {
                           color:"black",
                         }}
                       >
-                        {typeof q === "number"
-                            ? (Math.round(q * 100) / 100)
-                                .toString()
-                                .replace(/(\.\d*?[1-9])0+$/, "$1")
-                            : q}
+                        {q}
                       </li>
                     ))
                   )}
@@ -437,16 +430,6 @@ const BookDetail = () => {
     );
   }
 
-  const sections = book.questions || [];
-  
-  const topButtons = sections.map((section) => {
-    const cleanKey = section.key.replace(/\s|\n/g, "");
-    return {
-      id: `section-${cleanKey}`,
-      label: cleanKey,
-    };
-  });
-  
   return (
     <div
       className="container-fluid"
@@ -480,16 +463,30 @@ const BookDetail = () => {
   <div className="my-3 d-flex flex-column">
     <div className="d-flex flex-wrap gap-2 mb-2">
       {/* CW buttons */}
-      {topButtons.map((btn) => (
+      {Object.keys(book.questions)
+        .filter((key) => key.startsWith("Cw"))
+        .map((cwKey) => (
           <button
-            key={btn.label}
+            key={cwKey}
             className="btn btn-outline-success btn-sm"
             style={{ scrollMarginTop: "350px" }}
-            onClick={() => scrollToSection(`section-${btn.label}`)}
+            onClick={() => scrollToSection(`section-${cwKey}`)}
           >
-            {btn.label}
+            {cwKey}
           </button>
         ))}
+
+      {/* Alphabet buttons */}
+      {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+        <button
+          key={letter}
+          style={{ scrollMarginTop: "500px" }}
+          className="btn btn-outline-success btn-sm"
+          onClick={() => scrollToSection(`section-${letter}`)}
+        >
+          {letter}
+        </button>
+      ))}
     </div>
   </div>
 </div>
