@@ -85,11 +85,11 @@ const AllTest = () => {
     return null;
   }, []);
 
-  const fetchTests = async (page = 1) => {
+  const fetchTests = async (page = 1, search = "") => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `${baseurl}/api/get-all-test-data?page=${page}`,
+        `${baseurl}/api/get-all-test-data?page=${page}&search=${encodeURIComponent(search)}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -181,18 +181,27 @@ const AllTest = () => {
   };
 
   const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
+    const value = e.target.value;
+    setSearchTerm(value);
+    setCurrentPage(1); // reset to first page on new search
   };
+  
+  useEffect(() => {
+    if (token) {
+      fetchTests(currentPage, searchTerm);
+    }
+  }, [token, currentPage, searchTerm]);
 
-  const filteredTests = tests.filter(
-    (test) =>
-      test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.level_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.total_questions.toString().includes(searchTerm) ||
-      test.duration.toString().includes(searchTerm)
-  );
+
+  // const filteredTests = tests.filter(
+  //   (test) =>
+  //     test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //     test.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //     test.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //     test.level_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //     test.total_questions.toString().includes(searchTerm) ||
+  //     test.duration.toString().includes(searchTerm)
+  // );
 
   return (
     <>
@@ -258,28 +267,31 @@ const AllTest = () => {
                 <Table responsive striped>
                   <thead>
                     <tr>
-                      <th style={{ border: "1px solid #ddd" }}>#</th>
+                      {/* <th style={{ border: "1px solid #ddd" }}>#</th> */}
+                      <th style={{ border: "1px solid #ddd" }}>Calibre</th>
                       <th style={{ border: "1px solid #ddd" }}>Name</th>
                       <th style={{ border: "1px solid #ddd" }}>Type</th>
-                      <th style={{ border: "1px solid #ddd" }}>Category</th>
-                      <th style={{ border: "1px solid #ddd" }}>Calibre</th>
+                      <th style={{ border: "1px solid #ddd" }}>Category</th>                      
                       <th style={{ border: "1px solid #ddd" }}>Questions</th>
                       <th style={{ border: "1px solid #ddd" }}>Duration</th>
                       <th style={{ border: "1px solid #ddd" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredTests.length === 0 ? (
+                    {tests.length === 0 ? (
                       <tr>
                         <td colSpan="8" className="text-center">
                           No tests available.
                         </td>
                       </tr>
                     ) : (
-                      filteredTests.map((test) => (
+                      tests.map((test) => (
                         <tr key={test.id}>
-                          <td style={{ border: "1px solid #ddd" }}>
+                          {/* <td style={{ border: "1px solid #ddd" }}>
                             {test.id}
+                          </td> */}
+                          <td style={{ border: "1px solid #ddd" }}>
+                            {test.level_name}
                           </td>
                           <td style={{ border: "1px solid #ddd" }}>
                             {test.name}
@@ -290,9 +302,7 @@ const AllTest = () => {
                           <td style={{ border: "1px solid #ddd" }}>
                             {test.action}
                           </td>
-                          <td style={{ border: "1px solid #ddd" }}>
-                            {test.level_name}
-                          </td>
+                          
                           <td style={{ border: "1px solid #ddd" }}>
                             {test.total_questions}
                           </td>

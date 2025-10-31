@@ -51,9 +51,28 @@ const CreateTest = () => {
          API_URLS.GET_CALIBRE
         );
         if (calibreResponse.data.status) {
+          const data = calibreResponse.data.data;
+          const customOrder = [
+            "Bud Novice",
+            "Bud Nimble",
+            "Nimble",
+            "Winner",
+            "Proficient",
+            "Ace",
+            "Master",
+            "Adroit",
+            "Wizard",
+            "Virtuoso",
+            "Adept",
+            "Genius",
+            "Prodigy"
+          ];
+          const sortedData = [...data].sort(
+            (a, b) => customOrder.indexOf(a.name) - customOrder.indexOf(b.name)
+          );
           setOptions((prevState) => ({
             ...prevState,
-            calibres: calibreResponse.data.data,
+            calibres: sortedData,
           }));
         } else {
           Swal.fire({

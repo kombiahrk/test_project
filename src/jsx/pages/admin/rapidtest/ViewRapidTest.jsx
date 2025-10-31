@@ -4,6 +4,7 @@ import { Row, Col, Card, Button } from "react-bootstrap";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
+import GoToTopButton from "../../../components/GoToTopButton";
 // FontAwesome
 import {
   FaRocket,
@@ -226,17 +227,24 @@ const ViewRapidTest = () => {
                 <Link to="/get-all-rapid-test-data" className="btn btn-light border">
                   Rapid Tests
                 </Link>
-                <Button
-                  variant="primary"
-                  onClick={() => navigate(`/edit-rapid-test/${id}`)}
+                <Link
+                  to={`/edit-rapid-test/${rapidTest.id}`}
+                  state={{ test: rapidTest }}
+                  className="btn btn-sm"
+                  style={{
+                    backgroundColor: "#7E4BF4",
+                    borderColor: "#7E4BF4",
+                    color: "#fff",
+                  }}
                 >
-                  Edit
-                </Button>
+                  <i className="bi bi-pencil-fill"></i> Edit
+                </Link>
               </div>
             </Card.Body>
           </Card>
         </Col>
       </Row>
+      <GoToTopButton />
     </>
   );
 };

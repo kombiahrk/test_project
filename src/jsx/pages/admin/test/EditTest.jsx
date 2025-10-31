@@ -20,16 +20,19 @@ const EditTest = () => {
   const [fileNameFromAPI, setFileNameFromAPI] = useState("");
 
   const calibreOptions = [
+    { id: "11", name: "Bud Novice" },
+    { id: "12", name: "Bud Nimble" },
     { id: "1", name: "Nimble" },
     { id: "2", name: "Winner" },
-    { id: "3", name: "Beginner" },
-    { id: "4", name: "Expert" },
-    { id: "5", name: "Proficient" },
-    { id: "6", name: "Ace" },
-    { id: "7", name: "Master" },
-    { id: "8", name: "Wizard" },
+    { id: "3", name: "Proficient" },
+    { id: "4", name: "Ace" },
+    { id: "5", name: "Master" },
+    { id: "6", name: "Adroit" },
+    { id: "7", name: "Wizard" },
+    { id: "8", name: "Virtuoso" },
     { id: "9", name: "Adept" },
     { id: "10", name: "Genius" },
+    { id: "13", name: "Prodigy" }
   ];
   const testModeOptions = ["Not-Editable", "Editable"];
 
@@ -88,7 +91,7 @@ const EditTest = () => {
           }
         }
 
-        const fetchedTestTypes = ["Speed", "Accuracy"];
+        const fetchedTestTypes = ["Assessment","Speed"];
         setTestTypes(fetchedTestTypes);
       } catch (error) {
         console.error("Error fetching test data:", error);

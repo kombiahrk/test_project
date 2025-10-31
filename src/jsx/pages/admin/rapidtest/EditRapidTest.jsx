@@ -83,7 +83,7 @@ const EditRapidTest = () => {
        payload.append("rapid_test_duration", formData.duration);
 
       if (formData.questions) {
-        payload.append("questions", formData.questions);
+        payload.append("rapid_test_lesson", formData.questions);
       }
 
       const res = await api.post("/api/update-rapid-test", payload, {
