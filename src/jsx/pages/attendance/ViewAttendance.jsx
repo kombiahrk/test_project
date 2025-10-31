@@ -270,7 +270,7 @@ const exportToCSV = async () => {
                   />
                 </InputGroup>
               </div>
-              <div className="me-3 mb-2 mb-lg-0">
+              {/* <div className="me-3 mb-2 mb-lg-0">
                 <DatePicker
                   selected={filters.dateFrom}
                   onChange={(date) => handleDateChange("dateFrom", date)}
@@ -290,7 +290,7 @@ const exportToCSV = async () => {
                   style={{ width: "180px" }}
                 />
               </div>
-              <ActionButtons />
+              <ActionButtons /> */}
             </Card.Header>
 
             <Card.Body>
