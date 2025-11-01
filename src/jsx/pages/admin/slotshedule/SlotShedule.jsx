@@ -11,6 +11,9 @@ import GoToTopButton from "../../../components/GoToTopButton";
 
 
 const SlotSchedule = () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const isViewMode = urlParams.get("view-mode") === "on";
+
   const [selectedDay, setSelectedDay] = useState("All Days");
   const [tableData, setTableData] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -233,7 +236,7 @@ const renderStudentNames = (students, setStudents) => {
             }}
           >
             <span>{student.name}</span>
-            {showDelete && (
+            {!isViewMode && showDelete && (
               <FaTrashAlt
                 style={{ cursor: "pointer", color: "red" }}
                 onClick={() =>
@@ -557,52 +560,52 @@ const LeaveTempDropdowns = () => {
   if (loading)
     return <Spinner animation="border" size="sm" style={{ marginLeft: "15px" }} />;
 
-  return (
-    <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-      {/* Leaves without Temporary */}
-      <Dropdown>
-        <Dropdown.Toggle variant="outline-danger" size="sm">
-          Leaves Applies <Badge bg="danger">{data.leaves_without_temprory.length}</Badge>
-        </Dropdown.Toggle>
+      return (
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          {/* Leaves without Temporary */}
+          <Dropdown>
+            <Dropdown.Toggle variant="outline-danger" size="sm">
+              Leaves Applies <Badge bg="danger">{data.leaves_without_temprory.length}</Badge>
+            </Dropdown.Toggle>
 
-        <Dropdown.Menu>
-          {data.leaves_without_temprory.length > 0 ? (
-            data.leaves_without_temprory.map((item) => (
-              <Dropdown.Item key={item.id}>
-                {item.user_name}
-              </Dropdown.Item>
-            ))
-          ) : (
-            <Dropdown.ItemText className="text-muted small">
-              No unmatched leaves
-            </Dropdown.ItemText>
-          )}
-        </Dropdown.Menu>
-      </Dropdown>
+            <Dropdown.Menu>
+              {data.leaves_without_temprory.length > 0 ? (
+                data.leaves_without_temprory.map((item) => (
+                  <Dropdown.Item key={item.id}>
+                    {item.user_name}
+                  </Dropdown.Item>
+                ))
+              ) : (
+                <Dropdown.ItemText className="text-muted small">
+                  No unmatched leaves
+                </Dropdown.ItemText>
+              )}
+            </Dropdown.Menu>
+          </Dropdown>
 
-      {/* Temporary without Leave */}
-      <Dropdown>
-        <Dropdown.Toggle variant="outline-warning" size="sm">
-          Temporary Applies <Badge bg="warning" text="dark">{data.temprory_without_leave.length}</Badge>
-        </Dropdown.Toggle>
+          {/* Temporary without Leave */}
+          <Dropdown>
+            <Dropdown.Toggle variant="outline-warning" size="sm">
+              Temporary Applies <Badge bg="warning" text="dark">{data.temprory_without_leave.length}</Badge>
+            </Dropdown.Toggle>
 
-        <Dropdown.Menu>
-          {data.temprory_without_leave.length > 0 ? (
-            data.temprory_without_leave.map((item) => (
-              <Dropdown.Item key={item.id}>
-                {item.user_name}
-              </Dropdown.Item>
-            ))
-          ) : (
-            <Dropdown.ItemText className="text-muted small">
-              No unmatched temporaries
-            </Dropdown.ItemText>
-          )}
-        </Dropdown.Menu>
-      </Dropdown>
-    </div>
-  );
-};
+            <Dropdown.Menu>
+              {data.temprory_without_leave.length > 0 ? (
+                data.temprory_without_leave.map((item) => (
+                  <Dropdown.Item key={item.id}>
+                    {item.user_name}
+                  </Dropdown.Item>
+                ))
+              ) : (
+                <Dropdown.ItemText className="text-muted small">
+                  No unmatched temporaries
+                </Dropdown.ItemText>
+              )}
+            </Dropdown.Menu>
+          </Dropdown>
+        </div>
+      );
+    };
 
 
 
@@ -627,111 +630,112 @@ const LeaveTempDropdowns = () => {
 
   return (
     <div className="container-fluid mt-3" style={{ backgroundColor: "white" }}>
-      <Card className="mb-4">
-        <Card.Body className="py-4">
-          <Row className="align-items-center g-1">
-            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-              <Form.Group>
+      {!isViewMode ? ( 
+        <Card className="mb-4">
+          <Card.Body className="py-4">
+            <Row className="align-items-center g-1">
+              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                <Form.Group>
+                  <Form.Select
+                    value={selectedLocation}
+                    onChange={(e) => {
+                      const locName = e.target.value;
+                      setSelectedLocation(locName);
+                      setSelectedConcept("");
+                      const locObj = locations.find((loc) => loc.name === locName);
+                      if (locObj) fetchConcepts(locObj.id);
+                      else setConcepts([]);
+                    }}
+                  >
+                  
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={loc.name}>{loc.name}</option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                <Form.Group>
                 <Form.Select
-                  value={selectedLocation}
-                  onChange={(e) => {
-                    const locName = e.target.value;
-                    setSelectedLocation(locName);
-                    setSelectedConcept("");
-                    const locObj = locations.find((loc) => loc.name === locName);
-                    if (locObj) fetchConcepts(locObj.id);
-                    else setConcepts([]);
-                  }}
-                >
-                
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.name}>{loc.name}</option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
-            </Col>
-            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-              <Form.Group>
-               <Form.Select
-                  value={selectedConcept}
-                  onChange={(e) => {
-                    const conceptName = e.target.value;
-                    setSelectedConcept(conceptName);
-                    setActiveTab(conceptName); 
-                  }}
-                >
-                  <option value="">All Concepts</option>
-                  {concepts.map((concept) => (
-                    <option key={concept.id} value={concept.name}>{concept.name}</option>
-                  ))}
-                </Form.Select>
+                    value={selectedConcept}
+                    onChange={(e) => {
+                      const conceptName = e.target.value;
+                      setSelectedConcept(conceptName);
+                      setActiveTab(conceptName); 
+                    }}
+                  >
+                    <option value="">All Concepts</option>
+                    {concepts.map((concept) => (
+                      <option key={concept.id} value={concept.name}>{concept.name}</option>
+                    ))}
+                  </Form.Select>
 
-              </Form.Group>
-            </Col>
-            <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-              <Form.Group>
-                <Form.Select
-                  value={selectedDay}
-                  onChange={(e) => setSelectedDay(e.target.value)}
-                >
-                  <option value="All Days">All Days</option>
-                  {daysOrder.map((d, i) => (
-                    <option key={i} value={d.abbr}>{d.label}</option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
-            
-            </Col>
-          </Row>
-         
-        </Card.Body>
-      </Card>
-       <Row className="mb-3">
-  <Col>
-    <div style={{ display: "flex", gap: "15px", alignItems: "center", minHeight: "37px" }}>
-      {/* Color Legend */}
-      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-        <span
-          style={{
-            width: "15px",
-            height: "15px",
-            background: "#1E73FF",
-            borderRadius: "3px",
-          }}
-        ></span>
-        <small>Permanent</small>
-      </span>
-      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-        <span
-          style={{
-            width: "15px",
-            height: "15px",
-            background: "brown",
-            borderRadius: "3px",
-          }}
-        ></span>
-        <small>Temporary</small>
-      </span>
-      <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-        <span
-          style={{
-            width: "15px",
-            height: "15px",
-            background: "#ff4d4d",
-            borderRadius: "3px",
-          }}
-        ></span>
-        <small>Leave</small>
-      </span>
+                </Form.Group>
+              </Col>
+              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                <Form.Group>
+                  <Form.Select
+                    value={selectedDay}
+                    onChange={(e) => setSelectedDay(e.target.value)}
+                  >
+                    <option value="All Days">All Days</option>
+                    {daysOrder.map((d, i) => (
+                      <option key={i} value={d.abbr}>{d.abbr}</option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              
+              </Col>
+            </Row>
+          </Card.Body>
+        </Card>
+      ) : null}
+      <Row className="mb-3">
+      <Col>
+        <div style={{ display: "flex", gap: "15px", alignItems: "center", minHeight: "37px" }}>
+          {/* Color Legend */}
+          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <span
+              style={{
+                width: "15px",
+                height: "15px",
+                background: "#1E73FF",
+                borderRadius: "3px",
+              }}
+            ></span>
+            <small>Permanent</small>
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <span
+              style={{
+                width: "15px",
+                height: "15px",
+                background: "brown",
+                borderRadius: "3px",
+              }}
+            ></span>
+            <small>Temporary</small>
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <span
+              style={{
+                width: "15px",
+                height: "15px",
+                background: "#ff4d4d",
+                borderRadius: "3px",
+              }}
+            ></span>
+            <small>Leave</small>
+          </span>
 
-      {/* Spacer */}
-      <div style={{ flexGrow: 1 }}></div>
+          {/* Spacer */}
+          <div style={{ flexGrow: 1 }}></div>
 
-      {/* === NEW SECTION BELOW === */}
-      <LeaveTempDropdowns />
-    </div>
-  </Col>
-</Row>
+          {/* === NEW SECTION BELOW === */}
+          <LeaveTempDropdowns />
+        </div>
+      </Col>
+    </Row>
 
 
       {loading ? (
@@ -802,19 +806,16 @@ const LeaveTempDropdowns = () => {
                                         {slot.time}
                                       </small>
                                       <div>
-                               <i
-                                        className="bi bi-pencil-square"
+                                      {!isViewMode ? (
+                                      <i className="bi bi-pencil-square"
                                         style={{ cursor: "pointer" , padding: "3px"}}
                                         onClick={async () => {
                                         const dayLabel = daysOrder.find(d => d.abbr === slot.day)?.label || slot.day;
-
                                           const newCapacity = window.prompt(
                                             `Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`,
                                             slot.max_capacity
                                           );
-
                                           if (!newCapacity) return;
-
                                           try {
                                               const res = await fetch(
                                               API_URLS.UPDATE_CAPACITY,
@@ -841,8 +842,8 @@ const LeaveTempDropdowns = () => {
                                             console.error(err);
                                             alert("Error updating capacity");
                                           }
-                                        }}
-                                      ></i>
+                                        }}></i>
+                                       ) : null}
                                       <span>{slot.max_capacity}</span>
                                       </div>
                                       </div>
@@ -900,7 +901,7 @@ const LeaveTempDropdowns = () => {
                                               cursor: "pointer" ,
                                               color: "black" 
                                               
-                                            }}  onClick={() => updatetemproryslot(slot)} >
+                                            }}  onClick={() => !isViewMode && updatetemproryslot(slot)} >
                                               <span style={{color: "brown"}}>Temporary</span>
                                               <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
                                             <span style={{ fontWeight: "bold" }}>+</span>
@@ -917,7 +918,7 @@ const LeaveTempDropdowns = () => {
                                         color: "black",
                                         cursor: "pointer" 
                                       }}
-                                      onClick={() => handleLeaveClick(slot)} 
+                                      onClick={() => !isViewMode && handleLeaveClick(slot)} 
                                     >
                                       <span style={{color: "rgb(255, 77, 77)"}}>Leave</span>
                                       <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
