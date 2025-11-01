@@ -16,7 +16,7 @@ const BookView = () => {
   const [loading, setLoading] = useState(true);
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
-  const [refreshFlag, setRefreshFlag] = useState(false); //this is for automatically refresh the screen once the data is updated
+  const [refreshFlag, setRefreshFlag] = useState(false); 
 
   useEffect(() => {
     const fetchBookData = async () => {
@@ -120,7 +120,7 @@ const BookView = () => {
           timer: 1300,
           showConfirmButton: false,
         });
-        setRefreshFlag((prev) => !prev); //auto reload when the data updated
+        setRefreshFlag((prev) => !prev); 
       } else {
         alert(res.data.message || "Failed to submit answers");
       }
@@ -317,40 +317,70 @@ const BookView = () => {
             </Card.Header>
             <Card.Body className="d-flex flex-wrap gap-3">
               {Object.entries(questions).map(([qKey, questionData], idx) => (
-                <div
+                 <div
                   key={qKey}
-                  className="d-flex flex-column mb-3"
-                  style={{ marginRight: "15px" }}
+                  className="d-flex flex-column"
+                  style={{
+                    width: "70px",
+                    border: "1px solid #dee2e6",
+                    borderRadius: "4px",
+                    backgroundColor: "#fff",
+                  }}
                 >
                   {/* Question Name */}
                   <div
-                    className="d-flex align-items-center justify-content-center border fw-semibold"
+                    className="text-center fw-semibold p-1"
                     style={{
-                      minWidth: "70px",
-                      height: "35px",
                       backgroundColor: "#f0f0f0",
+                      fontSize: "0.85rem",
+                      borderBottom: "1px solid #dee2e6",
                     }}
                   >
                     {`${cleanKey} ${idx + 1}`}
                   </div>
 
-                  {/* Numbers */}
-                  {questionData?.question_data?.map((num, i) => (
-                    <div
-                      key={i}
-                      className="d-flex align-items-center justify-content-center border p-2"
-                      style={{
-                        height: "35px",
-                        minWidth: "70px",
-                        fontSize: "0.9rem",
-                        borderColor: "#dee2e6",
-                        marginTop: "-1px",
-                        backgroundColor: "#fff",
-                      }}
-                    >
-                      <span className="text-dark">{num}</span>
-                    </div>
-                  ))}
+                  <div
+                    className="d-flex flex-column align-items-center"
+                    style={{
+                      flexGrow: 1, 
+                      padding: "8px 0",
+                    }}
+                  >
+                    {/* Numbers or Beads Logic */}
+                    {questionData?.question_data &&
+                    questionData.question_data.length === 1 &&
+                    Number(questionData.question_data[0]) > 0 ? (
+                      // BEADS
+                      Array.from({
+                        length: Number(questionData.question_data[0]),
+                      }).map((_, beadIdx) => (
+                        <img
+                          key={beadIdx}
+                         src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
+                          alt="Abacus bead"
+                          style={{
+                            width: "25px", 
+                            height: "auto",
+                            marginBottom: "2px",
+                          }}
+                        />
+                      ))
+                    ) : (
+                      // NUMBERS
+                      questionData?.question_data?.map((num, i) => (
+                        <div
+                          key={i}
+                          className="d-flex align-items-center justify-content-center"
+                          style={{
+                            height: "25px",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          <span className="text-dark">{num}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
 
                   {/* Answer */}
                   {questionData?.status === "correct" ? (

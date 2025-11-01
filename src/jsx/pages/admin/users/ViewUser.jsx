@@ -1241,8 +1241,8 @@ const ViewUser = () => {
                         <th>Receipt Date</th>
                         <th>Collected Amount</th>
                         <th>Card</th>
-                        <th>Cash</th>
                         <th>UPI</th>
+                        <th>Cash</th>
                         <th>Start Date</th>
                         <th>End Date</th>
                         <th>Status</th>
@@ -1256,8 +1256,8 @@ const ViewUser = () => {
                           <td>{item.receipt_date}</td>
                           <td>{item.amount}</td>
                           <td>{item.card}</td>
-                          <td>{item.cash}</td>
                           <td>{item.upi}</td>
+                          <td>{item.cash}</td>
                           <td>{item.start_date}</td>
                           <td>{item.end_date}</td>
                           <td>{item.payment_status}</td>
