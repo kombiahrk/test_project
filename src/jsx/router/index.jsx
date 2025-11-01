@@ -300,7 +300,7 @@ const Markup = () => {
     { url: "/test-results/:userId", component: <TestResults /> },
     { url: "/test-view/:ansId/:userId", component: <TestView /> },
     { url: "/book-view/:resultId", component: <BookView /> },
-    { url: "/rapid-view/:resultId", component: <RapidView /> },
+    { url: "/rapid-view/:testId/:resultId", component: <RapidView /> },
     { url: "/show-homework/:id", component: <ShowHomework /> },
 
     //Location
