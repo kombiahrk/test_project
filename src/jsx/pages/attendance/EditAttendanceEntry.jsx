@@ -36,7 +36,7 @@ const EditAttendanceEntry = () => {
         hours: String(entryData.hours || "1"),
         time: String(entryData.time || "0"),
         hw: String(entryData.hw || "0"),
-        score: entryData.score || 0,
+        score: entryData.score || 4,
         notes: entryData.notes || "",
       };
 
@@ -70,7 +70,7 @@ const EditAttendanceEntry = () => {
               hours: String(data.data.hours || "1"),
               time: String(data.data.time || "0"),
               hw: String(data.data.hw || "0"),
-              score: data.data.score || 0,
+              score: data.data.score || 4,
               notes: data.data.notes || "",
             };
             setEntry(details);
@@ -88,8 +88,24 @@ const EditAttendanceEntry = () => {
   }, [attendanceId]);
 
   const handleValueChange = (name, value) => {
-    setEntry((prev) => ({ ...prev, [name]: value }));
+    setEntry((prev) => {
+      let updated = { ...prev, [name]: value };
+
+      if (name === "hw" || name === "time") {
+        const currentScore = parseInt(prev.score, 10) || 0;
+        const val = parseInt(value, 10);
+
+        if (val === 0) {
+          updated.score = Math.max(0, currentScore - 1);
+        } else if (val === 1) {
+          updated.score = currentScore + 1;
+        }
+      }
+
+      return updated;
+    });
   };
+
 
   const handleNumericInputChange = (e) => {
     const { name, value } = e.target;
@@ -329,10 +345,10 @@ const EditAttendanceEntry = () => {
                     <Form.Check
                       inline
                       type="radio"
-                      label="0"
+                      label="1"
                       name="time"
-                      value="0"
-                      checked={entry.time === "0"}
+                      value="1"
+                      checked={entry.time === "1"}
                       onChange={(e) =>
                         handleValueChange("time", e.target.value)
                       }
@@ -340,10 +356,10 @@ const EditAttendanceEntry = () => {
                     <Form.Check
                       inline
                       type="radio"
-                      label="1"
+                      label="0"
                       name="time"
-                      value="1"
-                      checked={entry.time === "1"}
+                      value="0"
+                      checked={entry.time === "0"}
                       onChange={(e) =>
                         handleValueChange("time", e.target.value)
                       }
@@ -353,19 +369,19 @@ const EditAttendanceEntry = () => {
                     <Form.Check
                       inline
                       type="radio"
-                      label="0"
+                      label="1"
                       name="hw"
-                      value="0"
-                      checked={entry.hw === "0"}
+                      value="1"
+                      checked={entry.hw === "1"}
                       onChange={(e) => handleValueChange("hw", e.target.value)}
                     />
                     <Form.Check
                       inline
                       type="radio"
-                      label="1"
+                      label="0"
                       name="hw"
-                      value="1"
-                      checked={entry.hw === "1"}
+                      value="0"
+                      checked={entry.hw === "0"}
                       onChange={(e) => handleValueChange("hw", e.target.value)}
                     />
                   </td>

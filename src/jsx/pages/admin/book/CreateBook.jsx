@@ -15,7 +15,7 @@ const CreateBook = () => {
     book_level: "", 
     book_lesson: "",
     book_name: "",
-    show_beads: 0,
+    show_beads: "",
     book: null,
   });
 
@@ -190,7 +190,7 @@ const CreateBook = () => {
             <Card.Body>
               <Form noValidate onSubmit={handleSubmit}>
                 <Row className="mb-3">
-                  <Col md={4}>
+                  <Col md={3}>
                     <Form.Group>
                       <Form.Label>Book No *</Form.Label>
                       <Form.Control
@@ -205,7 +205,7 @@ const CreateBook = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
-                  <Col md={4}>
+                  <Col md={3}>
                     <Form.Group>
                       <Form.Label>Calibre (Level) *</Form.Label>
                       <Form.Select
@@ -232,7 +232,7 @@ const CreateBook = () => {
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Col>
-                  <Col md={4}>
+                  <Col md={3}>
                     <Form.Group>
                       <Form.Label>Lesson *</Form.Label>
                       <Form.Select
@@ -252,6 +252,38 @@ const CreateBook = () => {
                         {errors.book_lesson}
                       </Form.Control.Feedback>
                     </Form.Group>
+                  </Col>
+                  <Col md={3}>
+                    <Form.Group>
+                      <Form.Label>Show beads *</Form.Label>
+                      <div
+                        className="d-flex align-items-center gap-3"
+                        style={{ height: "36px" }}
+                      >
+                        <Form.Check
+                          inline
+                          type="radio"
+                          label="Yes"
+                          name="show_beads"
+                          value="1"
+                          checked={formData.show_beads === "1"}
+                          onChange={handleChange}
+                        />
+                        <Form.Check
+                          inline
+                          type="radio"
+                          label="No"
+                          name="show_beads"
+                          value="0"
+                          checked={formData.show_beads === "0"}
+                          onChange={handleChange}
+                        />
+                      </div>
+                      {errors.show_beads && (
+                        <div className="invalid-feedback d-block">{errors.show_beads}</div>
+                      )}
+                    </Form.Group>
+
                   </Col>
                 </Row>
 
