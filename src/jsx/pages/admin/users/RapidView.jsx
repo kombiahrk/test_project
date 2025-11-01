@@ -6,13 +6,12 @@ import { useParams } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
 
-
 const RapidAdminView = () => {
   const { resultId: testId } = useParams(); // Get test ID from URL
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [error, setError] = useState("");
-    const queryParams = new URLSearchParams(location.search);
+  const queryParams = new URLSearchParams(location.search);
   const userId = queryParams.get("user_id");
 
   const handleSubmit = async () => {
@@ -20,7 +19,7 @@ const RapidAdminView = () => {
       const answers = [];
       const keys = [];
       const romans = [];
- 
+
       const startDate = new Date().toISOString();
       const endDate = new Date().toISOString();
       const questionGroups = testData.questions || {};
@@ -34,31 +33,37 @@ const RapidAdminView = () => {
             const qObj = questions[qKey];
             answers.push(qObj.user_answered ?? "");
             keys.push(qKey);
+            // Assuming the question structure implies roman numeral 'a' for the main answer
             romans.push(qObj.roman || "a");
           });
       });
-
+      const formatDateTime = (date) => {
+        if (!date) return null;
+        return new Date(date).toISOString().slice(0, 19).replace("T", " ");
+      };
       const payload = {
         user_id: userId,
         test_id: testId, // use dynamic testId
+        answer_id: testData?.answer_id || null,
         answers,
         keys,
         romans,
-        test_start_date: startDate,
-        test_end_date: endDate,
+        test_start_date: formatDateTime(startDate),
+        test_end_date: formatDateTime(endDate),
         total_questions: testData.test?.total_questions || 0,
       };
 
       console.log(payload);
 
-      const res = await axios.post(
-       API_URLS.RAPID_TEST_ANSWERS,
-        payload
-      );
+      // Using the correct API endpoint for submission (as per your original code)
+      const res = await axios.post(API_URLS.RAPID_TEST_ANSWERS, payload);
 
       if (res.data.status) {
         alert("Answers submitted successfully!");
-        window.location.reload();
+        setTestData((prev) => ({
+          ...prev,
+          submitted: true,
+        }));
       } else {
         alert("Failed to submit: " + res.data.message);
       }
@@ -72,6 +77,7 @@ const RapidAdminView = () => {
     const fetchTestData = async () => {
       try {
         setLoading(true);
+        // Assuming API_URLS.ASSIGNED_RAPID_TESTS_ADMIN points to assignedRapidTestDataforadmin
         const res = await axios.post(API_URLS.ASSIGNED_RAPID_TESTS_ADMIN, {
           user_id: userId,
           test_id: testId, // dynamic
@@ -83,8 +89,22 @@ const RapidAdminView = () => {
         }
 
         const data = res.data.data;
-        const questions = data.questions || {};
-        setTestData({ ...data, questions });
+
+        // ✅ Make sure questions have the stored answers
+        Object.keys(data.questions || {}).forEach((sectionKey) => {
+          const section = data.questions[sectionKey];
+          if (section.questions) {
+            Object.keys(section.questions).forEach((qKey) => {
+              const q = section.questions[qKey];
+              q.user_answered = q.user_answered ?? ""; // ensure not undefined
+            });
+          }
+        });
+
+        setTestData({
+          ...data,
+          questions: data.questions,
+        });
       } catch (err) {
         console.error(err);
         setError(err.message || "Network error");
@@ -94,7 +114,7 @@ const RapidAdminView = () => {
     };
 
     fetchTestData();
-  }, [testId]);
+  }, [testId, userId]);
 
   if (loading)
     return (
@@ -104,7 +124,8 @@ const RapidAdminView = () => {
     );
 
   if (error) return <div className="text-danger text-center my-5">{error}</div>;
-  if (!testData) return <div className="text-center my-5">No test data found</div>;
+  if (!testData)
+    return <div className="text-center my-5">No test data found</div>;
 
   const questionGroups = testData.questions || {};
   const testsdetails = testData.test || {};
@@ -124,7 +145,9 @@ const RapidAdminView = () => {
             <FaClock className="text-info fs-1" />
             <div className="text-end">
               <h5 className="mb-0">{testsdetails?.name || "Rapid Test"}</h5>
-              <small className="text-muted">Test No: {testsdetails?.rapid_test_no}</small>
+              <small className="text-muted">
+                Test No: {testsdetails?.rapid_test_no}
+              </small>
             </div>
           </Card>
         </Col>
@@ -132,7 +155,9 @@ const RapidAdminView = () => {
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
             <FaCalendarAlt className="text-primary fs-1" />
             <div className="text-end">
-              <h5 className="mb-0">Total Questions: {testsdetails?.total_questions || 0}</h5>
+              <h5 className="mb-0">
+                Total Questions: {testsdetails?.total_questions || 0}
+              </h5>
               <small className="text-muted">Total</small>
             </div>
           </Card>
@@ -147,7 +172,11 @@ const RapidAdminView = () => {
               key={btn.id}
               size="sm"
               variant="primary"
-              onClick={() => document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() =>
+                document
+                  .getElementById(btn.id)
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
             >
               {btn.label}
             </Button>
@@ -169,54 +198,184 @@ const RapidAdminView = () => {
         const questions = section.questions || {};
 
         return (
-          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
+          <Card
+            className="shadow-sm mb-4"
+            key={sectionKey}
+            id={`section-${cleanKey}`}
+          >
             <Card.Header>
               <h6 className="fw-bold mb-0">{section.title || sectionKey}</h6>
             </Card.Header>
-            <Card.Body className="d-flex flex-wrap gap-3">
+
+            {/* 🟢 FIXED LAYOUT: Use horizontal scroll for question columns */}
+            <Card.Body
+              className="d-flex flex-nowrap"
+              style={{
+                overflowX: "auto",
+                paddingBottom: "0.5rem",
+                gap: "0.5rem",
+              }}
+            >
               {Object.entries(questions).map(([qKey, questionObj], idx) => {
-                const { data: dataArray = [], user_answered, correct_answer } = questionObj;
-                const [num1, symbol, num2] = dataArray;
-                const hasAnswered = user_answered !== undefined && user_answered !== null && user_answered !== "";
+                const {
+                  data: dataArray = [],
+                  user_answered,
+                  correct_answer,
+                } = questionObj;
+
+                // ✅ Get correct answer value
+                const correctAnswerValue = section.answers
+                  ? section.answers[qKey]
+                  : null;
+
+                const hasAnswered =
+                  user_answered !== undefined &&
+                  user_answered !== null &&
+                  user_answered !== "";
                 const isCorrect = hasAnswered && correct_answer === true;
 
                 return (
-                  <div key={qKey} className="d-flex flex-column mb-3" style={{ marginRight: "15px" }}>
+                  <div
+                    key={qKey}
+                    className="d-flex flex-column mb-3"
+                    style={{ minWidth: "70px" }}
+                  >
+                    {/* 🟩 Question Header (e.g. RapidA 1) */}
                     <div
                       className="d-flex align-items-center justify-content-center border fw-semibold"
-                      style={{ minWidth: "70px", height: "35px", backgroundColor: "#f0f0f0" }}
+                      style={{
+                        minWidth: "70px",
+                        height: "35px",
+                        backgroundColor: "#f0f0f0",
+                      }}
                     >
                       {`${cleanKey} ${idx + 1}`}
                     </div>
-                    <div className="border text-center p-2" style={{ height: "35px" }}>{num1}</div>
-                    <div className="border text-center p-2" style={{ height: "35px" }}>{symbol}</div>
-                    <div className="border text-center p-2" style={{ height: "35px" }}>{num2}</div>
-                    <input
-                      value={user_answered ?? ""}
-                      onChange={(e) => {
-                        const newAnswer = e.target.value;
-                        setTestData((prev) => {
-                          const newQuestions = { ...prev.questions };
-                          newQuestions[sectionKey].questions[qKey].user_answered = newAnswer;
-                          return { ...prev, questions: newQuestions };
-                        });
-                      }}
-                      readOnly={isCorrect}
+
+                    {/* 🟩 Question Data Rows */}
+                    {dataArray.map((data, dataIdx) => (
+                      <div
+                        key={dataIdx}
+                        className="border text-center"
+                        style={{
+                          height: "35px",
+                          padding: "0.25rem 0.5rem",
+                          lineHeight: "26px",
+                        }}
+                      >
+                        {data}
+                      </div>
+                    ))}
+
+                    {/* 🟩 Combined Answer Block (User Answer + Correct Answer) */}
+                    {/* 🟩 Combined Answer Block (User Answer + Correct Answer) */}
+                    <div
                       style={{
-                        height: "35px",
+                        display: "flex",
+                        flexDirection: "column",
                         minWidth: "70px",
-                        fontSize: "0.9rem",
-                        marginTop: "-1px",
-                        color: "white",
-                        border: "1px solid #ccc",
-                        textAlign: "center",
-                        backgroundColor: hasAnswered ? (isCorrect ? "rgb(126 211 33)" : "red") : "#f0f0f0",
                       }}
-                    />
+                    >
+                      <input
+                        value={user_answered ?? ""}
+                        disabled={questionObj.status === "correct"} // ✅ disable editing when correct
+                        onChange={(e) => {
+                          const newAnswer = e.target.value;
+                          setTestData((prev) => {
+                            const newQuestions = JSON.parse(
+                              JSON.stringify(prev.questions)
+                            );
+                            newQuestions[sectionKey].questions[
+                              qKey
+                            ].user_answered = newAnswer;
+                            return { ...prev, questions: newQuestions };
+                          });
+                        }}
+                        style={{
+                          height: "35px",
+                          minWidth: "70px",
+                          fontSize: "0.9rem",
+                          textAlign: "center",
+                          border: "1px solid #ccc",
+                          backgroundColor:
+                            questionObj.status === "correct"
+                              ? "#28a745" // ✅ Green
+                              : questionObj.status === "wrong"
+                              ? "#dc3545" // ❌ Red
+                              : "#fff", // ⚪ White
+                          color:
+                            questionObj.status === "correct"
+                              ? "white"
+                              : questionObj.status === "wrong"
+                              ? "white"
+                              : "black",
+                          borderRadius: "4px 4px 0 0",
+                          cursor:
+                            questionObj.status === "correct"
+                              ? "not-allowed"
+                              : "text",
+                        }}
+                      />
+
+                      {/* ✅ Correct Answer Display */}
+                      <div
+                        className="d-flex align-items-center justify-content-center fw-bold text-white"
+                        style={{
+                          height: "35px",
+                          backgroundColor:
+                            questionObj.status === "correct"
+                              ? "#28a745" // ✅ Green
+                              : questionObj.status === "wrong"
+                              ? "#dc3545" // ❌ Red
+                              : "#6c757d", // 🩶 Grey if unanswered
+                          border: "1px solid #ccc",
+                          borderTop: "none",
+                          borderRadius: "0 0 4px 4px",
+                        }}
+                      >
+                        {questionObj.correct_answer_value ?? correctAnswerValue}
+                      </div>
+                    </div>
                   </div>
                 );
               })}
             </Card.Body>
+
+            {/* 🟠 OLD RESULTS ROW REMOVED — Kept here as comment if needed later */}
+            {/*
+      <div className="p-3 pt-0" style={{ borderTop: "1px solid #ccc" }}>
+        <div className="d-flex flex-nowrap" style={{ overflowX: "auto", gap: "0.5rem" }}>
+          {Object.entries(questions).map(([qKey, questionObj], idx) => {
+            const hasAnswered =
+              questionObj.user_answered !== undefined &&
+              questionObj.user_answered !== null &&
+              questionObj.user_answered !== "";
+            const totalIsCorrect = questionObj.correct_answer;
+            const correctAnswerValue = section.answers
+              ? section.answers[qKey]
+              : 0;
+            return (
+              <div key={`total-${qKey}`} style={{ minWidth: "70px" }}>
+                <div
+                  className="d-flex align-items-center justify-content-center fw-bold text-white"
+                  style={{
+                    minWidth: "70px",
+                    height: "35px",
+                    backgroundColor: hasAnswered
+                      ? totalIsCorrect
+                        ? "rgb(126 211 33)"
+                        : "red"
+                      : "grey",
+                  }}
+                >
+                  {correctAnswerValue}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      */}
           </Card>
         );
       })}

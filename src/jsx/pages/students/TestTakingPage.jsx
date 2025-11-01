@@ -510,7 +510,7 @@ const TestTakingPage = () => {
                   >
                     {sectionKey}-{qNo}
                   </li>
-                  {questionList.map((q, i) => (
+                  {questionList.slice(0, -1).map((q, i) => (
                     <li
                       key={i}
                       style={{
