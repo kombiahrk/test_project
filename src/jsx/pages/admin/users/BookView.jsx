@@ -3,128 +3,131 @@ import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
 import { FaClock, FaCalendarAlt } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
 
-const API_URL =
-  API_URLS.STUDENT_BOOK_RESULTS;
+const API_URL = API_URLS.STUDENT_BOOK_RESULTS;
 
-const UPDATE_API_URL =
-  API_URLS.UPDATE_BOOK_RESULT;
+const UPDATE_API_URL = API_URLS.UPDATE_BOOK_RESULT;
 
 const BookView = () => {
   const { resultId } = useParams();
   const [loading, setLoading] = useState(true);
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
+  const [refreshFlag, setRefreshFlag] = useState(false); //this is for automatically refresh the screen once the data is updated
 
- useEffect(() => {
-  const fetchBookData = async () => {
-    try {
-      // Get user_id from localStorage
-      const userDetailsString = localStorage.getItem("userDetails");
-      let userId = null;
-      let token = null;
+  useEffect(() => {
+    const fetchBookData = async () => {
+      try {
+        // Get user_id from localStorage
+        const userDetailsString = localStorage.getItem("userDetails");
+        let userId = null;
+        let token = null;
 
-      if (userDetailsString) {
-        try {
-          const userDetails = JSON.parse(userDetailsString);
-          userId = userDetails?.localId || null;  // <-- get localId as user_id
-          token = userDetails?.idToken || null;   // keep token for auth
-        } catch (e) {
-          console.error("Error parsing userDetails from localStorage", e);
+        if (userDetailsString) {
+          try {
+            const userDetails = JSON.parse(userDetailsString);
+            userId = userDetails?.localId || null; // <-- get localId as user_id
+            token = userDetails?.idToken || null; // keep token for auth
+          } catch (e) {
+            console.error("Error parsing userDetails from localStorage", e);
+          }
         }
-      }
 
-      if (!token || !userId) {
-        setError("Token or user ID not found!");
+        if (!token || !userId) {
+          setError("Token or user ID not found!");
+          setLoading(false);
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("user_id", userId);
+        formData.append("result_id", resultId);
+
+        const res = await axios.post(API_URL, formData, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
+        if (res.data.status) setBookData(res.data.data);
+        else setError(res.data.message || "Failed to fetch book data");
+      } catch (err) {
+        setError(err.message || "Network error");
+      } finally {
         setLoading(false);
+      }
+    };
+
+    fetchBookData();
+  }, [resultId, refreshFlag]);
+
+  const handleSubmit = async () => {
+    if (!bookData) return;
+
+    const keys = [];
+    const romans = [];
+    const answers = [];
+
+    const questionsObj = bookData.book_info.questions;
+
+    Object.entries(questionsObj).forEach(([sectionKey, section]) => {
+      const qs = section.questions || {};
+
+      Object.entries(qs).forEach(([qKey, questionData], idx) => {
+        keys.push(sectionKey);
+        romans.push(idx + 1);
+        answers.push(questionData.user_answer || "");
+      });
+    });
+
+    try {
+      const token = localStorage.getItem("userDetails")
+        ? JSON.parse(localStorage.getItem("userDetails")).idToken
+        : null;
+
+      if (!token) {
+        alert("Token not found!");
         return;
       }
 
-      const formData = new FormData();
-      formData.append("user_id", userId);      
-      formData.append("result_id", resultId);
+      const userId = bookData.user.id;
 
-      const res = await axios.post(API_URL, formData, {
+      const payload = {
+        user_id: userId,
+        book_ans_id: resultId,
+        book_id: bookData.book_info.id,
+        keys,
+        romans,
+        answers,
+      };
+
+      const res = await axios.post(UPDATE_API_URL, payload, {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
+          "Content-Type": "application/json",
         },
       });
 
-      if (res.data.status) setBookData(res.data.data);
-      else setError(res.data.message || "Failed to fetch book data");
+      if (res.data.status) {
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
+          text: "Answers submitted successfully!",
+          timer: 1300,
+          showConfirmButton: false,
+        });
+        setRefreshFlag((prev) => !prev); //auto reload when the data updated
+      } else {
+        alert(res.data.message || "Failed to submit answers");
+      }
     } catch (err) {
-      setError(err.message || "Network error");
-    } finally {
-      setLoading(false);
+      alert(err.message || "Network error");
     }
   };
-
-  fetchBookData();
-}, [resultId]);
-
-
-const handleSubmit = async () => {
-  if (!bookData) return;
-
-  const keys = [];
-  const romans = [];
-  const answers = [];
-
-  const questionsObj = bookData.book_info.questions;
-
-  Object.entries(questionsObj).forEach(([sectionKey, section]) => {
-    const qs = section.questions || {};
-
-    Object.entries(qs).forEach(([qKey, questionData], idx) => {
-      keys.push(sectionKey);      
-      romans.push(idx + 1);       
-      answers.push(questionData.user_answer || ""); 
-    });
-  });
-
-  try {
-    const token = localStorage.getItem("userDetails")
-      ? JSON.parse(localStorage.getItem("userDetails")).idToken
-      : null;
-
-    if (!token) {
-      alert("Token not found!");
-      return;
-    }
-
-    const userId = bookData.user.id; 
-
-    const payload = {
-      user_id: userId,             
-      book_ans_id: resultId,         
-      book_id: bookData.book_info.id,
-      keys,
-      romans,
-      answers,
-    };
-
-    const res = await axios.post(UPDATE_API_URL, payload, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (res.data.status) {
-      alert("Answers submitted successfully!");
-    } else {
-      alert(res.data.message || "Failed to submit answers");
-    }
-  } catch (err) {
-    alert(err.message || "Network error");
-  }
-};
-
-
-
 
   if (loading)
     return (
@@ -140,7 +143,7 @@ const handleSubmit = async () => {
   const sectionKeys = Object.keys(book_info.questions || {});
 
   const topButtons = sectionKeys.map((key) => {
-    const cleanKey = key.replace(/\s|\n/g, ""); 
+    const cleanKey = key.replace(/\s|\n/g, "");
     return {
       id: `section-${cleanKey}`,
       label: cleanKey,
@@ -164,14 +167,14 @@ const handleSubmit = async () => {
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
             <FaCalendarAlt className="text-primary fs-1" />
             <div className="text-end">
-              <h5 className="mb-0">{bookData.book_answer?.book_start_date || "Start Date"}</h5>
+              <h5 className="mb-0">
+                {bookData.book_answer?.book_start_date || "Start Date"}
+              </h5>
               <small className="text-muted">Book Date</small>
             </div>
           </Card>
         </Col>
       </Row>
-
-      
 
       {/* Top Section Buttons */}
       <Card className="shadow-sm mb-4 p-3">
@@ -182,101 +185,120 @@ const handleSubmit = async () => {
               size="sm"
               variant="primary"
               onClick={() => {
-                document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" });
+                document
+                  .getElementById(btn.id)
+                  ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
               {btn.label}
             </Button>
-      
-     
           ))}
         </div>
       </Card>
       <div
-  style={{
-    position: "fixed",
-    bottom: 20,
-    right: 20,
-    zIndex: 9999,
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px", // spacing between buttons
-  }}
->
-  {/* Submit Answers */}
-  <Button variant="success" onClick={handleSubmit}>
-    Submit Answers
-  </Button>
+        style={{
+          position: "fixed",
+          bottom: 20,
+          right: 20,
+          zIndex: 9999,
+          display: "flex",
+          flexDirection: "column",
+          gap: "10px", // spacing between buttons
+        }}
+      >
+        {/* Submit Answers */}
+        <Button variant="success" onClick={handleSubmit}>
+          Submit Answers
+        </Button>
 
-  {/* Lock Book */}
-  <Button
-    variant="danger"
-    onClick={async () => {
-      try {
-        const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
-        if (!token) return alert("Token not found!");
+        {/* Lock Book */}
+        <Button
+          variant="danger"
+          onClick={async () => {
+            try {
+              const token = JSON.parse(
+                localStorage.getItem("userDetails")
+              )?.idToken;
+              if (!token) return alert("Token not found!");
 
-        const payload = {
-          book_answer_id: resultId,
-          action: "lock",
-        };
+              const payload = {
+                book_answer_id: resultId,
+                action: "lock",
+              };
 
-        const res = await axios.post(
-          API_URLS.LOCKANDUNLOCKBOOK,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
+              const res = await axios.post(
+                API_URLS.LOCKANDUNLOCKBOOK,
+                payload,
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                  },
+                }
+              );
 
-        if (res.data.status) alert("Book locked successfully!");
-        else alert(res.data.message || "Failed to lock book");
-      } catch (err) {
-        alert(err.message || "Network error");
-      }
-    }}
-  >
-    Lock Book
-  </Button>
+              if (res.data.status) {
+                Swal.fire({
+                  icon: "success",
+                  title: "Locked!",
+                  text: "Book locked successfully!",
+                  timer: 1300,
+                  showConfirmButton: false,
+                });
+                setRefreshFlag((prev) => !prev);
+              } else alert(res.data.message || "Failed to lock book");
+            } catch (err) {
+              alert(err.message || "Network error");
+            }
+          }}
+        >
+          Lock Book
+        </Button>
 
-  {/* Unlock Book */}
-  <Button
-    variant="primary"
-    onClick={async () => {
-      try {
-        const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
-        if (!token) return alert("Token not found!");
+        {/* Unlock Book */}
+        <Button
+          variant="primary"
+          onClick={async () => {
+            try {
+              const token = JSON.parse(
+                localStorage.getItem("userDetails")
+              )?.idToken;
+              if (!token) return alert("Token not found!");
 
-        const payload = {
-          book_answer_id: resultId,
-          action: "unlock",
-        };
+              const payload = {
+                book_answer_id: resultId,
+                action: "unlock",
+              };
 
-        const res = await axios.post(
-          API_URLS.LOCKANDUNLOCKBOOK,
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
+              const res = await axios.post(
+                API_URLS.LOCKANDUNLOCKBOOK,
+                payload,
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                  },
+                }
+              );
 
-        if (res.data.status) alert("Book unlocked successfully!");
-        else alert(res.data.message || "Failed to unlock book");
-      } catch (err) {
-        alert(err.message || "Network error");
-      }
-    }}
-  >
-    Unlock Book
-  </Button>
-</div>
-
+              if (res.data.status) {
+                Swal.fire({
+                  icon: "success",
+                  title: "Unlocked!",
+                  text: "Book unlocked successfully!",
+                  timer: 1500,
+                  showConfirmButton: false,
+                });
+                setRefreshFlag((prev) => !prev);
+              } else alert(res.data.message || "Failed to unlock book");
+            } catch (err) {
+              alert(err.message || "Network error");
+            }
+          }}
+        >
+          Unlock Book
+        </Button>
+      </div>
 
       {/* Sections */}
       {sectionKeys.map((sectionKey) => {
@@ -285,7 +307,11 @@ const handleSubmit = async () => {
         const questions = section?.questions || {};
 
         return (
-          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
+          <Card
+            className="shadow-sm mb-4"
+            key={sectionKey}
+            id={`section-${cleanKey}`}
+          >
             <Card.Header>
               <h6 className="fw-bold mb-0">{section?.title || sectionKey}</h6>
             </Card.Header>
@@ -340,40 +366,40 @@ const handleSubmit = async () => {
                       {questionData.correct_answer}
                     </div>
                   ) : questionData?.status === "not_answered" ? (
-                   <input
+                    <input
                       type="text"
                       defaultValue={questionData.user_answer || ""}
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "70px",             
+                        width: "70px",
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#fff",
                         color: "black",
                         borderColor: "#fff",
-                        boxSizing: "border-box",    
-                        padding: 0,                 
+                        boxSizing: "border-box",
+                        padding: 0,
                       }}
                       onChange={(e) => {
                         questionData.user_answer = e.target.value;
                       }}
                     />
                   ) : (
-                   <input
+                    <input
                       type="text"
                       defaultValue={questionData.user_answer || ""}
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "70px",             
+                        width: "70px",
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#dc3545",
                         color: "white",
                         borderColor: "#dc3545",
-                        boxSizing: "border-box",    
-                        padding: 0,                 
+                        boxSizing: "border-box",
+                        padding: 0,
                       }}
                       onChange={(e) => {
                         questionData.user_answer = e.target.value;
@@ -387,10 +413,7 @@ const handleSubmit = async () => {
         );
       })}
 
-    
       <GoToTopButton />
-     
-     
     </Container>
   );
 };
