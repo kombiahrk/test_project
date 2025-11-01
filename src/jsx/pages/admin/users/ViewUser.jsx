@@ -987,7 +987,7 @@ const ViewUser = () => {
                                 title="View"
                                 onClick={() =>
                                   window.open(
-                                    `/panel/rapid-view/${item.test_id}?user_id=${userdata?.id}`,
+                                    `/panel/rapid-view/${item.test_id}/${item.id}?user_id=${userdata?.id}`,
                                     "_blank"
                                   )
                                 }

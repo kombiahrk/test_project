@@ -7,7 +7,7 @@ import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
 
 const RapidAdminView = () => {
-  const { resultId: testId } = useParams(); // Get test ID from URL
+  const { testId: testId, resultId: resultId } = useParams(); // Get test ID from URL
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [error, setError] = useState("");
@@ -25,16 +25,14 @@ const RapidAdminView = () => {
       const questionGroups = testData.questions || {};
 
       // Flatten questions
-      Object.values(questionGroups).forEach((section) => {
-        const questions = section.questions || {};
-        Object.keys(questions)
+      Object.entries(questionGroups).forEach(([sectionKey, section]) => {
+        Object.keys(section.questions)
           .sort((a, b) => Number(a) - Number(b))
           .forEach((qKey) => {
-            const qObj = questions[qKey];
+            const qObj = section.questions[qKey];
             answers.push(qObj.user_answered ?? "");
-            keys.push(qKey);
-            // Assuming the question structure implies roman numeral 'a' for the main answer
-            romans.push(qObj.roman || "a");
+            keys.push(sectionKey); // ✅ Section name
+            romans.push(qKey); // ✅ Question number
           });
       });
       const formatDateTime = (date) => {
@@ -44,7 +42,7 @@ const RapidAdminView = () => {
       const payload = {
         user_id: userId,
         test_id: testId, // use dynamic testId
-        answer_id: testData?.answer_id || null,
+        answer_id: resultId || null,
         answers,
         keys,
         romans,
@@ -64,6 +62,7 @@ const RapidAdminView = () => {
           ...prev,
           submitted: true,
         }));
+        window.location.reload();
       } else {
         alert("Failed to submit: " + res.data.message);
       }
@@ -80,7 +79,8 @@ const RapidAdminView = () => {
         // Assuming API_URLS.ASSIGNED_RAPID_TESTS_ADMIN points to assignedRapidTestDataforadmin
         const res = await axios.post(API_URLS.ASSIGNED_RAPID_TESTS_ADMIN, {
           user_id: userId,
-          test_id: testId, // dynamic
+          test_id: testId,
+          result_id: resultId,
         });
 
         if (!res.data.status) {

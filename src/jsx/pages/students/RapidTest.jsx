@@ -127,18 +127,33 @@ const RapidTest = () => {
     const formattedEndTime = testEndTime.toISOString().slice(0, 19).replace('T', ' ');
 
 
-    const keys = Object.values(questions).map(q => q.id);
-    const romans = questions.map((q, index) => { 
-  const romanNumerals = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-  return romanNumerals[index] || "x"; 
-});
-  const answerValues = keys.map(key => finalAnswers[key] || "");
+    const preparedAnswers = {};
+    const keys = [];
+    const romans = [];
+    const answerValues = [];
+
+    Object.entries(questionGroups).forEach(([sectionKey, section]) => {
+      if (section?.questions) {
+        Object.entries(section.questions).forEach(([qKey]) => {
+          const answerValue = finalAnswers[qKey] ?? "";
+          // Build nested grouped format
+          if (!preparedAnswers[sectionKey]) preparedAnswers[sectionKey] = {};
+          preparedAnswers[sectionKey][qKey] = answerValue || null;
+
+          // Still include flattened data for backward compatibility
+          keys.push(sectionKey);
+          romans.push(qKey);
+          answerValues.push(answerValue);
+        });
+      }
+    });
     
     const requestBody = {
       test_id: Number(id),
-      keys: keys,
-      romans: romans, 
+      keys,
+      romans,
       answers: answerValues,
+      prepared_answers: preparedAnswers, 
       test_start_date: formattedStartTime,
       test_end_date: formattedEndTime,
       total_questions: questions.length,
