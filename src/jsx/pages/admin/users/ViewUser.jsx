@@ -30,6 +30,7 @@ const ViewUser = () => {
   const [perfLoading, setPerfLoading] = useState(true);
   const [error, setError] = useState(null);
   const [testResults, setTestResults] = useState([]);
+  const [asTestResults, setAsTestResults] = useState([]);
   const [testLoading, setTestLoading] = useState(true);
   const [bookResults, setBookResults] = useState([]);
   const [bookLoading, setBookLoading] = useState(true);
@@ -67,6 +68,7 @@ const ViewUser = () => {
 
   // Total pages
   const totalresultsPages = Math.ceil(testResults.length / itemsPerPage);
+  const totalasresultsPages = Math.ceil(asTestResults.length / itemsPerPage);
   const totalattendancePages = Math.ceil(attendances.length / itemsPerPage);
   // console.log("totalresultsPages:", totalresultsPages);
   // console.log("totalattendancePages:", totalattendancePages);
@@ -253,7 +255,8 @@ const ViewUser = () => {
         );
 
         if (res.data?.status) {
-          setTestResults(res.data.answers || []);
+          setTestResults(res.data.sp_answers || []);
+          setAsTestResults(res.data.as_answers || []);
         } else {
           console.error("Failed to fetch test results");
         }
@@ -611,7 +614,7 @@ const ViewUser = () => {
                           <th>Test Name</th>
                           <th>Start Date</th>
                           <th>Start Time</th>
-                          <th>Time Taken (min)</th>
+                          <th>Total Score</th>
                           <th>Score</th>
                           <th>Action</th>
                         </tr>
@@ -630,7 +633,7 @@ const ViewUser = () => {
                               <td>{item.test_name}</td>
                               <td>{item.test_start_date}</td>
                               <td>{item.test_start_time}</td>
-                              <td>{item.time_taken}</td>
+                              <td>{item.total_score}</td>
                               <td>{item.score}</td>
                               <td className="text-center">
                                 <Button
@@ -659,6 +662,85 @@ const ViewUser = () => {
                     <div className="d-flex justify-content-center">
                       <Pagination>
                         {Array.from({ length: totalresultsPages }, (_, i) => (
+                          <Pagination.Item
+                            key={i + 1}
+                            active={i + 1 === currentPage}
+                            onClick={() => setCurrentPage(i + 1)}
+                          >
+                            {i + 1}
+                          </Pagination.Item>
+                        ))}
+                      </Pagination>
+                    </div>
+                  </>
+                )}
+              </Tab>
+              <Tab eventKey="asTestResults" title="Assessment Results">
+                {testLoading ? (
+                  <div className="d-flex justify-content-center align-items-center">
+                    <Spinner animation="border" />
+                  </div>
+                ) : asTestResults.length === 0 ? (
+                  <div className="alert alert-info text-center">
+                    No data found!
+                  </div>
+                ) : (
+                  <>
+                    <Table striped bordered hover responsive>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Test Name</th>
+                          <th>Start Date</th>
+                          <th>Start Time</th>
+                          <th>Total Score</th>
+                          <th>Score</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {asTestResults
+                          .slice(
+                            (currentPage - 1) * itemsPerPage,
+                            currentPage * itemsPerPage
+                          )
+                          .map((item, idx) => (
+                            <tr key={item.id || idx}>
+                              <td>
+                                {(currentPage - 1) * itemsPerPage + idx + 1}
+                              </td>
+                              <td>{item.test_name}</td>
+                              <td>{item.test_start_date}</td>
+                              <td>{item.test_start_time}</td>
+                              <td>{item.total_score}</td>
+                              <td>{item.score}</td>
+                              <td className="text-center">
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  className="me-1"
+                                  title="View"
+                                  onClick={() =>
+                                    window.open(
+                                      `/panel/test-view/${item.id}/${Number(
+                                        id
+                                      )}`,
+                                      "_blank"
+                                    )
+                                  }
+                                >
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </Table>
+
+                    {/* Pagination */}
+                    <div className="d-flex justify-content-center">
+                      <Pagination>
+                        {Array.from({ length: totalasresultsPages }, (_, i) => (
                           <Pagination.Item
                             key={i + 1}
                             active={i + 1 === currentPage}

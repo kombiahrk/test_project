@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css"; 
+import "bootstrap-icons/font/bootstrap-icons.css";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URLS } from "../../../constant/Constants";
 
@@ -50,8 +50,8 @@ const TestResults = () => {
           }
         );
 
-        if (response.data && Array.isArray(response.data.answers)) {
-          setTestResults(response.data.answers);
+        if (response.data && Array.isArray(response.data.sp_answers)) {
+          setTestResults(response.data.sp_answers);
         } else {
           setTestResults([]);
           setError("No test results found for this user.");
@@ -88,7 +88,6 @@ const TestResults = () => {
       <div className="card mt-4">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h4 className="mb-0">Test Results</h4>
-         
         </div>
         <div className="card-body">
           {loading ? (
@@ -122,7 +121,11 @@ const TestResults = () => {
                       <td>{result.test_name}</td>
                       <td>{result.test_start_date || "N/A"}</td>
                       <td>{result.test_start_time || "N/A"}</td>
-                      <td>{result.time_taken ? `${result.time_taken} min` : "< 1 min"}</td>
+                      <td>
+                        {result.time_taken
+                          ? `${result.time_taken} min`
+                          : "< 1 min"}
+                      </td>
                       <td>
                         {result.score}/{result.total_score}
                       </td>
