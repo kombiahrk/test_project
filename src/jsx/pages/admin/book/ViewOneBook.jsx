@@ -12,7 +12,7 @@ const ViewOneBook = () => {
   const { id } = useParams();
 
   // States
-  const [bookDetails, setBookDetails] = useState(null); 
+  const [bookDetails, setBookDetails] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -33,7 +33,7 @@ const ViewOneBook = () => {
         );
 
         if (response.data && response.data.status === true) {
-          setBookDetails(response.data.data); 
+          setBookDetails(response.data.data);
         } else {
           setError(response.data.message || "Failed to fetch book details.");
         }
@@ -46,7 +46,7 @@ const ViewOneBook = () => {
     };
 
     fetchBookDetails();
-  }, [id]); 
+  }, [id]);
 
   // Loading state
   if (loading) {
@@ -132,7 +132,7 @@ const ViewOneBook = () => {
             <p style={{ margin: 0, color: "#888" }}>Calibre</p>
           </div>
         </div>
-         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
           <i className="fas fa-question-circle" style={{ fontSize: '24px', color: '#42a5f5' }}></i>
           <div>
             <h3 style={{ margin: '0 0 5px 0', color: '#444' }}>
@@ -143,45 +143,45 @@ const ViewOneBook = () => {
         </div>
       </div>
 
+      <div
+        style={{
+          backgroundColor: "#fff",
+          padding: "24px",
+          borderRadius: "8px",
+          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+          marginBottom: "20px",
+        }}
+      >
         <div
           style={{
-            backgroundColor: "#fff",
-            padding: "24px",
-            borderRadius: "8px",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
             marginBottom: "20px",
+            borderBottom: "1px solid #eee",
+            paddingBottom: "15px",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "20px",
-              borderBottom: "1px solid #eee",
-              paddingBottom: "15px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-               <h3 style={{ margin: 0, color: "#444" }}>
-                Q & A : {bookDetails.alias || `Set ${groupIndex + 1}`}
-              </h3>
-            </div>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <Link to="/all-books" className="btn btn-secondary">
-                  <i className="fas fa-book me-1"></i>Books
-                </Link>
-                <Link
-                  to={`/edit-book/${id}`}
-                  className="btn"
-                  style={{ backgroundColor: "#7e57c2", color: "white" }}
-                >
-                  <i className="fas fa-pencil-alt me-1"></i>Edit
-                </Link>
-              </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            <h3 style={{ margin: 0, color: "#444" }}>
+              Q & A : {bookDetails.alias || `Set ${groupIndex + 1}`}
+            </h3>
           </div>
-          <div className="mb-4 d-flex flex-wrap gap-2">
-            {Object.values(bookDetails.questions).map((section) => (
+          <div style={{ display: "flex", gap: "10px" }}>
+            <Link to="/all-books" className="btn btn-secondary">
+              <i className="fas fa-book me-1"></i>Books
+            </Link>
+            <Link
+              to={`/edit-book/${id}`}
+              className="btn"
+              style={{ backgroundColor: "#7e57c2", color: "white" }}
+            >
+              <i className="fas fa-pencil-alt me-1"></i>Edit
+            </Link>
+          </div>
+        </div>
+        <div className="mb-4 d-flex flex-wrap gap-2">
+          {Object.values(bookDetails.questions).map((section) => (
             <Button
               key={section.key}
               variant="primary"
@@ -210,7 +210,7 @@ const ViewOneBook = () => {
             marginBottom: "20px",
           }}
         >
-          
+
           <div>
             <p
               style={{
@@ -234,19 +234,24 @@ const ViewOneBook = () => {
             >
               {group.questions &&
                 Object.keys(group.questions).map((questionKey, colIndex) => {
-                  const numbers = group.questions[questionKey]; 
+                  const numbers = group.questions[questionKey];
                   let answer = group.answers
-                    ? group.answers[colIndex+1]
-                    : "N/A"; 
-                    
-                  if(answer === null || answer === undefined) {
+                    ? group.answers[colIndex + 1]
+                    : "N/A";
+
+                  if (answer === null || answer === undefined) {
                     answer = "N/A";
                   }
 
                   return (
                     <div
                       key={colIndex}
-                      style={{ flex: "0 1 80px", textAlign: "center" }}
+                      style={{
+                        flex: "0 1 80px",
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
                     >
                       <p style={{ fontWeight: "bold", margin: "0 0 10px 0" }}>
                         {`${group.key.replace(/\s/g, "")}-${colIndex + 1}`}
@@ -255,26 +260,47 @@ const ViewOneBook = () => {
                         style={{
                           border: "1px solid #ccc",
                           borderRadius: "4px",
+                          flexGrow: 1,
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
                         }}
                       >
-                        {numbers.map((num, numIndex) => (
-                          <p
-                            key={numIndex}
-                            style={{
-                              margin: 0,
-                              padding: "8px 0",
-                              borderBottom: "1px solid #eee",
-                            }}
-                          >
-                            {num}
-                          </p>
-                        ))}
+                        {numbers.length === 1 ? (
+                          Number(numbers[0]) > 0 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: "5px 0", }}>
+                              {Array.from({ length: Number(numbers[0]) }).map((_, idx) => (
+                                <img
+                                  key={idx}
+                                  src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
+                                  alt="Abacus bead"
+                                  style={{ width: "30px", height: "auto", marginBottom: "2px" }}
+                                />
+                              ))}
+                            </div>
+                          ) : (
+                            numbers[0]
+                          )
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                            {numbers.map((num, numIndex) => (
+                              <p
+                                key={numIndex}
+                                style={{
+                                  margin: 0,
+                                  padding: "4px 0",
+                                }}
+                              >
+                                {num}
+                              </p>
+                            ))}
+                          </div>
+                        )}
                         <p
-                        className={` ${
-                            answer !== "N/A"
-                              ? "bg-success text-white"
-                              : "bg-light text-white"
-                          }`}
+                          className={` ${answer !== "N/A"
+                            ? "bg-success text-white"
+                            : "bg-light text-white"
+                            }`}
                           style={{
                             margin: 0,
                             padding: "8px 0",
@@ -291,7 +317,7 @@ const ViewOneBook = () => {
           </div>
         </div>
       ))}
-      
+
       <GoToTopButton />
     </div>
   );
