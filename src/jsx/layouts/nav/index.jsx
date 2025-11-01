@@ -1,4 +1,5 @@
 import React, { Fragment, useState } from "react";
+import { useLocation } from "react-router-dom";
 import SideBar from "./SideBar";
 import NavHader from "./NavHader";
 import Header from "./Header";
@@ -10,11 +11,16 @@ const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
   const tokenDetailsString = localStorage.getItem("userDetails");
 	const tokenDetails = JSON.parse(tokenDetailsString);
 	const userType = tokenDetails ? tokenDetails.userType : null;
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const viewMode = queryParams.get("view-mode");
+
   return (
     <Fragment>
-      <NavHader />
+      {viewMode !== "on" ? <NavHader /> : null}
       <ChatBox onClick={() => onClick("chatbox")} toggle={toggle} />
-      <Header
+      {viewMode !== "on" ? <Header
         onNote={() => onClick("chatbox")}
         onNotification={() => onClick("notification")}
         onProfile={() => onClick("profile")}
@@ -23,11 +29,8 @@ const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
         onBox={() => onClick("box")}
         onClick={() => ClickToAddEvent()}
       />
-      {userType !== "student" ? (
-        <SideBar />
-      ) : (
-        null
-      )}
+      : null}
+      {userType !== "student" && viewMode !== "on" ? <SideBar /> : null}
     </Fragment>
   );
 };

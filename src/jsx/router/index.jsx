@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { Routes, Route, Outlet } from "react-router-dom";
+import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 /// Css
 import "./../index.css";
@@ -384,6 +384,10 @@ function MainLayout() {
   const userType = tokenDetails ? tokenDetails.userType : null;
   const { sidebariconHover } = useContext(ThemeContext);
   const sideMenu = useSelector((state) => state.sideMenu);
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const viewMode = queryParams.get("view-mode");
   return (
     <>
       <div
@@ -393,7 +397,7 @@ function MainLayout() {
         } ${sideMenu ? "menu-toggle" : ""}`}
       >
         <Nav />
-        <div className="content-body">
+        <div className={`content-body ${viewMode === "on" ? "ml-0 pt-0" : ""}`}>
           <div className="container-fluid">
             <Outlet />
           </div>
