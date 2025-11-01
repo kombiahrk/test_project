@@ -302,7 +302,7 @@ const TestTakingPage = () => {
           const rawTest = responseData.data;
 
           setTestName(rawTest.test.name);
-          if (rawTest.remainingTime !== null) {
+          if (rawTest.remainingTime !== null && rawTest.remainingTime > 0) {
             setTimeLeft(rawTest.remainingTime);
           } else {
             const durationInSeconds = parseInt(rawTest.test.duration, 10) * 60;
