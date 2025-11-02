@@ -7,12 +7,21 @@ import { API_URLS } from "../../../constant/Constants";
 import Swal from "sweetalert2";
 import { FaTrashAlt } from "react-icons/fa";
 import GoToTopButton from "../../../components/GoToTopButton";
+import {Link} from 'react-router-dom';
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+
+
 
 
 
 const SlotSchedule = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const isViewMode = urlParams.get("view-mode") === "on";
+  const conceptParam = decodeURIComponent((urlParams.get("concept") || "").replace(/\+/g, " ")).trim();
+  const dayParam = decodeURIComponent(urlParams.get("day") || "").trim();
+  const locationParam = decodeURIComponent(urlParams.get("location") || "").replace(/\+/g, " ").trim();
+  const [printLink, setPrintLink] = useState("");
 
   const [selectedDay, setSelectedDay] = useState("All Days");
   const [tableData, setTableData] = useState([]);
@@ -23,6 +32,23 @@ const SlotSchedule = () => {
   const [activeTab, setActiveTab] = useState(""); 
   const [loading, setLoading] = useState(false); 
   const [daysOrder, setDaysOrder] = useState([]);
+
+  const updatePrintLink = () => {
+    const params = [];
+    
+    params.push("view-mode=on");
+    if (selectedLocation) params.push(`location=${encodeURIComponent(selectedLocation)}`);
+    if (selectedConcept) params.push(`concept=${encodeURIComponent(selectedConcept)}`);
+    if (selectedDay && selectedDay !== "All Days") params.push(`day=${encodeURIComponent(selectedDay)}`);
+
+    setPrintLink(`/slot-schedule?${params.join("&")}`);
+  };
+
+  useEffect(() => {
+    updatePrintLink();
+  }, [selectedLocation, selectedConcept, selectedDay]);
+
+
 
   const getNext7Days = () => {
     const today = new Date();
@@ -44,6 +70,9 @@ const SlotSchedule = () => {
       setLocations(locationsData.data);
       const firstLoc = locationsData.data[0];
       setSelectedLocation(firstLoc.name);
+      if(isViewMode){
+        setSelectedLocation(locationParam);
+      }
       fetchConcepts(firstLoc.id); 
     } else {
       setLocations([]);
@@ -98,7 +127,7 @@ const fetchSlots = async () => {
                 transformedData.push({
                   concept: conceptName,
                   staff: staff.name,
-                  location: "All",
+                  location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
                   day: dayAbbr,
                   time: slot.formatted,
                   students: (staff.students || []).length,
@@ -122,7 +151,7 @@ const fetchSlots = async () => {
               transformedData.push({
                   concept: conceptName,
                   staffs: staffArray,
-                  location: "All",
+                  location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
                   day: dayAbbr,
                   time: slot.formatted,
                   slot_id: slot.slot_id,
@@ -139,6 +168,28 @@ const fetchSlots = async () => {
       });
 
       setTableData(transformedData);
+
+      let filteredData = transformedData;
+
+      if (isViewMode && locationParam) {
+        filteredData = transformedData.filter((slot) => {
+          const matchesLocation = !locationParam || slot.location === decodeURIComponent(locationParam);
+          const matchesConcept = !conceptParam || slot.concept === decodeURIComponent(conceptParam);
+          const matchesDay = !dayParam || slot.day === decodeURIComponent(dayParam);
+
+          return matchesLocation && matchesConcept && matchesDay;
+        });
+
+        if (filteredData.length > 0) {
+          setActiveTab(filteredData[0].concept);
+        } else {
+          console.warn("No matching data found for view mode filters");
+        }
+      }
+
+
+      setTableData(filteredData);
+
     } else {
       setTableData([]);
     }
@@ -148,12 +199,63 @@ const fetchSlots = async () => {
   }
   setLoading(false);
 };
+const getUniqueFilename = (prefix, extension) => {
+  const now = new Date();
+  const timestamp = now
+    .toISOString()
+    .replace(/T/, "_")
+    .replace(/:/g, "-")
+    .replace(/\..+/, "");
+  return `${prefix}_${timestamp}.${extension}`;
+};
+
+const hideNoPrintElements = () => {
+  document.querySelectorAll(".no-print").forEach(el => (el.style.display = "none"));
+};
+
+const showNoPrintElements = () => {
+  document.querySelectorAll(".no-print").forEach(el => (el.style.display = "flex"));
+};
+
+const handleDownloadPDF = async () => {
+  hideNoPrintElements();
+
+  await new Promise(resolve => setTimeout(resolve, 200));
+
+  const element = document.body;
+  const canvas = await html2canvas(element, { scale: 2 });
+  const imgData = canvas.toDataURL("image/png");
+
+  const pdf = new jsPDF("p", "mm", "a4");
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+  pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+  pdf.save(getUniqueFilename("SlotSchedule_pdf", "pdf"));
+
+  showNoPrintElements();
+};
+
+const handleDownloadScreenshot = async () => {
+  hideNoPrintElements();
+
+  await new Promise(resolve => setTimeout(resolve, 200));
+
+  const element = document.body;
+  const canvas = await html2canvas(element, { scale: 2 });
+  const link = document.createElement("a");
+  link.download = getUniqueFilename("SlotSchedule_img", "png");
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  showNoPrintElements();
+};
+
+
 
 
 const renderStudentNames = (students, setStudents) => {
-  console.log(students);
   const handleDelete = async (type, id) => {
-    console.log(students);
     try {
       const response = await fetch(
         API_URLS.LEAVE_TEMPRORY_DELETE,
@@ -260,101 +362,118 @@ const renderStudentNames = (students, setStudents) => {
 
 
   const [editingSlotId, setEditingSlotId] = useState(null);
-const [newCapacity, setNewCapacity] = useState(0);
-  useEffect(() => {
-     document.title = "Slots | Prodigy Academy";
-    fetchLocations();
-    fetchSlots();
-    setDaysOrder(getNext7Days());
-  }, []);
-;
-
-const handleLeaveClick = async (slot) => {
-  try {
-    const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" ,
-         "Authorization": `Bearer ${TOKEN}`},
-      body: JSON.stringify({ slot_id: slot.slot_id }),
-    });
-
-    const data = await response.json();
-    const users = data.users || [];
-
-   const userListHTML = users.length
-  ? `<ul style="list-style:none; padding-left:0;">
-      ${users
-        .map(
-          (u, idx) => `<li style="margin-bottom: 0.5rem;">
-            <input type="radio" id="user_${idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
-            <label for="user_${idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
-              ${u.name}${u.leave_request ? "(Leave)" : ""}
-            </label>
-          </li>`
-        )
-        .join("")}
-    </ul>`
-  : "<p>No students found for this slot.</p>";
-
-
-    Swal.fire({
-      title: `${slot.day} ${slot.time}`,
-      html: userListHTML,
-      showCancelButton: true,
-      cancelButtonText: "Close",
-      showConfirmButton: true,
-      confirmButtonText: "Leave Apply",
-      confirmButtonColor: "#28a745",
-      preConfirm: async () => {
-        const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
-        if (!selectedUserId) {
-          Swal.showValidationMessage("⚠️ Please select a student.");
-          return;
+  const [newCapacity, setNewCapacity] = useState(0);
+    useEffect(() => {
+      const initialize = async () => {
+        fetchLocations();
+        setDaysOrder(getNext7Days());
+        if (isViewMode) {
+          if (conceptParam) setSelectedConcept(decodeURIComponent(conceptParam));
+          if (dayParam) setSelectedDay(decodeURIComponent(dayParam));
+          if (locationParam) setSelectedLocation(decodeURIComponent(locationParam));
+        } else {
+          fetchSlots();
         }
+      };
+      initialize();
+    }, [isViewMode, conceptParam, dayParam, locationParam]);
 
-        try {
-          const leaveResponse = await fetch(API_URLS.LEAVE_REQUEST_ADD_BY_ADMIN, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
-            body: JSON.stringify({
-              concept_id: slot.concept_id, 
-              slot_id: slot.slot_id,
-              user_id: selectedUserId,
-            }),
-          });
+    
 
-          const leaveData = await leaveResponse.json();
 
-          if (!leaveData.status) {
-            Swal.showValidationMessage(`⚠️ ${leaveData.message || "Leave request failed."}`);
+    useEffect(() => {
+      if (isViewMode && selectedLocation) {
+        fetchSlots();
+      }
+    }, [isViewMode, selectedConcept, selectedDay, selectedLocation]);
+
+
+  const handleLeaveClick = async (slot) => {
+    try {
+      const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" ,
+          "Authorization": `Bearer ${TOKEN}`},
+        body: JSON.stringify({ slot_id: slot.slot_id }),
+      });
+
+      const data = await response.json();
+      const users = data.users || [];
+
+    const userListHTML = users.length
+    ? `<ul style="list-style:none; padding-left:0;">
+        ${users
+          .map(
+            (u, idx) => `<li style="margin-bottom: 0.5rem;">
+              <input type="radio" id="user_${idx}" name="slotUser" value="${u.id}" ${u.leave_request ? "disabled" : ""}/>
+              <label for="user_${idx}" style="${u.leave_request ? "color:#ccc;" : ""}">
+                ${u.name}${u.leave_request ? "(Leave)" : ""}
+              </label>
+            </li>`
+          )
+          .join("")}
+      </ul>`
+    : "<p>No students found for this slot.</p>";
+
+
+      Swal.fire({
+        title: `${slot.day} ${slot.time}`,
+        html: userListHTML,
+        showCancelButton: true,
+        cancelButtonText: "Close",
+        showConfirmButton: true,
+        confirmButtonText: "Leave Apply",
+        confirmButtonColor: "#28a745",
+        preConfirm: async () => {
+          const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
+          if (!selectedUserId) {
+            Swal.showValidationMessage("⚠️ Please select a student.");
+            return;
           }
 
-          return leaveData;
-        } catch (err) {
-          Swal.showValidationMessage(`⚠️ API request failed.`);
+          try {
+            const leaveResponse = await fetch(API_URLS.LEAVE_REQUEST_ADD_BY_ADMIN, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
+              body: JSON.stringify({
+                concept_id: slot.concept_id, 
+                slot_id: slot.slot_id,
+                user_id: selectedUserId,
+              }),
+            });
+
+            const leaveData = await leaveResponse.json();
+
+            if (!leaveData.status) {
+              Swal.showValidationMessage(`⚠️ ${leaveData.message || "Leave request failed."}`);
+            }
+
+            return leaveData;
+          } catch (err) {
+            Swal.showValidationMessage(`⚠️ API request failed.`);
+          }
+        },
+      }).then((result) => {
+        if (result.isConfirmed && result.value) {
+          Swal.fire({
+            icon: "success",
+            title: "Leave applied successfully!",
+            confirmButtonColor: "#28a745",
+          }).then(() => {
+          fetchSlots();
+          });
         }
-      },
-    }).then((result) => {
-      if (result.isConfirmed && result.value) {
-        Swal.fire({
-          icon: "success",
-          title: "Leave applied successfully!",
-          confirmButtonColor: "#28a745",
-        }).then(() => {
-         fetchSlots();
-        });
-      }
-    });
-  } catch (err) {
-    console.error("Error fetching users:", err);
-    Swal.fire({
-      icon: "error",
-      title: "Error",
-      text: "Failed to fetch students.",
-      confirmButtonColor: "#dc3545",
-    });
-  }
-};
+      });
+    } catch (err) {
+      console.error("Error fetching users:", err);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to fetch students.",
+        confirmButtonColor: "#dc3545",
+      });
+    }
+  };
   const scrollTable = (direction) => {
         const scrollAmount = 250; // Pixels to scroll per click
         if (tableScrollRef.current) {
@@ -628,11 +747,15 @@ const LeaveTempDropdowns = () => {
     ? concepts.filter((c) => c.name === selectedConcept)
     : concepts;
 
+  const visibleConcepts = isViewMode && conceptParam
+    ? conceptsToShow.filter(c => c.name.toLowerCase() === conceptParam.toLowerCase())
+    : conceptsToShow;
+
   return (
     <div className="container-fluid mt-3" style={{ backgroundColor: "white" }}>
       {!isViewMode ? ( 
         <Card className="mb-4">
-          <Card.Body className="py-4">
+          <Card.Body className="py-4 px-0">
             <Row className="align-items-center g-1">
               <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
                 <Form.Group>
@@ -660,6 +783,7 @@ const LeaveTempDropdowns = () => {
                     value={selectedConcept}
                     onChange={(e) => {
                       const conceptName = e.target.value;
+                      console.log("Selected concept:", conceptName);
                       setSelectedConcept(conceptName);
                       setActiveTab(conceptName); 
                     }}
@@ -686,55 +810,90 @@ const LeaveTempDropdowns = () => {
                 </Form.Group>
               
               </Col>
+              <Col xl={6} lg={6} md={6} sm={6} className="mb-3 text-end">
+                <Link id="print-btn" to={printLink} target="_blank"> 
+                  <Button variant="primary" > Print </Button> 
+                </Link>
+              </Col>
             </Row>
           </Card.Body>
         </Card>
       ) : null}
       <Row className="mb-3">
-      <Col>
-        <div style={{ display: "flex", gap: "15px", alignItems: "center", minHeight: "37px" }}>
-          {/* Color Legend */}
-          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-            <span
-              style={{
-                width: "15px",
-                height: "15px",
-                background: "#1E73FF",
-                borderRadius: "3px",
-              }}
-            ></span>
-            <small>Permanent</small>
-          </span>
-          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-            <span
-              style={{
-                width: "15px",
-                height: "15px",
-                background: "brown",
-                borderRadius: "3px",
-              }}
-            ></span>
-            <small>Temporary</small>
-          </span>
-          <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-            <span
-              style={{
-                width: "15px",
-                height: "15px",
-                background: "#ff4d4d",
-                borderRadius: "3px",
-              }}
-            ></span>
-            <small>Leave</small>
-          </span>
+        <Col xl={6} lg={6} md={6} sm={6}>
+          <div style={{ display: "flex", gap: "15px", alignItems: "center", minHeight: "37px" }}>
+            {/* Color Legend */}
+            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <span
+                style={{
+                  width: "15px",
+                  height: "15px",
+                  background: "#1E73FF",
+                  borderRadius: "3px",
+                }}
+              ></span>
+              <small>Permanent</small>
+            </span>
+            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <span
+                style={{
+                  width: "15px",
+                  height: "15px",
+                  background: "brown",
+                  borderRadius: "3px",
+                }}
+              ></span>
+              <small>Temporary</small>
+            </span>
+            <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <span
+                style={{
+                  width: "15px",
+                  height: "15px",
+                  background: "#ff4d4d",
+                  borderRadius: "3px",
+                }}
+              ></span>
+              <small>Leave</small>
+            </span>
 
-          {/* Spacer */}
-          <div style={{ flexGrow: 1 }}></div>
+            {/* Spacer */}
+            <div style={{ flexGrow: 1 }}></div>
 
-          {/* === NEW SECTION BELOW === */}
-          <LeaveTempDropdowns />
-        </div>
-      </Col>
+            {/* === NEW SECTION BELOW === */}
+            {!isViewMode ? (
+            <LeaveTempDropdowns />
+            ) : null}
+          </div>
+        </Col>
+        {isViewMode ? 
+        <>
+          <style>{`
+            .no-print {
+              display: flex;
+              gap: 10px;
+              margin-top: 10px;
+            }
+
+            @media print {
+              .no-print {
+                display: none;
+              }
+            }
+          `}</style>
+
+          <Col xl={6} lg={6} md={6} sm={6} className="d-flex gap-2 justify-content-end">
+            <div className="no-print">
+              <Button variant="danger" onClick={handleDownloadPDF}>
+                <i className="bi bi-filetype-pdf me-1"></i> Get PDF
+              </Button>
+              <Button variant="secondary" onClick={handleDownloadScreenshot}>
+                <i className="bi bi-camera me-1"></i> Screenshot
+              </Button>
+            </div>
+          </Col>
+        </>
+        : null}
     </Row>
 
 
@@ -751,7 +910,7 @@ const LeaveTempDropdowns = () => {
           className="mb-3"
           style = {{fontWeight: "700", fontSize: "16px"}}
         >
-          {conceptsToShow.map((concept) => {
+          {visibleConcepts.map((concept) => {
             const conceptName = concept.name;
             const slotsForConcept = groupedByConcept[conceptName] || [];
             const groupedByDay = slotsForConcept.reduce((acc, slot) => {
@@ -764,12 +923,9 @@ const LeaveTempDropdowns = () => {
               
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
-                {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter(d => d.abbr === selectedDay)
-)
-                    .map((dayObj, index) => {
+                {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter(d => d.abbr === selectedDay)).map((dayObj, index) => {
                       const dataForDay = groupedByDay[dayObj.abbr] || [];
                       const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
-
                       return (
                         <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
                           <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>

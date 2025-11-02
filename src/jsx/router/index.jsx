@@ -284,7 +284,7 @@ const Markup = () => {
     { url: "fees-receipt", component: <FeesReceipt /> },
 
     //Slot Shedule
-    { url: "slot-shedule", component: <SlotSchedule /> },
+    { url: "slot-schedule", component: <SlotSchedule /> },
 
     // Fees Info
     { url: "create-receipt", component: <CreateReceipt /> },

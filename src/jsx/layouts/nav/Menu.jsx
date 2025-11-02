@@ -15,7 +15,7 @@ export const MenuList = [
   //Slot Shedule
   {
     title: "Slot Schedule",
-    to: "slot-shedule",
+    to: "slot-schedule",
     classsChange: "mm-collapse",
     iconStyle: <i class="fa-solid fa-calendar-day" />,
   },
