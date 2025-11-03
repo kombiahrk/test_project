@@ -431,7 +431,6 @@ const CreateReceipt = () => {
                         <th>End date</th>
                         <th>Balance</th>
                         <th>Note</th>
-
                         <th>Branch</th>
                         <th>Calibre</th>
                       </tr>
@@ -465,7 +464,7 @@ const CreateReceipt = () => {
                               <input type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split("T")[0]} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, receipt_date: e.target.value } : st)))} />
                             </td>
                             <td>
-                              <input style={{ minWidth: "40px" }} type="number" className="form-control" value={s.amount || ""} readOnly />
+                              <input style={{ minWidth: "100px" }} type="number" className="form-control" value={s.amount || ""} readOnly />
                             </td>
 
                             <td>
@@ -528,7 +527,7 @@ const CreateReceipt = () => {
                               </select>
                             </td>
                             <td>
-                              <input style={{ maxWidth: "100px" }} type="date" className="form-control" value={s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, start_date: e.target.value } : st)))} />
+                              <input type="date" className="form-control" value={s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, start_date: e.target.value } : st)))} />
                             </td>
                             <td className="text-center">
                               <Button
@@ -567,7 +566,7 @@ const CreateReceipt = () => {
                               <input type="date" className="form-control" value={s.end_date || ""} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, end_date: e.target.value } : st)))} />
                             </td>
                             <td>
-                              <input type="number" className="form-control" value={s.balance_amount || ""} readOnly />
+                              <input style={{ minWidth: "100px" }} type="number" className="form-control" value={s.balance_amount || ""} readOnly />
                             </td>
                             <td>
                               <input style={{ minWidth: "100px" }} type="text" className="form-control" value={s.notes || ""} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, notes: e.target.value } : st)))} />

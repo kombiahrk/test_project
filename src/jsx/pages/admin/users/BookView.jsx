@@ -65,6 +65,15 @@ const BookView = () => {
     fetchBookData();
   }, [resultId, refreshFlag]);
 
+  useEffect(() => {
+    if (bookData?.book_info?.name) {
+      const siteName = "MySiteName";
+      document.title = `${bookData.book_info.name} | ${siteName}`;
+    } else {
+      document.title = "Book View | MySiteName";
+    }
+  }, [bookData]);
+
   const handleSubmit = async () => {
     if (!bookData) return;
 

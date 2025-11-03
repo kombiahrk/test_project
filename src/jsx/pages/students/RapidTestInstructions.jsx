@@ -107,33 +107,33 @@ export default function RapidTestInstructions() {
             <div className="card">
               <div className="card-body lg">
                 <h4 className="car" style={{ fontSize: "18px", fontWeight: "600" }}>Instructions</h4>
-                <ul class="space-y-2 text-gray-700 text-sm leading-relaxed">
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                <ul className="space-y-2 text-gray-700 text-sm leading-relaxed">
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}>Make sure you have a good internet connection.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}> Do not click reload or back button on the browser.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" , marginLeft: "5px"}}>You can submit your answers at any time during the test.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400",marginLeft: "5px" }}>If you did not submit the test answers, then the test answers will be automatically submitted once the time is over.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}>You cannot edit the answers once you have moved to another question.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}>You can use right arrow key to move to the next question.</span>
                         </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-blue-500">★</span>
+                        <li className="flex items-start gap-2">
+                            <span className="text-blue-500">★</span>
                             <span style={{ fontSize: "16px", fontWeight: "400" ,marginLeft: "5px"}}>You have to enter answer to move to next question.</span>
                         </li>
                         </ul>
