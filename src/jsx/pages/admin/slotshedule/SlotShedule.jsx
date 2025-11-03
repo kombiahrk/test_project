@@ -887,9 +887,9 @@ const LeaveTempDropdowns = () => {
               <Button variant="danger" onClick={handleDownloadPDF}>
                 <i className="bi bi-filetype-pdf me-1"></i> Get PDF
               </Button>
-              <Button variant="secondary" onClick={handleDownloadScreenshot}>
+              {/* <Button variant="secondary" onClick={handleDownloadScreenshot}>
                 <i className="bi bi-camera me-1"></i> Screenshot
-              </Button>
+              </Button> */}
             </div>
           </Col>
         </>
