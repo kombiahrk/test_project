@@ -220,21 +220,40 @@ const showNoPrintElements = () => {
 const handleDownloadPDF = async () => {
   hideNoPrintElements();
 
+  // wait a moment to ensure elements are hidden
   await new Promise(resolve => setTimeout(resolve, 200));
 
-  const element = document.body;
-  const canvas = await html2canvas(element, { scale: 2 });
-  const imgData = canvas.toDataURL("image/png");
+  const element = document.documentElement; // ✅ capture full scrollable page
+  const canvas = await html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    scrollY: -window.scrollY, // ensures full page capture
+    windowWidth: document.documentElement.scrollWidth,
+    windowHeight: document.documentElement.scrollHeight,
+  });
 
+  const imgData = canvas.toDataURL("image/png");
   const pdf = new jsPDF("p", "mm", "a4");
   const pdfWidth = pdf.internal.pageSize.getWidth();
   const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+  const pageHeight = pdf.internal.pageSize.getHeight();
 
-  pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-  pdf.save(getUniqueFilename("SlotSchedule_pdf", "pdf"));
+  let heightLeft = pdfHeight;
+  let position = 0;
+
+  while (heightLeft > 0) {
+    pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+    heightLeft -= pageHeight;
+    position -= pageHeight;
+    if (heightLeft > 0) pdf.addPage();
+  }
+
+  const filename = getUniqueFilename("SlotSchedule_pdf", "pdf");
+  pdf.save(filename);
 
   showNoPrintElements();
 };
+
 
 const handleDownloadScreenshot = async () => {
   hideNoPrintElements();
@@ -856,16 +875,12 @@ const LeaveTempDropdowns = () => {
               ></span>
               <small>Leave</small>
             </span>
-
             {/* Spacer */}
             <div style={{ flexGrow: 1 }}></div>
-
             {/* === NEW SECTION BELOW === */}
-            {!isViewMode ? (
-            <LeaveTempDropdowns />
-            ) : null}
           </div>
         </Col>
+        <Col xl={6} lg={6} md={6} sm={6} className="d-flex gap-2 justify-content-end">
         {isViewMode ? 
         <>
           <style>{`
@@ -881,8 +896,6 @@ const LeaveTempDropdowns = () => {
               }
             }
           `}</style>
-
-          <Col xl={6} lg={6} md={6} sm={6} className="d-flex gap-2 justify-content-end">
             <div className="no-print">
               <Button variant="danger" onClick={handleDownloadPDF}>
                 <i className="bi bi-filetype-pdf me-1"></i> Get PDF
@@ -891,9 +904,11 @@ const LeaveTempDropdowns = () => {
                 <i className="bi bi-camera me-1"></i> Screenshot
               </Button> */}
             </div>
-          </Col>
+          
         </>
-        : null}
+        : <LeaveTempDropdowns />
+        }
+        </Col>
     </Row>
 
 

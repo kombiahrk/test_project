@@ -229,7 +229,7 @@ const EditBook = () => {
                 <Row className="mb-3">
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label>Book No *</Form.Label>
+                      <Form.Label>Calibre No *</Form.Label>
                       <Form.Control
                         type="number"
                         name="book_no"

@@ -1086,7 +1086,7 @@ const EditUser = () => {
           const slot = slotsForThisConcept[i] || {}; // ensure slot is at least an empty object
           const slotIdForSubmit = slot.timeslotId ?? null; // send null if undefined or empty
           const facultyForSubmit = slot.faculty ?? null; // send null if undefined or empty
-
+          
           submitData.append(`slot_${i + 1}${concept.id}`, slotIdForSubmit);
           submitData.append(
             `slot_${i + 1}_staff${concept.id}`,
@@ -1137,8 +1137,11 @@ const EditUser = () => {
     } else {
       console.log(formData.type);
       if (formData.type === "student") {
-        alert("Please choose at least one concept.");
-        return;
+        Swal.fire({
+            icon: "warning",
+            title: "Please choose at least one concept",
+          });
+          return;
       }
     }
     console.log("FormData contents being sent for update:");
@@ -2023,7 +2026,10 @@ const EditUser = () => {
 
                   <Select
                     isMulti
-                    options={timeslots}
+                    options={timeslots.filter(
+                      (slot) => !selectedSlots.some((s) => s.value === slot.value)
+                    )}
+
                     value={selectedSlots}
                     onChange={setSelectedSlots}
                     placeholder="Choose time slots..."

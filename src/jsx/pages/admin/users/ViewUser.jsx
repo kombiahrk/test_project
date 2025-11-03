@@ -616,6 +616,7 @@ const ViewUser = () => {
                           <th>Start Time</th>
                           <th>Total Score</th>
                           <th>Score</th>
+                          <th>History</th>
                           <th>Action</th>
                         </tr>
                       </thead>
@@ -635,6 +636,7 @@ const ViewUser = () => {
                               <td>{item.test_start_time}</td>
                               <td>{item.total_score}</td>
                               <td>{item.score}</td>
+                              <td>{item.history}</td>
                               <td className="text-center">
                                 <Button
                                   variant="primary"
@@ -695,6 +697,7 @@ const ViewUser = () => {
                           <th>Start Time</th>
                           <th>Total Score</th>
                           <th>Score</th>
+                          <th>History</th>
                           <th>Action</th>
                         </tr>
                       </thead>
@@ -714,6 +717,7 @@ const ViewUser = () => {
                               <td>{item.test_start_time}</td>
                               <td>{item.total_score}</td>
                               <td>{item.score}</td>
+                              <td>{item.history}</td>
                               <td className="text-center">
                                 <Button
                                   variant="primary"

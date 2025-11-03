@@ -47,11 +47,12 @@ const PermanentSlotRequest = () => {
 const handleApprove = (id) => {
   Swal.fire({
     title: "Approve this slot request?",
+    html: "<small style='color:#ff0000;'>Kindly update timeslots for premium students!</small>",
     icon: "question",
     showCancelButton: true,
     confirmButtonText: "Yes, Approve",
     cancelButtonText: "Cancel",
-    confirmButtonColor: "#0D9E81",
+    confirmButtonColor: "var(--primary)",
     cancelButtonColor: "#d33",
   }).then(async (result) => {
     if (result.isConfirmed) {

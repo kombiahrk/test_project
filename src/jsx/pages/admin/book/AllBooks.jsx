@@ -205,7 +205,7 @@ const AllBooks = () => {
                     {/* <th>No</th> */}
                     <th>Calibre</th>
                     <th>Name</th>
-                    <th>Book No</th>
+                    <th>Calibre No</th>
                     <th>Lesson</th>
                     <th>Questions</th>
                     <th>Actions</th>
