@@ -50,8 +50,8 @@ const TestResults = () => {
           }
         );
 
-        if (response.data && Array.isArray(response.data.sp_answers)) {
-          setTestResults(response.data.sp_answers);
+        if (response.data && Array.isArray(response.data.merged_answers)) {
+          setTestResults(response.data.merged_answers);
         } else {
           setTestResults([]);
           setError("No test results found for this user.");
