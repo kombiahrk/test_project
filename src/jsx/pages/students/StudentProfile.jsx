@@ -91,8 +91,10 @@ const StudentProfile = () => {
 
         {/* Row 4 */}
         <div className="row mb-4 fs-5" style={{fontSize: "18px" , marginTop: "40px"}} >
-          <div className="col-md-6"><strong>Slot 1:</strong><br />{profile.slot_1 || "-"}</div>
-          <div className="col-md-6"><strong>Slot 2:</strong><br />{profile.slot_2 || "-"}</div>
+          <div className="col-md-3"><strong>Slot 1:</strong><br />{profile.slot_1 || "-"}</div>
+          <div className="col-md-3"><strong>Slot 2:</strong><br />{profile.slot_2 || "-"}</div>
+          <div className="col-md-3"><strong>Slot 3:</strong><br />{profile.slot_3 || "-"}</div>
+          <div className="col-md-3"><strong>Slot 4:</strong><br />{profile.slot_4 || "-"}</div>
         </div>
 
         {/* Address */}
