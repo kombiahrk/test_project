@@ -246,7 +246,7 @@ const ViewUser = () => {
       try {
         const res = await axios.post(
           API_URLS.TEST_RESULTS,
-          { user_id: id },
+          { user_id: id, admin: true },
           {
             headers: {
               Authorization: `Bearer ${TOKEN}`,
