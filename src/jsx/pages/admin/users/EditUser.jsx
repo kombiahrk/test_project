@@ -83,17 +83,17 @@ const CourseAssignmentBox = ({
         console.groupEnd();
         return [];
       }
-      const filtered = course.timeslots.filter((ts) => ts.day === day);
+      const filtered = allTimeslots.filter((ts) => ts.day === day && ts.concept_id === course.id);
       return filtered;
     },
-    [course.timeslots, course.name]
+    [allTimeslots, course.id]
   );
 
   const daysForCourse = useMemo(() => {
-    const relevantTimeslots = course.timeslots || [];
+    const relevantTimeslots = allTimeslots.filter(ts => ts.concept_id === course.id);
     const uniqueDays = [...new Set(relevantTimeslots.map((ts) => ts.day))];
     return uniqueDays;
-  }, [course.timeslots]);
+  }, [allTimeslots, course.id]);
 
   const filteredStaffsForCourse = useMemo(() => {
     return course.staffs && course.staffs.length > 0
@@ -112,15 +112,13 @@ const CourseAssignmentBox = ({
     onSlotChange(course.name, index, updatedSlot);
   };
 
-  const handleTimeChange = (index, fullSlotValue) => {
+  const handleTimeChange = (index, slotId) => {
     const selectedDay = slots[index].day;
 
-    if (!selectedDay || !fullSlotValue) return;
+    if (!selectedDay || !slotId) return;
 
-    const filteredSlots = getFilteredTimeslots(selectedDay);
-
-    const selectedTimeslot = filteredSlots.find(
-      (ts) => ts.slot === fullSlotValue
+    const selectedTimeslot = allTimeslots.find(
+      (ts) => ts.id === parseInt(slotId)
     );
 
     if (!selectedTimeslot) return;
@@ -128,7 +126,7 @@ const CourseAssignmentBox = ({
     // Check for duplicates
     const isDuplicate = slots.some(
       (s, i) =>
-        i !== index && s.day === selectedDay && s.fullSlot === fullSlotValue
+        i !== index && s.day === selectedDay && s.timeslotId === slotId
     );
 
     if (isDuplicate) {
@@ -140,11 +138,11 @@ const CourseAssignmentBox = ({
       return;
     }
 
-    const { from, to } = parseSlotTimes(fullSlotValue);
+    const { from, to } = parseSlotTimes(selectedTimeslot.slot)
 
     const updatedSlot = {
       ...slots[index],
-      fullSlot: fullSlotValue,
+      fullSlot: selectedTimeslot.slot,
       from,
       to,
       timeslotId: selectedTimeslot.id, // store the id if needed
@@ -200,14 +198,14 @@ const CourseAssignmentBox = ({
             <Col>
               <InputGroup>
                 <Form.Select
-                  value={slot.fullSlot}
+                  value={slot.timeslotId || ""}
                   onChange={(e) => handleTimeChange(index, e.target.value)}
                 >
                   <option value="">Select Time</option>
                   {/* The core filtering happens here */}
                   {getFilteredTimeslots(slot.day).map((ts) => (
-                    <option key={ts.id} value={ts.slot}>
-                      {ts.slot}
+                    <option key={ts.id} value={ts.id} disabled={ts.current_occupancy >= ts.max_capacity}>
+                      {ts.slot} ({ts.current_occupancy}/{ts.max_capacity})
                     </option>
                   ))}
                 </Form.Select>
@@ -338,7 +336,7 @@ const EditUser = () => {
         if (timeslotData.status && Array.isArray(timeslotData.data)) {
           formattedTimeslots = timeslotData.data.map((slot) => ({
             value: slot.id,
-            label: `${slot.day} | ${slot.slot} `,
+            label: `${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
           }));
           setTimeslots(formattedTimeslots);
         }
@@ -370,6 +368,22 @@ const EditUser = () => {
         );
 
         const userData = userRes.data.data.user;
+        // --- START: ADD THIS NEW BLOCK ---
+        let timeslotsForLocation = [];
+        const userLocation = initialLocations.find((loc) => loc.name === userData.location);
+        if (userLocation) {
+          try {
+            const timeslotRes = await axios.post(API_URLS.GET_TIMESLOTS_BY_LOCATION, { location_id: userLocation.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+            if (timeslotRes.data.status) {
+              timeslotsForLocation = timeslotRes.data.data || [];
+              setAllTimeslots(timeslotsForLocation); // This updates the state for the
+              CourseAssignmentBox;
+            }
+          } catch (e) {
+            console.error("Error fetching timeslots for location", e);
+          }
+        }
+        // --- END: ADD THIS NEW BLOCK ---
         setUser(userData);
         document.title = `${userData.name} - Edit User`;
 
@@ -491,42 +505,44 @@ const EditUser = () => {
             for (let i = 1; i <= 4; i++) {
               const slotId = userConcept[`slot_${i}`];
               const facultyId = userConcept[`slot_${i}_staff`] || "";
+              let day = "";
               let fullSlot = "";
               let from = "";
               let to = "";
 
               if (slotId) {
-                const matchedTimeslot = concept.timeslots.find(
-                  (ts) => Number(ts.id) === Number(slotId)
-                );
+                const matchedTimeslot = timeslotsForLocation.find((ts) => Number(ts.id) === Number(slotId));
                 if (matchedTimeslot) {
+                  // fullSlot = matchedTimeslot.slot;
+                  // from = matchedTimeslot.slot.split(" - ")[0] || "";
+                  // to = matchedTimeslot.slot.split(" - ")[1] || "";
+                  day = matchedTimeslot.day;
                   fullSlot = matchedTimeslot.slot;
-                  from = matchedTimeslot.slot.split(" - ")[0] || "";
-                  to = matchedTimeslot.slot.split(" - ")[1] || "";
                 }
               }
-              let day = userConcept[`slot_${i}_day`] || "";
+              // let day = userConcept[`slot_${i}_day`] || "";
 
-              const combinedSlotName = userConcept[`slot_${i}_name`];
+              // const combinedSlotName = userConcept[`slot_${i}_name`];
 
-              if (combinedSlotName) {
-                const parts = combinedSlotName.split(" ");
-                day = parts[0];
-                fullSlot = parts.slice(1).join(" ");
-                from = fullSlot.split(" - ")[0] || "";
-                to = fullSlot.split(" - ")[1] || "";
-              } else {
-                day = userConcept[`slot_${i}_day`] || "";
-              }
+              // if (combinedSlotName) {
+              //   const parts = combinedSlotName.split(" ");
+              //   day = parts[0];
+              //   fullSlot = parts.slice(1).join(" ");
+              //   from = fullSlot.split(" - ")[0] || "";
+              //   to = fullSlot.split(" - ")[1] || "";
+              // } else {
+              //   day = userConcept[`slot_${i}_day`] || "";
+              // }
 
-              slots.push({
-                day,
-                fullSlot,
-                from,
-                to,
-                faculty: String(facultyId),
-                timeslotId: slotId,
-              });
+              // slots.push({
+              //   day,
+              //   fullSlot,
+              //   from,
+              //   to,
+              //   faculty: String(facultyId),
+              //   timeslotId: slotId,
+              // });
+              slots.push({ day, fullSlot, faculty: String(facultyId), timeslotId: slotId });
             }
 
             courseDetailsFromAPI[concept.name] = {
@@ -608,6 +624,40 @@ const EditUser = () => {
 
     if (TOKEN && id) fetchEditData();
   }, [TOKEN, id]);
+  
+  useEffect(() => {
+    // Guard against running on initial render before formData is set
+    if (!formData?.location) {
+      setAllTimeslots([]);
+      return;
+    }
+
+    const fetchTimeslotsForLocation = async () => {
+      const selectedLocation = locations.find((loc) => loc.name === formData.location);
+      if (!selectedLocation) {
+        setAllTimeslots([]); // Clear timeslots if location is invalid
+        return;
+      }
+
+      try {
+        const res = await axios.post(API_URLS.GET_TIMESLOTS_BY_LOCATION, { location_id: selectedLocation.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+        if (res.data.status) {
+          setAllTimeslots(res.data.data || []);
+        } else {
+          setAllTimeslots([]);
+          console.error("Failed to fetch timeslots for new location:", res.data.message);
+        }
+      } catch (error) {
+        setAllTimeslots([]);
+        console.error("Error fetching timeslots for new location:", error);
+      }
+    };
+
+    // Only run if locations have been fetched
+    if (locations.length > 0) {
+      fetchTimeslotsForLocation();
+    }
+  }, [formData?.location, locations, TOKEN]);
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
@@ -1152,17 +1202,45 @@ const EditUser = () => {
         const concept = concepts.find((c) => c.name === courseName);
 
         if (courseDetail.isActive && concept) {
-          const slotsForThisConcept = courseDetail.slots || [];
+          const slots = courseDetail.slots || [];
 
-          for (let i = 0; i < slotsForThisConcept.length; i++) {
-            const slot = slotsForThisConcept[i];
-            if (slot && slot.day && slot.fullSlot && !slot.faculty) {
+          const hasValidSlot = slots.some(s => s.day && s.fullSlot);
+          if (!hasValidSlot) {
+            Swal.fire({
+              icon: "warning",
+              title: "Slot Required",
+              text: `Please assign at least one valid day and timeslot for ${concept.name}.`,
+            });
+            return;
+          }
+
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            const slotLabel = `Slot ${i + 1}`;
+
+            if (s.day && !s.fullSlot) {
+              Swal.fire({
+                icon: "warning",
+                title: "Timeslot Required",
+                text: `Please assign a timeslot for ${concept.name}, ${slotLabel} - ${s.day}.`,
+              });
+              return;
+            }
+
+            if (s.day && s.fullSlot && !s.faculty) {
               Swal.fire({
                 icon: "warning",
                 title: "Faculty Required",
-                text: `Please assign a faculty for ${concept.name}, Slot ${
-                  i + 1
-                }.`,
+                text: `Please assign a faculty for ${concept.name}, ${slotLabel}.`,
+              });
+              return;
+            }
+
+            if (!courseDetail.fees || Number(courseDetail.fees) <= 0) {
+              Swal.fire({
+                icon: "warning",
+                title: "Fees Required",
+                text: `Please enter the monthly fee for ${concept.name}.`,
               });
               return;
             }
@@ -1238,11 +1316,12 @@ const EditUser = () => {
             <Card.Title>Edit User</Card.Title>
             <Col md={4} className="mb-3">
               <Form.Group>
-                <Form.Label>User Type</Form.Label>
+                <Form.Label>User Type <span className="text-danger">*</span></Form.Label>
                 <Form.Select
                   name="type"
                   value={formData.type}
                   onChange={handleChange}
+                  disabled
                 >
                   <option value="">User Type</option>
                   <option value="student">Student</option>
@@ -1253,11 +1332,12 @@ const EditUser = () => {
             </Col>
             <Col md={4} className="mb-3">
               <Form.Group>
-                <Form.Label>Location</Form.Label>
+                <Form.Label>Location <span className="text-danger">*</span></Form.Label>
                 <Form.Select
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
+                  disabled
                 >
                   <option value="">Select Location</option>
                   {locations.map((loc) => (
@@ -1285,7 +1365,7 @@ const EditUser = () => {
             <Row>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Full Name</Form.Label>
+                  <Form.Label>Full Name <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="text"
                     name="name"
@@ -1297,7 +1377,7 @@ const EditUser = () => {
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Roll number</Form.Label>
+                  <Form.Label>Roll number <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="text"
                     name="roll_no"
@@ -1351,7 +1431,7 @@ const EditUser = () => {
                   />
 
                   <Form.Group>
-                    <Form.Label>E-mail Address</Form.Label>
+                    <Form.Label>E-mail Address <span className="text-danger">*</span></Form.Label>
                     <Form.Control
                       type="email"
                       name="email"
@@ -1415,7 +1495,7 @@ const EditUser = () => {
                   </div>
                 )}
                 <Form.Group className="mt-2">
-                  <Form.Label>Choose Photo (Max : 3MB)</Form.Label>
+                  <Form.Label>Choose Photo (Max : 3MB) <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="file"
                     name="studentPhoto"
@@ -1828,7 +1908,7 @@ const EditUser = () => {
             <Row>
               <Col md={3} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Parent's Name</Form.Label>
+                  <Form.Label>Parent's Name <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="text"
                     name="parent"
@@ -1912,7 +1992,7 @@ const EditUser = () => {
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Contact</Form.Label>
+                  <Form.Label>Contact <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="tel"
                     name="contact_1"
@@ -1931,7 +2011,7 @@ const EditUser = () => {
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>WhatsApp</Form.Label>
+                  <Form.Label>WhatsApp <span className="text-danger">*</span></Form.Label>
                   <InputGroup>
                     <Form.Control
                       type="tel"
