@@ -71,10 +71,11 @@ const ViewTimeSlot = () => {
           </Card.Header>
           <Card.Body>
             <p><strong>ID:</strong> {slotData.id}</p>
+            <p><strong>Location:</strong> {slotData.location_name}</p>
+            <p><strong>Concept:</strong> {slotData.concept_name}</p>
             <p><strong>Day:</strong> {slotData.day}</p>
             <p><strong>Slot:</strong> {slotData.slot}</p>
             <p><strong>Max Capacity:</strong> {slotData.max_capacity}</p>
-            <p><strong>Concept ID:</strong> {slotData.concept_id}</p>
           </Card.Body>
         </Card>
       </Col>
