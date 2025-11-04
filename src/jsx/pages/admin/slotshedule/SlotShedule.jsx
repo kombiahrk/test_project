@@ -406,6 +406,13 @@ const renderStudentNames = (students, setStudents) => {
       }
     }, [isViewMode, selectedConcept, selectedDay, selectedLocation]);
 
+    useEffect(() => {
+      // Re-fetch slots whenever the main filters change in normal mode
+      if (!isViewMode) {
+          fetchSlots();
+      }
+    }, [selectedLocation, selectedConcept, selectedDay]);
+
 
   const handleLeaveClick = async (slot) => {
     try {
@@ -511,7 +518,7 @@ const updatetemproryslot = async (slot) => {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${TOKEN}`
       },
-      body: JSON.stringify({ concept_id: slot.concept_id, slot_id: slot.slot_id,}),
+      body: JSON.stringify({ concept_id: slot.concept_id, slot_id: slot.slot_id, location: selectedLocation }),
     });
 
     const data = await response.json();
