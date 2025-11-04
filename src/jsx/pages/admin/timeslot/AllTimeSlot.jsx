@@ -154,9 +154,9 @@ const filteredTimeSlots = useMemo(
                   <thead>
                     <tr>
                       <th>Day</th>
-                      <th>Concept Id</th>
-                      <th>Slot</th>
-                      {/* <th>Location</th> */}
+                      <th>Location</th>
+                      <th>Concept</th>
+                      <th>Slot</th>                      
                       <th>Max Capacity</th>
                       <th>Actions</th>
                     </tr>
@@ -166,9 +166,9 @@ const filteredTimeSlots = useMemo(
                       paginatedSlots.map((slot, index) => (
                           <tr key={`${slot.id}-${index}`}>
                           <td>{slot.day}</td>
+                          <td>{slot.location}</td>
                           <td>{slot.concept_id}</td>
-                          <td>{slot.slot}</td>
-                          {/* <td>{slot.location}</td> */}
+                          <td>{slot.slot}</td>                          
                           <td>{slot.max_capacity}</td>
                           <td>
                             <div className="d-flex gap-2">
@@ -181,7 +181,7 @@ const filteredTimeSlots = useMemo(
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="5" className="text-center text-muted">No data found</td>
+                        <td colSpan="6" className="text-center text-muted">No data found</td>
                       </tr>
                     )}
                   </tbody>

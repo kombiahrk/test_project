@@ -10,49 +10,86 @@ const CreateTimeSlot = () => {
   const [day, setDay] = useState("");
   const [slot, setSlot] = useState("");
   const [maxCapacity, setMaxCapacity] = useState("");
+  const [locationId, setLocationId] = useState("");
   const [conceptId, setConceptId] = useState("");
+  
+  const [locations, setLocations] = useState([]);
   const [concepts, setConcepts] = useState([]);
+  
   const [loading, setLoading] = useState(false);
+  const [conceptLoading, setConceptLoading] = useState(false);
 
   const navigate = useNavigate();
-
-  // Get token from localStorage if not using TOKEN constant
   const authToken = useMemo(() => TOKEN || null, []);
 
-  // Fetch concepts from API
+  // Fetch locations
   useEffect(() => {
-     document.title = "Create Time Slot | Prodigy Academy";
-    const fetchConcepts = async () => {
+    document.title = "Create Time Slot | Prodigy Academy";
+    const fetchLocations = async () => {
       try {
-        const res = await fetch(API_URLS.GET_CONCEPTS_FOR_SLOTS, {
-          headers: { 
+        const res = await fetch(API_URLS.GET_LOCATIONS, {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        });
+        const data = await res.json();
+        if (data.status && data.data) {
+          setLocations(data.data);
+        } else {
+          Swal.fire("Error", "Failed to load locations", "error");
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.fire("Error", "Something went wrong while fetching locations", "error");
+      }
+    };
+    if (authToken) fetchLocations();
+  }, [authToken]);
+
+  // Fetch concepts when location changes
+  useEffect(() => {
+    if (!locationId) {
+      setConcepts([]);
+      setConceptId("");
+      return;
+    }
+
+    const fetchConcepts = async () => {
+      setConceptLoading(true);
+      try {
+        const res = await fetch(API_URLS.GET_CONCEPTS_BY_LOCATION, {
+          method: "POST",
+          headers: {
             Authorization: `Bearer ${authToken}`,
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({ location_id: locationId }),
         });
-
         const data = await res.json();
         if (data.status && data.data) {
-          const activeConcepts = data.data.filter(
-            (c) => c.is_active === 1
-          );
-          setConcepts(activeConcepts);
-          if (activeConcepts.length > 0) setConceptId(activeConcepts[0].id);
+          setConcepts(data.data);
+          if (data.data.length > 0) {
+            setConceptId(data.data[0].id);
+          } else {
+            setConceptId("");
+          }
         } else {
-          Swal.fire("Error", "Failed to load concepts", "error");
+          Swal.fire("Error", "Failed to load concepts for this location", "error");
         }
       } catch (error) {
         console.error(error);
         Swal.fire("Error", "Something went wrong while fetching concepts", "error");
+      } finally {
+        setConceptLoading(false);
       }
     };
 
     if (authToken) fetchConcepts();
-  }, [authToken]);
+  }, [locationId, authToken]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!day || !slot || !maxCapacity || !conceptId) {
+    if (!day || !slot || !maxCapacity || !locationId || !conceptId) {
       Swal.fire("Error", "Please fill all fields", "error");
       return;
     }
@@ -66,8 +103,9 @@ const CreateTimeSlot = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          location_id: parseInt(locationId),
+          concept_id: parseInt(conceptId),
           day,
-          concept_id: conceptId,
           slot,
           max_capacity: parseInt(maxCapacity),
         }),
@@ -90,7 +128,7 @@ const CreateTimeSlot = () => {
 
   return (
     <Row className="justify-content-center mt-4">
-      <Col >
+      <Col>
         <Card>
           <Card.Header className="d-flex justify-content-between align-items-center">
             <Card.Title>Create Time Slot</Card.Title>
@@ -100,7 +138,7 @@ const CreateTimeSlot = () => {
               {/* Day */}
               <Form.Group className="mb-3">
                 <Form.Label>Day</Form.Label>
-               <Form.Select
+                <Form.Select
                   value={day}
                   onChange={(e) => setDay(e.target.value)}
                   required
@@ -114,7 +152,23 @@ const CreateTimeSlot = () => {
                   <option value="Fri">Friday</option>
                   <option value="Sat">Saturday</option>
                 </Form.Select>
+              </Form.Group>
 
+              {/* Location */}
+              <Form.Group className="mb-3">
+                <Form.Label>Location</Form.Label>
+                <Form.Select
+                  value={locationId}
+                  onChange={(e) => setLocationId(e.target.value)}
+                  required
+                >
+                  <option value="">Select Location</option>
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.name}
+                    </option>
+                  ))}
+                </Form.Select>
               </Form.Group>
 
               {/* Concept */}
@@ -124,15 +178,18 @@ const CreateTimeSlot = () => {
                   value={conceptId}
                   onChange={(e) => setConceptId(e.target.value)}
                   required
+                  disabled={!locationId || conceptLoading}
                 >
-                  {concepts.length > 0 ? (
+                  {conceptLoading ? (
+                    <option>Loading concepts...</option>
+                  ) : concepts.length > 0 ? (
                     concepts.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
                     ))
                   ) : (
-                    <option disabled>No active concepts available</option>
+                    <option value="">No concepts found for this location</option>
                   )}
                 </Form.Select>
               </Form.Group>
@@ -144,7 +201,7 @@ const CreateTimeSlot = () => {
                   type="text"
                   value={slot}
                   onChange={(e) => setSlot(e.target.value)}
-                  placeholder="Enter time slot"
+                  placeholder="Enter time slot (e.g., 10:00 AM - 11:00 AM)"
                   required
                 />
               </Form.Group>
@@ -172,7 +229,7 @@ const CreateTimeSlot = () => {
                 <Button
                   type="submit"
                   variant="success"
-                  disabled={loading || concepts.length === 0}
+                  disabled={loading || !locationId || conceptLoading}
                 >
                   {loading ? "Creating..." : "Create"}
                 </Button>

@@ -50,7 +50,7 @@ const CourseAssignmentBox = ({
     if (!day) return [];
 
     // Slots for this day in the course
-    const slotsForDay = course.timeslots.filter((ts) => ts.day === day);
+    const slotsForDay = allTimeslots.filter((ts) => ts.day === day && ts.concept_id === course.id);
 
     // Get all slots already selected in other rows for the same day
     const usedSlotIds = slotSelections
@@ -61,10 +61,10 @@ const CourseAssignmentBox = ({
   };
 
   const daysForCourse = useMemo(() => {
-    const relevantTimeslots = course.timeslots || [];
+    const relevantTimeslots = allTimeslots.filter(ts => ts.concept_id === course.id);
     const uniqueDays = [...new Set(relevantTimeslots.map((ts) => ts.day))];
     return uniqueDays;
-  }, [course.timeslots]);
+  }, [allTimeslots, course.id]);
   const sendWhatsApp = (email, password, phone) => {
     if (!phone) {
       Swal.fire({
@@ -122,7 +122,7 @@ const CourseAssignmentBox = ({
     }
 
     const updatedSlots = [...slotSelections];
-    const selectedSlot = allTimeslots.find((ts) => ts.id === slotId);
+    const selectedSlot = allTimeslots.find((ts) => ts.id === parseInt(slotId));
 
     updatedSlots[index].fullSlot = slotId;
     if (selectedSlot) {
@@ -190,8 +190,8 @@ const CourseAssignmentBox = ({
                   >
                     <option value="">Select Time</option>
                     {getFilteredTimeslots(slot.day, index).map((ts) => (
-                      <option key={ts.id} value={ts.id}>
-                        {ts.slot}
+                      <option key={ts.id} value={ts.id} disabled={ts.current_occupancy >= ts.max_capacity}>
+                        {ts.slot} ({ts.current_occupancy}/{ts.max_capacity})
                       </option>
                     ))}
                   </Form.Select>
@@ -293,7 +293,6 @@ const CreateUser = () => {
           setBooks(data.books || []);
           setConcepts(data.concepts || []);
           setAllStaffs(data.staffs || []);
-          setAllTimeslots(data.timeslots || []);
           setRollNoFromServer(data.roll_no || "PRODIGY XXX");
 
           const initialActiveCourses = {};
@@ -311,7 +310,7 @@ const CreateUser = () => {
                 concept.levels && concept.levels.length > 0
                   ? concept.levels[0].id // This sets a default ID if levels exist
                   : null,
-              fees: 500,
+              fees: "",
               registrationFees: 0,
             };
           });
@@ -348,6 +347,34 @@ const CreateUser = () => {
       fetchInitialData();
     }
   }, [TOKEN]);
+  
+   useEffect(() => {
+     if (!formData.location) {
+       setAllTimeslots([]);
+       return;
+     }
+     const fetchTimeslotsForLocation = async () => {
+       const selectedLocation = locations.find((loc) => loc.name === formData.location);
+       if (!selectedLocation) return;
+
+       try {
+         const res = await axios.post(API_URLS.GET_TIMESLOTS_BY_LOCATION, { location_id: selectedLocation.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+         if (res.data.status) {
+           setAllTimeslots(res.data.data || []);
+         } else {
+           setAllTimeslots([]);
+           console.error("Failed to fetch timeslots for location:", res.data.message);
+         }
+       } catch (error) {
+         setAllTimeslots([]);
+         console.error("Error fetching timeslots for location:", error);
+       }
+     };
+     if (locations.length > 0) {
+       fetchTimeslotsForLocation();
+     }
+   }, [formData.location, locations, TOKEN]);
+   
   const filteredConcepts = useMemo(() => {
     if (!formData.location || locations.length === 0 || concepts.length === 0) {
       return [];
@@ -804,37 +831,69 @@ const CreateUser = () => {
     } else {
       console.log(formData.type);
       if (formData.type === "student") {
-        alert("Please choose at least one concept.");
-        return; // Stop submission
+        Swal.fire({
+          icon: "warning",
+          title: "Please choose at least one concept",
+        });
+        return;
       }
     }
+
     if (formData.type === "student") {
       for (const courseName in formData.courseDetails) {
         const courseDetail = formData.courseDetails[courseName];
         const concept = concepts.find((c) => c.name === courseName);
 
         if (courseDetail.isActive && concept) {
-          const slotsForThisConcept = courseDetail.slots || [];
+          const slots = courseDetail.slots || [];
 
-          for (let i = 0; i < slotsForThisConcept.length; i++) {
-            const slot = slotsForThisConcept[i];
-            if (slot && slot.day && slot.fullSlot && !slot.faculty) {
+          const hasValidSlot = slots.some(s => s.day && s.fullSlot);
+          if (!hasValidSlot) {
+            Swal.fire({
+              icon: "warning",
+              title: "Slot Required",
+              text: `Please assign at least one valid day and timeslot for ${concept.name}.`,
+            });
+            return;
+          }
+
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            const slotLabel = `Slot ${i + 1}`;
+
+            if (s.day && !s.fullSlot) {
+              Swal.fire({
+                icon: "warning",
+                title: "Timeslot Required",
+                text: `Please assign a timeslot for ${concept.name}, ${slotLabel} - ${s.day}.`,
+              });
+              return;
+            }
+
+            if (s.day && s.fullSlot && !s.faculty) {
               Swal.fire({
                 icon: "warning",
                 title: "Faculty Required",
-                text: `Please assign a faculty for ${concept.name}, Slot ${
-                  i + 1
-                }.`,
+                text: `Please assign a faculty for ${concept.name}, ${slotLabel}.`,
               });
-              return; // 🚫 Stop submission
+              return;
+            }
+
+            if (!courseDetail.fees || Number(courseDetail.fees) <= 0) {
+              Swal.fire({
+                icon: "warning",
+                title: "Fees Required",
+                text: `Please enter the monthly fee for ${concept.name}.`,
+              });
+              return;
             }
           }
         }
       }
     }
 
+
     try {
-      // 1️⃣ Save user first
       const response = await axios.post(API_URLS.SAVE_USER, submitData, {
         headers: {
           Authorization: `Bearer ${TOKEN}`,
@@ -1024,7 +1083,7 @@ const CreateUser = () => {
                   />
 
                   <Form.Group>
-                    <Form.Label>E-mail Address</Form.Label>
+                    <Form.Label>E-mail Address <span className="text-danger">*</span></Form.Label>
                     <Form.Control
                       type="email"
                       name="email"
@@ -1439,7 +1498,7 @@ const CreateUser = () => {
             <Row>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Parent's Name</Form.Label>
+                  <Form.Label>Parent's Name <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="text"
                     name="parent"
@@ -1525,7 +1584,7 @@ const CreateUser = () => {
 
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Contact</Form.Label>
+                  <Form.Label>Contact <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="tel"
                     name="contact_1"
@@ -1544,7 +1603,7 @@ const CreateUser = () => {
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>WhatsApp</Form.Label>
+                  <Form.Label>WhatsApp <span className="text-danger">*</span></Form.Label>
                   <InputGroup>
                     <Form.Control
                       type="tel"
@@ -1599,7 +1658,7 @@ const CreateUser = () => {
               </Col>
               <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Choose Student Photo (Max : 3MB)</Form.Label>
+                  <Form.Label>Choose Student Photo (Max : 3MB) <span className="text-danger">*</span></Form.Label>
                   <Form.Control
                     type="file"
                     name="studentPhoto"
@@ -1673,9 +1732,7 @@ const CreateUser = () => {
                             <Form.Label>Monthly Fee</Form.Label>
                             <Form.Control
                               type="number"
-                              value={
-                                formData.courseDetails[concept.name]?.fees || ""
-                              }
+                              value={formData.courseDetails[concept.name]?.fees || ""}
                               onChange={(e) =>
                                 setFormData((prev) => ({
                                   ...prev,

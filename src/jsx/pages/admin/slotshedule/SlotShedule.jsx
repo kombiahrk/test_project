@@ -98,8 +98,8 @@ const fetchSlots = async () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        location: null,
-        concept: null,
+        location: selectedLocation,
+        concept: selectedConcept,
       }),
     });
     const data = await response.json();
