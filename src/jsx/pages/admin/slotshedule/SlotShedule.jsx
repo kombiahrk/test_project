@@ -127,6 +127,7 @@ const fetchSlots = async () => {
                 transformedData.push({
                   concept: conceptName,
                   staff: staff.name,
+                  staff_id: Object.keys(slot.staffs).find(key => slot.staffs[key] === staff),
                   location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
                   day: dayAbbr,
                   time: slot.formatted,
@@ -420,7 +421,7 @@ const renderStudentNames = (students, setStudents) => {
         method: "POST",
         headers: { "Content-Type": "application/json" ,
           "Authorization": `Bearer ${TOKEN}`},
-        body: JSON.stringify({ slot_id: slot.slot_id }),
+        body: JSON.stringify({ slot_id: slot.slot_id, staff_id: slot.staff_id }),
       });
 
       const data = await response.json();
