@@ -152,6 +152,8 @@ export const API_URLS = {
   UPDATE_TEST: `${DOMAIN_URL}/api/update-test`,
   STORE_TEST: `${DOMAIN_URL}/api/store-test`,
   DELETE_TEST: `${DOMAIN_URL}/api/delete-test`,
+  UPDATE_TEST_STATUS: `${DOMAIN_URL}/api/update-test-status`,
+  UPDATE_RAPIDTEST_STATUS: `${DOMAIN_URL}/api/update-rapidtest-status`,
   GET_SOCIAL_MEDIA: `${DOMAIN_URL}/api/get-socialmedia`,
   SAVE_SOCIAL_MEDIA: `${DOMAIN_URL}/api/save-socialmedia`,
   LEAVE_TEMPRORY_DELETE: `${DOMAIN_URL}/api/leave-temprory-delete`,

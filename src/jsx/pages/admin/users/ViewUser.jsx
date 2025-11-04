@@ -455,6 +455,8 @@ const ViewUser = () => {
         style={{
           maxHeight: "80vh",
           overflowY: "auto",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
         }}
       >
         {/* Header */}
@@ -462,7 +464,7 @@ const ViewUser = () => {
           className="d-flex justify-content-between align-items-center mb-3"
           style={{
             position: "sticky",
-            top: -12,
+            top: -14,
             background: "#fff",
             zIndex: 100,
             padding: "10px 0",
@@ -1164,9 +1166,7 @@ const ViewUser = () => {
               {/* TAB 2: Five PP Score */}
               <Tab eventKey="fivepp" title="5PP">
                 {performance?.five_pp_score?.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
@@ -1178,18 +1178,25 @@ const ViewUser = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {performance?.five_pp_score?.map((item, idx) => (
-                        <tr key={idx}>
-                          <td>{idx + 1}</td>
-                          <td>{item.month_year}</td>
-                          <td>{item.score}</td>
-                          <td>{item.total_days}</td>
-                        </tr>
-                      ))}
+                      {performance?.five_pp_score?.map((item, idx) => {
+                        let rowClass = "";
+                        if (item.score < 8) rowClass = "table-danger";
+                        else if (item.score >= 8 && item.score < 16) rowClass = "table-warning";
+
+                        return (
+                          <tr key={idx} className={rowClass}>
+                            <td>{idx + 1}</td>
+                            <td>{item.month_year}</td>
+                            <td>{item.score}</td>
+                            <td>{item.total_days}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </Table>
                 )}
               </Tab>
+
 
               {/* TAB 4: Assessment Test Results
                   <Tab eventKey="assessment" title="Assessment Test Results">
@@ -1247,25 +1254,80 @@ const ViewUser = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {levelBookIssues.map((item, idx) => (
-                        <tr key={idx}>
-                          <td>{idx + 1}</td>
-                          <td>{item.level}</td>
-                          <td>{item.book_issue_date || "-"}</td>
-                          <td>{item.result || "-"}</td>
-                          <td>{item.total_score || "-"}</td>
-                          <td>{item.diff_in_doj || "-"}</td>
-                          <td>
-                            {item.created_at
-                              ? new Date(item.created_at).toLocaleString()
-                              : "-"}
-                          </td>
-                        </tr>
-                      ))}
+                      {(() => {
+                        const dateDiff = (startDate, endDate = new Date()) => {
+                          if (!startDate) return "-";
+                          const start = new Date(startDate);
+                          const end = new Date(endDate);
+
+                          let years = end.getFullYear() - start.getFullYear();
+                          let months = end.getMonth() - start.getMonth();
+                          let days = end.getDate() - start.getDate();
+
+                          if (days < 0) {
+                            months--;
+                            const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+                            days += prevMonth.getDate();
+                          }
+
+                          if (months < 0) {
+                            years--;
+                            months += 12;
+                          }
+
+                          return `${years} years, ${months} months, ${days} days`;
+                        };
+
+                        const firstDate = user.dateOfJoining
+                          ? new Date(user.dateOfJoining).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "numeric",
+                              year: "numeric",
+                            })
+                          : "-";
+
+                        const lastDate =
+                          levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
+                          console.log(user.dateOfJoining);
+                        return (
+                          <>
+                            <tr style={{ backgroundColor: "#e8f5e9", fontWeight: "bold" }}>
+                              <td colSpan="7" style={{ color: "#2e7d32" }} align="center">
+                                <span><i className="lar la-clock fa-xl"></i></span> Joined on <b>{firstDate || "-"}</b> —{" "}
+                                {dateDiff(firstDate)} ago
+                              </td>
+                            </tr>
+
+                            {levelBookIssues.map((item, idx) => (
+                              <tr key={idx}>
+                                <td>{idx + 1}</td>
+                                <td>{item.level}</td>
+                                <td>{item.book_issue_date || "-"}</td>
+                                <td>{item.result || "-"}</td>
+                                <td>{item.total_score || "-"}</td>
+                                <td>{item.diff_in_doj || "-"}</td>
+                                <td>
+                                  {item.created_at
+                                    ? new Date(item.created_at).toLocaleString()
+                                    : "-"}
+                                </td>
+                              </tr>
+                            ))}
+
+                            <tr style={{ backgroundColor: "#fff3e0", fontWeight: "bold" }}>
+                              <td colSpan="7" style={{ color: "#ef6c00" }} align="center">
+                                <span><i className="lar la-clock fa-xl"></i></span> Till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric"})}</b> —{" "}
+                                {dateDiff(lastDate)}
+                              </td>
+                            </tr>
+                          </>
+                        );
+                      })()}
                     </tbody>
                   </Table>
                 )}
               </Tab>
+
               {/* <Tab
                 eventKey="RecentAttendanceRecords"
                 title="Recent Attendance Records"

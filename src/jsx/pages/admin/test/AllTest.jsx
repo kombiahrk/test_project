@@ -121,7 +121,7 @@ const AllTest = () => {
     }
   }, [token, currentPage]);
 
-  const handleDeleteTest = async (testId) => {
+  const handleLockTest = async (testId, currentStatus) => {
     if (!token) {
       Swal.fire({
         icon: "error",
@@ -131,21 +131,23 @@ const AllTest = () => {
       return;
     }
 
+    const nextStatus = currentStatus === 1 ? 0 : 1;
+    const actionText = nextStatus === 0 ? "Lock" : "Unlock";
+
     const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+      title: `Are you sure you want to ${actionText} this test?`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
+      confirmButtonColor: "#7E4BF4",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
+      confirmButtonText: `${actionText} Test`,
     });
 
     if (result.isConfirmed) {
       try {
         const response = await axios.post(
-          API_URLS.DELETE_TEST,
-          { id: testId },
+          API_URLS.UPDATE_TEST_STATUS,
+          { id: testId, status: nextStatus },
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -153,29 +155,18 @@ const AllTest = () => {
           }
         );
 
-        if (response.data.status) {
-          Swal.fire(
-            "Deleted!",
-            response.data.message || "Your test has been deleted.",
-            "success"
-          );
-          setTests((prevTests) =>
-            prevTests.filter((test) => test.id !== testId)
-          );
-        } else {
-          Swal.fire(
-            "Error!",
-            response.data.message || "Error deleting test.",
-            "error"
-          );
+        if (response.data.success) {
+          Swal.fire({
+            icon: "success",
+            title: response.data.message,
+            showConfirmButton: false,
+            timer: 1200,
+          });
+          fetchTests(currentPage, searchTerm);
         }
       } catch (error) {
-        console.error("Error deleting the test:", error);
-        Swal.fire(
-          "Error!",
-          "Failed to delete test. Please try again.",
-          "error"
-        );
+        console.error("Error updating test status:", error);
+        Swal.fire("Error!", "Failed to update test. Please try again.", "error");
       }
     }
   };
@@ -321,29 +312,34 @@ const AllTest = () => {
                             </Button>
                           </Link>
 
-                        {/* Edit Button */}
-                        <Link to={`/edit-test/${test.id}`}>
-                          <Button
-                            size="sm"
-                            title="Edit"
-                            style={{
-                              backgroundColor: "#7E4BF4",
-                              borderColor: "#7E4BF4",
-                            }}
-                          >
-                            <i className="bi bi-pencil-fill"></i>
-                          </Button>
-                        </Link>
+                          {/* Edit Button */}
+                          <Link to={`/edit-test/${test.id}`}>
+                            <Button
+                              size="sm"
+                              title="Edit"
+                              style={{
+                                backgroundColor: "#7E4BF4",
+                                borderColor: "#7E4BF4",
+                              }}
+                            >
+                              <i className="bi bi-pencil-fill"></i>
+                            </Button>
+                          </Link>
 
                         {/* Delete Button */}
-                        {/* <Button
-                          variant="danger"
+                        <Button
+                          id={test.id}
+                          variant={test.is_active === 1 ? "success" : "danger"}
                           size="sm"
-                          title="Delete"
-                          onClick={() => handleDeleteTest(test.id)}
+                          title={test.is_active === 1 ? "Locked" : "Unlocked"}
+                          onClick={() => handleLockTest(test.id, test.is_active)}
                         >
-                          <i className="bi bi-trash-fill"></i>
-                        </Button> */}
+                          {test.is_active === 1 ? (
+                            <i className="las la-lock"></i>
+                          ) : (
+                            <i className="las la-lock-open"></i>
+                          )}
+                        </Button>
                       </div>
                     </td>
 

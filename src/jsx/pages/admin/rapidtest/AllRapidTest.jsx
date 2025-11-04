@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button, Table, InputGroup, Pagination } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
+import { API_URLS } from "../../../constant/Constants";
 import { DOMAIN_URL } from "../../../constant/Constants";
 
 const useWindowSize = () => {
@@ -69,27 +71,78 @@ const AllRapidTest = () => {
   }, []);
 
   // Fetch data from API
-  useEffect(() => {
-    const fetchTests = async () => {
-      setLoading(true);
-      try {
-        const response = await axios.get(
-          `${DOMAIN_URL}/api/get-all-rapid-test?page=${currentPage}&search=${encodeURIComponent(searchTerm)}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (response.data.status) {
-          setTests(response.data.data.data || []); // pagination data
-          setLastPage(response.data.data.last_page);
-        } else {
-          setError("Failed to fetch data");
-        }
-      } catch (err) {
-        setError("Error fetching data");
-      } finally {
-        setLoading(false);
+  const fetchTests = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `${DOMAIN_URL}/api/get-all-rapid-test?page=${currentPage}&search=${encodeURIComponent(searchTerm)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.data.status) {
+        setTests(response.data.data.data || []); // pagination data
+        setLastPage(response.data.data.last_page);
+      } else {
+        setError("Failed to fetch data");
       }
-    };
+    } catch (err) {
+      setError("Error fetching data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const handleLockTest = async (testId, currentStatus) => {
+    if (!token) {
+      Swal.fire({
+        icon: "error",
+        title: "Authentication Error",
+        text: "Authentication token is missing. Please log in again.",
+      });
+      return;
+    }
+
+    const nextStatus = currentStatus === 1 ? 0 : 1;
+    const actionText = nextStatus === 0 ? "Lock" : "Unlock";
+
+    const result = await Swal.fire({
+      title: `Are you sure you want to ${actionText} this test?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#7E4BF4",
+      cancelButtonColor: "#d33",
+      confirmButtonText: `${actionText} Test`,
+    });
+
+    if (result.isConfirmed) {
+      try {
+        const response = await axios.post(
+          API_URLS.UPDATE_RAPIDTEST_STATUS,
+          { id: testId, status: nextStatus },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (response.data.success) {
+          Swal.fire({
+            icon: "success",
+            title: response.data.message,
+            showConfirmButton: false,
+            timer: 1200,
+          });
+          fetchTests();
+        }
+      } catch (error) {
+        console.error("Error updating test status:", error);
+        Swal.fire("Error!", "Failed to update test. Please try again.", "error");
+      }
+    }
+  };
+
+
+  useEffect(() => {
     fetchTests();
   }, [token, currentPage, searchTerm]);
 
@@ -204,6 +257,19 @@ const AllRapidTest = () => {
                                   >
                                     <i className="bi bi-pencil-fill"></i>
                                   </Link>
+                                  <Button
+                                      id={test.id}
+                                      variant={test.is_active === 1 ? "success" : "danger"}
+                                      size="sm"
+                                      title={test.is_active === 1 ? "Locked" : "Unlocked"}
+                                      onClick={() => handleLockTest(test.id, test.is_active)}
+                                    >
+                                      {test.is_active === 1 ? (
+                                        <i className="las la-lock"></i>
+                                      ) : (
+                                        <i className="las la-lock-open"></i>
+                                      )}
+                                  </Button>
                                 </div>
                               </td>
                             </tr>
