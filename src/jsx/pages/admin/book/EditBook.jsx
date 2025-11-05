@@ -32,6 +32,7 @@ const EditBook = () => {
         setIsPageLoading(false);
         return;
       }
+
       try {
         const [bookRes, levelsRes] = await Promise.all([
           axios.post(
@@ -44,65 +45,24 @@ const EditBook = () => {
           }),
         ]);
 
-          console.log("Levels API Response:", levelsRes.data); 
-
-        let levelsData = [];
-        if (levelsRes.data && levelsRes.data.status) {
-          levelsData = levelsRes.data.data; 
-        } else if (Array.isArray(levelsRes.data)) {
-          levelsData = levelsRes.data; 
-        }
-        
-        console.log("Levels Data:", levelsData);
-
-        if (Array.isArray(levelsData)) {
-          const customOrder = [
-            "Bud Novice",
-            "Bud Nimble",
-            "Nimble",
-            "Winner",
-            "Proficient",
-            "Ace",
-            "Master",
-            "Adroit",
-            "Wizard",
-            "Virtuoso",
-            "Adept",
-            "Genius",
-            "Prodigy"
-          ];
-
-          // Sort levels based on that order
-          const sortedLevels = [...levelsData].sort((a, b) => {
-            const indexA = customOrder.indexOf(a.name);
-            const indexB = customOrder.indexOf(b.name);
-
-            // Handle names not in customOrder by pushing them to the end alphabetically
-            if (indexA === -1 && indexB === -1) return a.name.localeCompare(b.name);
-            if (indexA === -1) return 1;
-            if (indexB === -1) return -1;
-            return indexA - indexB;
-          });
-          setLevels(sortedLevels);
+        if (levelsRes.data?.status && Array.isArray(levelsRes.data.data)) {
+          setLevels(levelsRes.data.data);
         } else {
-          console.error("Levels data is not an array:", levelsData);
-          throw new Error("Could not fetch levels in the correct format.");
+          console.error("Unexpected levels API response:", levelsRes.data);
         }
 
         if (bookRes.data && bookRes.data.status) {
           const bookData = bookRes.data.data;
           setFormData({
             book_no: bookData.book_no,
-            book_level: String(bookData.level_id), 
+            book_level: String(bookData.level_id),
             book_lesson: bookData.book_lesson,
             book_name: bookData.alias,
             show_beads: bookData.show_beads || 0,
-            book: null, 
+            book: null,
           });
         } else {
-          throw new Error(
-            bookRes.data.message || "Could not fetch book details"
-          );
+          throw new Error(bookRes.data.message || "Could not fetch book details");
         }
       } catch (error) {
         console.error("Failed to fetch page data:", error);
@@ -119,6 +79,7 @@ const EditBook = () => {
 
     fetchPageData();
   }, [id, navigate]);
+
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;

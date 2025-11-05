@@ -44,6 +44,9 @@ const ViewUser = () => {
   const [bookIssues, setBookIssues] = useState([]);
   const navigate = useNavigate();
   const [newCalibreId, setNewCalibreId] = useState("");
+  const [calibres, setCalibres] = useState([]);
+  const [calibreLoading, setCalibreLoading] = useState(true);
+
   const [levelBookIssues, setLevelBookIssues] = useState([]);
   const [levelBookLoading, setLevelBookLoading] = useState(true);
   const [lastLevelBookDiff, setLastLevelBookDiff] = useState(null);
@@ -72,6 +75,25 @@ const ViewUser = () => {
   const totalattendancePages = Math.ceil(attendances.length / itemsPerPage);
   // console.log("totalresultsPages:", totalresultsPages);
   // console.log("totalattendancePages:", totalattendancePages);
+
+  useEffect(() => {
+    const fetchCalibres = async () => {
+      try {
+        const res = await axios.get(API_URLS.GET_CALIBRE);
+        if (res.data?.status && Array.isArray(res.data.data)) {
+          setCalibres(res.data.data);
+        } else {
+          console.error("Unexpected calibre response:", res.data);
+        }
+      } catch (err) {
+        console.error("Error fetching calibre data:", err);
+      } finally {
+        setCalibreLoading(false);
+      }
+    };
+
+    fetchCalibres();
+  }, []);
 
   useEffect(() => {
     const fetchBookIssues = async () => {
@@ -1006,26 +1028,22 @@ const ViewUser = () => {
                         <label htmlFor="new_level" className="me-2 mb-0">
                           <b>New Calibre:</b>
                         </label>
-                        <Form.Select
-                          id="new_level"
-                          name="new_level"
-                          style={{ display: "inline-block", width: "auto" }} // Adjust styling to keep it compact
-                          value={newCalibreId}
-                          onChange={(e) => setNewCalibreId(e.target.value)}
-                        >
-                          <option value="">Select</option>
-                          <option value="1">Nimble</option>
-                          <option value="2">Winner</option>
-                          <option value="3">Proficient</option>
-                          <option value="4">Ace</option>
-                          <option value="5">Master</option>
-                          <option value="6">Adroit</option>
-                          <option value="7">Wizard</option>
-                          <option value="8">Virtuoso</option>
-                          <option value="9">Adept</option>
-                          <option value="10">Genius</option>
-                          <option value="11">Prodigy</option>
-                        </Form.Select>
+                      <Form.Select
+                        id="new_level"
+                        name="new_level"
+                        style={{ display: "inline-block", width: "auto" }}
+                        value={newCalibreId}
+                        onChange={(e) => setNewCalibreId(e.target.value)}
+                        disabled={calibreLoading}
+                      >
+                        <option value="">{calibreLoading ? "Loading..." : "Select"}</option>
+                        {calibres.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </Form.Select>
+
                       </div>
                       <Button
                         variant="success"
