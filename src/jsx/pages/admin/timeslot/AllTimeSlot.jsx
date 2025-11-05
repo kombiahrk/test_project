@@ -95,6 +95,7 @@ const filteredTimeSlots = useMemo(
           const data = await res.json();
           if (data.status) {
             setTimeSlots((prev) => prev.filter((slot) => slot.id !== slotId));
+            await fetchTimeSlots();
             Swal.fire("Deleted!", "Time slot has been deleted.", "success");
           } else {
             Swal.fire("Error", data.message || "Failed to delete time slot", "error");

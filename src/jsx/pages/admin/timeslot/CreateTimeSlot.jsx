@@ -112,11 +112,14 @@ const CreateTimeSlot = () => {
       });
 
       const data = await res.json();
-      if (data.status) {
-        Swal.fire("Success", "Time slot created successfully", "success");
+
+      if (res.status === 409) {
+        Swal.fire("Warning", "This timeslot already exists", "warning");
+      } else if (data.status) {
+        Swal.fire("Success", "Timeslot created successfully", "success");
         navigate("/all-time-slot");
       } else {
-        Swal.fire("Error", data.message || "Failed to create time slot", "error");
+        Swal.fire("Error", data.message || "Failed to create timeslot", "error");
       }
     } catch (error) {
       console.error(error);
