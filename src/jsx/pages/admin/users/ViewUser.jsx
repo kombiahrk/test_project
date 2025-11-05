@@ -542,7 +542,7 @@ const ViewUser = () => {
           ) : error ? (
             <div className="alert alert-danger">{error}</div>
           ) : (
-            <Tabs defaultActiveKey="speed" className="mb-3">
+            <Tabs defaultActiveKey="books" className="mb-3">
               {/* TAB 6: Book Results */}
               <Tab eventKey="books" title="Book Results">
                 {bookLoading ? (
