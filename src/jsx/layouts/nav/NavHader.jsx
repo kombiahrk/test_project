@@ -24,7 +24,7 @@ const NavHader = () => {
   const tokenDetailsString = localStorage.getItem("userDetails");
 	const tokenDetails = JSON.parse(tokenDetailsString);
 	const userType = tokenDetails ? tokenDetails.userType : null;
-  const dashboardLink = userType === "student" ? "/dashboard" : "/admin-dashboard";
+  const dashboardLink = userType === "student" ? "/dashboard" : userType === "staff" ? "/staff-dashboard" : "/admin-dashboard";
 
 return (
   <div className="nav-header">

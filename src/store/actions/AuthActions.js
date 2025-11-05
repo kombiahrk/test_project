@@ -74,6 +74,8 @@ export function loginAction(email, password, navigate) {
                 
                 if(response.data.userType === "admin")		              
                     navigate('/admin-dashboard');  
+                else if(response.data.userType === "staff")		              
+                    navigate('/staff-dashboard');  
                 else  
                     navigate('/dashboard');              
             })

@@ -337,6 +337,7 @@ const ViewUser = () => {
               : "-",
             address: u.address,
             concept_slots: u.concept_slots || [],
+            premium_user: u.premium_user || [],
           });
         }
       } catch (error) {
@@ -472,17 +473,26 @@ const ViewUser = () => {
           }}
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-            {user.fullName} <Badge bg="info">{user.calibre}</Badge>
-            <span style={{ marginLeft: "8px", color: "rgb(68 68 68 / 75%)" }}>
+            {user.fullName} 
+            {" "}
+            <Badge bg="info">{user.calibre}</Badge>
+            {" "}
+            {console.log(user.premium_user)}
+            {user?.premium_user && (
+              <Badge bg="warning">
+                Premium student
+              </Badge>
+            )}
+            <p style={{ marginTop: "10px", color: "rgb(68 68 68 / 75%)" }}>
               {userSelectedSlot !== null && (
-                <span style={{ marginLeft: "10px", color: "green" }}>
+                <span style={{ color: "green" }}>
                   ({userSelectedSlot})
                 </span>
               )}
               {lastLevelBookDiff !== null && (
                 <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>
               )}
-            </span>
+            </p>
           </h5>
 
           <ActionButtons />

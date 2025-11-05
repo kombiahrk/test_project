@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
-import { FaClock, FaCalendarAlt } from "react-icons/fa";
+import { FaRegUserCircle, FaPenSquare, FaCheckSquare, FaClock, FaCalendarAlt } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -162,10 +162,43 @@ const BookView = () => {
   return (
     <Container fluid className="p-4 bg-light">
       {/* Header */}
+      <Row className="g-3">
+        <Col md={4}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+            <FaRegUserCircle className="text-secondary fs-1" />
+            <div className="text-end">
+              <h5 className="mb-0">{book_info?.name || "Book Name"}</h5>
+              <small className="text-muted">Student Name</small>
+            </div>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+            <FaPenSquare className="text-secondary fs-1" />
+            <div className="text-end">
+              <h5 className="mb-0">
+                {bookData.book_answer?.score} / {bookData.book_answer?.total_questions}
+              </h5>
+              <small className="text-muted">Answered</small>
+            </div>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+            <FaCheckSquare className="text-secondary fs-1" />
+            <div className="text-end">
+              <h5 className="mb-0">
+                {bookData.book_answer?.score}
+              </h5>
+              <small className="text-muted">Score</small>
+            </div>
+          </Card>
+        </Col>
+      </Row>
       <Row className="g-3 mb-4">
         <Col md={6}>
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaClock className="text-info fs-1" />
+            <FaClock className="text-secondary fs-1" />
             <div className="text-end">
               <h5 className="mb-0">{book_info?.name || "Book Name"}</h5>
               <small className="text-muted">Book</small>
@@ -174,7 +207,7 @@ const BookView = () => {
         </Col>
         <Col md={6}>
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaCalendarAlt className="text-primary fs-1" />
+            <FaCalendarAlt className="text-secondary fs-1" />
             <div className="text-end">
               <h5 className="mb-0">
                 {bookData.book_answer?.book_start_date || "Start Date"}

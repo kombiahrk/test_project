@@ -148,11 +148,13 @@ const EditTimeSlot = () => {
         }),
       });
       const data = await res.json();
-      if (data.status) {
-        Swal.fire("Success", "Time slot updated successfully", "success");
+      if (res.status === 409) {
+        Swal.fire("Warning", "This timeslot already exists", "warning");
+      } else if (data.status) {
+        Swal.fire("Success", "Timeslot updated successfully", "success");
         navigate("/all-time-slot");
       } else {
-        Swal.fire("Error", data.message || "Failed to update time slot", "error");
+        Swal.fire("Error", data.message || "Failed to update timeslot", "error");
       }
     } catch (error) {
       Swal.fire("Error", "Something went wrong", "error");
