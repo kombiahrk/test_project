@@ -261,7 +261,7 @@ const AllRapidTest = () => {
                                       id={test.id}
                                       variant={test.is_active === 1 ? "success" : "danger"}
                                       size="sm"
-                                      title={test.is_active === 1 ? "Locked" : "Unlocked"}
+                                      title={test.is_active === 1 ? "Unlocked" : "Locked"}
                                       onClick={() => handleLockTest(test.id, test.is_active)}
                                     >
                                       {test.is_active === 1 ? (
