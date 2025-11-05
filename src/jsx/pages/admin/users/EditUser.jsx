@@ -446,7 +446,7 @@ const EditUser = () => {
           allowedRapidTestsTime: userData.allowed_rapid_tests_time || "",
           courseDetails: {},
           assessmentDates: {},
-          next_fees_date: userData.next_fees_date || "",
+          next_fees_date: userData.next_fees_date || [],
         };
         if (userData.location && initialLocations.length > 0) {
           const normalizedUserLocation = userData.location.toLowerCase().trim();
@@ -631,7 +631,10 @@ const EditUser = () => {
   const nextFeesDate = new Date(formData.next_fees_date);
   const diffTime = nextFeesDate - currentDate;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  let badgeColor = 'secondary';
+  let badgeColor = 'success';
+  if (formData?.next_fees_date && formData.next_fees_date.length == 0) {
+    badgeColor = "secondary";
+  } 
   
   if (diffDays <= 3 && diffDays >= 0) {
     console.log(diffDays);
@@ -1439,9 +1442,9 @@ const EditUser = () => {
                         <h5 style={{fontSize: "18px"}}>
                           <Badge bg={badgeColor}>
                             Next Fees Date:{" "}
-                            {new Date(
-                              formData.next_fees_date
-                            ).toLocaleDateString()}
+                            {formData?.next_fees_date && !Array.isArray(formData.next_fees_date) && formData.next_fees_date.length > 0
+                              ? new Date(formData.next_fees_date).toLocaleDateString()
+                              : "No Payment Yet"}
                           </Badge>
                         </h5>
                     )}
