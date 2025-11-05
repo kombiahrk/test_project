@@ -59,18 +59,22 @@ const SideBar = () => {
   path = path[path.length - 1];
 
   useEffect(() => {
+    let active = "";
+    let activeSubmenu = "";
     MenuList.forEach((data) => {
       data.content?.forEach((item) => {
         if (path === item.to) {
-          setState({ active: data.title })
+          active = data.title;
         }
         item.content?.forEach(ele => {
           if (path === ele.to) {
-            setState({ activeSubmenu: item.title, active: data.title })
+            activeSubmenu = item.title;
+            active = data.title;
           }
         })
       })
     })
+    setState({ active, activeSubmenu });
   }, [path]);
 
   return (

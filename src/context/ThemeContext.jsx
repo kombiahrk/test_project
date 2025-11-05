@@ -152,7 +152,7 @@ const ThemeContextProvider = (props) => {
   };
 
   const openMenuToggle = () => {
-    sideBarStyle.value === "overly"
+    sideBarStyle.value === "overlay"
       ? setMenuToggle(true)
       : setMenuToggle(false);
   };

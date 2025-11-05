@@ -10,7 +10,7 @@ import GoToTopButton from "../../../components/GoToTopButton";
 import {Link} from 'react-router-dom';
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-
+import PageTitle from "../../../layouts/PageTitle";
 
 
 
@@ -32,6 +32,10 @@ const SlotSchedule = () => {
   const [activeTab, setActiveTab] = useState(""); 
   const [loading, setLoading] = useState(false); 
   const [daysOrder, setDaysOrder] = useState([]);
+
+  useEffect(() => {
+    document.title = "Prodigy | Slot Schedule";
+  }, []);
 
   const updatePrintLink = () => {
     const params = [];
@@ -781,6 +785,8 @@ const LeaveTempDropdowns = () => {
   return (
     <div className="container-fluid mt-3" style={{ backgroundColor: "white" }}>
       {!isViewMode ? ( 
+        <>
+        <PageTitle activeMenu="Slot Schedule" motherMenu="Home" />
         <Card className="mb-4">
           <Card.Body className="py-4 px-0">
             <Row className="align-items-center g-1">
@@ -845,6 +851,7 @@ const LeaveTempDropdowns = () => {
             </Row>
           </Card.Body>
         </Card>
+        </>
       ) : null}
       <Row className="mb-3">
         <Col xl={6} lg={6} md={6} sm={6}>

@@ -5,6 +5,7 @@ import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
 import { saveAs } from "file-saver";
+import PageTitle from "../../../layouts/PageTitle";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -25,6 +26,10 @@ const Dashboard = () => {
   // 🧩 Concepts API states
   const [concepts, setConcepts] = useState([]);
   const [loadingConcepts, setLoadingConcepts] = useState(false);
+
+  useEffect(() => {
+    document.title = "Prodigy | Admin Dashboard";
+  }, []);
 
 const exportLocationDetailsCSV = () => {
   if (!filteredLocationDetails || Object.keys(filteredLocationDetails).length === 0) return;
@@ -246,17 +251,7 @@ const fetchConceptsByLocation = async (locationId) => {
   // 🧭 Main UI
   return (
     <div className="container-fluid mt-4">
-      <div className="d-flex justify-content-between align-items-center mb-4 bg-white p-2 rounded">
-        <h4 className="mb-0">Dashboard</h4>
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb bg-transparent mb-0">
-            <li className="breadcrumb-item">Home</li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Dashboard
-            </li>
-          </ol>
-        </nav>
-      </div>
+      <PageTitle activeMenu="Dashboard" motherMenu="Home" />
 
       {/* --- 🌍 Locations Tab Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
