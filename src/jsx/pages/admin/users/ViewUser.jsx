@@ -360,6 +360,7 @@ const ViewUser = () => {
             address: u.address,
             concept_slots: u.concept_slots || [],
             premium_user: u.premium_user || [],
+            next_fees_date: u.next_fees_date || [],
           });
         }
       } catch (error) {
@@ -418,7 +419,19 @@ const ViewUser = () => {
   };
 
   const ActionButtons = () => (
-    <div className="d-flex justify-content-end mt-3" style={{ gap: "10px" }}>
+    <div className="d-flex justify-content-end align-items-end flex-column">
+      {
+        user.next_fees_date && (
+          <h5 id="next-fees" style={{fontSize: "18px"}}>
+            <Badge bg={badgeColor}>
+              Next Fees Date:{" "}
+              {new Date(
+                user.next_fees_date
+              ).toLocaleDateString()}
+            </Badge>
+          </h5>
+      )}
+      <div className="d-flex justify-content-end" style={{ gap: "10px" }}>
       <Link to="/all-user" className="btn btn-primary">
         Users
       </Link>
@@ -442,6 +455,7 @@ const ViewUser = () => {
       >
         Homeworks
       </Link>
+      </div>
     </div>
   );
 
@@ -458,6 +472,19 @@ const ViewUser = () => {
 
   if (!user) {
     return <div className="alert alert-danger">User not found!</div>;
+  }
+
+  const currentDate = new Date();
+  const nextFeesDate = new Date(user.next_fees_date);
+  const diffTime = nextFeesDate - currentDate;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  let badgeColor = 'secondary';
+  
+  if (diffDays <= 3 && diffDays >= 0) {
+    console.log(diffDays);
+    badgeColor = 'warning';
+  } else if (diffDays < 0) {
+    badgeColor = 'danger';
   }
 
   return (
@@ -483,8 +510,21 @@ const ViewUser = () => {
         }}
       >
         {/* Header */}
+        <>
+          <style>
+            {`
+            #next-fees{
+              display: none;
+            }
+            #top-head #next-fees{
+              display: block;
+            }
+            `}
+          </style>
+        </>
         <div
           className="d-flex justify-content-between align-items-center mb-3"
+          id="top-head"
           style={{
             position: "sticky",
             top: -14,
