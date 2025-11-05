@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
-import { FaClock, FaCalendarAlt } from "react-icons/fa";
+import { FaRegUserCircle, FaRegClock, FaPenSquare, FaCheckSquare, FaClock, FaCalendarAlt, FaDownload } from "react-icons/fa"; // Simplified imports
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
+import Swal from "sweetalert2";
+import Profile from '../../../../assets/images/profile/user-profile.jpg'
 
 const RapidAdminView = () => {
   const { testId: testId, resultId: resultId } = useParams(); // Get test ID from URL
@@ -57,14 +59,26 @@ const RapidAdminView = () => {
       const res = await axios.post(API_URLS.RAPID_TEST_ANSWERS, payload);
 
       if (res.data.status) {
-        alert("Answers submitted successfully!");
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
+          text: "Answers updated successfully!",
+          timer: 1300,
+          showConfirmButton: false,
+        });
         setTestData((prev) => ({
           ...prev,
           submitted: true,
         }));
         window.location.reload();
       } else {
-        alert("Failed to submit: " + res.data.message);
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
+          text: "Failed to submit: " + res.data.message,
+          timer: 1300,
+          showConfirmButton: false,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -89,7 +103,9 @@ const RapidAdminView = () => {
         }
 
         const data = res.data.data;
-
+        document.title = data.test?.name 
+          ? `${data.test.name} | Prodigy Academy`
+          : "Prodigy Academy";
         // ✅ Make sure questions have the stored answers
         Object.keys(data.questions || {}).forEach((sectionKey) => {
           const section = data.questions[sectionKey];
@@ -129,6 +145,7 @@ const RapidAdminView = () => {
 
   const questionGroups = testData.questions || {};
   const testsdetails = testData.test || {};
+  const userdetails = testData.user || {};
   const sectionKeys = Object.keys(questionGroups);
 
   const topButtons = sectionKeys.map((key) => ({
@@ -139,28 +156,90 @@ const RapidAdminView = () => {
   return (
     <Container fluid className="p-4 bg-light">
       {/* Header */}
-      <Row className="g-3 mb-4">
-        <Col md={6}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaClock className="text-info fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">{testsdetails?.name || "Rapid Test"}</h5>
-              <small className="text-muted">
-                Test No: {testsdetails?.rapid_test_no}
-              </small>
+      <Row className="g-3">
+        <Col md={2}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-center">
+            <div className="text-center">
+              {userdetails.photo_url ? (
+                <img
+                  src={userdetails.photo_url}
+                  width={100}
+                  alt="User Profile"
+                />
+              ) : (
+                <img
+                  src={Profile}
+                  width={100}
+                  alt="Default Profile"
+                />
+              )}
             </div>
           </Card>
         </Col>
-        <Col md={6}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaCalendarAlt className="text-primary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">
-                Total Questions: {testsdetails?.total_questions || 0}
-              </h5>
-              <small className="text-muted">Total</small>
-            </div>
-          </Card>
+        <Col md={10}>
+          <Row className="g-3">
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaRegUserCircle className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{userdetails?.name || "Book Name"}</h5>
+                  <small className="text-muted">Student Name</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaPenSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData?.score} / {testsdetails?.total_questions}
+                  </h5>
+                  <small className="text-muted">Answered</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaCheckSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData?.score}
+                  </h5>
+                  <small className="text-muted">Score</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+          <Row className="g-3">
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <div className="d-flex align-items-center gap-2">
+                  <FaRegClock className="text-secondary fs-1" />
+                  <div className="question-time">
+                    <h5 className="mb-0">{testData.question_time}</h5>
+                    <small className="text-muted">Question Time</small>
+                  </div>
+                </div>
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testsdetails?.name}
+                  </h5>
+                  <small className="text-muted">Test name</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaClock className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData.test_end_date}
+                  </h5>
+                  <small className="text-muted">Test Time</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
         </Col>
       </Row>
 

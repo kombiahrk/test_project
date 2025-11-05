@@ -1,15 +1,18 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
-import { FaDownload } from "react-icons/fa"; // Simplified imports
+import { FaRegUserCircle, FaPenSquare, FaCheckSquare, FaClock, FaCalendarAlt, FaDownload } from "react-icons/fa"; // Simplified imports
 import { Link, useParams } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
+import Profile from '../../../../assets/images/profile/user-profile.jpg'
+import Swal from "sweetalert2";
+
 
 const TestView = () => {
   // ... (Your existing state and hooks)
   const { ansId, userId } = useParams();
-
+  const [editable, setEditable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -55,7 +58,10 @@ const TestView = () => {
 
       if (response.data.status) {
         setTestData(response.data);
-
+        setEditable(response.data.test?.editable === true);
+        document.title = response.data.test?.name 
+          ? `${response.data.test.name} | Prodigy Academy`
+          : "Prodigy Academy";
         // Initialize answers state
         const initialAnswers = {};
         // 💡 FIX: Use secIndex and qIndex for consistent keys
@@ -129,9 +135,22 @@ const updateAnswerAPI = async () => {
     );
 
     if (response.data.status) {
-      alert("Answer updated successfully!");
+      Swal.fire({
+        icon: "success",
+        title: "Success!",
+        text: "Answers updated successfully!",
+        timer: 1300,
+        showConfirmButton: false,
+      });
+      fetchTestData();
     } else {
-      alert("Failed to update answers");
+      Swal.fire({
+        icon: "error",
+        title: "Error!",
+        text: "Failed to update answers",
+        timer: 1300,
+        showConfirmButton: false,
+      });
     }
   } catch (err) {
     console.error("Error updating answers:", err);
@@ -154,10 +173,86 @@ const updateAnswerAPI = async () => {
   return (
     <Container fluid className="p-4 bg-light">
       {/* Header Cards (Optional: Keep if useful for context) */}
-      <Row className="g-3 mb-4">
-        {/* ... (Your existing commented-out Col components) */}
+      <Row className="g-3">
+        <Col md={2}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-center">
+            <div className="text-center">
+              {testData.user.photo_url ? (
+                <img
+                  src={testData.user.photo_url}
+                  width={100}
+                  alt="User Profile"
+                />
+              ) : (
+                <img
+                  src={Profile}
+                  width={100}
+                  alt="Default Profile"
+                />
+              )}
+            </div>
+          </Card>
+        </Col>
+        <Col md={10}>
+          <Row className="g-3">
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaRegUserCircle className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{testData.user?.name || "Book Name"}</h5>
+                  <small className="text-muted">Student Name</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaPenSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData.answer_data?.score} / {testData.answer_data?.total_questions}
+                  </h5>
+                  <small className="text-muted">Answered</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaCheckSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData.answer_data?.score}
+                  </h5>
+                  <small className="text-muted">Score</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+          <Row className="g-3">
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaCalendarAlt className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData.answer_data?.test_end_date}
+                  </h5>
+                  <small className="text-muted">Test Date</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaClock className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {testData.answer_data?.test_end_time}
+                  </h5>
+                  <small className="text-muted">Test Time</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+        </Col>
       </Row>
-
       {/* Main Test Layout */}
       <Card className="shadow-sm">
         <Card.Header 
@@ -166,7 +261,7 @@ const updateAnswerAPI = async () => {
           style={{ zIndex: 1020 }} // Ensure it stays above other content
         >
           <div>
-            <h5 className="mb-2">{test.name || "Speed-Ace-Test"}</h5>
+            <h5 className="mb-2">{test.name || ""}</h5>
             <div>
               {testData.ques_indexes.map((letter) => (
                 <Button
@@ -186,6 +281,7 @@ const updateAnswerAPI = async () => {
             </div>
           </div>
           <div>
+            {editable && (
             <Button
               variant="info"
               size="sm"
@@ -194,7 +290,7 @@ const updateAnswerAPI = async () => {
             >
               <FaDownload /> Save Answers
             </Button>
-          
+            )}
           </div>
         </Card.Header>
 
@@ -279,7 +375,10 @@ const updateAnswerAPI = async () => {
                           <input
                             type="text"
                             value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
-                            onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
+                            onChange={(e) => {
+                              if (editable) handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value);
+                            }}
+                            readOnly={!editable}
                             style={{
                               width: "70px",       
                               height: "35px",    

@@ -1,3 +1,15 @@
+const tokenDetailsString = localStorage.getItem("userDetails");
+const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
+const userType = tokenDetails?.userType || null;
+
+const dashboardLink =
+  userType === "admin"
+    ? "/admin-dashboard"
+    : userType === "staff"
+    ? "/staff-dashboard"
+    : "";
+
+
 export const MenuList = [
   //Dashboard
   {
@@ -8,7 +20,7 @@ export const MenuList = [
   //Dashboard
   {
     title: "Dashboard",
-    to: "admin-dashboard",
+    to: dashboardLink,
     // classsChange: 'mm-collapse',
     iconStyle: <i className="la la-home" />,
   },

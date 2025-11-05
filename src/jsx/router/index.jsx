@@ -177,6 +177,7 @@ const Markup = () => {
     { url: "", component: <Home /> },
     { url: "dashboard", component: <Home /> },
     { url: "admin-dashboard", component: <Dashboard /> },
+    { url: "staff-dashboard", component: <Dashboard /> },
 
    
 
