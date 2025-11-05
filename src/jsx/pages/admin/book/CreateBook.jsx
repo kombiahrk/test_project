@@ -25,61 +25,25 @@ const CreateBook = () => {
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-     document.title = "Create Books | Prodigy Academy";
+    document.title = "Create Books | Prodigy Academy";
+
     const fetchLevels = async () => {
       if (!TOKEN) {
         Swal.fire("Error", "Session not found. Please login again.", "error");
         setIsLevelsLoading(false);
         return;
       }
+
       try {
         const response = await axios.get(API_URLS.GET_CALIBRE, {
           headers: { Authorization: `Bearer ${TOKEN}` },
         });
 
-        if (
-          response.data &&
-          response.data.status &&
-          Array.isArray(response.data.data)
-        ) {
-          let levelsData = [];
-          levelsData = response.data.data;
-          
-          if (Array.isArray(levelsData)) {
-          const customOrder = [
-            "Bud Novice",
-            "Bud Nimble",
-            "Nimble",
-            "Winner",
-            "Proficient",
-            "Ace",
-            "Master",
-            "Adroit",
-            "Wizard",
-            "Virtuoso",
-            "Adept",
-            "Genius",
-            "Prodigy"
-          ];
-
-          // Sort levels based on that order
-          const sortedLevels = [...levelsData].sort((a, b) => {
-            const indexA = customOrder.indexOf(a.name);
-            const indexB = customOrder.indexOf(b.name);
-
-            // Handle names not in customOrder by pushing them to the end alphabetically
-            if (indexA === -1 && indexB === -1) return a.name.localeCompare(b.name);
-            if (indexA === -1) return 1;
-            if (indexB === -1) return -1;
-            return indexA - indexB;
-          });
-          setLevels(sortedLevels);
+        if (response.data?.status && Array.isArray(response.data.data)) {
+          setLevels(response.data.data);
         } else {
-          console.error("Levels data is not an array:", levelsData);
-          throw new Error("Could not fetch levels in the correct format.");
-        }
-        } else {
-          throw new Error("Could not fetch levels in the correct format");
+          console.error("Unexpected levels API response:", response.data);
+          Swal.fire("Error", "Could not load levels data.", "error");
         }
       } catch (error) {
         console.error("Failed to fetch levels:", error);

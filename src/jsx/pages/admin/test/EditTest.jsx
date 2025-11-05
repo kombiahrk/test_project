@@ -18,22 +18,11 @@ const EditTest = () => {
   const [byAbacus, setByAbacus] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileNameFromAPI, setFileNameFromAPI] = useState("");
+  const [calibreOptions, setCalibreOptions] = useState([]);
+  const [testDataLevelId, setTestDataLevelId] = useState(null);
 
-  const calibreOptions = [
-    { id: "11", name: "Bud Novice" },
-    { id: "12", name: "Bud Nimble" },
-    { id: "1", name: "Nimble" },
-    { id: "2", name: "Winner" },
-    { id: "3", name: "Proficient" },
-    { id: "4", name: "Ace" },
-    { id: "5", name: "Master" },
-    { id: "6", name: "Adroit" },
-    { id: "7", name: "Wizard" },
-    { id: "8", name: "Virtuoso" },
-    { id: "9", name: "Adept" },
-    { id: "10", name: "Genius" },
-    { id: "13", name: "Prodigy" }
-  ];
+
+
   const testModeOptions = ["Not-Editable", "Editable"];
 
   const [testTypes, setTestTypes] = useState([]);
@@ -53,6 +42,25 @@ const EditTest = () => {
   }, []);
 
   useEffect(() => {
+    const fetchCalibres = async () => {
+      try {
+        const response = await axios.get(API_URLS.GET_CALIBRE, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.data.status) {
+          setCalibreOptions(response.data.data || []);
+        } else {
+          Swal.fire("Error", "Failed to fetch calibres.", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Network error while fetching calibres.", "error");
+      }
+    };
+    fetchCalibres();
+  }, [token]);
+
+  useEffect(() => {
     const fetchTestData = async () => {
       try {
         const response = await axios.post(
@@ -68,12 +76,7 @@ const EditTest = () => {
         if (response.data.status) {
           const testData = response.data.data.test;
 
-          const foundCalibre = calibreOptions.find(
-            (option) => option.id === testData.level_id.toString()
-          );
-          if (foundCalibre) {
-            setCalibre(foundCalibre.name);
-          }
+          setTestDataLevelId(testData.level_id);
 
           setTestType(testData.type);
           setTestMode(
@@ -101,6 +104,20 @@ const EditTest = () => {
 
     fetchTestData();
   }, [id, token]);
+
+  useEffect(() => {
+    if (calibreOptions.length > 0 && testDataLevelId != null) {
+      const foundCalibre = calibreOptions.find(
+        (option) => Number(option.id) === Number(testDataLevelId)
+      );
+
+      if (foundCalibre) {
+        setCalibre(foundCalibre.id);
+      }
+    }
+  }, [calibreOptions, testDataLevelId]);
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -222,7 +239,7 @@ const EditTest = () => {
                       >
                         <option value="">Select Calibre</option>
                         {calibreOptions.map((option) => (
-                          <option key={option.id} value={option.name}>
+                          <option key={option.id} value={option.id}>
                             {option.name}
                           </option>
                         ))}
