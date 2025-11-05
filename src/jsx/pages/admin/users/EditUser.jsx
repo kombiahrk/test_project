@@ -8,6 +8,7 @@ import {
   Button,
   InputGroup,
   Dropdown,
+  Badge,
 } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
@@ -445,6 +446,7 @@ const EditUser = () => {
           allowedRapidTestsTime: userData.allowed_rapid_tests_time || "",
           courseDetails: {},
           assessmentDates: {},
+          next_fees_date: userData.next_fees_date || "",
         };
         if (userData.location && initialLocations.length > 0) {
           const normalizedUserLocation = userData.location.toLowerCase().trim();
@@ -624,6 +626,21 @@ const EditUser = () => {
 
     if (TOKEN && id) fetchEditData();
   }, [TOKEN, id]);
+
+  const currentDate = new Date();
+  const nextFeesDate = new Date(formData.next_fees_date);
+  const diffTime = nextFeesDate - currentDate;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  let badgeColor = 'secondary';
+  
+  if (diffDays <= 3 && diffDays >= 0) {
+    console.log(diffDays);
+    badgeColor = 'warning';
+  } else if (diffDays < 0) {
+    badgeColor = 'danger';
+  }
+
+
   
   useEffect(() => {
     // Guard against running on initial render before formData is set
@@ -1387,32 +1404,49 @@ const EditUser = () => {
                 </Form.Group>
               </Col>
               <Col md={3} className="mb-3">
-                <Form.Group className="mb-3" controlId="doj">
-                  <Form.Label>
-                    Date of Joining <span className="text-danger">*</span>
-                  </Form.Label>
-                  <DatePicker
-                    selected={
-                      formData.doj instanceof Date
-                        ? formData.doj
-                        : formData.doj
-                        ? new Date(formData.doj + "T00:00:00Z")
-                        : null
-                    }
-                    onChange={(date) =>
-                      handleChange({
-                        target: {
-                          name: "doj",
-                          value: date ? date.toISOString().split("T")[0] : "",
-                        }, // Send back as YYYY-MM-DD string
-                      })
-                    }
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select date"
-                    maxDate={new Date()}
-                  />
-                </Form.Group>
+                <Row>
+                  <Col sm={6} md={6} ld={6} xl={6}>
+                    <Form.Group className="mb-3" controlId="doj">
+                      <Form.Label>
+                        Date of Joining <span className="text-danger">*</span>
+                      </Form.Label>
+                      <DatePicker
+                        selected={
+                          formData.doj instanceof Date
+                            ? formData.doj
+                            : formData.doj
+                            ? new Date(formData.doj + "T00:00:00Z")
+                            : null
+                        }
+                        onChange={(date) =>
+                          handleChange({
+                            target: {
+                              name: "doj",
+                              value: date ? date.toISOString().split("T")[0] : "",
+                            }, // Send back as YYYY-MM-DD string
+                          })
+                        }
+                        dateFormat="yyyy-MM-dd"
+                        className="form-control"
+                        placeholderText="Select date"
+                        maxDate={new Date()}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col sm={6} md={6} ld={6} xl={6}>
+                    {
+                      formData.next_fees_date && (
+                        <h5 style={{fontSize: "18px"}}>
+                          <Badge bg={badgeColor}>
+                            Next Fees Date:{" "}
+                            {new Date(
+                              formData.next_fees_date
+                            ).toLocaleDateString()}
+                          </Badge>
+                        </h5>
+                    )}
+                  </Col>
+                </Row>
               </Col>
               <Col md={4} className="mb-3">
                 <Form autoComplete="off">
