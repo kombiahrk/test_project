@@ -15,7 +15,7 @@ const CreateBook = () => {
     book_level: "", 
     book_lesson: "",
     book_name: "",
-    show_beads: "",
+    show_beads: 0,
     book: null,
   });
 
@@ -219,27 +219,13 @@ const CreateBook = () => {
                   </Col>
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label>Show beads *</Form.Label>
-                      <div
-                        className="d-flex align-items-center gap-3"
-                        style={{ height: "36px" }}
-                      >
+                      <Form.Label>Show beads</Form.Label>
+                      <div className="d-flex align-items-center gap-3" style={{ height: "36px" }}>
                         <Form.Check
-                          inline
-                          type="radio"
-                          label="Yes"
+                          type="checkbox"
+                          label="Show Beads"
                           name="show_beads"
-                          value="1"
-                          checked={formData.show_beads === "1"}
-                          onChange={handleChange}
-                        />
-                        <Form.Check
-                          inline
-                          type="radio"
-                          label="No"
-                          name="show_beads"
-                          value="0"
-                          checked={formData.show_beads === "0"}
+                          checked={formData.show_beads === 1}
                           onChange={handleChange}
                         />
                       </div>
@@ -247,10 +233,8 @@ const CreateBook = () => {
                         <div className="invalid-feedback d-block">{errors.show_beads}</div>
                       )}
                     </Form.Group>
-
                   </Col>
                 </Row>
-
                 <Row className="mb-3">
                   <Col>
                     <Form.Group>
