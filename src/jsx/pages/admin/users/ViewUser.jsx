@@ -425,9 +425,9 @@ const ViewUser = () => {
           <h5 id="next-fees" style={{fontSize: "18px"}}>
             <Badge bg={badgeColor}>
               Next Fees Date:{" "}
-              {new Date(
-                user.next_fees_date
-              ).toLocaleDateString()}
+              {user?.next_fees_date && !Array.isArray(user.next_fees_date) && user.next_fees_date.length > 0
+                    ? new Date(user.next_fees_date).toLocaleDateString()
+                    : "No Payment Yet"}
             </Badge>
           </h5>
       )}
@@ -478,7 +478,11 @@ const ViewUser = () => {
   const nextFeesDate = new Date(user.next_fees_date);
   const diffTime = nextFeesDate - currentDate;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  let badgeColor = 'secondary';
+  let badgeColor = 'success';
+  if (user?.next_fees_date && user.next_fees_date.length == 0) {
+    badgeColor = "secondary";
+  } 
+
   
   if (diffDays <= 3 && diffDays >= 0) {
     console.log(diffDays);
