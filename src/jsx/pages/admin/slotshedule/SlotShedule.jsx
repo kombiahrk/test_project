@@ -1090,7 +1090,9 @@ const LeaveTempDropdowns = () => {
                                             }}  onClick={() => !isViewMode && updatetemproryslot(slot)} >
                                               <span style={{color: "brown"}}>Temporary</span>
                                               <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                            <span style={{ fontWeight: "bold" }}>+</span>
+                                                {!isViewMode ? ( 
+                                                  <span style={{ fontWeight: "bold" }}>+</span>
+                                                ) : null}
                                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
                                                 {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
                                               </Badge>
@@ -1108,7 +1110,9 @@ const LeaveTempDropdowns = () => {
                                     >
                                       <span style={{color: "rgb(255, 77, 77)"}}>Leave</span>
                                       <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                      {!isViewMode ? ( 
                                         <span style={{ fontWeight: "bold" }}>+</span>
+                                      ) : null}
                                         <Badge
                                           bg="secondary"
                                           style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}
