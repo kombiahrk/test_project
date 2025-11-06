@@ -6,7 +6,11 @@ import GoToTopButton from "../../../components/GoToTopButton";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import Profile from '../../../../assets/images/profile/user-profile.jpg'
+import Logo from '../../../../assets/images/logo/logo.png'
 import Swal from "sweetalert2";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 
 
 const TestView = () => {
@@ -16,6 +20,8 @@ const TestView = () => {
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
+  const [downloading, setDownloading] = useState(false);
+
 
   const token = useMemo(() => {
     const userDetails = localStorage.getItem("userDetails");
@@ -86,6 +92,46 @@ const TestView = () => {
   useEffect(() => {
     fetchTestData();
   }, [ansId, token]);
+
+  const handleDownloadPDF = async () => {
+    const element = document.getElementById("pdf-layout");
+    if (!element) return;
+
+    setDownloading(true); // show loader
+    element.style.display = "block";
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+      heightLeft -= 297;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= 297;
+      }
+
+      pdf.save(`${testData?.user?.name || "Answer_Sheet"} - ${testData?.test?.type+"_" || ""}Answer_Sheet.pdf`);
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+    } finally {
+      element.style.display = "none";
+      setDownloading(false); // hide loader
+    }
+  };
+
 
   // --------------------------
   // Handle input change
@@ -281,6 +327,31 @@ const updateAnswerAPI = async () => {
             </div>
           </div>
           <div>
+            <Button
+              variant="success"
+              size="sm"
+              className="me-2 text-white"
+              onClick={handleDownloadPDF}
+              disabled={downloading}
+            >
+              {downloading ? (
+                <>
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    role="status"
+                    aria-hidden="true"
+                    className="me-2"
+                  />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <FaDownload /> Download PDF
+                </>
+              )}
+            </Button>
             {editable && (
             <Button
               variant="info"
@@ -419,9 +490,162 @@ const updateAnswerAPI = async () => {
           })}
         </Card.Body>
       </Card>
-       <GoToTopButton />
+      <GoToTopButton />
+        <div 
+          id="pdf-layout"
+          style={{
+            width: "210mm",
+            minHeight: "297mm",
+            backgroundColor: "#fff",
+            padding: "15mm",
+            display: "none",
+            fontFamily: "monospace",
+            color: "#000000",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              marginBottom: "10px",
+            }}
+          >
+            <img
+              src={Logo}
+              alt="PRODIGY ACADEMY"
+              width={150}
+              style={{
+                display: "block",
+                margin: "0 auto",
+                maxWidth: "150px",
+              }}
+            />
+          </div>
+          <div style={{ fontWeight: "bold", fontSize: "18px", marginBottom: "5px", color: "#000000", }}>
+            Student Details
+          </div>
+
+          <div style={{ fontSize: "11px", lineHeight: "1.6", color: "#000000", }}>
+            <div>Name - {testData?.user?.name || "-"}</div>
+            <div>Roll Number - {testData?.user?.roll_no || "-"}</div>
+            <div>Calibre - {testData?.user?.level || "-"}</div>
+            <div>Test Name - {testData?.test?.name || "-"}</div>
+            <div>Test Date & Time- {testData?.answer_data?.test_end_date || "-"} :{" "}
+              {testData?.answer_data?.test_end_time || "-"}
+            </div>
+            <br />
+            <div style={{ fontSize: "14px", fontWeight: "bold",textAlign: "right"}}>Score: {testData?.answer_data?.score || 0}/{testData?.answer_data?.total_questions || 0}</div>
+            <div style={{ fontSize: "14px", fontWeight: "bold",textAlign: "right"}}>Time Taken: {testData?.answer_data?.time_taken || "-"}</div>
+          </div>
+          <hr style={{ height: "0", borderTop: "2px dashed #000000", background : "none"}} />
+          <div style={{ marginTop: "10px", fontWeight: "bold", fontSize: "18px", color: "#000000", }}>
+            Answer Sheet
+          </div>
+          {/* Sectioned layout */}
+          <div style={{ marginTop: "10px", fontSize: "11px", color: "#000000" }}>
+            {test.questions.map((section, secIndex) => {
+              const header = section[0][0]; // same as your main table header
+              const questionList = section.slice(1); // skip first row (header)
+
+              return (
+                <div key={secIndex} style={{ marginBottom: "8px", color: "#000000" }}>
+                  {/* Section Label */}
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "12px",
+                      borderBottom: "1px solid #000000",
+                      marginBottom: "4px",
+                      color: "#000000",
+                      display: "inline-block"
+                    }}
+                  >
+                    Series: {header}
+                  </div>
+
+                  {/* Grid Layout */}
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(10, 1fr)",
+                      gap: "2mm",
+                      color: "#000000",
+                    }}
+                  >
+                    {questionList.map((qItem, qIdx) => (
+                      <div
+                        key={qIdx}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                        }}
+                      >
+                        {/* Question Number */}
+                        <div
+                          style={{
+                            fontWeight: "bold",
+                            color: "#000000",
+                            marginBottom: "1px",
+                          }}
+                        >
+                          {header} - {qIdx + 1}
+                        </div>
+
+                        {/* Question Data Cells */}
+                        <div style={{ width: "100%" }}>
+                          {(qItem.question_data || [])
+                            .slice(0, -1) // match main layout logic
+                            .map((val, vIdx) => (
+                              <div
+                                key={vIdx}
+                                style={{
+                                  border: "0.2px solid #000",
+                                  textAlign: "center",
+                                  padding: "2px 0",
+                                  color: "#000000",
+                                }}
+                              >
+                                {val}
+                              </div>
+                            ))}
+
+                          {/* Final Answer Cell */}
+                          <div
+                            style={{
+                              border: "0.2px solid #000",
+                              textAlign: "center",
+                              padding: "2px 0",
+                              height: "23px",
+                              color:
+                                qItem.status === "not_answered"
+                                  ? "#000000"
+                                  : "#ffffff",
+                              fontWeight: "bold",
+                              backgroundColor:
+                                qItem.status === "correct"
+                                  ? "#198754"
+                                  : qItem.status === "not_answered"
+                                  ? "#ffffff"
+                                  : "#dc3545",
+                            }}
+                          >
+                            {qItem.status === "correct"
+                              ? qItem.correct_answer
+                              : qItem.user_answer || ""}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+        </div>
     </Container>
-    
   );
 };
 
