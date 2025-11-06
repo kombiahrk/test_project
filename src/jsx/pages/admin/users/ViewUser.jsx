@@ -1228,7 +1228,7 @@ const ViewUser = () => {
                           <td>{idx + 1}</td>
                           <td>{item.name}</td>
                           <td>{item.max_score}</td>
-                          <td>{item.frequency} Sec</td>
+                          <td>{item.frequency}</td>
                         </tr>
                       ))}
                     </tbody>

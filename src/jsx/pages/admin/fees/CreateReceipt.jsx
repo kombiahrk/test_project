@@ -25,6 +25,7 @@ const CreateReceipt = () => {
   const [selectedLocation, setSelectedLocation] = useState("");
   const [selectedConcept, setSelectedConcept] = useState("");
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("");
+  const [selectedPlan, setSelectedPlan] = useState("");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -88,6 +89,7 @@ const CreateReceipt = () => {
         search: searchText,
         payment_status: selectedPaymentStatus,
         payment_mode: selectedPaymentMode,
+        plan: selectedPlan,
         // These are passed regardless of whether they are null/empty,
         // and the API handles the filtering if they contain values.
         receipt_from_date: selectedFromDate ? selectedFromDate.toISOString().split("T")[0] : null,
@@ -174,7 +176,7 @@ const CreateReceipt = () => {
     // we debounce and fetch.
     const debounce = setTimeout(() => fetchStudents(), 500);
     return () => clearTimeout(debounce);
-  }, [selectedMonth, selectedYear, selectedLocation, selectedConcept, searchText, selectedPaymentStatus, selectedPaymentMode, selectedFromDate, selectedToDate]);
+  }, [selectedMonth, selectedYear, selectedLocation, selectedConcept, searchText, selectedPaymentStatus, selectedPlan, selectedPaymentMode, selectedFromDate, selectedToDate]);
 
   // Pagination calculation
   const indexOfLastRow = currentPage * rowsPerPage;
@@ -314,6 +316,17 @@ const CreateReceipt = () => {
                         </Form.Select>
                       </Form.Group>
                     </Col>
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>Plan month</Form.Label>
+                        <Form.Select value={selectedPlan} onChange={(e) => setSelectedPlan(Number(e.target.value))}>
+                          <option value="">All Plan</option>
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                        </Form.Select>
+                      </Form.Group>
+                    </Col>
 
                     {/* Receipt Date Range */}
                     <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
@@ -444,10 +457,10 @@ const CreateReceipt = () => {
                             <td>
                               {s.name}
                               <br />
-                              {s.roll_no}
+                              {/* {s.roll_no}
                               <br />
                               {s.contact_1}
-                              <br />
+                              <br /> */}
                               {s.concept_name}
                             </td>
 

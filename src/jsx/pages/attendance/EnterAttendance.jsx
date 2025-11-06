@@ -546,15 +546,7 @@ const EnterAttendance = () => {
                 }}
               >
                 <Table responsive striped hover>
-                  <thead
-                    className="table-light"
-                    style={{
-                      position: "sticky",
-                      top: 0,
-                      zIndex: 1,
-                      backgroundColor: "#f8f9fa",
-                    }}
-                  >
+                  <thead className="table-light">
                     {" "}
                     <tr>
                       <th>Branch</th>

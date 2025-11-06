@@ -112,7 +112,7 @@ const EditTest = () => {
       );
 
       if (foundCalibre) {
-        setCalibre(foundCalibre.id);
+        setCalibre(Number(foundCalibre.id));
       }
     }
   }, [calibreOptions, testDataLevelId]);
@@ -126,14 +126,16 @@ const EditTest = () => {
     formData.append("id", id);
 
     const selectedCalibreOption = calibreOptions.find(
-      (option) => option.name === calibre
+      (option) => Number(option.id) === Number(calibre)
     );
+
     if (selectedCalibreOption) {
-      formData.append("test_level", selectedCalibreOption.id);
+      formData.append("test_level", Number(selectedCalibreOption.id)); // ensure it's integer
     } else {
       Swal.fire("Error", "Please select a valid Calibre.", "error");
       return;
     }
+
 
     formData.append("test_type", testType);
     formData.append(
@@ -234,7 +236,7 @@ const EditTest = () => {
                       </Form.Label>
                       <Form.Select
                         value={calibre}
-                        onChange={(e) => setCalibre(e.target.value)}
+                        onChange={(e) => setCalibre(Number(e.target.value))}
                         required
                       >
                         <option value="">Select Calibre</option>
@@ -362,6 +364,7 @@ const EditTest = () => {
                     onChange={handleFileChange}
                     className="d-none"
                     id="fileUpload"
+                    accept=".csv,.xlsx,.xls"
                   />
                   <div className="d-flex align-items-center">
                     <label
