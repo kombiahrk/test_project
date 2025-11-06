@@ -1376,7 +1376,7 @@ const ViewUser = () => {
                                 <td>{item.level}</td>
                                 <td>{item.book_issue_date || "-"}</td>
                                 <td>{item.result || "-"}</td>
-                                <td>{item.total_score || "-"}</td>
+                                <td>{item.score || "-"} / {item.total_score || "-"}</td>
                                 <td>{item.diff_in_doj || "-"}</td>
                                 <td>
                                   {item.created_at
