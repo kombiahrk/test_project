@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Row, Col, Card, Form, Button, Alert } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
@@ -27,6 +27,7 @@ const CreateTest = () => {
   const [message, setMessage] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isOptionsLoading, setIsOptionsLoading] = useState(true);
+  const navigate = useNavigate();
 
   const token = useMemo(() => {
     const tokenDetailsString = localStorage.getItem("userDetails");
@@ -202,6 +203,7 @@ const CreateTest = () => {
         if (e.target.elements.testFile) {
           e.target.elements.testFile.value = "";
         }
+        navigate("/get-all-test-data");
       } else {
         Swal.fire({
           icon: "error",
@@ -423,6 +425,7 @@ const CreateTest = () => {
                       type="file"
                       name="testFile"
                       onChange={handleChange}
+                      accept=".csv,.xlsx,.xls"
                       required
                     />
                   </Form.Group>

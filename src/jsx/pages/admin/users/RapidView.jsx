@@ -104,7 +104,7 @@ const RapidAdminView = () => {
 
         const data = res.data.data;
         document.title = data.test?.name 
-          ? `${data.test.name} | Prodigy Academy`
+          ? `${data.test.name} - ${data.test.question_time} | Prodigy Academy`
           : "Prodigy Academy";
         // ✅ Make sure questions have the stored answers
         Object.keys(data.questions || {}).forEach((sectionKey) => {
@@ -192,7 +192,7 @@ const RapidAdminView = () => {
                 <FaPenSquare className="text-secondary fs-1" />
                 <div className="text-end">
                   <h5 className="mb-0">
-                    {testData?.score} / {testsdetails?.total_questions}
+                    {testData?.test.answered_count} / {testsdetails?.total_questions}
                   </h5>
                   <small className="text-muted">Answered</small>
                 </div>
@@ -216,7 +216,7 @@ const RapidAdminView = () => {
                 <div className="d-flex align-items-center gap-2">
                   <FaRegClock className="text-secondary fs-1" />
                   <div className="question-time">
-                    <h5 className="mb-0">{testData.question_time}</h5>
+                    <h5 className="mb-0">{testData.test.question_time}</h5>
                     <small className="text-muted">Question Time</small>
                   </div>
                 </div>
