@@ -168,11 +168,14 @@ const AttendanceHistory = () => {
       return;
     }
 
-    const headers = ["No", "Date", "Day", "Present", "Hours", "Time", "HW", "Score"];
+    const headers = ["No", "Date", "Day", "Location", "Staff", "Time Slot", "Present", "Hours", "Time", "HW", "Score"];
     const rows = filteredHistory.map((record, index) => [
       index + 1,
       formatDate(record.date),
       getDayOfWeek(record.date),
+      record.location?.name || "N/A",
+      record.staff?.name || "N/A",
+      record.timeslot ? record.timeslot.slot : "N/A",
       record.present === "1" ? "Y" : "N",
       record.hours,
       record.time,
@@ -383,19 +386,31 @@ const AttendanceHistory = () => {
             <Table responsive striped hover>
               <thead className="table-light">
                 <tr className="text-center">
-                  <th>No</th> <th>Date</th> <th>Day</th> <th>Present</th>
-                  <th>Hours</th> <th>Time</th> <th>HW</th> <th>Score</th>
+                  <th>No</th>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Location</th>
+                  <th>Staff</th>
+                  <th>Time Slot</th>
+                  <th>Present</th>
+                  <th>Hours</th>
+                  <th>Time</th>
+                  <th>HW</th>
+                  <th>Score</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <tr><td colSpan="8" className="text-center p-5"><Spinner animation="border" /></td></tr>
+                  <tr><td colSpan="11" className="text-center p-5"><Spinner animation="border" /></td></tr>
                 ) : currentItems.length > 0 ? (
                   currentItems.map((record, index) => (
                     <tr key={record.id || index} className="text-center">
                       <td>{indexOfFirstItem + index + 1}</td>
                       <td>{formatDate(record.date)}</td>
                       <td>{getDayOfWeek(record.date)}</td>
+                      <td>{record.location?.name || "N/A"}</td>
+                      <td>{record.staff?.name || "N/A"}</td>
+                      <td>{record.timeslot ? record.timeslot.slot : "N/A"}</td>
                       <td>{record.present === "1" ? "Y" : "N"}</td>
                       <td>{record.hours}</td>
                       <td>{record.time}</td>
@@ -404,7 +419,7 @@ const AttendanceHistory = () => {
                     </tr>
                   ))
                 ) : (
-                  <tr><td colSpan="8" className="text-center p-5">No history to display for the selected criteria.</td></tr>
+                  <tr><td colSpan="11" className="text-center p-5">No history to display for the selected criteria.</td></tr>
                 )}
               </tbody>
             </Table>
