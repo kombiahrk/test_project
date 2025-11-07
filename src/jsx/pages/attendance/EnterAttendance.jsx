@@ -193,9 +193,9 @@ const EnterAttendance = () => {
   };
 
   const handleSearch = async () => {
-    if (!filters.locationId || !filters.conceptId || !filters.staffId) {
+    if (!filters.locationId || !filters.conceptId) {
       setApiError(
-        "Please select Location, Concept, and Staff before searching."
+        "Please select Location and Concept before searching."
       );
       return;
     }
