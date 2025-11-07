@@ -15,12 +15,17 @@ import Swal from "sweetalert2";
 import { saveAs } from "file-saver";
 import { API_URLS } from "../../../constant/Constants";
 import GoToTopButton from "../../../components/GoToTopButton";
+import { fetchLocationsApi } from "../fees/FeesApi"; // Import fetchLocationsApi
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
+  const [locations, setLocations] = useState([]); // New state for locations
+  const [locationFilter, setLocationFilter] = useState(""); // New state for location filter
+  const [concepts, setConcepts] = useState([]); // New state for concepts
+  const [conceptFilter, setConceptFilter] = useState(""); // New state for concept filter
   
 
   const navigate = useNavigate();
@@ -50,6 +55,9 @@ const AllUsers = () => {
               Authorization: `Bearer ${token}`,
               "Content-Type": "multipart/form-data",
             },
+            params: { // New: Pass concept_id as a parameter
+              concept_id: conceptFilter ? concepts.find(c => c.name === conceptFilter)?.id : undefined,
+            },
           }
         );
 
@@ -70,7 +78,9 @@ const AllUsers = () => {
               name: u.name,
               email: u.email,
               role: u.type,
-              subrole: u.type === "student" ? "ABACUS" : "",
+              subrole: u.type === "student" && u.concepts && u.concepts.length > 0
+                ? u.concepts.map(c => c.name).join(", ")
+                : "",
               roll: u.roll_no,
               calibre: u.level,
               doj: u.doj,
@@ -108,7 +118,59 @@ const AllUsers = () => {
     };
 
     fetchUsers();
-  }, [token]);
+  }, [token, locationFilter, conceptFilter]); // Added locationFilter and conceptFilter to dependencies
+
+  useEffect(() => {
+    const getLocations = async () => {
+      try {
+        const locationsData = await fetchLocationsApi();
+        if (locationsData?.status && locationsData.data.length > 0) {
+          setLocations(locationsData.data);
+        } else {
+          setLocations([]);
+        }
+      } catch (err) {
+        console.error("Error fetching locations:", err);
+        setLocations([]);
+      }
+    };
+    getLocations();
+  }, []); // Empty dependency array to run once on mount
+
+  useEffect(() => {
+    if (locationFilter) {
+      const selectedLocationObj = locations.find(loc => loc.name === locationFilter);
+      if (selectedLocationObj) {
+        fetchConceptsByLocation(selectedLocationObj.id);
+      }
+    } else {
+      setConcepts([]); // Clear concepts if no location is selected
+      setConceptFilter(""); // Clear concept filter as well
+    }
+  }, [locationFilter, locations, token]); // Add token to dependencies
+
+  // Fetch concepts by location
+  const fetchConceptsByLocation = async (locationId) => {
+    if (!locationId) {
+      setConcepts([]);
+      return;
+    }
+    try {
+      const response = await axios.post(
+        API_URLS.GET_CONCEPT_LOCATIONS,
+        { location_id: locationId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.data.status && Array.isArray(response.data.data)) {
+        setConcepts(response.data.data);
+      } else {
+        setConcepts([]);
+      }
+    } catch (err) {
+      console.error("Error fetching concepts:", err);
+      setConcepts([]);
+    }
+  };
 
   // Block user
   const blockUser = async (userId) => {
@@ -203,7 +265,9 @@ const AllUsers = () => {
     (u.subrole || "").toLowerCase().includes(search);
 
   const matchRole = roleFilter ? u.role === roleFilter : true;
-  return matchSearch && matchRole;
+  const matchLocation = locationFilter ? u.branch === locationFilter : true;
+  // Removed matchConcept filter as backend now handles concept filtering
+  return matchSearch && matchRole && matchLocation;
 });
 
 
@@ -358,6 +422,33 @@ const PaginationComponent = () => {
                      <option value="staff">Staff</option>
                     <option value="student">Student</option>
                   </Form.Select>
+                  <Form.Select // New Location Filter
+                    className="me-2"
+                    style={{ width: "150px" }}
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                  >
+                    <option value="">All Locations</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={loc.name}>
+                        {loc.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                  <Form.Select // New Concept Filter
+                    className="me-2"
+                    style={{ width: "150px" }}
+                    value={conceptFilter}
+                    onChange={(e) => setConceptFilter(e.target.value)}
+                    disabled={!locationFilter || concepts.length === 0} // Disable if no location selected or no concepts
+                  >
+                    <option value="">All Concepts</option>
+                    {concepts.map((concept) => (
+                      <option key={concept.id} value={concept.name}>
+                        {concept.name}
+                      </option>
+                    ))}
+                  </Form.Select>
                  
                 </div>
               </div>
@@ -480,7 +571,6 @@ const PaginationComponent = () => {
                     <tbody>
                       {filteredUsers.length > 0 ? (
                       filteredUsers.map((user, index) => (
-
                           <tr key={index}>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.id}</div>
@@ -497,9 +587,11 @@ const PaginationComponent = () => {
                             <td style={{ border: "1px solid #ddd" }}>
                              <div>{user.name.toUpperCase()}</div>
 
-                              {user.subrole && (
-                                <Badge bg="primary">{user.subrole}</Badge>
-                              )}
+                              {user.subrole && user.subrole.split(', ').map((conceptName, idx) => (
+                                <Badge key={idx} bg="primary" className="me-1 mb-1">
+                                  {conceptName}
+                                </Badge>
+                              ))}
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               {user.roll}
@@ -573,7 +665,7 @@ const PaginationComponent = () => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="7" className="text-center">
+                          <td colSpan="9" className="text-center">
                             No users found
                           </td>
                         </tr>
