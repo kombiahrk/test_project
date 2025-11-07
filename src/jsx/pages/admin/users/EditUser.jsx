@@ -338,6 +338,7 @@ const EditUser = () => {
           formattedTimeslots = timeslotData.data.map((slot) => ({
             value: slot.id,
             label: `${slot.concept ? slot.concept.name + " | " : ""}${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
+            isDisabled: slot.current_occupancy >= slot.max_capacity,
           }));
           setTimeslots(formattedTimeslots);
         }
@@ -2149,6 +2150,7 @@ const EditUser = () => {
 
                     value={selectedSlots}
                     onChange={setSelectedSlots}
+                      isOptionDisabled={(option) => option.isDisabled}
                     placeholder="Choose time slots..."
                   />
 
@@ -2215,6 +2217,7 @@ const EditUser = () => {
                     options={timeslots}
                     value={selectedMigSlots}
                     onChange={setSelectedMigSlots}
+                      isOptionDisabled={(option) => option.isDisabled}
                     placeholder="Choose time slots..."
                   /> */}
 
