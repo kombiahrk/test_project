@@ -337,7 +337,7 @@ const EditUser = () => {
         if (timeslotData.status && Array.isArray(timeslotData.data)) {
           formattedTimeslots = timeslotData.data.map((slot) => ({
             value: slot.id,
-            label: `${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
+            label: `${slot.concept ? slot.concept.name + " | " : ""}${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
           }));
           setTimeslots(formattedTimeslots);
         }
