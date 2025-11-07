@@ -195,7 +195,7 @@ const EnterAttendance = () => {
   const handleSearch = async () => {
     if (!filters.locationId || !filters.conceptId) {
       setApiError(
-        "Please select at least Location and Concept before searching."
+        "Please select Location and Concept before searching."
       );
       return;
     }
@@ -206,10 +206,11 @@ const EnterAttendance = () => {
     setSuccessMessage("");
 
     try {
-      const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
+      const url = new URL(API_URLS.GET_SCHEDULE_STUDENTS_FOR_ATTENDANCE);
       url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
       url.searchParams.append("location_id", filters.locationId);
       url.searchParams.append("concept_id", filters.conceptId);
+      url.searchParams.append("staff_id", filters.staffId);
 
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${TOKEN}` },
@@ -231,6 +232,8 @@ const EnterAttendance = () => {
             "N/A",
           name: student.name || "Unknown",
           calibre: student.level || "N/A",
+          timeslot_id: student.timeslot_id, // Store the timeslot_id
+          slot_time: student.slot_time || "N/A", // New: Store the slot_time
           present: "0",
           hours: "1",
           time: "1",
@@ -272,6 +275,9 @@ const EnterAttendance = () => {
       attendances: studentsToSave.map((s) => ({
         user_id: parseInt(s.id, 10),
         concept_id: parseInt(filters.conceptId, 10),
+        location_id: parseInt(filters.locationId, 10),
+        staff_id: parseInt(filters.staffId, 10),
+        timeslot_id: parseInt(s.timeslot_id, 10),
         present: "1",
         hours: parseInt(s.hours, 10) || 0,
         time: parseInt(s.time, 10) || 0,
@@ -553,6 +559,7 @@ const EnterAttendance = () => {
                       <th>Roll Number</th>
                       <th>Name</th>
                       <th>Calibre</th>
+                      <th>Slot Time</th>
                       <th className="text-center">Present</th>
                       <th className="text-center">Hours</th>
                       <th className="text-center">Time</th>
@@ -578,6 +585,7 @@ const EnterAttendance = () => {
                           <td className="align-middle">{student.roll_no}</td>
                           <td className="align-middle">{student.name}</td>
                           <td className="align-middle">{student.calibre}</td>
+                          <td className="align-middle">{student.slot_time}</td>
                           <td className="text-center align-middle">
                             <Form.Check
                               type="checkbox"

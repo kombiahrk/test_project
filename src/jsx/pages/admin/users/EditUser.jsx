@@ -337,7 +337,8 @@ const EditUser = () => {
         if (timeslotData.status && Array.isArray(timeslotData.data)) {
           formattedTimeslots = timeslotData.data.map((slot) => ({
             value: slot.id,
-            label: `${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
+            label: `${slot.concept ? slot.concept.name + " | " : ""}${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
+            isDisabled: slot.current_occupancy >= slot.max_capacity,
           }));
           setTimeslots(formattedTimeslots);
         }
@@ -371,7 +372,7 @@ const EditUser = () => {
         const userData = userRes.data.data.user;
         // --- START: ADD THIS NEW BLOCK ---
         let timeslotsForLocation = [];
-        const userLocation = initialLocations.find((loc) => loc.name === userData.location);
+        const userLocation = initialLocations.find((loc) => loc.name.toLowerCase().trim() === userData.location.toLowerCase().trim());
         if (userLocation) {
           try {
             const timeslotRes = await axios.post(API_URLS.GET_TIMESLOTS_BY_LOCATION, { location_id: userLocation.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
@@ -2095,7 +2096,7 @@ const EditUser = () => {
               </Col>
             </Row>
             <Row className="align-items-center mb-4">
-              <Col md={2}>
+              <Col md={3}>
                 <Form.Group>
                   <Form.Label>Access to downloads</Form.Label>
                   <div>
@@ -2149,6 +2150,7 @@ const EditUser = () => {
 
                     value={selectedSlots}
                     onChange={setSelectedSlots}
+                      isOptionDisabled={(option) => option.isDisabled}
                     placeholder="Choose time slots..."
                   />
 
@@ -2198,7 +2200,7 @@ const EditUser = () => {
                   </Button>
                 </div>
               </Col>
-              <Col md={5}>
+              <Col md={4}>
                 <div
                   style={{
                     width: "400px",
@@ -2215,6 +2217,7 @@ const EditUser = () => {
                     options={timeslots}
                     value={selectedMigSlots}
                     onChange={setSelectedMigSlots}
+                      isOptionDisabled={(option) => option.isDisabled}
                     placeholder="Choose time slots..."
                   /> */}
 
