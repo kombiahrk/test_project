@@ -29,12 +29,14 @@ const EnterAttendance = () => {
   const [locations, setLocations] = useState([]);
   const [concepts, setConcepts] = useState([]);
   const [staffs, setStaffs] = useState([]);
+  const [timeslots, setTimeslots] = useState([]); // 1. Add timeslots state
   const [filters, setFilters] = useState({
     date: new Date(),
     day: new Date().toLocaleString("en-US", { weekday: "long" }),
     locationId: "",
     conceptId: "",
     staffId: "",
+    timeslotId: "", // 2. Add timeslotId to filters
   });
 
   const [students, setStudents] = useState([]);
@@ -44,6 +46,7 @@ const EnterAttendance = () => {
   const [isLoading, setIsLoading] = useState({
     page: true,
     concepts: false,
+    timeslots: false, // 1. Add timeslots loading state
     students: false,
     saving: false,
   });
@@ -115,6 +118,42 @@ const EnterAttendance = () => {
     fetchConcepts();
   }, [filters.locationId]);
 
+  // 3. Add useEffect to fetch timeslots
+  useEffect(() => {
+    const fetchTimeslots = async () => {
+      if (filters.locationId && filters.conceptId && TOKEN) {
+        setIsLoading((prev) => ({ ...prev, timeslots: true }));
+        setTimeslots([]);
+        try {
+          const response = await fetch(API_URLS.GET_TIMESLOTS_FOR_ATTENDANCE, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${TOKEN}`,
+            },
+            body: JSON.stringify({
+              location_id: parseInt(filters.locationId, 10),
+              concept_id: parseInt(filters.conceptId, 10),
+              day: filters.date.toLocaleString("en-US", { weekday: "short" }),
+            }),
+          });
+          if (!response.ok) throw new Error(`Server error: ${response.status}`);
+          const timeslotsData = await response.json();
+          if (timeslotsData.status) setTimeslots(timeslotsData.data || []);
+          else
+            throw new Error(timeslotsData.message || "Could not load timeslots.");
+        } catch (err) {
+          setApiError(err.message);
+        } finally {
+          setIsLoading((prev) => ({ ...prev, timeslots: false }));
+        }
+      } else {
+        setTimeslots([]);
+      }
+    };
+    fetchTimeslots();
+  }, [filters.locationId, filters.conceptId, filters.date]);
+
   useEffect(() => {
     if (!searchTerm) {
       setFilteredStudents(students);
@@ -125,7 +164,7 @@ const EnterAttendance = () => {
             (student) =>
               student.name.toLowerCase().includes(lowercasedTerm) ||
               (student.roll_no &&
-                student.roll_no.toLowerCase().includes(lowercasedTerm))
+                student.roll_no.toLowerCase().includes(lowcasedTerm))
           )
         : [];
       setFilteredStudents(filtered);
@@ -136,7 +175,13 @@ const EnterAttendance = () => {
     const { name, value } = e.target;
     setFilters((prev) => {
       const newFilters = { ...prev, [name]: value };
-      if (name === "locationId") newFilters.conceptId = "";
+      if (name === "locationId") {
+        newFilters.conceptId = "";
+        newFilters.timeslotId = ""; // 6. Reset timeslotId
+      }
+      if (name === "conceptId") {
+        newFilters.timeslotId = ""; // 6. Reset timeslotId
+      }
       return newFilters;
     });
   };
@@ -211,6 +256,11 @@ const EnterAttendance = () => {
       url.searchParams.append("location_id", filters.locationId);
       url.searchParams.append("concept_id", filters.conceptId);
       url.searchParams.append("staff_id", filters.staffId);
+      url.searchParams.append("day", filters.day);
+      // 5. Modify handleSearch to include timeslot_id
+      if (filters.timeslotId) {
+        url.searchParams.append("timeslot_id", filters.timeslotId);
+      }
 
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${TOKEN}` },
@@ -276,7 +326,7 @@ const EnterAttendance = () => {
         user_id: parseInt(s.id, 10),
         concept_id: parseInt(filters.conceptId, 10),
         location_id: parseInt(filters.locationId, 10),
-        staff_id: parseInt(filters.staffId, 10),
+        staff_id: filters.staffId ? parseInt(filters.staffId, 10) : null,
         timeslot_id: parseInt(s.timeslot_id, 10),
         present: "1",
         hours: parseInt(s.hours, 10) || 0,
@@ -457,6 +507,27 @@ const EnterAttendance = () => {
                     {concepts.map((con) => (
                       <option key={con.id} value={con.id}>
                         {con.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+                {/* 4. Add Timeslot dropdown */}
+                <Form.Group className="me-3 mb-2" style={{ minWidth: "150px" }}>
+                  <Form.Label>Timeslot</Form.Label>
+                  <Form.Select
+                    name="timeslotId"
+                    value={filters.timeslotId}
+                    onChange={handleFilterChange}
+                    disabled={isLoading.timeslots || !filters.conceptId}
+                  >
+                    {isLoading.timeslots ? (
+                      <option>Loading...</option>
+                    ) : (
+                      <option value="">All Timeslots</option>
+                    )}
+                    {timeslots.map((ts) => (
+                      <option key={ts.id} value={ts.id}>
+                        {ts.day} - {ts.slot}
                       </option>
                     ))}
                   </Form.Select>

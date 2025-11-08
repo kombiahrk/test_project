@@ -36,6 +36,7 @@ export const API_URLS = {
   GET_CONCEPTS_FOR_SLOTS: `${DOMAIN_URL}/api/get-concepts-for-slots`,
   GET_CONCEPTS_BY_LOCATION: `${DOMAIN_URL}/api/get-concepts-by-location`,
   GET_TIMESLOTS_BY_LOCATION: `${DOMAIN_URL}/api/get-timeslots-by-location`,
+  GET_TIMESLOTS_FOR_ATTENDANCE: `${DOMAIN_URL}/api/get-timeslots-for-attendance`,
   GET_STAFFS: `${DOMAIN_URL}/api/get-staffs`,
   GET_CONCEPT_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,
   STORE_ATTENDANCE: `${DOMAIN_URL}/api/store-attendance`,
