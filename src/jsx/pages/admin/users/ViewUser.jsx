@@ -1118,7 +1118,7 @@ const ViewUser = () => {
                           <th>#</th>
                           <th>Test Name</th>
                           <th>Date</th>
-                          <th>Question Time</th>
+                          <th>Frequency</th>
                           <th>Total Questions</th>
                           <th>Answered</th>
                           <th>Score</th>
@@ -1177,7 +1177,7 @@ const ViewUser = () => {
                   </>
                 )}
               </Tab>
-              <Tab eventKey="speed" title="Speed Performance">
+              <Tab eventKey="speed" title="Speed Perf">
                 {performance?.speed_test_result?.length === 0 ? (
                   <div className="alert alert-info text-center">
                     No data found!
@@ -1207,7 +1207,7 @@ const ViewUser = () => {
               {/* TAB 5: Test Results */}
 
               {/* TAB 3: Rapid Test Performance */}
-              <Tab eventKey="rapid" title="Rapid Performance">
+              <Tab eventKey="rapid" title="Rapid Perf">
                 {performance?.rapid_test_perf?.length === 0 ? (
                   <div className="alert alert-info text-center">
                     No data found!
@@ -1303,7 +1303,7 @@ const ViewUser = () => {
               {/* TAB 8: Book Issue Records */}
               {/* TAB 9: Attendance Records */}
 
-              <Tab eventKey="levelBookIssues" title="Level Performance">
+              <Tab eventKey="levelBookIssues" title="Level Perf">
                 {levelBookLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
                     <Spinner animation="border" />
@@ -1388,7 +1388,7 @@ const ViewUser = () => {
 
                             <tr style={{ backgroundColor: "#fff3e0", fontWeight: "bold" }}>
                               <td colSpan="7" style={{ color: "#ef6c00" }} align="center">
-                                <span><i className="lar la-clock fa-xl"></i></span> Till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric"})}</b> —{" "}
+                                <span><i className="lar la-clock fa-xl"></i></span> Current level till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric"})}</b> —{" "}
                                 {dateDiff(lastDate)}
                               </td>
                             </tr>

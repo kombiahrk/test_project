@@ -36,18 +36,6 @@ let fullMenuList = [
     ],
   },
   {
-    title: "Books & Tests",
-    iconStyle: <i className="fa fa-edit" />,
-    content: [
-      { title: "All Books", to: "all-books" },
-      { title: "Create Book", to: "create-book" },
-      { title: "All Tests", to: "get-all-test-data" },
-      { title: "Create Test", to: "create-test" },
-      { title: "All Rapid Tests", to: "/get-all-rapid-test-data" },
-      { title: "Create Rapid Test", to: "create-rapid-test" },
-    ],
-  },
-  {
     title: "Attendance",
     iconStyle: <i className="la la-check-circle" />,
     content: [
@@ -71,6 +59,18 @@ let fullMenuList = [
     title: "Fee Info",
     iconStyle: <i className="fa-solid fa-indian-rupee-sign" />,
     content: [{ title: "Create Receipt", to: "create-receipt" }],
+  },
+  {
+    title: "Books & Tests",
+    iconStyle: <i className="fa fa-edit" />,
+    content: [
+      { title: "All Books", to: "all-books" },
+      { title: "Create Book", to: "create-book" },
+      { title: "All Tests", to: "get-all-test-data" },
+      { title: "Create Test", to: "create-test" },
+      { title: "All Rapid Tests", to: "/get-all-rapid-test-data" },
+      { title: "Create Rapid Test", to: "create-rapid-test" },
+    ],
   },
   {
     title: "Location",

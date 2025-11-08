@@ -208,14 +208,14 @@ const ManageConceptLevels = () => {
                               <i className="bi bi-pencil-fill"></i>
                             </Button>
                           </Link>
-                          <Button
+                          {/* <Button
                             variant="danger"
                             size="sm"
                             title="Delete"
                             onClick={() => handleDelete(level.id, level.name)}
                           >
                             <i className="bi bi-trash-fill"></i>
-                          </Button>
+                          </Button> */}
                         </td>
                       </tr>
                     ))

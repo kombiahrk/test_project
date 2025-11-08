@@ -167,7 +167,7 @@ const BookView = () => {
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
             <FaRegUserCircle className="text-secondary fs-1" />
             <div className="text-end">
-              <h5 className="mb-0">{book_info?.name || "Book Name"}</h5>
+              <h5 className="mb-0">{bookData?.user.name || "Book Name"}</h5>
               <small className="text-muted">Student Name</small>
             </div>
           </Card>
