@@ -61,13 +61,9 @@ const DocumentUpload = () => {
       });
 
       if (res.data.status) {
-        Swal.fire("Success", res.data.message, "success");
-        setDocumentOne(null);
-        setDocumentTwo(null);
-        setDocumentThree(null);
-
-        // Refresh existing documents
-        setExistingDocs(res.data.data);
+        Swal.fire("Success", res.data.message, "success").then(() => {
+          window.location.reload();
+        });
       } else {
         Swal.fire("Error", res.data.message || "Upload failed", "error");
       }
@@ -92,7 +88,7 @@ const DocumentUpload = () => {
          
           <br />
           <a href={existingFile} target="_blank" rel="noopener noreferrer">
-            View Document
+            View Document - {existingFile.split("/").pop()}
           </a>
         </>
       )}
