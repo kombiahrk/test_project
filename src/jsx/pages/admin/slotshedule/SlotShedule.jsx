@@ -34,7 +34,7 @@ const SlotSchedule = () => {
   const [daysOrder, setDaysOrder] = useState([]);
 
   useEffect(() => {
-    document.title = "Prodigy | Slot Schedule";
+    document.title = "Slot Schedule | Prodigy Academy";
   }, []);
 
   const updatePrintLink = () => {

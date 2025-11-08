@@ -17,6 +17,7 @@ const PermanentSlotRequest = () => {
 
   // Fetch data from API
   useEffect(() => {
+    document.title = "Permanent Slot Requests | Prodigy Academy";
     const fetchSlots = async () => {
       setLoading(true);
       try {
