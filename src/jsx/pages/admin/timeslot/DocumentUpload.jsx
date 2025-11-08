@@ -14,6 +14,7 @@ const DocumentUpload = () => {
 
   // Fetch existing documents on mount
   useEffect(() => {
+    document.title = "Documents | Prodigy Academy";
     const fetchDocuments = async () => {
       try {
         const res = await axios.get(API_URLS.GET_DOCUMENTS, {

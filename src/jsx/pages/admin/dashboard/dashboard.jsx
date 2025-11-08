@@ -28,7 +28,7 @@ const Dashboard = () => {
   const [loadingConcepts, setLoadingConcepts] = useState(false);
 
   useEffect(() => {
-    document.title = "Prodigy | Admin Dashboard";
+    document.title = "Dashboard Admin | Prodigy Academy";
   }, []);
 
 const exportLocationDetailsCSV = () => {
