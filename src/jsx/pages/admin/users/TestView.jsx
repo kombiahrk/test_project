@@ -37,6 +37,56 @@ const TestView = () => {
   // --------------------------
   // Fetch Test Data (FIXED KEY INITIALIZATION)
   // --------------------------
+  
+  // NEW CODE: Memoized calculation to map section letters to their titles
+    const sectionTitleMap = useMemo(() => {
+      if (!testData?.test) return {};
+  
+      const map = {};
+      const testDetails = testData.test;
+  
+      const expandRange = (rangeStr) => {
+        if (!rangeStr || !rangeStr.includes("-")) return [];
+        const [startChar, endChar] = rangeStr
+          .split("-")
+          .map((c) => c.trim().toUpperCase());
+        if (!startChar || !endChar) return [];
+  
+        const start = startChar.charCodeAt(0);
+        const end = endChar.charCodeAt(0);
+        const result = [];
+        for (let i = start; i <= end; i++) {
+          result.push(String.fromCharCode(i));
+        }
+        return result;
+      };
+  
+      const processCategory = (categoryString, title) => {
+        if (
+          !categoryString ||
+          categoryString.trim().toUpperCase() === "N" ||
+          categoryString.trim() === ""
+        ) {
+          return;
+        }
+        const parts = categoryString.split(",").map((p) => p.trim());
+        parts.forEach((part) => {
+          if (part.includes("-")) {
+            expandRange(part).forEach((letter) => {
+              map[letter] = title;
+            });
+          } else if (part) {
+            map[part.toUpperCase()] = title;
+          }
+        });
+      };
+  
+      processCategory(testDetails.by_listening, "By Listening");
+      processCategory(testDetails.by_seeing, "By Seeing");
+      processCategory(testDetails.by_abacus, "By Abacus");
+      
+      return map;
+    }, [testData]);
   const fetchTestData = async () => {
     if (!token) {
       console.error("Token not found!");
@@ -64,7 +114,7 @@ const TestView = () => {
 
       if (response.data.status) {
         setTestData(response.data);
-        setEditable(response.data.test?.editable === true);
+        setEditable(response.data.editable === true);
         document.title = response.data.test?.name 
           ? `${response.data.test.name} | Prodigy Academy`
           : "Prodigy Academy";
@@ -316,9 +366,13 @@ const updateAnswerAPI = async () => {
                   size="sm"
                   className="me-1 mb-1"
                   onClick={() => {
-                    document
-                      .getElementById(`section-${letter}`)
-                      ?.scrollIntoView({ behavior: "smooth" });
+                    const element = document.getElementById(`section-${letter}`);
+                    if (element) {
+                        const headerOffset = 150; // Adjust as needed
+                        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+                        const offsetPosition = elementPosition - headerOffset;
+                        window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+                    }
                   }}
                 >
                   {letter}
@@ -370,9 +424,17 @@ const updateAnswerAPI = async () => {
           {test.questions.map((section, secIndex) => {
             const header = section[0][0];
             const questionList = section.slice(1);
+            // NEW CODE: Get the section title from the map
+            const sectionTitle = sectionTitleMap[header];
 
             return (
               <div key={secIndex} id={`section-${header}`} className="mb-5">
+                {/* NEW CODE: Display the section title */}
+                {sectionTitle && (
+                  <h4 className="bg-primary text-white px-3 py-2 rounded d-inline-block mb-4">
+                    {sectionTitle}
+                  </h4>
+                )}
                
                 <div
                   className="d-flex flex-wrap justify-content-start"
@@ -467,6 +529,7 @@ const updateAnswerAPI = async () => {
                             type="text"
                             value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
                             onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
+                            readOnly={!editable} // Still apply readOnly for non-editable state
                             style={{
                               width: "70px",       
                               height: "35px",    

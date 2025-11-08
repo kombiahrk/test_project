@@ -168,6 +168,57 @@ const ViewAllTest = () => {
       });
     }
   };
+  
+  const sectionTitleMap = useMemo(() => {
+    if (!testDetails) return {};
+
+    const map = {};
+
+    const expandRange = (rangeStr) => {
+      if (!rangeStr || !rangeStr.includes("-")) return [];
+      const [startChar, endChar] = rangeStr
+        .split("-")
+        .map((c) => c.trim().toUpperCase());
+      if (!startChar || !endChar) return [];
+
+      const start = startChar.charCodeAt(0);
+      const end = endChar.charCodeAt(0);
+      const result = [];
+      for (let i = start; i <= end; i++) {
+        result.push(String.fromCharCode(i));
+      }
+      return result;
+    };
+
+    const processCategory = (categoryString, title) => {
+      if (
+        !categoryString ||
+        categoryString.trim().toUpperCase() === "N" ||
+        categoryString.trim() === ""
+      ) {
+        return;
+      }
+
+      const parts = categoryString.split(",").map((p) => p.trim());
+      parts.forEach((part) => {
+        if (part.includes("-")) {
+          const expanded = expandRange(part);
+          expanded.forEach((letter) => {
+            map[letter] = title;
+          });
+        } else if (part) {
+          map[part.toUpperCase()] = title;
+        }
+      });
+    };
+
+    processCategory(testDetails.by_listening, "By Listening");
+    processCategory(testDetails.by_seeing, "By Seeing");
+    processCategory(testDetails.by_abacus, "By Abacus");
+
+    return map;
+  }, [testDetails]);
+  // NEW CODE END
 
   if (loading) {
     return (
@@ -364,6 +415,22 @@ const ViewAllTest = () => {
                 id={`section-${sectionLetter}`}
                 className="mb-4"
               >
+                {/* NEW CODE START: Display the section title */}
+                {sectionTitleMap[sectionLetter] && (
+                  <p
+                    style={{
+                      color: "white",
+                      backgroundColor: "#29b6f6",
+                      padding: "5px 10px",
+                      borderRadius: "4px",
+                      display: "inline-block",
+                      margin: "0 0 20px 0",
+                    }}
+                  >
+                    {sectionTitleMap[sectionLetter]}
+                  </p>
+                )}
+                {/* NEW CODE END */}
                 <div className="d-flex flex-wrap justify-content-start">
                   {" "}
                   {sectionData[0].map((header, colIndex) => (

@@ -114,9 +114,13 @@ const CustomStyles = () => (
 const scrollToSection = (id) => {
   const element = document.getElementById(id);
   if (element) {
-    element.scrollIntoView({
+    const headerOffset = 220; // Adjust this value based on your sticky header's height
+    const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+    const offsetPosition = elementPosition - headerOffset;
+
+    window.scrollTo({
+      top: offsetPosition,
       behavior: "smooth",
-      block: "start",
     });
   }
 };
@@ -177,6 +181,56 @@ const TestTakingPage = () => {
 
   const answersRef = useRef(answers);
   answersRef.current = answers;
+
+  // NEW: Memoized calculation to map section letters to their titles
+  const sectionTitleMap = useMemo(() => {
+    if (!testData?.test) return {};
+
+    const map = {};
+    const testDetails = testData.test;
+
+    const expandRange = (rangeStr) => {
+      if (!rangeStr || !rangeStr.includes("-")) return [];
+      const [startChar, endChar] = rangeStr
+        .split("-")
+        .map((c) => c.trim().toUpperCase());
+      if (!startChar || !endChar) return [];
+
+      const start = startChar.charCodeAt(0);
+      const end = endChar.charCodeAt(0);
+      const result = [];
+      for (let i = start; i <= end; i++) {
+        result.push(String.fromCharCode(i));
+      }
+      return result;
+    };
+
+    const processCategory = (categoryString, title) => {
+      if (
+        !categoryString ||
+        categoryString.trim().toUpperCase() === "N" ||
+        categoryString.trim() === ""
+      ) {
+        return;
+      }
+      const parts = categoryString.split(",").map((p) => p.trim());
+      parts.forEach((part) => {
+        if (part.includes("-")) {
+          expandRange(part).forEach((letter) => {
+            map[letter] = title;
+          });
+        } else if (part) {
+          map[part.toUpperCase()] = title;
+        }
+      });
+    };
+
+    processCategory(testDetails.by_listening, "By Listening");
+    processCategory(testDetails.by_seeing, "By Seeing");
+    processCategory(testDetails.by_abacus, "By Abacus");
+
+    return map;
+  }, [testData]);
 
   const lockCell = (sectionKey, qNo) => {
     if (isSpeedTest && answers[sectionKey]?.[qNo]) {
@@ -474,93 +528,102 @@ const TestTakingPage = () => {
     if (!testData || !testData.questions) return null;
     let inputIndex = 0;
 
-    return Object.entries(testData.questions).map(([sectionKey, section]) => (
-      <React.Fragment key={sectionKey}>
-        <h2
-          id={`section-${sectionKey}`}
-          className="fw-bold mb-3"
-          style={{ scrollMarginTop: "200px" }}
-        ></h2>
+    return Object.entries(testData.questions).map(([sectionKey, section]) => {
+      // NEW: Get the section title from our map
+      const sectionTitle = sectionTitleMap[sectionKey];
 
-        <div className="row">
-          {Object.entries(section.questions).map(([qNo, questionList]) => {
-            const answerValue = answers[sectionKey]?.[qNo];
-            const isAnswered =
-              answerValue !== null &&
-              answerValue !== undefined &&
-              answerValue.toString() !== "";
-            const currentInputIndex = inputIndex;
-            inputIndex++;
-            const cellId = `${sectionKey}-${qNo}`;
+      return (
+        <React.Fragment key={sectionKey}>
+          {/* NEW: Display the section title if it exists */}
+          {sectionTitle && (
+            <h4
+              id={`section-${sectionKey}`}
+              className="bg-success text-white px-3 py-2 rounded d-inline-block mb-4"
+            >
+              {sectionTitle}
+            </h4>
+          )}
 
-            return (
-              <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
-                <ul
-                  className="stu_book_ques"
-                  style={{ listStyleType: "none", paddingLeft: 0 }}
-                >
-                  <li
-                    style={{
-                      textAlign: "center",
-                      marginBottom: "5px",
-                      fontWeight: "bold",
-                      color: "black",
-                      padding: "5px 0",
-                    }}
+          <div className="row">
+            {Object.entries(section.questions).map(([qNo, questionList]) => {
+              const answerValue = answers[sectionKey]?.[qNo];
+              const isAnswered =
+                answerValue !== null &&
+                answerValue !== undefined &&
+                answerValue.toString() !== "";
+              const currentInputIndex = inputIndex;
+              inputIndex++;
+              const cellId = `${sectionKey}-${qNo}`;
+
+              return (
+                <div key={qNo} className="col-lg-1 col-md-2 col-sm-3 col-4">
+                  <ul
+                    className="stu_book_ques"
+                    style={{ listStyleType: "none", paddingLeft: 0 }}
                   >
-                    {sectionKey}-{qNo}
-                  </li>
-                  {questionList.slice(0, -1).map((q, i) => (
                     <li
-                      key={i}
                       style={{
-                        borderTop: "1px solid #B8B8B8",
                         textAlign: "center",
-                        padding: "5px",
-                        minHeight: "30px",
+                        marginBottom: "5px",
+                        fontWeight: "bold",
                         color: "black",
+                        padding: "5px 0",
                       }}
                     >
-                      {q}
+                      {sectionKey}-{qNo}
                     </li>
-                  ))}
-                  <li style={{ borderTop: "1px solid #B8B8B8" }}>
-                    <input
-                      type="text"
-                      value={answerValue || ""}
-                      onChange={(e) =>
-                        handleAnswerChange(sectionKey, qNo, e.target.value)
-                      }
-                      onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
-                      style={{
-                        textAlign: "center",
-                        width: "100%",
-                        border: "none",
-                        height: "35px",
-                      }}
-                      className={`form-control ${
-                        isAnswered ? "correct-answer" : ""
-                      }`}
-                      placeholder="Ans"
-                      autoComplete="off"
-                      ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                      onBlur={() => lockCell(sectionKey, qNo)}
-                      disabled={
-                        isPaused ||
-                        !isTestStarted ||
-                        timeLeft <= 0 ||
-                        (isSpeedTest && lockedCells[cellId])
-                      }
-                    />
-                  </li>
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        <hr />
-      </React.Fragment>
-    ));
+                    {questionList.slice(0, -1).map((q, i) => (
+                      <li
+                        key={i}
+                        style={{
+                          borderTop: "1px solid #B8B8B8",
+                          textAlign: "center",
+                          padding: "5px",
+                          minHeight: "30px",
+                          color: "black",
+                        }}
+                      >
+                        {q}
+                      </li>
+                    ))}
+                    <li style={{ borderTop: "1px solid #B8B8B8" }}>
+                      <input
+                        type="text"
+                        value={answerValue || ""}
+                        onChange={(e) =>
+                          handleAnswerChange(sectionKey, qNo, e.target.value)
+                        }
+                        onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                        style={{
+                          textAlign: "center",
+                          width: "100%",
+                          border: "none",
+                          height: "35px",
+                        }}
+                        className={`form-control ${
+                          isAnswered ? "correct-answer" : ""
+                        }`}
+                        placeholder="Ans"
+                        autoComplete="off"
+                        ref={(el) => (inputRefs.current[currentInputIndex] = el)}
+                        onBlur={() => lockCell(sectionKey, qNo)}
+                        disabled={
+                          isPaused ||
+                          !isTestStarted ||
+                          timeLeft <= 0 ||
+                          (isSpeedTest && lockedCells[cellId])
+                        }
+                      />
+                    </li>
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+          <hr />
+        </React.Fragment>
+      );
+    });
   };
 
   if (loading) {
@@ -665,8 +728,7 @@ const TestTakingPage = () => {
                   className="btn btn-outline-success btn-sm"
                   onClick={() => scrollToSection(`section-${sectionKey}`)}
                 >
-                  {sectionKey}{" "}
-                  {section.lessonName ? `(${section.lessonName})` : ""}
+                  {sectionKey}
                 </button>
               )
             )}

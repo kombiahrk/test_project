@@ -152,9 +152,9 @@ const CreateTest = () => {
     form.append("test_mode", formData.testMode || "");
     form.append("test_duration", formData.testDuration || "");
     form.append("test_name", formData.testName || "");
-    form.append("listening", formData.listening || "");
-    form.append("seeing", formData.seeing || "");
-    form.append("abacus", formData.abacus || "");
+    form.append("by_listening", formData.listening || "");
+    form.append("by_seeing", formData.seeing || "");
+    form.append("by_abacus", formData.abacus || "");
 
     if (formData.testFile) {
       form.append("test", formData.testFile);
@@ -378,7 +378,7 @@ const CreateTest = () => {
                 </Col>
               </Row>
 
-              {/* <Row>
+              <Row>
                 <Col md={4} className="mb-3">
                   <Form.Group>
                     <Form.Label>By Listening</Form.Label>
@@ -415,7 +415,7 @@ const CreateTest = () => {
                     />
                   </Form.Group>
                 </Col>
-              </Row> */}
+              </Row>
 
               <Row>
                 <Col md={12} className="mb-3">
