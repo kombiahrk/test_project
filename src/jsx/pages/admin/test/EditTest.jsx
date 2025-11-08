@@ -144,6 +144,9 @@ const EditTest = () => {
     );
     formData.append("test_name", testName);
     formData.append("test_duration", testDuration);
+    formData.append("by_listening", byListening);
+    formData.append("by_seeing", bySeeing);
+    formData.append("by_abacus", byAbacus);
 
 
     if (selectedFile) {
@@ -319,7 +322,7 @@ const EditTest = () => {
                   </Col>
                 </Row>
 
-                {/* <Row className="mb-4">
+                <Row className="mb-4">
                   <Col md={4}>
                     <Form.Group controlId="formByListening">
                       <Form.Label>By Listening</Form.Label>
@@ -353,7 +356,7 @@ const EditTest = () => {
                       />
                     </Form.Group>
                   </Col>
-                </Row> */}
+                </Row>
 
                 <Form.Group controlId="formTestQuestions" className="mb-4">
                   <Form.Label>
