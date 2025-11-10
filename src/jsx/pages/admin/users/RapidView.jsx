@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
 import Swal from "sweetalert2";
-import Profile from '../../../../assets/images/profile/user-profile.jpg'
+import Profile from "../../../../assets/images/profile/user-profile.jpg";
 
 const RapidAdminView = () => {
   const { testId: testId, resultId: resultId } = useParams(); // Get test ID from URL
@@ -103,9 +103,7 @@ const RapidAdminView = () => {
         }
 
         const data = res.data.data;
-        document.title = data.test?.name 
-          ? `${data.test.name} - ${data.test.question_time} | Prodigy Academy`
-          : "Prodigy Academy";
+        document.title = data.test?.name ? `${data.test.name} - ${data.test.question_time} | Prodigy Academy` : "Prodigy Academy";
         // ✅ Make sure questions have the stored answers
         Object.keys(data.questions || {}).forEach((sectionKey) => {
           const section = data.questions[sectionKey];
@@ -140,13 +138,31 @@ const RapidAdminView = () => {
     );
 
   if (error) return <div className="text-danger text-center my-5">{error}</div>;
-  if (!testData)
-    return <div className="text-center my-5">No test data found</div>;
+  if (!testData) return <div className="text-center my-5">No test data found</div>;
 
   const questionGroups = testData.questions || {};
   const testsdetails = testData.test || {};
   const userdetails = testData.user || {};
   const sectionKeys = Object.keys(questionGroups);
+
+  let totalQuestions = 0;
+  let answeredCount = 0;
+  let correctCount = 0;
+
+  sectionKeys.forEach((sectionKey) => {
+    const section = questionGroups[sectionKey];
+    const questions = section?.questions || {};
+
+    Object.values(questions).forEach((questionData) => {
+      totalQuestions++;
+      if (questionData.user_answered && questionData.user_answered !== "") {
+        answeredCount++;
+        if (questionData.status === "correct") {
+          correctCount++;
+        }
+      }
+    });
+  });
 
   const topButtons = sectionKeys.map((key) => ({
     id: `section-${key.replace(/\s/g, "")}`,
@@ -159,21 +175,7 @@ const RapidAdminView = () => {
       <Row className="g-3">
         <Col md={2}>
           <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-center">
-            <div className="text-center">
-              {userdetails.photo_url ? (
-                <img
-                  src={userdetails.photo_url}
-                  width={100}
-                  alt="User Profile"
-                />
-              ) : (
-                <img
-                  src={Profile}
-                  width={100}
-                  alt="Default Profile"
-                />
-              )}
-            </div>
+            <div className="text-center">{userdetails.photo_url ? <img src={userdetails.photo_url} width={100} alt="User Profile" /> : <img src={Profile} width={100} alt="Default Profile" />}</div>
           </Card>
         </Col>
         <Col md={10}>
@@ -192,7 +194,7 @@ const RapidAdminView = () => {
                 <FaPenSquare className="text-secondary fs-1" />
                 <div className="text-end">
                   <h5 className="mb-0">
-                    {testData?.test.answered_count} / {testsdetails?.total_questions}
+                    {answeredCount} / {totalQuestions}
                   </h5>
                   <small className="text-muted">Answered</small>
                 </div>
@@ -203,7 +205,7 @@ const RapidAdminView = () => {
                 <FaCheckSquare className="text-secondary fs-1" />
                 <div className="text-end">
                   <h5 className="mb-0">
-                    {testData?.score}
+                    {correctCount} / {answeredCount || 0}
                   </h5>
                   <small className="text-muted">Score</small>
                 </div>
@@ -221,9 +223,7 @@ const RapidAdminView = () => {
                   </div>
                 </div>
                 <div className="text-end">
-                  <h5 className="mb-0">
-                    {testsdetails?.name}
-                  </h5>
+                  <h5 className="mb-0">{testsdetails?.name}</h5>
                   <small className="text-muted">Test name</small>
                 </div>
               </Card>
@@ -232,9 +232,7 @@ const RapidAdminView = () => {
               <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
                 <FaClock className="text-secondary fs-1" />
                 <div className="text-end">
-                  <h5 className="mb-0">
-                    {testData.test_end_date}
-                  </h5>
+                  <h5 className="mb-0">{testData.test_end_date}</h5>
                   <small className="text-muted">Test Time</small>
                 </div>
               </Card>
@@ -247,16 +245,7 @@ const RapidAdminView = () => {
       <Card className="shadow-sm mb-4 p-3">
         <div className="d-flex flex-wrap gap-2">
           {topButtons.map((btn) => (
-            <Button
-              key={btn.id}
-              size="sm"
-              variant="primary"
-              onClick={() =>
-                document
-                  .getElementById(btn.id)
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-            >
+            <Button key={btn.id} size="sm" variant="primary" onClick={() => document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" })}>
               {btn.label}
             </Button>
           ))}
@@ -277,11 +266,7 @@ const RapidAdminView = () => {
         const questions = section.questions || {};
 
         return (
-          <Card
-            className="shadow-sm mb-4"
-            key={sectionKey}
-            id={`section-${cleanKey}`}
-          >
+          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
             <Card.Header>
               <h6 className="fw-bold mb-0">{section.title || sectionKey}</h6>
             </Card.Header>
@@ -296,29 +281,16 @@ const RapidAdminView = () => {
               }}
             >
               {Object.entries(questions).map(([qKey, questionObj], idx) => {
-                const {
-                  data: dataArray = [],
-                  user_answered,
-                  correct_answer,
-                } = questionObj;
+                const { data: dataArray = [], user_answered, correct_answer } = questionObj;
 
                 // ✅ Get correct answer value
-                const correctAnswerValue = section.answers
-                  ? section.answers[qKey]
-                  : null;
+                const correctAnswerValue = section.answers ? section.answers[qKey] : null;
 
-                const hasAnswered =
-                  user_answered !== undefined &&
-                  user_answered !== null &&
-                  user_answered !== "";
+                const hasAnswered = user_answered !== undefined && user_answered !== null && user_answered !== "";
                 const isCorrect = hasAnswered && correct_answer === true;
 
                 return (
-                  <div
-                    key={qKey}
-                    className="d-flex flex-column mb-3"
-                    style={{ minWidth: "70px" }}
-                  >
+                  <div key={qKey} className="d-flex flex-column mb-3" style={{ minWidth: "70px" }}>
                     {/* 🟩 Question Header (e.g. RapidA 1) */}
                     <div
                       className="d-flex align-items-center justify-content-center border fw-semibold"
@@ -361,12 +333,8 @@ const RapidAdminView = () => {
                         onChange={(e) => {
                           const newAnswer = e.target.value;
                           setTestData((prev) => {
-                            const newQuestions = JSON.parse(
-                              JSON.stringify(prev.questions)
-                            );
-                            newQuestions[sectionKey].questions[
-                              qKey
-                            ].user_answered = newAnswer;
+                            const newQuestions = JSON.parse(JSON.stringify(prev.questions));
+                            newQuestions[sectionKey].questions[qKey].user_answered = newAnswer;
                             return { ...prev, questions: newQuestions };
                           });
                         }}
@@ -382,17 +350,9 @@ const RapidAdminView = () => {
                               : questionObj.status === "wrong"
                               ? "#dc3545" // ❌ Red
                               : "#fff", // ⚪ White
-                          color:
-                            questionObj.status === "correct"
-                              ? "white"
-                              : questionObj.status === "wrong"
-                              ? "white"
-                              : "black",
+                          color: questionObj.status === "correct" ? "white" : questionObj.status === "wrong" ? "white" : "black",
                           borderRadius: "4px 4px 0 0",
-                          cursor:
-                            questionObj.status === "correct"
-                              ? "not-allowed"
-                              : "text",
+                          cursor: questionObj.status === "correct" ? "not-allowed" : "text",
                         }}
                       />
 

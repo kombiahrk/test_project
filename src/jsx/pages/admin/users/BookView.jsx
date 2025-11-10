@@ -150,6 +150,25 @@ const BookView = () => {
   const book_info = bookData?.book_info || {};
   const sectionKeys = Object.keys(book_info.questions || {});
 
+  let totalQuestions = 0;
+  let answeredCount = 0;
+  let correctCount = 0;
+
+  sectionKeys.forEach((sectionKey) => {
+    const section = book_info.questions[sectionKey];
+    const questions = section?.questions || {};
+
+    Object.values(questions).forEach((questionData) => {
+      totalQuestions++;
+      if (questionData.user_answer && questionData.user_answer !== "") {
+        answeredCount++;
+        if (questionData.status === "correct") {
+          correctCount++;
+        }
+      }
+    });
+  });
+
   const topButtons = sectionKeys.map((key) => {
     const cleanKey = key.replace(/\s|\n/g, "");
     return {
@@ -183,7 +202,7 @@ const BookView = () => {
                 <FaPenSquare className="text-secondary fs-1" />
                 <div className="text-end">
                   <h5 className="mb-0">
-                    {bookData.book_answer?.score} / {bookData.book_answer?.total_questions}
+                    {answeredCount} / {totalQuestions}
                   </h5>
                   <small className="text-muted">Answered</small>
                 </div>
@@ -193,7 +212,9 @@ const BookView = () => {
               <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
                 <FaCheckSquare className="text-secondary fs-1" />
                 <div className="text-end">
-                  <h5 className="mb-0">{bookData.book_answer?.score}</h5>
+                  <h5 className="mb-0">
+                    {correctCount} / {answeredCount || 0}
+                  </h5>
                   <small className="text-muted">Score</small>
                 </div>
               </Card>
