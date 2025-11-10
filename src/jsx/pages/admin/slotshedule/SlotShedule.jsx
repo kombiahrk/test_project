@@ -589,9 +589,17 @@ if (totalPages > 1) {
     };
 
     const dayLabelObj = daysOrder.find(d => d.abbr === slot.day);
-const dayDisplay = dayLabelObj
-  ? `${dayLabelObj.label}` // e.g. "Mon, 21 Oct"
-  : slot.day;
+    
+    const currentYear = new Date().getFullYear();
+
+    const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
+    const formattedDate = date.toISOString().split("T")[0];
+    // console.log(formattedDate);
+    
+    const locObj = locations.find((loc) => loc.name === slot.location);
+    const dayDisplay = dayLabelObj
+      ? `${dayLabelObj.label}` // e.g. "Mon, 21 Oct"
+      : slot.day;
     // Initial Swal with a static search input + container for list
     Swal.fire({
       title: `${dayDisplay}<br>${slot.time}`,
@@ -634,6 +642,7 @@ const dayDisplay = dayLabelObj
               concept_id: slot.concept_id,
               slot_id: slot.slot_id,
               user_id: selectedUserId,
+              loc_id: locObj.id,
             }),
           });
 

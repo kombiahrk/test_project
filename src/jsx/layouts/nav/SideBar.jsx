@@ -17,7 +17,7 @@ const initialState = {
 
 const SideBar = () => {
   const { menuList, loading } = useMenuList();
-  console.log("Loaded Menus:", menuList);
+  // console.log("Loaded Menus:", menuList);
 
   const {
     iconHover,
