@@ -1,17 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Row,
-  Col,
-  Card,
-  Button,
-  Badge,
-  Spinner,
-  Tab,
-  Tabs,
-  Table,
-  Form,
-  Pagination,
-} from "react-bootstrap";
+import { Row, Col, Card, Button, Badge, Spinner, Tab, Tabs, Table, Form, Pagination } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
@@ -21,6 +9,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
+import moment from "moment";
 
 const ViewUser = () => {
   const { id } = useParams();
@@ -62,10 +51,7 @@ const ViewUser = () => {
   const totalPages = Math.ceil(rapidTests.length / itemsPerPage);
 
   // Slice data for current page
-  const currentItems = rapidTests.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const currentItems = rapidTests.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -98,19 +84,13 @@ const ViewUser = () => {
   useEffect(() => {
     const fetchBookIssues = async () => {
       try {
-        const res = await axios.post(
-          API_URLS.SHOW_BOOK_ISSUE,
-          { user_id: id },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const res = await axios.post(API_URLS.SHOW_BOOK_ISSUE, { user_id: id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
 
         if (res.data.status) {
           const userLevelId = res.data.user?.level_id || 0;
           const answers = (res.data.answers || []).map((a) => ({
             ...a,
-            status: a.payment?.status
-              ? a.payment.status.toLowerCase()
-              : "unpaid",
+            status: a.payment?.status ? a.payment.status.toLowerCase() : "unpaid",
             amount: a.payment?.amount || "",
             receipt_date: a.payment?.receipt_date || null,
             book_issue_date: a.book_issue_date || null,
@@ -132,19 +112,14 @@ const ViewUser = () => {
   useEffect(() => {
     const fetchLevelBookIssues = async () => {
       try {
-        const res = await axios.get(
-          `${API_URLS.LEVEL_BOOK_RESULTS}?user_id=${id}`
-        );
+        const res = await axios.get(`${API_URLS.LEVEL_BOOK_RESULTS}?user_id=${id}`);
 
         if (res.data?.status) {
           setLevelBookIssues(res.data.level_book_issue || []);
           setLastLevelBookDiff(res.data.level_bi_last_date || null);
           console.log(res.data.slot_data);
           if (res.data.slot_data && Array.isArray(res.data.slot_data)) {
-            const formattedSlots = res.data.slot_data
-              .filter(Boolean)
-              .slice(0, 2)
-              .join(", ");
+            const formattedSlots = res.data.slot_data.filter(Boolean).slice(0, 2).join(", ");
 
             setUserSelectedSlot(formattedSlots || null);
           } else {
@@ -240,6 +215,7 @@ const ViewUser = () => {
   }, [id]);
 
   // --- Fetch performance results ---
+
   useEffect(() => {
     const fetchPerformance = async () => {
       try {
@@ -248,7 +224,41 @@ const ViewUser = () => {
         });
 
         if (res.data?.status) {
-          setPerformance(res.data.data);
+          const data = res.data.data;
+          const fivePP = data.five_pp_score || [];
+
+          if (fivePP.length > 0) {
+            const sorted = [...fivePP].sort((a, b) => moment(a.month_year, "MMMM-YYYY").diff(moment(b.month_year, "MMMM-YYYY")));
+
+            const startMonth = moment(sorted[0].month_year, "MMMM-YYYY");
+            const endMonth = moment(sorted[sorted.length - 1].month_year, "MMMM-YYYY");
+
+            const allMonths = [];
+            const temp = startMonth.clone();
+
+            while (temp.isSameOrBefore(endMonth)) {
+              allMonths.push(temp.format("MMMM-YYYY"));
+              temp.add(1, "month");
+            }
+
+            const merged = allMonths.map((month) => {
+              const existing = fivePP.find((f) => f.month_year === month);
+              return (
+                existing || {
+                  month_year: month,
+                  score: 0,
+                  total_days: 0,
+                }
+              );
+            });
+
+            setPerformance({
+              ...data,
+              five_pp_score: merged.reverse(),
+            });
+          } else {
+            setPerformance(data);
+          }
         } else {
           setError("Failed to fetch performance results");
         }
@@ -295,11 +305,7 @@ const ViewUser = () => {
   useEffect(() => {
     const fetchBookResults = async () => {
       try {
-        const res = await axios.post(
-          API_URLS.GET_BOOK_RESULTS,
-          { user_id: id },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const res = await axios.post(API_URLS.GET_BOOK_RESULTS, { user_id: id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
 
         if (res.data?.status) {
           setBookResults(res.data.book_answers || []);
@@ -336,9 +342,7 @@ const ViewUser = () => {
           document.title = `${u.name} - View User`;
 
           setUser({
-            image: u.photo_name
-              ? `${u.photo_name}`
-              : "https://via.placeholder.com/300x200.png?text=Student+Image",
+            image: u.photo_name ? `${u.photo_name}` : "https://via.placeholder.com/300x200.png?text=Student+Image",
             fullName: u.name,
             userId: u.user_id,
             rollNumber: u.roll_no,
@@ -351,12 +355,8 @@ const ViewUser = () => {
             sex: u.sex,
             contact: u.contact_1,
             whatsapp: u.contact_2,
-            slot1: u.slot_1_day
-              ? `${u.slot_1_day} (${u.slot_1_from} - ${u.slot_1_to})`
-              : "-",
-            slot2: u.slot_2_day
-              ? `${u.slot_2_day} (${u.slot_2_from} - ${u.slot_2_to})`
-              : "-",
+            slot1: u.slot_1_day ? `${u.slot_1_day} (${u.slot_1_from} - ${u.slot_1_to})` : "-",
+            slot2: u.slot_2_day ? `${u.slot_2_day} (${u.slot_2_from} - ${u.slot_2_to})` : "-",
             address: u.address,
             concept_slots: u.concept_slots || [],
             premium_user: u.premium_user || [],
@@ -391,9 +391,7 @@ const ViewUser = () => {
             result: String(a.result),
             toper_rank: a.toper_rank || null,
             book_issue_date: a.book_issue_date,
-            new_level_id: Number(newCalibreId)
-              ? Number(newCalibreId)
-              : a.new_level_id,
+            new_level_id: Number(newCalibreId) ? Number(newCalibreId) : a.new_level_id,
 
             payment: {
               receipt_date: a.receipt_date || null,
@@ -420,51 +418,42 @@ const ViewUser = () => {
 
   const ActionButtons = () => (
     <div className="d-flex justify-content-end align-items-end flex-column">
-      {
-        user.next_fees_date && (
-          <h5 id="next-fees" style={{fontSize: "18px"}}>
-            <Badge bg={badgeColor}>
-              Next Fees Date:{" "}
-              {user?.next_fees_date && !Array.isArray(user.next_fees_date) && user.next_fees_date.length > 0
-                    ? new Date(user.next_fees_date).toLocaleDateString()
-                    : "No Payment Yet"}
-            </Badge>
-          </h5>
+      {user.next_fees_date && (
+        <h5 id="next-fees" style={{ fontSize: "18px" }}>
+          <Badge bg={badgeColor}>Next Fees Date: {user?.next_fees_date && !Array.isArray(user.next_fees_date) && user.next_fees_date.length > 0 ? new Date(user.next_fees_date).toLocaleDateString() : "No Payment Yet"}</Badge>
+        </h5>
       )}
       <div className="d-flex justify-content-end" style={{ gap: "10px" }}>
-      <Link to="/all-user" className="btn btn-primary">
-        Users
-      </Link>
-      <Link
-        to={`/edit-user/${Number(id)}`}
-        className="btn btn-primary"
-        style={{
-          backgroundColor: "#7E4BF4",
-          borderColor: "#7E4BF4",
-        }}
-      >
-        Edit
-      </Link>
-      <Link
-        to={`/show-homework/${Number(id)}`}
-        className="btn btn-primary"
-        style={{
-          backgroundColor: "#28A745",
-          borderColor: "#28A745",
-        }}
-      >
-        Homeworks
-      </Link>
+        <Link to="/all-user" className="btn btn-primary">
+          Users
+        </Link>
+        <Link
+          to={`/edit-user/${Number(id)}`}
+          className="btn btn-primary"
+          style={{
+            backgroundColor: "#7E4BF4",
+            borderColor: "#7E4BF4",
+          }}
+        >
+          Edit
+        </Link>
+        <Link
+          to={`/show-homework/${Number(id)}`}
+          className="btn btn-primary"
+          style={{
+            backgroundColor: "#28A745",
+            borderColor: "#28A745",
+          }}
+        >
+          Homeworks
+        </Link>
       </div>
     </div>
   );
 
   if (loading) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ minHeight: "60vh" }}
-      >
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "60vh" }}>
         <Spinner animation="border" />
       </div>
     );
@@ -478,17 +467,16 @@ const ViewUser = () => {
   const nextFeesDate = new Date(user.next_fees_date);
   const diffTime = nextFeesDate - currentDate;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  let badgeColor = 'success';
+  let badgeColor = "success";
   if (user?.next_fees_date && user.next_fees_date.length == 0) {
     badgeColor = "secondary";
-  } 
+  }
 
-  
   if (diffDays <= 3 && diffDays >= 0) {
     console.log(diffDays);
-    badgeColor = 'warning';
+    badgeColor = "warning";
   } else if (diffDays < 0) {
-    badgeColor = 'danger';
+    badgeColor = "danger";
   }
 
   return (
@@ -539,25 +527,11 @@ const ViewUser = () => {
           }}
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-            {user.fullName} 
-            {" "}
-            <Badge bg="info">{user.calibre}</Badge>
-            {" "}
-            {console.log(user.premium_user)}
-            {user?.premium_user && (
-              <Badge bg="warning">
-                Premium student
-              </Badge>
-            )}
+            {user.fullName} <Badge bg="info">{user.calibre}</Badge> {console.log(user.premium_user)}
+            {user?.premium_user && <Badge bg="warning">Premium student</Badge>}
             <p style={{ marginTop: "10px", color: "rgb(68 68 68 / 75%)" }}>
-              {userSelectedSlot !== null && (
-                <span style={{ color: "green" }}>
-                  ({userSelectedSlot})
-                </span>
-              )}
-              {lastLevelBookDiff !== null && (
-                <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>
-              )}
+              {userSelectedSlot !== null && <span style={{ color: "green" }}>({userSelectedSlot})</span>}
+              {lastLevelBookDiff !== null && <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>}
             </p>
           </h5>
 
@@ -626,9 +600,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : bookResults.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
@@ -653,18 +625,7 @@ const ViewUser = () => {
                           <td>{item.status_label}</td>
                           <td className="text-center">
                             {/* 👇 View Icon Button */}
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="me-1"
-                              title="View"
-                              onClick={() =>
-                                window.open(
-                                  `/panel/book-view/${item.id}`,
-                                  "_blank"
-                                )
-                              }
-                            >
+                            <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/book-view/${item.id}`, "_blank")}>
                               <i className="bi bi-eye-fill"></i>
                             </Button>
                           </td>
@@ -680,9 +641,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : testResults.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <>
                     <Table striped bordered hover responsive>
@@ -699,42 +658,22 @@ const ViewUser = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {testResults
-                          .slice(
-                            (currentPage - 1) * itemsPerPage,
-                            currentPage * itemsPerPage
-                          )
-                          .map((item, idx) => (
-                            <tr key={item.id || idx}>
-                              <td>
-                                {(currentPage - 1) * itemsPerPage + idx + 1}
-                              </td>
-                              <td>{item.test_name}</td>
-                              <td>{item.test_start_date}</td>
-                              <td>{item.test_start_time}</td>
-                              <td>{item.total_score}</td>
-                              <td>{item.score}</td>
-                              <td>{item.history}</td>
-                              <td className="text-center">
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  className="me-1"
-                                  title="View"
-                                  onClick={() =>
-                                    window.open(
-                                      `/panel/test-view/${item.id}/${Number(
-                                        id
-                                      )}`,
-                                      "_blank"
-                                    )
-                                  }
-                                >
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
-                              </td>
-                            </tr>
-                          ))}
+                        {testResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
+                          <tr key={item.id || idx}>
+                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                            <td>{item.test_name}</td>
+                            <td>{item.test_start_date}</td>
+                            <td>{item.test_start_time}</td>
+                            <td>{item.total_score}</td>
+                            <td>{item.score}</td>
+                            <td>{item.history}</td>
+                            <td className="text-center">
+                              <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
+                                <i className="bi bi-eye-fill"></i>
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </Table>
 
@@ -742,11 +681,7 @@ const ViewUser = () => {
                     <div className="d-flex justify-content-center">
                       <Pagination>
                         {Array.from({ length: totalresultsPages }, (_, i) => (
-                          <Pagination.Item
-                            key={i + 1}
-                            active={i + 1 === currentPage}
-                            onClick={() => setCurrentPage(i + 1)}
-                          >
+                          <Pagination.Item key={i + 1} active={i + 1 === currentPage} onClick={() => setCurrentPage(i + 1)}>
                             {i + 1}
                           </Pagination.Item>
                         ))}
@@ -761,9 +696,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : asTestResults.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <>
                     <Table striped bordered hover responsive>
@@ -780,42 +713,22 @@ const ViewUser = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {asTestResults
-                          .slice(
-                            (currentPage - 1) * itemsPerPage,
-                            currentPage * itemsPerPage
-                          )
-                          .map((item, idx) => (
-                            <tr key={item.id || idx}>
-                              <td>
-                                {(currentPage - 1) * itemsPerPage + idx + 1}
-                              </td>
-                              <td>{item.test_name}</td>
-                              <td>{item.test_start_date}</td>
-                              <td>{item.test_start_time}</td>
-                              <td>{item.total_score}</td>
-                              <td>{item.score}</td>
-                              <td>{item.history}</td>
-                              <td className="text-center">
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  className="me-1"
-                                  title="View"
-                                  onClick={() =>
-                                    window.open(
-                                      `/panel/test-view/${item.id}/${Number(
-                                        id
-                                      )}`,
-                                      "_blank"
-                                    )
-                                  }
-                                >
-                                  <i className="bi bi-eye-fill"></i>
-                                </Button>
-                              </td>
-                            </tr>
-                          ))}
+                        {asTestResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
+                          <tr key={item.id || idx}>
+                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                            <td>{item.test_name}</td>
+                            <td>{item.test_start_date}</td>
+                            <td>{item.test_start_time}</td>
+                            <td>{item.total_score}</td>
+                            <td>{item.score}</td>
+                            <td>{item.history}</td>
+                            <td className="text-center">
+                              <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
+                                <i className="bi bi-eye-fill"></i>
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </Table>
 
@@ -823,11 +736,7 @@ const ViewUser = () => {
                     <div className="d-flex justify-content-center">
                       <Pagination>
                         {Array.from({ length: totalasresultsPages }, (_, i) => (
-                          <Pagination.Item
-                            key={i + 1}
-                            active={i + 1 === currentPage}
-                            onClick={() => setCurrentPage(i + 1)}
-                          >
+                          <Pagination.Item key={i + 1} active={i + 1 === currentPage} onClick={() => setCurrentPage(i + 1)}>
                             {i + 1}
                           </Pagination.Item>
                         ))}
@@ -842,9 +751,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : attendances.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No attendance records found!
-                  </div>
+                  <div className="alert alert-info text-center">No attendance records found!</div>
                 ) : (
                   <>
                     <Table striped bordered hover responsive>
@@ -862,47 +769,31 @@ const ViewUser = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {attendances
-                          .slice(
-                            (currentPage - 1) * itemsPerPage,
-                            currentPage * itemsPerPage
-                          )
-                          .map((item, idx) => (
-                            // {attendances.map((item, idx) => (
-                            <tr key={item.id}>
-                              <td>
-                                {(currentPage - 1) * itemsPerPage + idx + 1}
-                              </td>
-                              <td>{item.location}</td>
-                              <td>
-                                {new Date(item.date).toLocaleDateString()}
-                              </td>
-                              <td>{item.level}</td>
+                        {attendances.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
+                          // {attendances.map((item, idx) => (
+                          <tr key={item.id}>
+                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                            <td>{item.location}</td>
+                            <td>{new Date(item.date).toLocaleDateString()}</td>
+                            <td>{item.level}</td>
 
-                              <td>{item.present}</td>
-                              <td>{item.time}</td>
-                              <td>{item.hours}</td>
-                              <td>{item.hw}</td>
-                              <td>{item.score}</td>
-                            </tr>
-                          ))}
+                            <td>{item.present}</td>
+                            <td>{item.time}</td>
+                            <td>{item.hours}</td>
+                            <td>{item.hw}</td>
+                            <td>{item.score}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </Table>
                     {/* Pagination */}
                     <div className="d-flex justify-content-center">
                       <Pagination>
-                        {Array.from(
-                          { length: totalattendancePages },
-                          (_, i) => (
-                            <Pagination.Item
-                              key={i + 1}
-                              active={i + 1 === currentPage}
-                              onClick={() => setCurrentPage(i + 1)}
-                            >
-                              {i + 1}
-                            </Pagination.Item>
-                          )
-                        )}
+                        {Array.from({ length: totalattendancePages }, (_, i) => (
+                          <Pagination.Item key={i + 1} active={i + 1 === currentPage} onClick={() => setCurrentPage(i + 1)}>
+                            {i + 1}
+                          </Pagination.Item>
+                        ))}
                       </Pagination>
                     </div>
                   </>
@@ -911,9 +802,7 @@ const ViewUser = () => {
 
               <Tab eventKey="bookIssues" title="Book Issue Records">
                 {bookIssues.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No book issues found!
-                  </div>
+                  <div className="alert alert-info text-center">No book issues found!</div>
                 ) : (
                   <>
                     <Table bordered hover responsive>
@@ -936,14 +825,7 @@ const ViewUser = () => {
                       </thead>
                       <tbody>
                         {bookIssues.map((a, index) => (
-                          <tr
-                            key={a.id}
-                            style={
-                              modifiedBookIds.has(a.id)
-                                ? { backgroundColor: "#e8f5e9" }
-                                : {}
-                            }
-                          >
+                          <tr key={a.id} style={modifiedBookIds.has(a.id) ? { backgroundColor: "#e8f5e9" } : {}}>
                             <td>{index + 1}</td>
                             <td>{a.test_name}</td>
                             <td>{a.score}</td>
@@ -952,86 +834,24 @@ const ViewUser = () => {
                               {a.test_start_date} {a.test_start_time}
                             </td>
                             <td>
-                              <DatePicker
-                                selected={
-                                  a.receipt_date
-                                    ? new Date(a.receipt_date)
-                                    : null
-                                }
-                                onChange={(date) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "receipt_date",
-                                    date?.toISOString().split("T")[0]
-                                  )
-                                }
-                                dateFormat="yyyy-MM-dd"
-                                className="form-control"
-                                placeholderText="Select date"
-                              />
+                              <DatePicker selected={a.receipt_date ? new Date(a.receipt_date) : null} onChange={(date) => updateBookIssueField(index, "receipt_date", date?.toISOString().split("T")[0])} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
                             </td>
                             <td style={{ minWidth: "100px" }}>
-                              <Form.Select
-                                value={a.status || "unpaid"}
-                                onChange={(e) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "status",
-                                    e.target.value
-                                  )
-                                }
-                              >
+                              <Form.Select value={a.status || "unpaid"} onChange={(e) => updateBookIssueField(index, "status", e.target.value)}>
                                 <option value="paid">Paid</option>
                                 <option value="unpaid">Unpaid</option>
                               </Form.Select>
                             </td>
                             <td style={{ minWidth: "100px" }}>
-                              <Form.Control
-                                type="number"
-                                value={a.amount || ""}
-                                onChange={(e) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "amount",
-                                    e.target.value
-                                  )
-                                }
-                              />
+                              <Form.Control type="number" value={a.amount || ""} onChange={(e) => updateBookIssueField(index, "amount", e.target.value)} />
                             </td>
                             <td style={{ minWidth: "80px" }}>
-                              <DatePicker
-                                selected={
-                                  a.book_issue_date
-                                    ? new Date(a.book_issue_date)
-                                    : null
-                                }
-                                onChange={(date) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "book_issue_date",
-                                    date?.toISOString().split("T")[0]
-                                  )
-                                }
-                                dateFormat="yyyy-MM-dd"
-                                className="form-control"
-                                placeholderText="Select date"
-                              />
+                              <DatePicker selected={a.book_issue_date ? new Date(a.book_issue_date) : null} onChange={(date) => updateBookIssueField(index, "book_issue_date", date?.toISOString().split("T")[0])} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
                             </td>
 
                             {/* Result Cell */}
                             <td style={{ minWidth: "150px" }}>
-                              <Form.Select
-                                value={
-                                  a.result ? a.result.trim().toUpperCase() : ""
-                                }
-                                onChange={(e) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "result",
-                                    e.target.value
-                                  )
-                                }
-                              >
+                              <Form.Select value={a.result ? a.result.trim().toUpperCase() : ""} onChange={(e) => updateBookIssueField(index, "result", e.target.value)}>
                                 <option value="">Select</option>
                                 <option value="CHAMPION">CHAMPION</option>
                                 <option value="CO-CHAMPION">Co-CHAMPION</option>
@@ -1047,13 +867,7 @@ const ViewUser = () => {
                                 // Bind to a new property, 'toper_rank' (adjust property name if needed)
                                 value={a.toper_rank || ""}
                                 // Update the new field
-                                onChange={(e) =>
-                                  updateBookIssueField(
-                                    index,
-                                    "toper_rank",
-                                    e.target.value
-                                  )
-                                }
+                                onChange={(e) => updateBookIssueField(index, "toper_rank", e.target.value)}
                               >
                                 <option value="">Select</option>
                                 <option value="1">1</option>
@@ -1072,28 +886,16 @@ const ViewUser = () => {
                         <label htmlFor="new_level" className="me-2 mb-0">
                           <b>New Calibre:</b>
                         </label>
-                      <Form.Select
-                        id="new_level"
-                        name="new_level"
-                        style={{ display: "inline-block", width: "auto" }}
-                        value={newCalibreId}
-                        onChange={(e) => setNewCalibreId(e.target.value)}
-                        disabled={calibreLoading}
-                      >
-                        <option value="">{calibreLoading ? "Loading..." : "Select"}</option>
-                        {calibres.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </Form.Select>
-
+                        <Form.Select id="new_level" name="new_level" style={{ display: "inline-block", width: "auto" }} value={newCalibreId} onChange={(e) => setNewCalibreId(e.target.value)} disabled={calibreLoading}>
+                          <option value="">{calibreLoading ? "Loading..." : "Select"}</option>
+                          {calibres.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </Form.Select>
                       </div>
-                      <Button
-                        variant="success"
-                        onClick={submitBookIssues}
-                        disabled={submittingBooks}
-                      >
+                      <Button variant="success" onClick={submitBookIssues} disabled={submittingBooks}>
                         {submittingBooks ? "Submitting..." : "Submit Changes"}
                       </Button>
                     </div>
@@ -1107,9 +909,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : rapidTests.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <>
                     <Table striped bordered hover responsive>
@@ -1129,9 +929,7 @@ const ViewUser = () => {
                       <tbody>
                         {currentItems.map((item, idx) => (
                           <tr key={item.id}>
-                            <td>
-                              {(currentPage - 1) * itemsPerPage + idx + 1}
-                            </td>
+                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
                             <td>{item.test_name}</td>
                             <td>{item.rapid_test_date}</td>
                             <td>{item.question_time}</td>
@@ -1140,18 +938,7 @@ const ViewUser = () => {
                             <td>{item.score}</td>
                             <td>{item.time_taken}</td>
                             <td>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                className="me-1"
-                                title="View"
-                                onClick={() =>
-                                  window.open(
-                                    `/panel/rapid-view/${item.test_id}/${item.id}?user_id=${userdata?.id}`,
-                                    "_blank"
-                                  )
-                                }
-                              >
+                              <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/rapid-view/${item.test_id}/${item.id}?user_id=${userdata?.id}`, "_blank")}>
                                 <i className="bi bi-eye-fill"></i>
                               </Button>
                             </td>
@@ -1164,11 +951,7 @@ const ViewUser = () => {
                     <div className="d-flex justify-content-center">
                       <Pagination>
                         {Array.from({ length: totalPages }, (_, i) => (
-                          <Pagination.Item
-                            key={i + 1}
-                            active={i + 1 === currentPage}
-                            onClick={() => handlePageChange(i + 1)}
-                          >
+                          <Pagination.Item key={i + 1} active={i + 1 === currentPage} onClick={() => handlePageChange(i + 1)}>
                             {i + 1}
                           </Pagination.Item>
                         ))}
@@ -1179,9 +962,7 @@ const ViewUser = () => {
               </Tab>
               <Tab eventKey="speed" title="Speed Perf">
                 {performance?.speed_test_result?.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
@@ -1209,9 +990,7 @@ const ViewUser = () => {
               {/* TAB 3: Rapid Test Performance */}
               <Tab eventKey="rapid" title="Rapid Perf">
                 {performance?.rapid_test_perf?.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No data found!
-                  </div>
+                  <div className="alert alert-info text-center">No data found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
@@ -1269,7 +1048,6 @@ const ViewUser = () => {
                 )}
               </Tab>
 
-
               {/* TAB 4: Assessment Test Results
                   <Tab eventKey="assessment" title="Assessment Test Results">
                     {performance?.assesment_test_result?.length === 0 ? (
@@ -1309,9 +1087,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : levelBookIssues.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No level book issue records found!
-                  </div>
+                  <div className="alert alert-info text-center">No level book issue records found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
@@ -1358,15 +1134,16 @@ const ViewUser = () => {
                             })
                           : "-";
 
-                        const lastDate =
-                          levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
-                          console.log(user.dateOfJoining);
+                        const lastDate = levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
+                        console.log(user.dateOfJoining);
                         return (
                           <>
                             <tr style={{ backgroundColor: "#e8f5e9", fontWeight: "bold" }}>
                               <td colSpan="7" style={{ color: "#2e7d32" }} align="center">
-                                <span><i className="lar la-clock fa-xl"></i></span> Joined on <b>{firstDate || "-"}</b> —{" "}
-                                {dateDiff(firstDate)} ago
+                                <span>
+                                  <i className="lar la-clock fa-xl"></i>
+                                </span>{" "}
+                                Joined on <b>{firstDate || "-"}</b> — {dateDiff(firstDate)} ago
                               </td>
                             </tr>
 
@@ -1376,20 +1153,20 @@ const ViewUser = () => {
                                 <td>{item.level}</td>
                                 <td>{item.book_issue_date || "-"}</td>
                                 <td>{item.result || "-"}</td>
-                                <td>{item.score || "-"} / {item.total_score || "-"}</td>
-                                <td>{item.diff_in_doj || "-"}</td>
                                 <td>
-                                  {item.created_at
-                                    ? new Date(item.created_at).toLocaleString()
-                                    : "-"}
+                                  {item.score || "-"} / {item.total_score || "-"}
                                 </td>
+                                <td>{item.diff_in_doj || "-"}</td>
+                                <td>{item.created_at ? new Date(item.created_at).toLocaleString() : "-"}</td>
                               </tr>
                             ))}
 
                             <tr style={{ backgroundColor: "#fff3e0", fontWeight: "bold" }}>
                               <td colSpan="7" style={{ color: "#ef6c00" }} align="center">
-                                <span><i className="lar la-clock fa-xl"></i></span> Current level till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric"})}</b> —{" "}
-                                {dateDiff(lastDate)}
+                                <span>
+                                  <i className="lar la-clock fa-xl"></i>
+                                </span>{" "}
+                                Current level till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric" })}</b> — {dateDiff(lastDate)}
                               </td>
                             </tr>
                           </>
@@ -1449,9 +1226,7 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : attendances.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No fee records found!
-                  </div>
+                  <div className="alert alert-info text-center">No fee records found!</div>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
