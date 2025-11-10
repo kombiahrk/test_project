@@ -1,12 +1,9 @@
 import React, { useReducer, useContext, useEffect, useState } from "react";
-import { Collapse } from 'react-bootstrap';
-/// Link
+import { Collapse } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { MenuList } from './Menu';
-
+import { useMenuList } from "./Menu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
-// import LogoutPage from './Logout';
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -16,10 +13,12 @@ const reducer = (previousState, updatedState) => ({
 const initialState = {
   active: "",
   activeSubmenu: "",
-}
+};
 
 const SideBar = () => {
-  let dat = new Date();
+  const { menuList, loading } = useMenuList();
+  console.log("Loaded Menus:", menuList);
+
   const {
     iconHover,
     sidebarposition,
@@ -29,31 +28,25 @@ const SideBar = () => {
   } = useContext(ThemeContext);
 
   const [state, setState] = useReducer(reducer, initialState);
+  const [hideOnScroll, setHideOnScroll] = useState(true);
 
-  const [hideOnScroll, setHideOnScroll] = useState(true)
   useScrollPosition(
     ({ prevPos, currPos }) => {
-      const isShow = currPos.y > prevPos.y
-      if (isShow !== hideOnScroll) setHideOnScroll(isShow)
+      const isShow = currPos.y > prevPos.y;
+      if (isShow !== hideOnScroll) setHideOnScroll(isShow);
     },
     [hideOnScroll]
-  )
+  );
 
+  const handleMenuActive = (status) => {
+    setState({ active: state.active === status ? "" : status });
+  };
 
-  const handleMenuActive = status => {
-    setState({ active: status });
-    if (state.active === status) {
-      setState({ active: "" });
-    }
-  }
   const handleSubmenuActive = (status) => {
-    setState({ activeSubmenu: status })
-    if (state.activeSubmenu === status) {
-      setState({ activeSubmenu: "" })
-    }
-  }
+    setState({ activeSubmenu: state.activeSubmenu === status ? "" : status });
+  };
 
-  /// Path
+  // Get current path
   let path = window.location.pathname;
   path = path.split("/");
   path = path[path.length - 1];
@@ -61,111 +54,163 @@ const SideBar = () => {
   useEffect(() => {
     let active = "";
     let activeSubmenu = "";
-    MenuList.forEach((data) => {
-      data.content?.forEach((item) => {
-        if (path === item.to) {
-          active = data.title;
-        }
-        item.content?.forEach(ele => {
-          if (path === ele.to) {
-            activeSubmenu = item.title;
-            active = data.title;
+
+    menuList.forEach((menu) => {
+      menu.content?.forEach((sub) => {
+        if (path === sub.to) active = menu.title;
+        sub.content?.forEach((child) => {
+          if (path === child.to) {
+            activeSubmenu = sub.title;
+            active = menu.title;
           }
-        })
-      })
-    })
+        });
+      });
+    });
+
     setState({ active, activeSubmenu });
-  }, [path]);
+  }, [path, menuList]);
 
   return (
     <div
       onMouseEnter={() => ChangeIconSidebar(true)}
       onMouseLeave={() => ChangeIconSidebar(false)}
-      className={`dlabnav ${iconHover} ${sidebarposition.value === "fixed" &&
+      className={`dlabnav ${iconHover} ${
+        sidebarposition.value === "fixed" &&
         sidebarLayout.value === "horizontal" &&
         headerposition.value === "static"
-        ? hideOnScroll > 120
-          ? "fixed"
+          ? hideOnScroll > 120
+            ? "fixed"
+            : ""
           : ""
-        : ""
-        }`}
+      }`}
     >
       <div className="dlabnav-scroll">
-
         <ul className="metismenu" id="menu">
-          {MenuList.map((data, index) => {
-            let menuClass = data.classsChange;
-            if (menuClass === "menu-title") {
+          {!loading &&
+            menuList.map((menu, index) => {
+              const menuClass = menu.classsChange;
+
+              // Render Section Titles
+              if (menuClass === "menu-title") {
+                return (
+                  <li
+                    key={index}
+                    className={`nav-label ${menuClass} ${menu.extraclass || ""}`}
+                  >
+                    {typeof menu.title === "string" ? menu.title : ""}
+                  </li>
+                );
+              }
+
+              // Render Menu Items
               return (
-                <li className={`nav-label ${menuClass} ${data.extraclass}`} key={index} >{data.title}</li>
-              )
-            } else {
-              return (
-                <li className={` ${state.active === data.title ? 'mm-active' : ''}${data.to === path ? 'mm-active' : ''}`}
+                <li
                   key={index}
+                  className={`${
+                    state.active === menu.title ? "mm-active" : ""
+                  } ${menu.to === path ? "mm-active" : ""}`}
                 >
-                  {data.content && data.content.length > 0 ?
+                  {menu.content && menu.content.length > 0 ? (
                     <>
-                      <Link to={"#"}
+                      <Link
+                        to="#"
                         className="has-arrow"
-                        onClick={() => { handleMenuActive(data.title) }}
+                        onClick={() => handleMenuActive(menu.title)}
                       >
-                        {data.iconStyle}
-                        <span className="nav-text">{data.title}</span>
-                        <span className="badge badge-xs style-1 badge-danger">{data.update}</span>
+                        {React.isValidElement(menu.iconStyle)
+                          ? menu.iconStyle
+                          : menu.iconStyle
+                          ? <i className={menu.iconStyle}></i>
+                          : null}
+                        <span className="nav-text">
+                          {typeof menu.title === "string" ? menu.title : ""}
+                        </span>
                       </Link>
-                      <Collapse in={state.active === data.title ? true : false}>
-                        <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                          {data.content && data.content.map((data, index) => {
-                            return (
-                              <li key={index}
-                                className={`${state.activeSubmenu === data.title ? "mm-active" : ""}${data.to === path ? 'mm-active' : ''}`}
-                              >
-                                {data.content && data.content.length > 0 ?
-                                  <>
-                                    <Link to={data.to} className={data.hasMenu ? 'has-arrow' : ''}
-                                      onClick={() => { handleSubmenuActive(data.title) }}
-                                    >
-                                      {data.title}
-                                    </Link>
-                                    <Collapse in={state.activeSubmenu === data.title ? true : false}>
-                                      <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                                        {data.content && data.content.map((data, index) => {
-                                          return (
-                                            <li key={index}>
-                                              <Link className={`${path === data.to ? "mm-active" : ""}`} to={data.to}>{data.title}</Link>
-                                            </li>
-                                          )
-                                        })}
-                                      </ul>
-                                    </Collapse>
-                                  </>
-                                  :
-                                  <Link to={data.to}
-                                    className={`${data.to === path ? 'mm-active' : ''}`}
+
+                      <Collapse in={state.active === menu.title}>
+                        <ul>
+                          {menu.content.map((sub, i) => (
+                            <li
+                              key={i}
+                              className={`${
+                                state.activeSubmenu === sub.title
+                                  ? "mm-active"
+                                  : ""
+                              } ${sub.to === path ? "mm-active" : ""}`}
+                            >
+                              {sub.content && sub.content.length > 0 ? (
+                                <>
+                                  <Link
+                                    to={sub.to}
+                                    className={sub.hasMenu ? "has-arrow" : ""}
+                                    onClick={() =>
+                                      handleSubmenuActive(sub.title)
+                                    }
                                   >
-                                    {data.title}
+                                    {typeof sub.title === "string"
+                                      ? sub.title
+                                      : ""}
                                   </Link>
-                                }
-                              </li>
-                            )
-                          })}
+
+                                  <Collapse
+                                    in={state.activeSubmenu === sub.title}
+                                  >
+                                    <ul>
+                                      {sub.content.map((child, j) => (
+                                        <li key={j}>
+                                          <Link
+                                            className={`${
+                                              path === child.to
+                                                ? "mm-active"
+                                                : ""
+                                            }`}
+                                            to={child.to}
+                                          >
+                                            {typeof child.title === "string"
+                                              ? child.title
+                                              : ""}
+                                          </Link>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </Collapse>
+                                </>
+                              ) : (
+                                <Link
+                                  to={sub.to}
+                                  className={`${
+                                    sub.to === path ? "mm-active" : ""
+                                  }`}
+                                >
+                                  {typeof sub.title === "string"
+                                    ? sub.title
+                                    : ""}
+                                </Link>
+                              )}
+                            </li>
+                          ))}
                         </ul>
                       </Collapse>
                     </>
-                    :
-                    <Link to={data.to} className={`${data.to === path ? 'mm-active' : ''}`}>
-                      {data.iconStyle}
-                      <span className="nav-text">{data.title}</span>
+                  ) : (
+                    <Link
+                      to={menu.to}
+                      className={`${menu.to === path ? "mm-active" : ""}`}
+                    >
+                      {React.isValidElement(menu.iconStyle)
+                        ? menu.iconStyle
+                        : menu.iconStyle
+                        ? <i className={menu.iconStyle}></i>
+                        : null}
+                      <span className="nav-text">
+                        {typeof menu.title === "string" ? menu.title : ""}
+                      </span>
                     </Link>
-                  }
-
+                  )}
                 </li>
-              )
-            }
-          })}
+              );
+            })}
         </ul>
-       
       </div>
     </div>
   );

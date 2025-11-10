@@ -1,114 +1,84 @@
-const tokenDetailsString = localStorage.getItem("userDetails");
-const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
-const userType = tokenDetails?.userType || null;
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { API_URLS } from "../../constant/Constants";
+import { TOKEN } from "../../constant/Token";
 
-const dashboardLink =
-  userType === "admin"
-    ? "/admin-dashboard"
-    : userType === "staff"
-    ? "/staff-dashboard"
-    : "";
+export const useMenuList = () => {
+  const [menuList, setMenuList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-let fullMenuList = [
-  {
-    title: "Main Menu",
-    classsChange: "menu-title",
-    extraclass: "first",
-  },
-  {
-    title: "Dashboard",
-    to: dashboardLink,
-    iconStyle: <i className="la la-home" />,
-  },
-  {
-    title: "Slot Schedule",
-    to: "slot-schedule",
-    iconStyle: <i className="fa-solid fa-calendar-day" />,
-  },
-  {
-    title: "Users",
-    iconStyle: <i className="fas fa-users" />,
-    content: [
-      { title: "All User", to: "all-user" },
-      { title: "Create User", to: "create-user" },
-      { title: "Blocked User", to: "blocked-user" },
-      { title: "Deleted User", to: "deleted-user" },
-    ],
-  },
-  {
-    title: "Attendance",
-    iconStyle: <i className="la la-check-circle" />,
-    content: [
-      { title: "Enter Attendance", to: "enter-attendance" },
-      { title: "View Attendance", to: "view-attendance" },
-      { title: "Edit Attendance", to: "edit-attendance" },
-      { title: "Delete Attendance", to: "delete-attendance" },
-    ],
-  },
-  {
-    title: "Time Slot & docs",
-    iconStyle: <i className="fa fa-clock" />,
-    content: [
-      { title: "All Time Slot", to: "all-time-slot" },
-      { title: "Create Time Slot", to: "create-time-slot" },
-      { title: "Documents", to: "upload-documents" },
-      { title: "Permanent Requests", to: "permanent-slots-requests" },
-    ],
-  },
-  {
-    title: "Fee Info",
-    iconStyle: <i className="fa-solid fa-indian-rupee-sign" />,
-    content: [{ title: "Create Receipt", to: "create-receipt" }],
-  },
-  {
-    title: "Books & Tests",
-    iconStyle: <i className="fa fa-edit" />,
-    content: [
-      { title: "All Books", to: "all-books" },
-      { title: "Create Book", to: "create-book" },
-      { title: "All Tests", to: "get-all-test-data" },
-      { title: "Create Test", to: "create-test" },
-      { title: "All Rapid Tests", to: "/get-all-rapid-test-data" },
-      { title: "Create Rapid Test", to: "create-rapid-test" },
-    ],
-  },
-  {
-    title: "Location",
-    iconStyle: <i className="fas fa-map-marker-alt" />,
-    content: [
-      { title: "All Location", to: "all-location" },
-      { title: "Create Location", to: "create-location" },
-    ],
-  },
-  {
-    title: "Concepts",
-    iconStyle: <i className="fas fa-lightbulb" />,
-    content: [
-      { title: "All Concepts", to: "all-concepts" },
-      { title: "Create Concepts", to: "create-concepts" },
-    ],
-  },
-  {
-    title: "Front End",
-    iconStyle: <i className="fa fa-list-alt" />,
-    content: [
-      { title: "Banners", to: "banners" },
-      { title: "Courses", to: "courses" },
-      { title: "Gallery", to: "gallery" },
-      { title: "Testimonials", to: "testimonials" },
-      { title: "Branch Address", to: "branches" },
-      { title: "Contact Requests", to: "contact-requests" },
-    ],
-  },
-];
+  useEffect(() => {
+    const tokenDetailsString = localStorage.getItem("userDetails");
+    const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
+    const userType = tokenDetails?.userType || null;
+    const userEmail = tokenDetails?.email || "unknown_user"; // unique cache key
 
-if (userType === "staff") {
-  fullMenuList = fullMenuList.filter(
-    (item) =>
-      item.title !== "Location" &&
-      item.title !== "Concepts" &&
-      item.title !== "Front End"
-  );
-}
+    const cacheKey = `userMenus_${userEmail}`; // e.g., userMenus_admin@abc.com
+    const cachedMenus = localStorage.getItem(cacheKey);
 
-export const MenuList = fullMenuList;
+    // ✅ Use cached menus if available and valid
+    if (cachedMenus) {
+      try {
+        setMenuList(JSON.parse(cachedMenus));
+        setLoading(false);
+        return;
+      } catch {
+        localStorage.removeItem(cacheKey);
+      }
+    }
+
+    const fetchMenus = async () => {
+      try {
+        const response = await axios.get(API_URLS.GET_SELECTED_MENUS, {
+          headers: {
+            Authorization: `Bearer ${TOKEN}`,
+          },
+        });
+
+        if (response.data.status) {
+          let dynamicMenus = response.data.data.map((menu) => {
+            let menuTo = menu.to;
+            if (menu.title.toLowerCase() === "dashboard") {
+              menuTo =
+                userType === "staff"
+                  ? "/staff-dashboard"
+                  : "/admin-dashboard";
+            }
+
+            return {
+              title: menu.title,
+              to: menuTo,
+              iconStyle: menu.icon ? <i className={menu.icon} /> : null,
+              content:
+                menu.content?.length > 0
+                  ? menu.content.map((child) => ({
+                      title: child.title,
+                      to: child.to,
+                      iconStyle: child.icon ? <i className={child.icon} /> : null,
+                    }))
+                  : [],
+            };
+          });
+
+          // ✅ Store per-user cache
+          localStorage.setItem(cacheKey, JSON.stringify(dynamicMenus));
+
+          setMenuList(dynamicMenus);
+        } else {
+          setMenuList([]);
+          localStorage.removeItem(cacheKey);
+        }
+      } catch (error) {
+        console.error("Error loading menus:", error);
+        setMenuList([]);
+        localStorage.removeItem(cacheKey);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMenus();
+  }, []);
+
+  return { menuList, loading };
+};

@@ -69,15 +69,14 @@ export function loginAction(email, password, navigate) {
                 );
                 dispatch(loginConfirmedAction(response.data));	
                 setTimeout(() => {
-                   
+                    if(response.data.userType === "admin")		              
+                        navigate('/admin-dashboard');  
+                    else if(response.data.userType === "staff")		              
+                        navigate('/staff-dashboard');  
+                    else  
+                        navigate('/dashboard');              
+
                 }, 2000); 
-                
-                if(response.data.userType === "admin")		              
-                    navigate('/admin-dashboard');  
-                else if(response.data.userType === "staff")		              
-                    navigate('/staff-dashboard');  
-                else  
-                    navigate('/dashboard');              
             })
             .catch((error) => {
                 let errorMessage = "Something went wrong";

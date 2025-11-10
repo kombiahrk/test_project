@@ -80,7 +80,7 @@ const CourseAssignmentBox = ({
       //   course.timeslots
       // );
       if (!day) {
-        console.log("    No day selected. Returning empty array.");
+        // console.log("    No day selected. Returning empty array.");
         console.groupEnd();
         return [];
       }
@@ -255,6 +255,8 @@ const EditUser = () => {
   const [slot3, setSlot3] = useState(null);
   const [slot4, setSlot4] = useState(null);
   const [openBookGroup, setOpenBookGroup] = useState(null);
+  const [menus, setMenus] = useState([]);
+
 
   const [formData, setFormData] = useState({
     name: "",
@@ -282,6 +284,7 @@ const EditUser = () => {
     allowedRapidTestsTime: "",
     courseDetails: {},
     assessmentDates: {},
+    menus: [],
   });
   const toggleBookGroup = (groupName) => {
     setOpenBookGroup((prev) => (prev === groupName ? null : groupName));
@@ -370,6 +373,54 @@ const EditUser = () => {
         );
 
         const userData = userRes.data.data.user;
+
+// ✅ Parse allowed_menus (comma-separated string → number array)
+let allowedMenuIds = [];
+if (userData.allowed_menus && typeof userData.allowed_menus === "string") {
+  allowedMenuIds = userData.allowed_menus
+    .split(",")
+    .filter(Boolean)
+    .map((id) => parseInt(id, 10));
+}
+
+// ✅ For staff with no menus, allow selection (empty)
+if (userData.type === "staff" && allowedMenuIds.length === 0) {
+  allowedMenuIds = [];
+}
+
+// ✅ Fetch all menus, then set selected based on allowed_menus
+axios
+  .get(API_URLS.GET_MENUS, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  })
+  .then((res) => {
+    if (res.data.status && Array.isArray(res.data.data)) {
+      // Flatten parent + child menus
+      const allMenus = [];
+      res.data.data.forEach((menu) => {
+        allMenus.push({ id: menu.id, name: menu.title });
+        if (menu.content && menu.content.length > 0) {
+          menu.content.forEach((sub) => {
+            allMenus.push({
+              id: sub.id,
+              name: `${menu.title} → ${sub.title}`,
+            });
+          });
+        }
+      });
+
+      // ✅ Set both menus and pre-selected allowed ones
+      setMenus(allMenus);
+
+      // Pre-select if allowed_menus exist
+      setFormData((prev) => ({
+        ...prev,
+        menus: allowedMenuIds.length > 0 ? allowedMenuIds : [],
+      }));
+    }
+  })
+  .catch((err) => console.error("Error fetching menus:", err));
+
         // --- START: ADD THIS NEW BLOCK ---
         let timeslotsForLocation = [];
         const userLocation = initialLocations.find((loc) => loc.name.toLowerCase().trim() === userData.location.toLowerCase().trim());
@@ -638,7 +689,7 @@ const EditUser = () => {
   } 
   
   if (diffDays <= 3 && diffDays >= 0) {
-    console.log(diffDays);
+    // console.log(diffDays);
     badgeColor = 'warning';
   } else if (diffDays < 0) {
     badgeColor = 'danger';
@@ -681,20 +732,37 @@ const EditUser = () => {
   }, [formData?.location, locations, TOKEN]);
 
   const handleChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    if (type === "checkbox") {
-      setFormData((prev) => {
-        if (name.startsWith("accessToDownloads")) {
-          const updatedAccess = checked
-            ? [...prev.accessToDownloads, value]
-            : prev.accessToDownloads.filter((item) => item !== value);
-          return {
-            ...prev,
-            accessToDownloads: updatedAccess,
-          };
+    const { name, value, type, checked, files, multiple, options } = e.target;
+
+    if (multiple) {
+      const selected = Array.from(options)
+        .filter((opt) => opt.selected)
+        .map((opt) => opt.value);
+
+      let updatedSelected = [...selected];
+
+      menus.forEach((parent) => {
+        const childIds = parent.content?.map((c) => String(c.id)) || [];
+        const hasChildSelected = childIds.some((id) =>
+          updatedSelected.includes(id)
+        );
+
+        if (hasChildSelected && !updatedSelected.includes(String(parent.id))) {
+          updatedSelected.push(String(parent.id));
         }
-        return prev;
       });
+
+      setFormData((prev) => ({
+        ...prev,
+        [name]: updatedSelected,
+      }));
+    } else if (type === "checkbox") {
+      setFormData((prev) => ({
+        ...prev,
+        accessToDownloads: checked
+          ? [...prev.accessToDownloads, value]
+          : prev.accessToDownloads.filter((item) => item !== value),
+      }));
     } else if (type === "file") {
       setFormData((prev) => ({
         ...prev,
@@ -1206,7 +1274,7 @@ const EditUser = () => {
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser));
     } else {
-      console.log(formData.type);
+      // console.log(formData.type);
       if (formData.type === "student") {
         Swal.fire({
             icon: "warning",
@@ -1216,6 +1284,12 @@ const EditUser = () => {
       }
     }
     console.log("FormData contents being sent for update:");
+
+    if (formData.type === "staff" && Array.isArray(formData.menus)) {
+      submitData.append("allowed_menus", formData.menus.join(","));
+    } else {
+      submitData.append("allowed_menus", "");
+    }
 
     if (formData.type === "student") {
       for (const courseName in formData.courseDetails) {
@@ -1333,43 +1407,67 @@ const EditUser = () => {
       </div>
       <Form onSubmit={handleSubmit}>
         <Card>
-          <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Edit User</Card.Title>
-            <Col md={4} className="mb-3">
-              <Form.Group>
-                <Form.Label>User Type <span className="text-danger">*</span></Form.Label>
-                <Form.Select
-                  name="type"
-                  value={formData.type}
-                  onChange={handleChange}
-                  disabled
-                >
-                  <option value="">User Type</option>
-                  <option value="student">Student</option>
-                  <option value="admin">Admin</option>
-                  <option value="staff">Faculty</option>
-                </Form.Select>
-              </Form.Group>
-            </Col>
-            <Col md={4} className="mb-3">
-              <Form.Group>
-                <Form.Label>Location <span className="text-danger">*</span></Form.Label>
-                <Form.Select
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  disabled
-                >
-                  <option value="">Select Location</option>
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.name}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
-            </Col>
-            <div>
+          <Card.Header className="d-block">
+            <Row>
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>User Type <span className="text-danger">*</span></Form.Label>
+                  <Form.Select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    disabled
+                  >
+                    <option value="">User Type</option>
+                    <option value="student">Student</option>
+                    <option value="admin">Admin</option>
+                    <option value="staff">Faculty</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              {formData.type === "staff" && (
+                <Col md={4} className="mb-3">
+                  <Form.Group>
+                    <Form.Label>
+                      Allowed Menus <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Select
+                      name="menus"
+                      multiple
+                      value={Array.isArray(formData.menus) ? formData.menus.map(String) : []}
+                      onChange={handleChange}
+                      required
+                      style={{ height: "220px" }}
+                    >
+                      {menus.map((menu) => (
+                        <option key={menu.id} value={menu.id}>
+                          {menu.name}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+              )}
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>Location <span className="text-danger">*</span></Form.Label>
+                  <Form.Select
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    disabled
+                  >
+                    <option value="">Select Location</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={loc.name}>
+                        {loc.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+            <div className="text-end">
               <Button
                 variant="primary"
                 type="submit"
