@@ -6,6 +6,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
+import Profile from "../../../../assets/images/profile/user-profile.jpg";
 
 const API_URL = API_URLS.STUDENT_BOOK_RESULTS;
 
@@ -16,7 +17,7 @@ const BookView = () => {
   const [loading, setLoading] = useState(true);
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
-  const [refreshFlag, setRefreshFlag] = useState(false); 
+  const [refreshFlag, setRefreshFlag] = useState(false);
 
   useEffect(() => {
     const fetchBookData = async () => {
@@ -94,9 +95,7 @@ const BookView = () => {
     });
 
     try {
-      const token = localStorage.getItem("userDetails")
-        ? JSON.parse(localStorage.getItem("userDetails")).idToken
-        : null;
+      const token = localStorage.getItem("userDetails") ? JSON.parse(localStorage.getItem("userDetails")).idToken : null;
 
       if (!token) {
         alert("Token not found!");
@@ -129,7 +128,7 @@ const BookView = () => {
           timer: 1300,
           showConfirmButton: false,
         });
-        setRefreshFlag((prev) => !prev); 
+        setRefreshFlag((prev) => !prev);
       } else {
         alert(res.data.message || "Failed to submit answers");
       }
@@ -163,61 +162,65 @@ const BookView = () => {
     <Container fluid className="p-4 bg-light">
       {/* Header */}
       <Row className="g-3">
-        <Col md={4}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaRegUserCircle className="text-secondary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">{bookData?.user.name || "Book Name"}</h5>
-              <small className="text-muted">Student Name</small>
-            </div>
+        <Col md={2}>
+          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-center">
+            <div className="text-center">{bookData.user.photo_url ? <img src={bookData.user.photo_url} width={100} alt="User Profile" /> : <img src={Profile} width={100} alt="Default Profile" />}</div>
           </Card>
         </Col>
-        <Col md={4}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaPenSquare className="text-secondary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">
-                {bookData.book_answer?.score} / {bookData.book_answer?.total_questions}
-              </h5>
-              <small className="text-muted">Answered</small>
-            </div>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaCheckSquare className="text-secondary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">
-                {bookData.book_answer?.score}
-              </h5>
-              <small className="text-muted">Score</small>
-            </div>
-          </Card>
+        <Col md={10}>
+          <Row className="g-3">
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaRegUserCircle className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{bookData?.user.name || "Book Name"}</h5>
+                  <small className="text-muted">Student Name</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaPenSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">
+                    {bookData.book_answer?.score} / {bookData.book_answer?.total_questions}
+                  </h5>
+                  <small className="text-muted">Answered</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={4}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaCheckSquare className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{bookData.book_answer?.score}</h5>
+                  <small className="text-muted">Score</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+          <Row className="g-3 mb-4">
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaClock className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{book_info?.name || "Book Name"}</h5>
+                  <small className="text-muted">Book</small>
+                </div>
+              </Card>
+            </Col>
+            <Col md={6}>
+              <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                <FaCalendarAlt className="text-secondary fs-1" />
+                <div className="text-end">
+                  <h5 className="mb-0">{bookData.book_answer?.book_start_date || "Start Date"}</h5>
+                  <small className="text-muted">Book Date</small>
+                </div>
+              </Card>
+            </Col>
+          </Row>
         </Col>
       </Row>
-      <Row className="g-3 mb-4">
-        <Col md={6}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaClock className="text-secondary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">{book_info?.name || "Book Name"}</h5>
-              <small className="text-muted">Book</small>
-            </div>
-          </Card>
-        </Col>
-        <Col md={6}>
-          <Card className="shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
-            <FaCalendarAlt className="text-secondary fs-1" />
-            <div className="text-end">
-              <h5 className="mb-0">
-                {bookData.book_answer?.book_start_date || "Start Date"}
-              </h5>
-              <small className="text-muted">Book Date</small>
-            </div>
-          </Card>
-        </Col>
-      </Row>
-
       {/* Top Section Buttons */}
       <Card className="shadow-sm mb-4 p-3">
         <div className="d-flex flex-wrap gap-2">
@@ -227,9 +230,7 @@ const BookView = () => {
               size="sm"
               variant="primary"
               onClick={() => {
-                document
-                  .getElementById(btn.id)
-                  ?.scrollIntoView({ behavior: "smooth" });
+                document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" });
               }}
             >
               {btn.label}
@@ -258,9 +259,7 @@ const BookView = () => {
           variant="danger"
           onClick={async () => {
             try {
-              const token = JSON.parse(
-                localStorage.getItem("userDetails")
-              )?.idToken;
+              const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
               if (!token) return alert("Token not found!");
 
               const payload = {
@@ -268,16 +267,12 @@ const BookView = () => {
                 action: "lock",
               };
 
-              const res = await axios.post(
-                API_URLS.LOCKANDUNLOCKBOOK,
-                payload,
-                {
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                  },
-                }
-              );
+              const res = await axios.post(API_URLS.LOCKANDUNLOCKBOOK, payload, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              });
 
               if (res.data.status) {
                 Swal.fire({
@@ -302,9 +297,7 @@ const BookView = () => {
           variant="primary"
           onClick={async () => {
             try {
-              const token = JSON.parse(
-                localStorage.getItem("userDetails")
-              )?.idToken;
+              const token = JSON.parse(localStorage.getItem("userDetails"))?.idToken;
               if (!token) return alert("Token not found!");
 
               const payload = {
@@ -312,16 +305,12 @@ const BookView = () => {
                 action: "unlock",
               };
 
-              const res = await axios.post(
-                API_URLS.LOCKANDUNLOCKBOOK,
-                payload,
-                {
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                  },
-                }
-              );
+              const res = await axios.post(API_URLS.LOCKANDUNLOCKBOOK, payload, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              });
 
               if (res.data.status) {
                 Swal.fire({
@@ -349,17 +338,13 @@ const BookView = () => {
         const questions = section?.questions || {};
 
         return (
-          <Card
-            className="shadow-sm mb-4"
-            key={sectionKey}
-            id={`section-${cleanKey}`}
-          >
+          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
             <Card.Header>
               <h6 className="fw-bold mb-0">{section?.title || sectionKey}</h6>
             </Card.Header>
             <Card.Body className="d-flex flex-wrap gap-3">
               {Object.entries(questions).map(([qKey, questionData], idx) => (
-                 <div
+                <div
                   key={qKey}
                   className="d-flex flex-column"
                   style={{
@@ -384,44 +369,40 @@ const BookView = () => {
                   <div
                     className="d-flex flex-column align-items-center"
                     style={{
-                      flexGrow: 1, 
+                      flexGrow: 1,
                       padding: "8px 0",
                     }}
                   >
                     {/* Numbers or Beads Logic */}
-                    {questionData?.question_data &&
-                    questionData.question_data.length === 1 &&
-                    Number(questionData.question_data[0]) > 0 ? (
-                      // BEADS
-                      Array.from({
-                        length: Number(questionData.question_data[0]),
-                      }).map((_, beadIdx) => (
-                        <img
-                          key={beadIdx}
-                         src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                          alt="Abacus bead"
-                          style={{
-                            width: "25px", 
-                            height: "auto",
-                            marginBottom: "2px",
-                          }}
-                        />
-                      ))
-                    ) : (
-                      // NUMBERS
-                      questionData?.question_data?.map((num, i) => (
-                        <div
-                          key={i}
-                          className="d-flex align-items-center justify-content-center"
-                          style={{
-                            height: "25px",
-                            fontSize: "0.9rem",
-                          }}
-                        >
-                          <span className="text-dark">{num}</span>
-                        </div>
-                      ))
-                    )}
+                    {questionData?.question_data && questionData.question_data.length === 1 && Number(questionData.question_data[0]) > 0
+                      ? // BEADS
+                        Array.from({
+                          length: Number(questionData.question_data[0]),
+                        }).map((_, beadIdx) => (
+                          <img
+                            key={beadIdx}
+                            src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
+                            alt="Abacus bead"
+                            style={{
+                              width: "25px",
+                              height: "auto",
+                              marginBottom: "2px",
+                            }}
+                          />
+                        ))
+                      : // NUMBERS
+                        questionData?.question_data?.map((num, i) => (
+                          <div
+                            key={i}
+                            className="d-flex align-items-center justify-content-center"
+                            style={{
+                              height: "25px",
+                              fontSize: "0.9rem",
+                            }}
+                          >
+                            <span className="text-dark">{num}</span>
+                          </div>
+                        ))}
                   </div>
 
                   {/* Answer */}
