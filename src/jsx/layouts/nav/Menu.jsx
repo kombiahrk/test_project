@@ -11,21 +11,20 @@ export const useMenuList = () => {
     const tokenDetailsString = localStorage.getItem("userDetails");
     const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
     const userType = tokenDetails?.userType || null;
-    const userEmail = tokenDetails?.email || "unknown_user"; // unique cache key
+    const userEmail = tokenDetails?.email || "unknown_user";
 
-    const cacheKey = `userMenus_${userEmail}`; // e.g., userMenus_admin@abc.com
+    const cacheKey = `userMenus_${userEmail}`;
     const cachedMenus = localStorage.getItem(cacheKey);
 
-    // ✅ Use cached menus if available and valid
-    if (cachedMenus) {
-      try {
-        setMenuList(JSON.parse(cachedMenus));
-        setLoading(false);
-        return;
-      } catch {
-        localStorage.removeItem(cacheKey);
-      }
-    }
+    // if (cachedMenus) {
+    //   try {
+    //     setMenuList(JSON.parse(cachedMenus));
+    //     setLoading(false);
+    //     return;
+    //   } catch {
+    //     localStorage.removeItem(cacheKey);
+    //   }
+    // }
 
     const fetchMenus = async () => {
       try {
