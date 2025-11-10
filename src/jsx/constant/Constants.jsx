@@ -101,6 +101,8 @@ export const API_URLS = {
   VIEW_USER: `${DOMAIN_URL}/api/view-user`,
   CREATE_USER: `${DOMAIN_URL}/api/create-user`,
   GET_ALL_SPEEDTEST: `${DOMAIN_URL}/api/get-all-speedtest`,
+  GET_MENUS: `${DOMAIN_URL}/api/menus`,
+  GET_SELECTED_MENUS: `${DOMAIN_URL}/api/get-selected-menus`,
   GET_ALL_ASSESSMENTTEST: `${DOMAIN_URL}/api/get-all-assessmenttest`,
   GET_ALL_RAPIDTEST: `${DOMAIN_URL}/api/get-all-rapidtest`,
   UPDATE_USER: `${DOMAIN_URL}/api/update-user`,

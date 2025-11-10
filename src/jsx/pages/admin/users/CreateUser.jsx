@@ -247,6 +247,7 @@ const CreateUser = () => {
     selectedBooks: [],
     allowedRapidTestsTime: "",
     courseDetails: {},
+    menus: [],
   });
 
   const [locations, setLocations] = useState([]);
@@ -261,6 +262,7 @@ const CreateUser = () => {
   const [loadingInitialData, setLoadingInitialData] = useState(true);
   const [repeatEmail, setRepeatEmail] = useState("");
   const [openBookGroup, setOpenBookGroup] = useState(null);
+  const [menuList, setMenuList] = useState([]);
 
   const [accessDownloadsFiles, setAccessDownloadsFiles] = useState({
     file1: null,
@@ -278,6 +280,30 @@ const CreateUser = () => {
       [fileKey]: file,
     }));
   };
+
+  useEffect(() => {
+    axios.get(API_URLS.GET_MENUS, {
+        headers: { Authorization: `Bearer ${TOKEN}` },
+      }).then((res) => {
+        if (res.data.status && Array.isArray(res.data.data)) {
+          // flatten menus + submenus
+          const allMenus = [];
+          res.data.data.forEach((menu) => {
+            allMenus.push({ id: menu.id, name: menu.title });
+            if (menu.content && menu.content.length > 0) {
+              menu.content.forEach((sub) => {
+                allMenus.push({
+                  id: sub.id,
+                  name: `${menu.title} → ${sub.title}`,
+                });
+              });
+            }
+          });
+          setMenuList(allMenus);
+        }
+      })
+      .catch((err) => console.error("Error fetching menus:", err));
+  }, []);
 
   useEffect(() => {
     document.title = "Create user | Prodigy Academy";
@@ -399,8 +425,29 @@ const CreateUser = () => {
   }, [formData.location, locations, concepts, formData.type]);
 
   const handleChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    if (type === "checkbox") {
+    const { name, value, type, checked, files, multiple, options } = e.target;
+
+    if (multiple) {
+      const selected = Array.from(options)
+        .filter((opt) => opt.selected)
+        .map((opt) => opt.value);
+
+      let updatedSelected = [...selected];
+
+      menuList.forEach((parent) => {
+        const childIds = parent.content?.map((c) => String(c.id)) || [];
+        const hasChildSelected = childIds.some((id) => updatedSelected.includes(id));
+
+        if (hasChildSelected && !updatedSelected.includes(String(parent.id))) {
+          updatedSelected.push(String(parent.id)); 
+        }
+      });
+
+      setFormData((prev) => ({
+        ...prev,
+        [name]: updatedSelected,
+      }));
+    } else if (type === "checkbox") {
       setFormData((prev) => ({
         ...prev,
         accessToDownloads: checked
@@ -419,6 +466,7 @@ const CreateUser = () => {
       }));
     }
   };
+
   // Locate the existing function:
   // const handleTestSelection = (testType, testId) => { ... }
 
@@ -892,6 +940,10 @@ const CreateUser = () => {
       }
     }
 
+    if (formData.type === "staff" && formData.menus.length > 0) {
+      submitData.append("allowed_menus", formData.menus.join(","));
+    }
+
 
     try {
       const response = await axios.post(API_URLS.SAVE_USER, submitData, {
@@ -960,47 +1012,72 @@ const CreateUser = () => {
 
       <Form onSubmit={handleSubmit}>
         <Card>
-          <Card.Header className="d-flex flex-wrap justify-content-between align-items-center">
-            <Card.Title>Create User</Card.Title>
-            <Col md={4} className="mb-3">
-              <Form.Group>
-                <Form.Label>
-                  User Type <span className="text-danger">*</span>
-                </Form.Label>
-                <Form.Select
-                  name="type"
-                  value={formData.type}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">User Type</option>
-                  <option value="student">Student</option>
-                  <option value="admin">Admin</option>
-                  <option value="staff">Faculty</option>
-                </Form.Select>
-              </Form.Group>
-            </Col>
-            <Col md={4} className="mb-3">
-              <Form.Group>
-                <Form.Label>
-                  Location <span className="text-danger">*</span>
-                </Form.Label>
-                <Form.Select
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select Location</option>
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.name}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </Form.Select>
-              </Form.Group>
-            </Col>
-            <div>
+          <Card.Header className="d-block">
+            <Row>
+              {/* <Card.Title>Create User</Card.Title> */}
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    User Type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">User Type</option>
+                    <option value="student">Student</option>
+                    <option value="admin">Admin</option>
+                    <option value="staff">Faculty</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              {formData.type === "staff" && (
+                <Col md={4} className="mb-3">
+                  <Form.Group>
+                    <Form.Label>
+                      Allowed Menus <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Select
+                      name="menus"
+                      multiple
+                      value={formData.menus}
+                      onChange={handleChange}
+                      required
+                      style={{ height: "220px" }}
+                    >
+                      {menuList.map((menu) => (
+                        <option key={menu.id} value={menu.id}>
+                          {menu.name}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+              )}
+              <Col md={4} className="mb-3">
+                <Form.Group>
+                  <Form.Label>
+                    Location <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select Location</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={loc.name}>
+                        {loc.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+            <div className="text-end">
               <Button
                 variant="primary"
                 type="submit"
