@@ -1,15 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Swal from "sweetalert2";
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  InputGroup,
-  Dropdown,
-  Badge,
-} from "react-bootstrap";
+import { Row, Col, Card, Form, Button, InputGroup, Dropdown, Badge } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import DatePicker from "react-datepicker";
@@ -53,15 +44,7 @@ Your details for *Prodigy Academy* are below:
   window.open(whatsappUrl, "_blank");
 };
 
-const CourseAssignmentBox = ({
-  course,
-  isActive,
-  onToggle,
-  onSlotChange,
-  allStaffs,
-  allTimeslots,
-  slots,
-}) => {
+const CourseAssignmentBox = ({ course, isActive, onToggle, onSlotChange, allStaffs, allTimeslots, slots }) => {
   const boxStyle = {
     backgroundColor: isActive ? "#ffffff" : "#f0f0f0",
     border: "1px solid #dee2e6",
@@ -91,15 +74,13 @@ const CourseAssignmentBox = ({
   );
 
   const daysForCourse = useMemo(() => {
-    const relevantTimeslots = allTimeslots.filter(ts => ts.concept_id === course.id);
+    const relevantTimeslots = allTimeslots.filter((ts) => ts.concept_id === course.id);
     const uniqueDays = [...new Set(relevantTimeslots.map((ts) => ts.day))];
     return uniqueDays;
   }, [allTimeslots, course.id]);
 
   const filteredStaffsForCourse = useMemo(() => {
-    return course.staffs && course.staffs.length > 0
-      ? course.staffs
-      : allStaffs;
+    return course.staffs && course.staffs.length > 0 ? course.staffs : allStaffs;
   }, [course.staffs, allStaffs]);
 
   const handleDayChange = (index, dayValue) => {
@@ -118,17 +99,12 @@ const CourseAssignmentBox = ({
 
     if (!selectedDay || !slotId) return;
 
-    const selectedTimeslot = allTimeslots.find(
-      (ts) => ts.id === parseInt(slotId)
-    );
+    const selectedTimeslot = allTimeslots.find((ts) => ts.id === parseInt(slotId));
 
     if (!selectedTimeslot) return;
 
     // Check for duplicates
-    const isDuplicate = slots.some(
-      (s, i) =>
-        i !== index && s.day === selectedDay && s.timeslotId === slotId
-    );
+    const isDuplicate = slots.some((s, i) => i !== index && s.day === selectedDay && s.timeslotId === slotId);
 
     if (isDuplicate) {
       Swal.fire({
@@ -139,7 +115,7 @@ const CourseAssignmentBox = ({
       return;
     }
 
-    const { from, to } = parseSlotTimes(selectedTimeslot.slot)
+    const { from, to } = parseSlotTimes(selectedTimeslot.slot);
 
     const updatedSlot = {
       ...slots[index],
@@ -164,13 +140,7 @@ const CourseAssignmentBox = ({
     <div style={boxStyle}>
       <Row className="align-items-center">
         <Col xs={12} md={6}>
-          <Form.Check
-            type="checkbox"
-            label={<h5>{course.name}</h5>}
-            className="mb-0"
-            checked={isActive}
-            onChange={() => onToggle(course.name)}
-          />
+          <Form.Check type="checkbox" label={<h5>{course.name}</h5>} className="mb-0" checked={isActive} onChange={() => onToggle(course.name)} />
         </Col>
       </Row>
       <hr />
@@ -181,10 +151,7 @@ const CourseAssignmentBox = ({
               <Form.Label className="mb-0">Slot {index + 1}</Form.Label>
             </Col>
             <Col>
-              <Form.Select
-                value={slot.day}
-                onChange={(e) => handleDayChange(index, e.target.value)}
-              >
+              <Form.Select value={slot.day} onChange={(e) => handleDayChange(index, e.target.value)}>
                 <option value="">Select day</option>
                 {daysForCourse.map((day) => (
                   <option key={day} value={day}>
@@ -198,10 +165,7 @@ const CourseAssignmentBox = ({
             </Col>
             <Col>
               <InputGroup>
-                <Form.Select
-                  value={slot.timeslotId || ""}
-                  onChange={(e) => handleTimeChange(index, e.target.value)}
-                >
+                <Form.Select value={slot.timeslotId || ""} onChange={(e) => handleTimeChange(index, e.target.value)}>
                   <option value="">Select Time</option>
                   {/* The core filtering happens here */}
                   {getFilteredTimeslots(slot.day).map((ts) => (
@@ -216,10 +180,7 @@ const CourseAssignmentBox = ({
               <Form.Label className="mb-0">Faculty</Form.Label>
             </Col>
             <Col>
-              <Form.Select
-                value={slot.faculty}
-                onChange={(e) => handleFacultyChange(index, e.target.value)}
-              >
+              <Form.Select value={slot.faculty} onChange={(e) => handleFacultyChange(index, e.target.value)}>
                 <option value="">Select Faculty</option>
                 {filteredStaffsForCourse.map((staff) => (
                   <option key={staff.id} value={staff.id}>
@@ -256,7 +217,6 @@ const EditUser = () => {
   const [slot4, setSlot4] = useState(null);
   const [openBookGroup, setOpenBookGroup] = useState(null);
   const [menus, setMenus] = useState([]);
-
 
   const [formData, setFormData] = useState({
     name: "",
@@ -295,9 +255,7 @@ const EditUser = () => {
       return [];
     }
 
-    const selectedLocation = locations.find(
-      (loc) => loc.name === formData.location
-    );
+    const selectedLocation = locations.find((loc) => loc.name === formData.location);
     if (!selectedLocation) {
       return [];
     }
@@ -305,11 +263,7 @@ const EditUser = () => {
     if (formData.type === "admin") {
       return concepts;
     }
-    return concepts.filter(
-      (concept) =>
-        concept.location_ids &&
-        concept.location_ids.includes(selectedLocationId)
-    );
+    return concepts.filter((concept) => concept.location_ids && concept.location_ids.includes(selectedLocationId));
   }, [formData.location, locations, concepts, formData.type]);
 
   useEffect(() => {
@@ -366,60 +320,56 @@ const EditUser = () => {
         setAssessmentTests(fetchedAssessmentTests);
         setRapidTests(fetchedRapidTests);
 
-        const userRes = await axios.post(
-          API_URLS.VIEW_USER,
-          { id },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const userRes = await axios.post(API_URLS.VIEW_USER, { id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
 
         const userData = userRes.data.data.user;
 
-// ✅ Parse allowed_menus (comma-separated string → number array)
-let allowedMenuIds = [];
-if (userData.allowed_menus && typeof userData.allowed_menus === "string") {
-  allowedMenuIds = userData.allowed_menus
-    .split(",")
-    .filter(Boolean)
-    .map((id) => parseInt(id, 10));
-}
-
-// ✅ For staff with no menus, allow selection (empty)
-if (userData.type === "staff" && allowedMenuIds.length === 0) {
-  allowedMenuIds = [];
-}
-
-// ✅ Fetch all menus, then set selected based on allowed_menus
-axios
-  .get(API_URLS.GET_MENUS, {
-    headers: { Authorization: `Bearer ${TOKEN}` },
-  })
-  .then((res) => {
-    if (res.data.status && Array.isArray(res.data.data)) {
-      // Flatten parent + child menus
-      const allMenus = [];
-      res.data.data.forEach((menu) => {
-        allMenus.push({ id: menu.id, name: menu.title });
-        if (menu.content && menu.content.length > 0) {
-          menu.content.forEach((sub) => {
-            allMenus.push({
-              id: sub.id,
-              name: `${menu.title} → ${sub.title}`,
-            });
-          });
+        // ✅ Parse allowed_menus (comma-separated string → number array)
+        let allowedMenuIds = [];
+        if (userData.allowed_menus && typeof userData.allowed_menus === "string") {
+          allowedMenuIds = userData.allowed_menus
+            .split(",")
+            .filter(Boolean)
+            .map((id) => parseInt(id, 10));
         }
-      });
 
-      // ✅ Set both menus and pre-selected allowed ones
-      setMenus(allMenus);
+        // ✅ For staff with no menus, allow selection (empty)
+        if (userData.type === "staff" && allowedMenuIds.length === 0) {
+          allowedMenuIds = [];
+        }
 
-      // Pre-select if allowed_menus exist
-      setFormData((prev) => ({
-        ...prev,
-        menus: allowedMenuIds.length > 0 ? allowedMenuIds : [],
-      }));
-    }
-  })
-  .catch((err) => console.error("Error fetching menus:", err));
+        // ✅ Fetch all menus, then set selected based on allowed_menus
+        axios
+          .get(API_URLS.GET_MENUS, {
+            headers: { Authorization: `Bearer ${TOKEN}` },
+          })
+          .then((res) => {
+            if (res.data.status && Array.isArray(res.data.data)) {
+              // Flatten parent + child menus
+              const allMenus = [];
+              res.data.data.forEach((menu) => {
+                allMenus.push({ id: menu.id, name: menu.title });
+                if (menu.content && menu.content.length > 0) {
+                  menu.content.forEach((sub) => {
+                    allMenus.push({
+                      id: sub.id,
+                      name: `${menu.title} → ${sub.title}`,
+                    });
+                  });
+                }
+              });
+
+              // ✅ Set both menus and pre-selected allowed ones
+              setMenus(allMenus);
+
+              // Pre-select if allowed_menus exist
+              setFormData((prev) => ({
+                ...prev,
+                menus: allowedMenuIds.length > 0 ? allowedMenuIds : [],
+              }));
+            }
+          })
+          .catch((err) => console.error("Error fetching menus:", err));
 
         // --- START: ADD THIS NEW BLOCK ---
         let timeslotsForLocation = [];
@@ -447,9 +397,7 @@ axios
               .filter(Boolean) // Filter out any empty strings that might result from split
               .map(Number);
 
-        const userAllowedRapidTestIds = Array.isArray(
-          userData.allowed_rapid_tests
-        )
+        const userAllowedRapidTestIds = Array.isArray(userData.allowed_rapid_tests)
           ? userData.allowed_rapid_tests.map(Number)
           : String(userData.allowed_rapid_tests || "")
               .split(",")
@@ -457,13 +405,9 @@ axios
               .map(Number);
 
         // Filter the user's allowed tests against the full lists of available tests
-        const initialSelectedSpeedTests = userAllowedTestIds.filter((testId) =>
-          fetchedSpeedTests.some((st) => st.id === testId)
-        );
+        const initialSelectedSpeedTests = userAllowedTestIds.filter((testId) => fetchedSpeedTests.some((st) => st.id === testId));
 
-        const initialSelectedAssessmentTests = userAllowedTestIds.filter(
-          (testId) => fetchedAssessmentTests.some((at) => at.id === testId)
-        );
+        const initialSelectedAssessmentTests = userAllowedTestIds.filter((testId) => fetchedAssessmentTests.some((at) => at.id === testId));
         const initialFormData = {
           name: userData.name || "",
           roll_no: userData.roll_no || "",
@@ -502,9 +446,7 @@ axios
         };
         if (userData.location && initialLocations.length > 0) {
           const normalizedUserLocation = userData.location.toLowerCase().trim();
-          const matchedLocation = initialLocations.find(
-            (loc) => loc.name.toLowerCase().trim() === normalizedUserLocation
-          );
+          const matchedLocation = initialLocations.find((loc) => loc.name.toLowerCase().trim() === normalizedUserLocation);
           if (matchedLocation) {
             initialFormData.location = matchedLocation.name;
           }
@@ -541,18 +483,13 @@ axios
         }
         setRapidTestTimes(fetchedRapidTestTimes);
 
-        if (userData.access_to_downloads === 1)
-          initialFormData.accessToDownloads.push("access1");
-        if (userData.access_to_downloads2 === 1)
-          initialFormData.accessToDownloads.push("access2");
-        if (userData.access_to_downloads3 === 1)
-          initialFormData.accessToDownloads.push("access3");
+        if (userData.access_to_downloads === 1) initialFormData.accessToDownloads.push("access1");
+        if (userData.access_to_downloads2 === 1) initialFormData.accessToDownloads.push("access2");
+        if (userData.access_to_downloads3 === 1) initialFormData.accessToDownloads.push("access3");
 
         const courseDetailsFromAPI = {};
         initialConcepts.forEach((concept) => {
-          const userConcept = userData.concept_slots.find(
-            (cs) => cs.concept_id === concept.id
-          );
+          const userConcept = userData.concept_slots.find((cs) => cs.concept_id === concept.id);
 
           if (userConcept) {
             const slots = [];
@@ -631,30 +568,20 @@ axios
         if (userData.concept_slots && Array.isArray(userData.concept_slots)) {
           userData.concept_slots.forEach((cs) => {
             if (Array.isArray(cs.timeslot_ids)) {
-              premiumStudentTimeslotIds = [
-                ...premiumStudentTimeslotIds,
-                ...cs.timeslot_ids.map(Number),
-              ];
+              premiumStudentTimeslotIds = [...premiumStudentTimeslotIds, ...cs.timeslot_ids.map(Number)];
             }
             // console.log(cs.allowed_migration_slots);
             if (Array.isArray(cs.allowed_migration_slots)) {
-              availableMigTimeslotIds = [
-                ...availableMigTimeslotIds,
-                ...cs.allowed_migration_slots.map(Number),
-              ];
+              availableMigTimeslotIds = [...availableMigTimeslotIds, ...cs.allowed_migration_slots.map(Number)];
             }
           });
         }
 
         if (formattedTimeslots.length > 0) {
-          const preSelectedPremiumSlots = formattedTimeslots.filter((slot) =>
-            premiumStudentTimeslotIds.includes(slot.value)
-          );
+          const preSelectedPremiumSlots = formattedTimeslots.filter((slot) => premiumStudentTimeslotIds.includes(slot.value));
           setSelectedSlots(preSelectedPremiumSlots);
 
-          const preSelectedMigSlots = formattedTimeslots.filter((slot) =>
-            availableMigTimeslotIds.includes(slot.value)
-          );
+          const preSelectedMigSlots = formattedTimeslots.filter((slot) => availableMigTimeslotIds.includes(slot.value));
           setSelectedMigSlots(preSelectedMigSlots);
         }
 
@@ -668,9 +595,7 @@ axios
         // setUser(migTimeslot);
       } catch (err) {
         console.error("Error fetching data for EditUser:", err);
-        alert(
-          "Failed to load user data or initial form options. Please try again."
-        );
+        alert("Failed to load user data or initial form options. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -683,20 +608,18 @@ axios
   const nextFeesDate = new Date(formData.next_fees_date);
   const diffTime = nextFeesDate - currentDate;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  let badgeColor = 'success';
+  let badgeColor = "success";
   if (formData?.next_fees_date && formData.next_fees_date.length == 0) {
     badgeColor = "secondary";
-  } 
-  
-  if (diffDays <= 3 && diffDays >= 0) {
-    // console.log(diffDays);
-    badgeColor = 'warning';
-  } else if (diffDays < 0) {
-    badgeColor = 'danger';
   }
 
+  if (diffDays <= 3 && diffDays >= 0) {
+    // console.log(diffDays);
+    badgeColor = "warning";
+  } else if (diffDays < 0) {
+    badgeColor = "danger";
+  }
 
-  
   useEffect(() => {
     // Guard against running on initial render before formData is set
     if (!formData?.location) {
@@ -743,9 +666,7 @@ axios
 
       menus.forEach((parent) => {
         const childIds = parent.content?.map((c) => String(c.id)) || [];
-        const hasChildSelected = childIds.some((id) =>
-          updatedSelected.includes(id)
-        );
+        const hasChildSelected = childIds.some((id) => updatedSelected.includes(id));
 
         if (hasChildSelected && !updatedSelected.includes(String(parent.id))) {
           updatedSelected.push(String(parent.id));
@@ -759,9 +680,7 @@ axios
     } else if (type === "checkbox") {
       setFormData((prev) => ({
         ...prev,
-        accessToDownloads: checked
-          ? [...prev.accessToDownloads, value]
-          : prev.accessToDownloads.filter((item) => item !== value),
+        accessToDownloads: checked ? [...prev.accessToDownloads, value] : prev.accessToDownloads.filter((item) => item !== value),
       }));
     } else if (type === "file") {
       setFormData((prev) => ({
@@ -802,9 +721,7 @@ axios
         let newAssessmentDates = { ...currentAssessmentDates };
 
         if (isSelecting) {
-          const date45DaysLater = addDays(new Date(), 45)
-            .toISOString()
-            .split("T")[0];
+          const date45DaysLater = addDays(new Date(), 45).toISOString().split("T")[0];
 
           newAssessmentDates[id] = {
             date: currentAssessmentDates[id]?.date || date45DaysLater,
@@ -899,11 +816,7 @@ axios
 
       if (parts.length > 2) {
         const groupCandidate = parts[1].trim();
-        if (
-          parts.some(
-            (part, index) => index > 2 && part.trim() === groupCandidate
-          )
-        ) {
+        if (parts.some((part, index) => index > 2 && part.trim() === groupCandidate)) {
           console.warn("Skipping malformed book name:", book.name);
           return acc;
         }
@@ -921,8 +834,7 @@ axios
 
   const groupedSpeedTests = useMemo(() => {
     return speedTests.reduce((acc, test) => {
-      const name =
-        test.name || test.test_name || test.title || `Speed Test ${test.id}`;
+      const name = test.name || test.test_name || test.title || `Speed Test ${test.id}`;
       const parts = name.split("-").map((p) => p.trim());
       let groupName = parts.length > 1 ? parts[1] : "OTHER TESTS";
 
@@ -943,11 +855,7 @@ axios
 
   const groupedAssessmentTests = useMemo(() => {
     return assessmentTests.reduce((acc, test) => {
-      const name =
-        test.name ||
-        test.test_name ||
-        test.title ||
-        `Assessment Test ${test.id}`;
+      const name = test.name || test.test_name || test.title || `Assessment Test ${test.id}`;
       const parts = name.split("-").map((p) => p.trim());
       let groupName = parts.length > 1 ? parts[1] : "OTHER TESTS";
 
@@ -1017,9 +925,7 @@ axios
     bookId = Number(bookId); // ensure number
     setFormData((prev) => {
       const currentBooks = prev.selectedBooks;
-      const updatedBooks = currentBooks.includes(bookId)
-        ? currentBooks.filter((id) => id !== bookId)
-        : [...currentBooks, bookId];
+      const updatedBooks = currentBooks.includes(bookId) ? currentBooks.filter((id) => id !== bookId) : [...currentBooks, bookId];
       return { ...prev, selectedBooks: updatedBooks };
     });
   };
@@ -1145,48 +1051,28 @@ axios
     if (formData.password) {
       submitData.append("password", formData.password);
     }
-    submitData.append(
-      "access_to_downloads",
-      formData.accessToDownloads.includes("access1") ? "1" : "0"
-    );
-    submitData.append(
-      "access_to_downloads2",
-      formData.accessToDownloads.includes("access2") ? "1" : "0"
-    );
-    submitData.append(
-      "access_to_downloads3",
-      formData.accessToDownloads.includes("access3") ? "1" : "0"
-    );
-    const combinedAllowedTests = [
-      ...formData.selectedTests.speed,
-      ...formData.selectedTests.assessment,
-    ];
+    submitData.append("access_to_downloads", formData.accessToDownloads.includes("access1") ? "1" : "0");
+    submitData.append("access_to_downloads2", formData.accessToDownloads.includes("access2") ? "1" : "0");
+    submitData.append("access_to_downloads3", formData.accessToDownloads.includes("access3") ? "1" : "0");
+    const combinedAllowedTests = [...formData.selectedTests.speed, ...formData.selectedTests.assessment];
     submitData.append("allowed_tests", combinedAllowedTests.join(",") || "");
 
     // Suppose you already have the user's existing rapid tests in formData.existingRapidTests
     const existingRapidTests = formData.existingRapidTests || []; // e.g. [1,2,3,4,5]
     const selectedRapidTests = formData.selectedTests.rapid || [];
 
-    const mergedRapidTests = Array.from(
-      new Set([...existingRapidTests, ...selectedRapidTests])
-    );
+    const mergedRapidTests = Array.from(new Set([...existingRapidTests, ...selectedRapidTests]));
 
     submitData.append("allowed_rapid_tests", mergedRapidTests.join(","));
 
-    if (
-      Array.isArray(formData.selectedBooks) &&
-      formData.selectedBooks.length > 0
-    ) {
+    if (Array.isArray(formData.selectedBooks) && formData.selectedBooks.length > 0) {
       submitData.append("allowed_books", formData.selectedBooks.join(","));
     } else {
       // If no books are selected, send an empty string or omit the field, depending on your API
       submitData.append("allowed_books", "");
     }
 
-    submitData.append(
-      "allowed_rapid_tests_time",
-      String(formData.allowedRapidTestsTime || "")
-    );
+    submitData.append("allowed_rapid_tests_time", String(formData.allowedRapidTestsTime || ""));
     const activeConceptIds = [];
     let mainLevelIdForUser = null;
 
@@ -1198,23 +1084,12 @@ axios
         activeConceptIds.push(concept.id);
         submitData.append(`fees${concept.id}`, String(courseDetail.fees || 0));
 
-        submitData.append(
-          `registrationFees${concept.id}`,
-          String(courseDetail.registrationFees || 0)
-        );
-        if (
-          courseDetail.calibre === null ||
-          isNaN(Number(courseDetail.calibre))
-        ) {
-          alert(
-            `Please select a Calibre (Level) for the active course: ${concept.name}`
-          );
+        submitData.append(`registrationFees${concept.id}`, String(courseDetail.registrationFees || 0));
+        if (courseDetail.calibre === null || isNaN(Number(courseDetail.calibre))) {
+          alert(`Please select a Calibre (Level) for the active course: ${concept.name}`);
           return;
         }
-        submitData.append(
-          `level_id${concept.id}`,
-          String(courseDetail.calibre)
-        );
+        submitData.append(`level_id${concept.id}`, String(courseDetail.calibre));
 
         if (mainLevelIdForUser === null && courseDetail.calibre !== null) {
           mainLevelIdForUser = courseDetail.calibre;
@@ -1225,37 +1100,27 @@ axios
           const slot = slotsForThisConcept[i] || {}; // ensure slot is at least an empty object
           const slotIdForSubmit = slot.timeslotId ?? null; // send null if undefined or empty
           const facultyForSubmit = slot.faculty ?? null; // send null if undefined or empty
-          
+
           submitData.append(`slot_${i + 1}${concept.id}`, slotIdForSubmit);
-          submitData.append(
-            `slot_${i + 1}_staff${concept.id}`,
-            facultyForSubmit
-          );
+          submitData.append(`slot_${i + 1}_staff${concept.id}`, facultyForSubmit);
         }
 
         submitData.append(`staff_assigned${concept.id}`, "");
       }
     }
 
-    const assmtExpiryInfoArray = Object.entries(
-      formData.assessmentDates || {}
-    ).map(([testId, { date, time }]) => ({
+    const assmtExpiryInfoArray = Object.entries(formData.assessmentDates || {}).map(([testId, { date, time }]) => ({
       test_id: String(testId),
       expiry_date: date || "",
       expiry_time: time || "",
     }));
 
-    submitData.append(
-      "assmt_expiry_info",
-      JSON.stringify(assmtExpiryInfoArray)
-    );
+    submitData.append("assmt_expiry_info", JSON.stringify(assmtExpiryInfoArray));
 
-    const rapidTestTimeArray = Object.entries(rapidTestTimes).map(
-      ([testId, timeValue]) => ({
-        test_id: String(testId),
-        time: timeValue || "",
-      })
-    );
+    const rapidTestTimeArray = Object.entries(rapidTestTimes).map(([testId, timeValue]) => ({
+      test_id: String(testId),
+      time: timeValue || "",
+    }));
     submitData.append("rapid_test_times", JSON.stringify(rapidTestTimeArray));
 
     activeConceptIds.forEach((conceptId) => {
@@ -1264,12 +1129,9 @@ axios
     if (formData.studentPhoto instanceof File) {
       submitData.append("student_photo", formData.studentPhoto);
     }
-    if (accessDownloadsFiles.file1)
-      submitData.append("document_one", accessDownloadsFiles.file1);
-    if (accessDownloadsFiles.file2)
-      submitData.append("document_two", accessDownloadsFiles.file2);
-    if (accessDownloadsFiles.file3)
-      submitData.append("document_three", accessDownloadsFiles.file3);
+    if (accessDownloadsFiles.file1) submitData.append("document_one", accessDownloadsFiles.file1);
+    if (accessDownloadsFiles.file2) submitData.append("document_two", accessDownloadsFiles.file2);
+    if (accessDownloadsFiles.file3) submitData.append("document_three", accessDownloadsFiles.file3);
 
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser));
@@ -1277,10 +1139,10 @@ axios
       // console.log(formData.type);
       if (formData.type === "student") {
         Swal.fire({
-            icon: "warning",
-            title: "Please choose at least one concept",
-          });
-          return;
+          icon: "warning",
+          title: "Please choose at least one concept",
+        });
+        return;
       }
     }
     console.log("FormData contents being sent for update:");
@@ -1299,7 +1161,7 @@ axios
         if (courseDetail.isActive && concept) {
           const slots = courseDetail.slots || [];
 
-          const hasValidSlot = slots.some(s => s.day && s.fullSlot);
+          const hasValidSlot = slots.some((s) => s.day && s.fullSlot);
           if (!hasValidSlot) {
             Swal.fire({
               icon: "warning",
@@ -1366,11 +1228,7 @@ axios
       console.error("Error submitting form:", error);
       if (error.response) {
         console.error("Error response data:", error.response.data);
-        alert(
-          `Failed to update user: ${
-            error.response.data.message || "Unknown error"
-          }. Details: ${error.response.data.error || ""}`
-        );
+        alert(`Failed to update user: ${error.response.data.message || "Unknown error"}. Details: ${error.response.data.error || ""}`);
       } else {
         console.error("Error with request:", error.message);
         Swal.fire({
@@ -1411,13 +1269,10 @@ axios
             <Row>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>User Type <span className="text-danger">*</span></Form.Label>
-                  <Form.Select
-                    name="type"
-                    value={formData.type}
-                    onChange={handleChange}
-                    disabled
-                  >
+                  <Form.Label>
+                    User Type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select name="type" value={formData.type} onChange={handleChange} disabled>
                     <option value="">User Type</option>
                     <option value="student">Student</option>
                     <option value="admin">Admin</option>
@@ -1431,14 +1286,7 @@ axios
                     <Form.Label>
                       Allowed Menus <span className="text-danger">*</span>
                     </Form.Label>
-                    <Form.Select
-                      name="menus"
-                      multiple
-                      value={Array.isArray(formData.menus) ? formData.menus.map(String) : []}
-                      onChange={handleChange}
-                      required
-                      style={{ height: "220px" }}
-                    >
+                    <Form.Select name="menus" multiple value={Array.isArray(formData.menus) ? formData.menus.map(String) : []} onChange={handleChange} required style={{ height: "220px" }}>
                       {menus.map((menu) => (
                         <option key={menu.id} value={menu.id}>
                           {menu.name}
@@ -1450,13 +1298,10 @@ axios
               )}
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Location <span className="text-danger">*</span></Form.Label>
-                  <Form.Select
-                    name="location"
-                    value={formData.location}
-                    onChange={handleChange}
-                    disabled
-                  >
+                  <Form.Label>
+                    Location <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select name="location" value={formData.location} onChange={handleChange} disabled>
                     <option value="">Select Location</option>
                     {locations.map((loc) => (
                       <option key={loc.id} value={loc.name}>
@@ -1467,42 +1312,37 @@ axios
                 </Form.Group>
               </Col>
             </Row>
-            <div className="text-end">
-              <Button
-                variant="primary"
-                type="submit"
-                style={{
-                  backgroundColor: "#0D9E81",
-                  borderColor: "#0D9E81",
-                }}
-              >
-                Submit
-              </Button>
-            </div>
+            {formData.location && formData.type === "student" && (
+              <div className="text-end">
+                <Button
+                  variant="primary"
+                  type="submit"
+                  style={{
+                    backgroundColor: "#0D9E81",
+                    borderColor: "#0D9E81",
+                  }}
+                >
+                  Submit
+                </Button>
+              </div>
+            )}
           </Card.Header>
           <Card.Body>
             <Row>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Full Name <span className="text-danger">*</span></Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    style={{ textTransform: "uppercase" }}
-                  />
+                  <Form.Label>
+                    Full Name <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="text" name="name" value={formData.name} onChange={handleChange} style={{ textTransform: "uppercase" }} />
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Roll number <span className="text-danger">*</span></Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="roll_no"
-                    value={formData.roll_no}
-                    readOnly
-                  />
+                  <Form.Label>
+                    Roll number <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="text" name="roll_no" value={formData.roll_no} readOnly />
                 </Form.Group>
               </Col>
               <Col md={3} className="mb-3">
@@ -1513,13 +1353,7 @@ axios
                         Date of Joining <span className="text-danger">*</span>
                       </Form.Label>
                       <DatePicker
-                        selected={
-                          formData.doj instanceof Date
-                            ? formData.doj
-                            : formData.doj
-                            ? new Date(formData.doj + "T00:00:00Z")
-                            : null
-                        }
+                        selected={formData.doj instanceof Date ? formData.doj : formData.doj ? new Date(formData.doj + "T00:00:00Z") : null}
                         onChange={(date) =>
                           handleChange({
                             target: {
@@ -1536,16 +1370,10 @@ axios
                     </Form.Group>
                   </Col>
                   <Col sm={6} md={6} ld={6} xl={6}>
-                    {
-                      formData.next_fees_date && (
-                        <h5 style={{fontSize: "18px"}}>
-                          <Badge bg={badgeColor}>
-                            Next Fees Date:{" "}
-                            {formData?.next_fees_date && !Array.isArray(formData.next_fees_date) && formData.next_fees_date.length > 0
-                              ? new Date(formData.next_fees_date).toLocaleDateString()
-                              : "No Payment Yet"}
-                          </Badge>
-                        </h5>
+                    {formData.next_fees_date && (
+                      <h5 style={{ fontSize: "18px" }}>
+                        <Badge bg={badgeColor}>Next Fees Date: {formData?.next_fees_date && !Array.isArray(formData.next_fees_date) && formData.next_fees_date.length > 0 ? new Date(formData.next_fees_date).toLocaleDateString() : "No Payment Yet"}</Badge>
+                      </h5>
                     )}
                   </Col>
                 </Row>
@@ -1553,40 +1381,21 @@ axios
               <Col md={4} className="mb-3">
                 <Form autoComplete="off">
                   {/* Dummy hidden inputs to confuse Chrome autofill */}
-                  <input
-                    type="text"
-                    name="hidden_username"
-                    autoComplete="username"
-                    style={{ display: "none" }}
-                  />
-                  <input
-                    type="password"
-                    name="hidden_password"
-                    autoComplete="new-password"
-                    style={{ display: "none" }}
-                  />
+                  <input type="text" name="hidden_username" autoComplete="username" style={{ display: "none" }} />
+                  <input type="password" name="hidden_password" autoComplete="new-password" style={{ display: "none" }} />
 
                   <Form.Group>
-                    <Form.Label>E-mail Address <span className="text-danger">*</span></Form.Label>
-                    <Form.Control
-                      type="email"
-                      name="email"
-                      autoComplete="new-email"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
+                    <Form.Label>
+                      E-mail Address <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Control type="email" name="email" autoComplete="new-email" value={formData.email} onChange={handleChange} />
                   </Form.Group>
                 </Form>
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>Password</Form.Label>
-                  <Form.Control
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                  />
+                  <Form.Control type="password" name="password" value={formData.password} onChange={handleChange} />
                 </Form.Group>
               </Col>
 
@@ -1631,7 +1440,9 @@ axios
                   </div>
                 )}
                 <Form.Group className="mt-2">
-                  <Form.Label>Choose Photo (Max : 3MB) <span className="text-danger">*</span></Form.Label>
+                  <Form.Label>
+                    Choose Photo (Max : 3MB) <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="file"
                     name="studentPhoto"
@@ -1642,9 +1453,7 @@ axios
                         const maxSizeMB = 3;
                         const fileSizeMB = file.size / 1024 / 1024;
                         if (fileSizeMB > maxSizeMB) {
-                          alert(
-                            `File size should be less than ${maxSizeMB} MB.`
-                          );
+                          alert(`File size should be less than ${maxSizeMB} MB.`);
                           e.target.value = "";
                           return;
                         }
@@ -1669,72 +1478,55 @@ axios
                       minWidth: "350px",
                     }}
                   >
-                    {Object.entries(groupedBooks).map(
-                      ([groupName, booksInGroup]) => (
-                        <div key={groupName}>
-                          <Dropdown.Header
-                            className="text-uppercase fw-bold pt-2 pb-1"
-                            style={{
-                              cursor: "pointer",
-                              backgroundColor:
-                                openBookGroup === groupName
-                                  ? "#e9ecef"
-                                  : "transparent",
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleBookGroup(groupName);
-                            }}
-                          >
-                            {groupName}
-                            <span>
-                              {openBookGroup === groupName ? "▲" : "▼"}
-                            </span>
-                          </Dropdown.Header>
+                    {Object.entries(groupedBooks).map(([groupName, booksInGroup]) => (
+                      <div key={groupName}>
+                        <Dropdown.Header
+                          className="text-uppercase fw-bold pt-2 pb-1"
+                          style={{
+                            cursor: "pointer",
+                            backgroundColor: openBookGroup === groupName ? "#e9ecef" : "transparent",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleBookGroup(groupName);
+                          }}
+                        >
+                          {groupName}
+                          <span>{openBookGroup === groupName ? "▲" : "▼"}</span>
+                        </Dropdown.Header>
 
-                          {openBookGroup === groupName && (
-                            <div style={{ paddingLeft: "0.5rem" }}>
-                              {booksInGroup.map((b) => (
-                                <Dropdown.Item
-                                  as="div"
-                                  key={b.id}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="py-1" // Use minimal vertical padding
-                                >
-                                  <Form.Check
-                                    type="checkbox"
-                                    // Use style on label to prevent wrapping if needed, but often removing width fixes it.
-                                    label={
-                                      <span style={{ whiteSpace: "nowrap" }}>
-                                        {b.name}
-                                      </span>
-                                    }
-                                    checked={formData.selectedBooks.includes(
-                                      b.id
-                                    )}
-                                    onChange={() => handleBookSelection(b.id)}
-                                  />
-                                </Dropdown.Item>
-                              ))}
-                            </div>
-                          )}
-                          <Dropdown.Divider className="my-1" />
-                        </div>
-                      )
-                    )}
+                        {openBookGroup === groupName && (
+                          <div style={{ paddingLeft: "0.5rem" }}>
+                            {booksInGroup.map((b) => (
+                              <Dropdown.Item
+                                as="div"
+                                key={b.id}
+                                onClick={(e) => e.stopPropagation()}
+                                className="py-1" // Use minimal vertical padding
+                              >
+                                <Form.Check
+                                  type="checkbox"
+                                  // Use style on label to prevent wrapping if needed, but often removing width fixes it.
+                                  label={<span style={{ whiteSpace: "nowrap" }}>{b.name}</span>}
+                                  checked={formData.selectedBooks.includes(b.id)}
+                                  onChange={() => handleBookSelection(b.id)}
+                                />
+                              </Dropdown.Item>
+                            ))}
+                          </div>
+                        )}
+                        <Dropdown.Divider className="my-1" />
+                      </div>
+                    ))}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
                 <Dropdown>
-                  <Dropdown.Toggle
-                    variant="primary"
-                    id="d-s-t"
-                    className="w-100"
-                  >
+                  <Dropdown.Toggle variant="primary" id="d-s-t" className="w-100">
                     Speed Tests
                   </Dropdown.Toggle>
                   <Dropdown.Menu
@@ -1744,77 +1536,49 @@ axios
                       minWidth: "350px", // Added minWidth for consistency
                     }}
                   >
-                    {Object.entries(groupedSpeedTests).map(
-                      ([groupName, testsInGroup]) => (
-                        <div key={groupName}>
-                          {/* Group Header (Styled to match the image) */}
-                          <Dropdown.Item
-                            as="div"
-                            className="d-flex justify-content-between align-items-center fw-normal"
-                            style={{
-                              cursor: "pointer",
-                              textTransform: "uppercase",
-                              padding: "0.5rem 1rem", // Added vertical padding
-                              backgroundColor:
-                                openBookGroup === `speed-${groupName}`
-                                  ? "#f0f0f0" // Highlight when active
-                                  : "transparent",
-                              borderBottom: "1px solid #dee2e6", // Visual divider line
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleBookGroup(`speed-${groupName}`);
-                            }}
-                          >
-                            {groupName}
-                            <span>
-                              {openBookGroup === `speed-${groupName}`
-                                ? "▲"
-                                : "▼"}
-                            </span>
-                          </Dropdown.Item>
+                    {Object.entries(groupedSpeedTests).map(([groupName, testsInGroup]) => (
+                      <div key={groupName}>
+                        {/* Group Header (Styled to match the image) */}
+                        <Dropdown.Item
+                          as="div"
+                          className="d-flex justify-content-between align-items-center fw-normal"
+                          style={{
+                            cursor: "pointer",
+                            textTransform: "uppercase",
+                            padding: "0.5rem 1rem", // Added vertical padding
+                            backgroundColor:
+                              openBookGroup === `speed-${groupName}`
+                                ? "#f0f0f0" // Highlight when active
+                                : "transparent",
+                            borderBottom: "1px solid #dee2e6", // Visual divider line
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleBookGroup(`speed-${groupName}`);
+                          }}
+                        >
+                          {groupName}
+                          <span>{openBookGroup === `speed-${groupName}` ? "▲" : "▼"}</span>
+                        </Dropdown.Item>
 
-                          {/* Sub-items list (visible when group is open) */}
-                          {openBookGroup === `speed-${groupName}` && (
-                            <div style={{ paddingLeft: "1.5rem" }}>
-                              {testsInGroup.map((t) => (
-                                <Dropdown.Item
-                                  as="div"
-                                  key={t.id}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="py-1"
-                                >
-                                  <Form.Check
-                                    type="checkbox"
-                                    label={
-                                      <span style={{ whiteSpace: "nowrap" }}>
-                                        {t.name || t.test_name || t.title}
-                                      </span>
-                                    }
-                                    checked={formData.selectedTests.speed.includes(
-                                      t.id
-                                    )}
-                                    onChange={() =>
-                                      handleTestSelection("speed", t.id)
-                                    }
-                                  />
-                                </Dropdown.Item>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    )}
+                        {/* Sub-items list (visible when group is open) */}
+                        {openBookGroup === `speed-${groupName}` && (
+                          <div style={{ paddingLeft: "1.5rem" }}>
+                            {testsInGroup.map((t) => (
+                              <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="py-1">
+                                <Form.Check type="checkbox" label={<span style={{ whiteSpace: "nowrap" }}>{t.name || t.test_name || t.title}</span>} checked={formData.selectedTests.speed.includes(t.id)} onChange={() => handleTestSelection("speed", t.id)} />
+                              </Dropdown.Item>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
               <Col xs={6} lg={3} className="mb-2">
                 <Dropdown>
-                  <Dropdown.Toggle
-                    variant="primary"
-                    id="d-a-t"
-                    className="w-100"
-                  >
+                  <Dropdown.Toggle variant="primary" id="d-a-t" className="w-100">
                     Assessments Tests
                   </Dropdown.Toggle>
                   <Dropdown.Menu
@@ -1824,180 +1588,73 @@ axios
                       minWidth: "350px",
                     }}
                   >
-                    {Object.entries(groupedAssessmentTests).map(
-                      ([groupName, testsInGroup]) => (
-                        <div key={groupName}>
-                          {/* Group Header (Styled to match the image) */}
-                          <Dropdown.Item
-                            as="div"
-                            className="d-flex justify-content-between align-items-center fw-normal"
-                            style={{
-                              cursor: "pointer",
-                              textTransform: "uppercase",
-                              padding: "0.5rem 1rem",
-                              backgroundColor:
-                                openBookGroup === `assessment-${groupName}`
-                                  ? "#f0f0f0"
-                                  : "transparent",
-                              borderBottom: "1px solid #dee2e6",
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleBookGroup(`assessment-${groupName}`);
-                            }}
-                          >
-                            {groupName}
-                            <span>
-                              {openBookGroup === `assessment-${groupName}`
-                                ? "▲"
-                                : "▼"}
-                            </span>
-                          </Dropdown.Item>
+                    {Object.entries(groupedAssessmentTests).map(([groupName, testsInGroup]) => (
+                      <div key={groupName}>
+                        {/* Group Header (Styled to match the image) */}
+                        <Dropdown.Item
+                          as="div"
+                          className="d-flex justify-content-between align-items-center fw-normal"
+                          style={{
+                            cursor: "pointer",
+                            textTransform: "uppercase",
+                            padding: "0.5rem 1rem",
+                            backgroundColor: openBookGroup === `assessment-${groupName}` ? "#f0f0f0" : "transparent",
+                            borderBottom: "1px solid #dee2e6",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleBookGroup(`assessment-${groupName}`);
+                          }}
+                        >
+                          {groupName}
+                          <span>{openBookGroup === `assessment-${groupName}` ? "▲" : "▼"}</span>
+                        </Dropdown.Item>
 
-                          {openBookGroup === `assessment-${groupName}` && (
-                            <div style={{ paddingLeft: "1.5rem" }}>
-                              {testsInGroup.map((t) => {
-                                const isSelected =
-                                  formData.selectedTests.assessment.includes(
-                                    t.id
-                                  );
+                        {openBookGroup === `assessment-${groupName}` && (
+                          <div style={{ paddingLeft: "1.5rem" }}>
+                            {testsInGroup.map((t) => {
+                              const isSelected = formData.selectedTests.assessment.includes(t.id);
 
-                                return (
-                                  <Dropdown.Item
-                                    as="div"
-                                    key={t.id}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="py-1"
-                                  >
-                                    <Form.Check
-                                      type="checkbox"
-                                      label={
-                                        <span style={{ whiteSpace: "nowrap" }}>
-                                          {t.name || t.test_name || t.title}
-                                        </span>
-                                      }
-                                      checked={isSelected}
-                                      onChange={() =>
-                                        handleTestSelection("assessment", t.id)
-                                      }
-                                    />
+                              return (
+                                <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="py-1">
+                                  <Form.Check type="checkbox" label={<span style={{ whiteSpace: "nowrap" }}>{t.name || t.test_name || t.title}</span>} checked={isSelected} onChange={() => handleTestSelection("assessment", t.id)} />
 
-                                    {/* Date & Time Pickers */}
-                                    {isSelected && (
-                                      <div
-                                        className="d-flex align-items-center mt-2 gap-2"
-                                        style={{ paddingLeft: "1.5rem" }}
-                                      >
-                                        {/* Date Picker */}
-                                        <DatePicker
-                                          selected={
-                                            formData.assessmentDates?.[t.id]
-                                              ?.date
-                                              ? new Date(
-                                                  formData.assessmentDates[
-                                                    t.id
-                                                  ].date
-                                                )
-                                              : null
-                                          }
-                                          onChange={(date) =>
-                                            handleDateTimeChange(
-                                              t.id,
-                                              "date",
-                                              date
-                                                ? date
-                                                    .toISOString()
-                                                    .split("T")[0]
-                                                : ""
-                                            )
-                                          }
-                                          dateFormat="yyyy-MM-dd"
-                                          placeholderText="Select Date"
-                                          className="form-control form-control-sm"
-                                          minDate={new Date()}
-                                        />
+                                  {/* Date & Time Pickers */}
+                                  {isSelected && (
+                                    <div className="d-flex align-items-center mt-2 gap-2" style={{ paddingLeft: "1.5rem" }}>
+                                      {/* Date Picker */}
+                                      <DatePicker selected={formData.assessmentDates?.[t.id]?.date ? new Date(formData.assessmentDates[t.id].date) : null} onChange={(date) => handleDateTimeChange(t.id, "date", date ? date.toISOString().split("T")[0] : "")} dateFormat="yyyy-MM-dd" placeholderText="Select Date" className="form-control form-control-sm" minDate={new Date()} />
 
-                                        {/* Time Picker */}
-                                        <Form.Control
-                                          type="time"
-                                          size="sm"
-                                          value={
-                                            formData.assessmentDates?.[t.id]
-                                              ?.time || ""
-                                          }
-                                          onChange={(e) =>
-                                            handleDateTimeChange(
-                                              t.id,
-                                              "time",
-                                              e.target.value
-                                            )
-                                          }
-                                        />
-                                      </div>
-                                    )}
-                                  </Dropdown.Item>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    )}
+                                      {/* Time Picker */}
+                                      <Form.Control type="time" size="sm" value={formData.assessmentDates?.[t.id]?.time || ""} onChange={(e) => handleDateTimeChange(t.id, "time", e.target.value)} />
+                                    </div>
+                                  )}
+                                </Dropdown.Item>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </Dropdown.Menu>
                 </Dropdown>
               </Col>
 
               <Col xs={6} lg={3} className="mb-2">
                 <Dropdown>
-                  <Dropdown.Toggle
-                    variant="primary"
-                    id="d-r-t"
-                    className="w-100"
-                  >
+                  <Dropdown.Toggle variant="primary" id="d-r-t" className="w-100">
                     Rapid Tests
                   </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    className="p-2"
-                    style={{ maxHeight: "400px", overflowY: "auto" }}
-                  >
+                  <Dropdown.Menu className="p-2" style={{ maxHeight: "400px", overflowY: "auto" }}>
                     {sortedRapidTests.map((t) => {
-                      const isSelected = formData.selectedTests.rapid.includes(
-                        t.id
-                      );
+                      const isSelected = formData.selectedTests.rapid.includes(t.id);
 
                       return (
-                        <Dropdown.Item
-                          as="div"
-                          key={t.id}
-                          onClick={(e) => e.stopPropagation()}
-                          className="mb-2"
-                        >
+                        <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="mb-2">
                           <div className="d-flex align-items-center justify-content-between">
-                            <Form.Check
-                              type="checkbox"
-                              label={
-                                t.name ||
-                                t.test_name ||
-                                t.title ||
-                                `Rapid ${t.id}`
-                              }
-                              checked={isSelected}
-                              onChange={() =>
-                                handleTestSelection("rapid", t.id)
-                              }
-                            />
+                            <Form.Check type="checkbox" label={t.name || t.test_name || t.title || `Rapid ${t.id}`} checked={isSelected} onChange={() => handleTestSelection("rapid", t.id)} />
                             {isSelected && (
-                              <Form.Select
-                                size="sm"
-                                value={rapidTestTimes[t.id] || ""}
-                                onChange={(e) =>
-                                  handleRapidTestTimeChange(
-                                    t.id,
-                                    e.target.value
-                                  )
-                                }
-                                style={{ width: "120px" }}
-                              >
+                              <Form.Select size="sm" value={rapidTestTimes[t.id] || ""} onChange={(e) => handleRapidTestTimeChange(t.id, e.target.value)} style={{ width: "120px" }}>
                                 <option value="">Select Time</option>
                                 <option value="250">0.25 Secs</option>
                                 <option value="500">0.5 Secs</option>
@@ -2044,13 +1701,10 @@ axios
             <Row>
               <Col md={3} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Parent's Name <span className="text-danger">*</span></Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="parent"
-                    value={formData.parent}
-                    onChange={handleChange}
-                  />
+                  <Form.Label>
+                    Parent's Name <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Control type="text" name="parent" value={formData.parent} onChange={handleChange} />
                 </Form.Group>
               </Col>
               <Col md={3} className="mb-3">
@@ -2078,13 +1732,7 @@ axios
               <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>Address</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={1}
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                  />
+                  <Form.Control as="textarea" rows={1} name="address" value={formData.address} onChange={handleChange} />
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">
@@ -2097,8 +1745,7 @@ axios
                       inline
                       label={
                         <>
-                          <i className="fa-solid fa-child text-primary me-1"></i>{" "}
-                          Male
+                          <i className="fa-solid fa-child text-primary me-1"></i> Male
                         </>
                       }
                       name="sex"
@@ -2112,8 +1759,7 @@ axios
                       inline
                       label={
                         <>
-                          <i className="fa-solid fa-child text-danger me-1"></i>{" "}
-                          Female
+                          <i className="fa-solid fa-child text-danger me-1"></i> Female
                         </>
                       }
                       name="sex"
@@ -2128,7 +1774,9 @@ axios
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Contact <span className="text-danger">*</span></Form.Label>
+                  <Form.Label>
+                    Contact <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="tel"
                     name="contact_1"
@@ -2147,7 +1795,9 @@ axios
               </Col>
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>WhatsApp <span className="text-danger">*</span></Form.Label>
+                  <Form.Label>
+                    WhatsApp <span className="text-danger">*</span>
+                  </Form.Label>
                   <InputGroup>
                     <Form.Control
                       type="tel"
@@ -2174,17 +1824,7 @@ axios
                         marginLeft: "5px",
                         padding: "0",
                       }}
-                      onClick={() =>
-                        sendWhatsApp(
-                          formData.email,
-                          formData.password,
-                          formData.contact_2,
-                          formData.name,
-                          formData.roll_no,
-                          formData.type,
-                          formData.location
-                        )
-                      }
+                      onClick={() => sendWhatsApp(formData.email, formData.password, formData.contact_2, formData.name, formData.roll_no, formData.type, formData.location)}
                       title="Send login details on WhatsApp"
                     >
                       <i className="bi bi-whatsapp fs-5 text-white"></i>
@@ -2198,33 +1838,9 @@ axios
                 <Form.Group>
                   <Form.Label>Access to downloads</Form.Label>
                   <div>
-                    <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads"
-                      name="accessToDownloads"
-                      value="access1"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access1")}
-                    />
-                    <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads 2"
-                      name="accessToDownloads"
-                      value="access2"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access2")}
-                    />
-                    <Form.Check
-                      inline
-                      type="checkbox"
-                      label="Access to downloads 3"
-                      name="accessToDownloads"
-                      value="access3"
-                      onChange={handleChange}
-                      checked={formData.accessToDownloads.includes("access3")}
-                    />
+                    <Form.Check inline type="checkbox" label="Access to downloads" name="accessToDownloads" value="access1" onChange={handleChange} checked={formData.accessToDownloads.includes("access1")} />
+                    <Form.Check inline type="checkbox" label="Access to downloads 2" name="accessToDownloads" value="access2" onChange={handleChange} checked={formData.accessToDownloads.includes("access2")} />
+                    <Form.Check inline type="checkbox" label="Access to downloads 3" name="accessToDownloads" value="access3" onChange={handleChange} checked={formData.accessToDownloads.includes("access3")} />
                   </div>
                 </Form.Group>
               </Col>
@@ -2236,21 +1852,9 @@ axios
                     fontFamily: "sans-serif",
                   }}
                 >
-                  <h2 style={{ fontSize: "15px" }}>
-                    Timeslots for Premium Students
-                  </h2>
+                  <h2 style={{ fontSize: "15px" }}>Timeslots for Premium Students</h2>
 
-                  <Select
-                    isMulti
-                    options={timeslots.filter(
-                      (slot) => !selectedSlots.some((s) => s.value === slot.value)
-                    )}
-
-                    value={selectedSlots}
-                    onChange={setSelectedSlots}
-                      isOptionDisabled={(option) => option.isDisabled}
-                    placeholder="Choose time slots..."
-                  />
+                  <Select isMulti options={timeslots.filter((slot) => !selectedSlots.some((s) => s.value === slot.value))} value={selectedSlots} onChange={setSelectedSlots} isOptionDisabled={(option) => option.isDisabled} placeholder="Choose time slots..." />
 
                   {/* --- Update Button --- */}
                   <Button
@@ -2266,9 +1870,7 @@ axios
                         return;
                       }
 
-                      const timeslot_ids = selectedSlots.map(
-                        (slot) => slot.value
-                      );
+                      const timeslot_ids = selectedSlots.map((slot) => slot.value);
 
                       try {
                         const res = await fetch(API_URLS.ADD_ASSIGN_TIMESLOTS, {
@@ -2374,16 +1976,11 @@ axios
                     <Col lg={6} className="mb-4" key={concept.id}>
                       <CourseAssignmentBox
                         course={concept}
-                        isActive={
-                          formData.courseDetails[concept.name]?.isActive ||
-                          false
-                        }
+                        isActive={formData.courseDetails[concept.name]?.isActive || false}
                         onToggle={handleCourseToggle}
                         allStaffs={allStaffs}
                         allTimeslots={allTimeslots}
-                        slots={
-                          formData.courseDetails[concept.name]?.slots || []
-                        } // Ensure this is populated
+                        slots={formData.courseDetails[concept.name]?.slots || []} // Ensure this is populated
                         onSlotChange={handleSlotChange}
                         onCalibreChange={handleCalibreChange}
                       />
@@ -2392,19 +1989,7 @@ axios
                         <>
                           <Form.Group className="mb-3">
                             <Form.Label>Select Calibre (Level)</Form.Label>
-                            <Form.Select
-                              value={
-                                formData.courseDetails[concept.name]?.calibre ||
-                                ""
-                              }
-                              onChange={(e) =>
-                                handleCalibreChange(
-                                  concept.name,
-                                  e.target.value
-                                )
-                              }
-                              required
-                            >
+                            <Form.Select value={formData.courseDetails[concept.name]?.calibre || ""} onChange={(e) => handleCalibreChange(concept.name, e.target.value)} required>
                               <option value="">Select Level</option>
                               {concept.levels.map((level) => (
                                 <option key={level.id} value={level.id}>
@@ -2419,9 +2004,7 @@ axios
                             <Form.Label>Monthly Fee</Form.Label>
                             <Form.Control
                               type="number"
-                              value={
-                                formData.courseDetails[concept.name]?.fees || ""
-                              }
+                              value={formData.courseDetails[concept.name]?.fees || ""}
                               onChange={(e) =>
                                 setFormData((prev) => ({
                                   ...prev,
@@ -2444,10 +2027,7 @@ axios
                             <Form.Label>Registration Fees</Form.Label>
                             <Form.Control
                               type="number"
-                              value={
-                                formData.courseDetails[concept.name]
-                                  ?.registrationFees || ""
-                              }
+                              value={formData.courseDetails[concept.name]?.registrationFees || ""}
                               onChange={(e) =>
                                 setFormData((prev) => ({
                                   ...prev,

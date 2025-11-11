@@ -1,14 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  Table,
-  Badge,
-  Spinner,
-} from "react-bootstrap";
+import { Row, Col, Card, Form, Button, Table, Badge, Spinner } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -26,7 +17,6 @@ const AllUsers = () => {
   const [locationFilter, setLocationFilter] = useState(""); // New state for location filter
   const [concepts, setConcepts] = useState([]); // New state for concepts
   const [conceptFilter, setConceptFilter] = useState(""); // New state for concept filter
-  
 
   const navigate = useNavigate();
 
@@ -45,21 +35,19 @@ const AllUsers = () => {
 
   // Fetch users from API
   useEffect(() => {
-     document.title = "All Users | Prodigy Academy";
+    document.title = "All Users | Prodigy Academy";
     const fetchUsers = async () => {
       try {
-        const res = await axios.get(
-          API_URLS.ALL_USERS,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
-            params: { // New: Pass concept_id as a parameter
-              concept_id: conceptFilter ? concepts.find(c => c.name === conceptFilter)?.id : undefined,
-            },
-          }
-        );
+        const res = await axios.get(API_URLS.ALL_USERS, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
+          params: {
+            // New: Pass concept_id as a parameter
+            concept_id: conceptFilter ? concepts.find((c) => c.name === conceptFilter)?.id : undefined,
+          },
+        });
 
         if (res.data.status_code === 200 && Array.isArray(res.data.data)) {
           const mappedUsers = res.data.data.map((u) => {
@@ -78,9 +66,7 @@ const AllUsers = () => {
               name: u.name,
               email: u.email,
               role: u.type,
-              subrole: u.type === "student" && u.concepts && u.concepts.length > 0
-                ? u.concepts.map(c => c.name).join(", ")
-                : "",
+              subrole: u.type === "student" && u.concepts && u.concepts.length > 0 ? u.concepts.map((c) => c.name).join(", ") : "",
               roll: u.roll_no,
               calibre: u.level,
               doj: u.doj,
@@ -98,11 +84,8 @@ const AllUsers = () => {
               contact_1: u.contact_1 || "",
               contact_2: u.contact_2 || "",
               test_names: u.test_names || "",
-              status: (u.status == 1) ? "NO" : "YES",
-              actions:
-                u.type === "admin"
-                  ? ["view", "edit", "key", "block"]
-                  : ["view", "edit", "key", "block", "delete"],
+              status: u.status == 1 ? "NO" : "YES",
+              actions: u.type === "admin" ? ["view", "edit", "key", "block"] : ["view", "edit", "key", "block", "delete"],
             };
           });
           setUsers(mappedUsers);
@@ -139,7 +122,7 @@ const AllUsers = () => {
 
   useEffect(() => {
     if (locationFilter) {
-      const selectedLocationObj = locations.find(loc => loc.name === locationFilter);
+      const selectedLocationObj = locations.find((loc) => loc.name === locationFilter);
       if (selectedLocationObj) {
         fetchConceptsByLocation(selectedLocationObj.id);
       }
@@ -156,11 +139,7 @@ const AllUsers = () => {
       return;
     }
     try {
-      const response = await axios.post(
-        API_URLS.GET_CONCEPT_LOCATIONS,
-        { location_id: locationId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await axios.post(API_URLS.GET_CONCEPT_LOCATIONS, { location_id: locationId }, { headers: { Authorization: `Bearer ${token}` } });
       if (response.data.status && Array.isArray(response.data.data)) {
         setConcepts(response.data.data);
       } else {
@@ -198,9 +177,7 @@ const AllUsers = () => {
 
           if (res.data.status === true) {
             Swal.fire("Blocked!", res.data.message, "success");
-            setUsers((prevUsers) =>
-              prevUsers.filter((user) => user.id !== userId)
-            );
+            setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
           } else {
             Swal.fire("Failed!", res.data.message, "error");
           }
@@ -225,7 +202,7 @@ const AllUsers = () => {
       if (result.isConfirmed) {
         try {
           const res = await axios.post(
-           API_URLS.DELETE_USERS,
+            API_URLS.DELETE_USERS,
             { id: userId },
             {
               headers: {
@@ -237,9 +214,7 @@ const AllUsers = () => {
 
           if (res.data.status === true) {
             Swal.fire("Deleted!", res.data.message, "success");
-            setUsers((prevUsers) =>
-              prevUsers.filter((user) => user.id !== userId)
-            );
+            setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
           } else {
             Swal.fire("Failed!", res.data.message, "error");
           }
@@ -252,90 +227,43 @@ const AllUsers = () => {
   };
 
   // Filter users
- const filteredUsers = users.filter((u) => {
-  const search = searchText.toLowerCase();
-  const matchSearch =
-    u.userId.toLowerCase().includes(search) ||
-    u.name.toLowerCase().includes(search) ||
-    (u.roll || "").toLowerCase().includes(search) ||
-    (u.calibre || "").toLowerCase().includes(search) ||
-    (u.doj || "").toLowerCase().includes(search) ||
-    (u.branch || "").toLowerCase().includes(search) ||
-    u.role.toLowerCase().includes(search) ||
-    (u.subrole || "").toLowerCase().includes(search);
+  const filteredUsers = users.filter((u) => {
+    const search = searchText.toLowerCase();
+    const matchSearch = u.userId.toLowerCase().includes(search) || u.name.toLowerCase().includes(search) || (u.roll || "").toLowerCase().includes(search) || (u.calibre || "").toLowerCase().includes(search) || (u.doj || "").toLowerCase().includes(search) || (u.branch || "").toLowerCase().includes(search) || u.role.toLowerCase().includes(search) || (u.subrole || "").toLowerCase().includes(search);
 
-  const matchRole = roleFilter ? u.role === roleFilter : true;
-  const matchLocation = locationFilter ? u.branch === locationFilter : true;
-  // Removed matchConcept filter as backend now handles concept filtering
-  return matchSearch && matchRole && matchLocation;
-});
-
-
+    const matchRole = roleFilter ? u.role === roleFilter : true;
+    const matchLocation = locationFilter ? u.branch === locationFilter : true;
+    // Removed matchConcept filter as backend now handles concept filtering
+    return matchSearch && matchRole && matchLocation;
+  });
 
   // Action buttons
   const ActionButtons = () => (
     <div className="d-flex">
-     
-      <Link
-        to="/create-user"
-        className="btn btn-primary me-2"
-        style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}
-      >
+      <Link to="/create-user" className="btn btn-primary me-2" style={{ backgroundColor: "#0D9E81", borderColor: "#0D9E81" }}>
         <i className="bi bi-plus-lg me-1"></i>Add User
       </Link>
-     
-       <Button
-    className="btn btn-secondary"
-    onClick={exportToCSV}
-  >
-    <i className="bi bi-download me-1"></i>Export CSV
-  </Button>
+
+      <Button className="btn btn-secondary" onClick={exportToCSV}>
+        <i className="bi bi-download me-1"></i>Export CSV
+      </Button>
     </div>
   );
 
+  const exportToCSV = () => {
+    if (users.length === 0) return;
 
-const exportToCSV = () => {
-  if (users.length === 0) return;
+    const headers = ["S.No", "User ID", "Roll Number", "Student Name", "Email", "Sex", "Calibre", "Branch", "DOJ", "DOB", "DOB MONTH", "Parent Name", "Slot 1 Day", "Slot 1 From", "Slot 1 To", "Slot 2 Day", "Slot 2 From", "Slot 2 To", "Address", "Contact", "Whatsapp", "Allowed Tests", "Blocked User"];
+    console.log(users);
+    const rows = users.map((u, index) => [index + 1, u.userId, u.roll, u.name, u.email || "", u.sex || "", u.calibre || "", u.branch || "", u.doj || "", u.dob || "", u.dob_month || "", u.parent || "", u.slot_1_day || "", u.slot_1_from || "", u.slot_1_to || "", u.slot_2_day || "", u.slot_2_from || "", u.slot_2_to || "", u.address || "", u.contact_1 || "", u.contact_2 || "", u.test_names || "", u.status || ""]);
 
-  const headers = ["S.No", "User ID", "Roll Number", "Student Name", "Email", "Sex", "Calibre", "Branch", "DOJ", "DOB", "DOB MONTH", "Parent Name", "Slot 1 Day", "Slot 1 From", "Slot 1 To", "Slot 2 Day", "Slot 2 From", "Slot 2 To", "Address", "Contact", "Whatsapp", "Allowed Tests", "Blocked User"];
-  console.log(users);
-  const rows = users.map((u, index) => [
-    index + 1,
-    u.userId,
-    u.roll,
-    u.name,
-    u.email || "",
-    u.sex || "",
-    u.calibre|| "",
-    u.branch|| "",
-    u.doj|| "",
-    u.dob|| "",
-    u.dob_month|| "",
-    u.parent|| "",
-    u.slot_1_day || "",
-    u.slot_1_from || "",
-    u.slot_1_to || "",
-    u.slot_2_day || "",
-    u.slot_2_from || "",
-    u.slot_2_to || "",
-    u.address|| "",
-    u.contact_1 || "",
-    u.contact_2 || "",
-    u.test_names || "",
-    u.status || "",
-  ]);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.map((v) => `"${v}"`).join(","))].join("\n");
 
-  const csvContent = [
-    headers.join(","), 
-    ...rows.map((r) => r.map((v) => `"${v}"`).join(",")), 
-  ].join("\n");
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, "users.csv");
+  };
 
-  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-  saveAs(blob, "users.csv");
-};
-
-
-const PaginationComponent = () => {
+  const PaginationComponent = () => {
     const pageNumbers = [];
     const maxPageNumbers = 5; // Show only 5 page numbers at a time
     let startPage = Math.max(currentPage - 2, 1);
@@ -348,10 +276,7 @@ const PaginationComponent = () => {
 
     for (let i = startPage; i <= endPage; i++) {
       pageNumbers.push(
-        <li
-          key={i}
-          className={`page-item ${i === currentPage ? "active" : ""}`}
-        >
+        <li key={i} className={`page-item ${i === currentPage ? "active" : ""}`}>
           <button className="page-link" onClick={() => setCurrentPage(i)}>
             {i}
           </button>
@@ -362,26 +287,19 @@ const PaginationComponent = () => {
     return (
       <ul className="pagination">
         <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-          <button
-            className="page-link"
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          >
+          <button className="page-link" onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}>
             Previous
           </button>
         </li>
         {pageNumbers}
         <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
-          <button
-            className="page-link"
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          >
+          <button className="page-link" onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}>
             Next
           </button>
         </li>
       </ul>
     );
   };
-
 
   return (
     <>
@@ -403,23 +321,11 @@ const PaginationComponent = () => {
               <div className="d-flex align-items-center flex-wrap">
                 <Card.Title className="mb-0 me-3">Users</Card.Title>
                 <div className="d-flex">
-                  <Form.Control
-                    type="search"
-                    placeholder="Search"
-                    className="me-2"
-                    style={{ width: "150px" }}
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                  />
-                  <Form.Select
-                    className="me-2"
-                    style={{ width: "150px" }}
-                    value={roleFilter}
-                    onChange={(e) => setRoleFilter(e.target.value)}
-                  >
+                  <Form.Control type="search" placeholder="Search" className="me-2" style={{ width: "150px" }} value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+                  <Form.Select className="me-2" style={{ width: "150px" }} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
                     <option value="">All</option>
                     <option value="admin">Admin</option>
-                     <option value="staff">Staff</option>
+                    <option value="staff">Staff</option>
                     <option value="student">Student</option>
                   </Form.Select>
                   <Form.Select // New Location Filter
@@ -449,7 +355,6 @@ const PaginationComponent = () => {
                       </option>
                     ))}
                   </Form.Select>
-                 
                 </div>
               </div>
               <ActionButtons />
@@ -463,166 +368,147 @@ const PaginationComponent = () => {
               ) : (
                 <>
                   <Table responsive striped>
-                   <thead>
-  <tr>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      ID
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      User ID
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Name
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Roll Number
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky", 
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Calibre
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      DOJ
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Branch
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Sex
-    </th>
-    <th
-      style={{
-        border: "1px solid #ddd",
-        position: "sticky",
-        top: 0,
-        backgroundColor: "#fff",
-        zIndex: 10,
-      }}
-    >
-      Actions
-    </th>
-     
-  </tr>
-</thead>
+                    <thead>
+                      <tr>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          ID
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          User ID
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Name
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Roll Number
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Calibre
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          DOJ
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Branch
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Sex
+                        </th>
+                        <th
+                          style={{
+                            border: "1px solid #ddd",
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#fff",
+                            zIndex: 10,
+                          }}
+                        >
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
 
                     <tbody>
                       {filteredUsers.length > 0 ? (
-                      filteredUsers.map((user, index) => (
+                        filteredUsers.map((user, index) => (
                           <tr key={index}>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.id}</div>
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
-                              <Badge
-                                bg={user.role === "admin" ? "info" : "success"}
-                                text={user.role === "admin" ? "dark" : "white"}
-                              >
+                              <Badge bg={user.role === "admin" ? "info" : "success"} text={user.role === "admin" ? "dark" : "white"}>
                                 {user.role}
                               </Badge>
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
-                             <div>{user.name.toUpperCase()}</div>
+                              <div>{user.name.toUpperCase()}</div>
 
-                              {user.subrole && user.subrole.split(', ').map((conceptName, idx) => (
-                                <Badge key={idx} bg="primary" className="me-1 mb-1">
-                                  {conceptName}
-                                </Badge>
-                              ))}
+                              {user.subrole &&
+                                user.subrole.split(", ").map((conceptName, idx) => (
+                                  <Badge key={idx} bg="primary" className="me-1 mb-1">
+                                    {conceptName}
+                                  </Badge>
+                                ))}
                             </td>
-                            <td style={{ border: "1px solid #ddd" }}>
-                              {user.roll}
-                            </td>
-                            <td style={{ border: "1px solid #ddd" }}>
-                              {user.calibre}
-                            </td>
-                            <td style={{ border: "1px solid #ddd" }}>
-                              {user.doj}
-                            </td>
-                            <td style={{ border: "1px solid #ddd" }}>
-                              {user.branch}
-                            </td>
-                            <td style={{ border: "1px solid #ddd" }}>
-                              {user.sex}
-                            </td>
+                            <td style={{ border: "1px solid #ddd" }}>{user.roll}</td>
+                            <td style={{ border: "1px solid #ddd" }}>{user.calibre}</td>
+                            <td style={{ border: "1px solid #ddd" }}>{user.doj}</td>
+                            <td style={{ border: "1px solid #ddd" }}>{user.branch}</td>
+                            <td style={{ border: "1px solid #ddd" }}>{user.sex}</td>
                             <td style={{ border: "1px solid #ddd" }}>
                               {user.actions.includes("view") && (
                                 <Link to={`/view-user/${user.id}`}>
-                                  <Button
-                                    variant="primary" 
-                                    size="sm"
-                                    className="me-1"
-                                    title="View"
-                                  >
+                                  <Button variant="primary" size="sm" className="me-1" title="View">
                                     <i className="bi bi-eye-fill"></i>
                                   </Button>
                                 </Link>
                               )}
-
-                              {user.actions.includes("edit") && (
+                              {user.actions.includes("edit") && user.role === "student" && (
                                 <Link to={`/edit-user/${user.id}`}>
                                   <Button
                                     style={{
@@ -639,24 +525,12 @@ const PaginationComponent = () => {
                               )}
 
                               {user.actions.includes("block") && (
-                                      <Button
-                                        variant="warning"
-                                        size="sm"
-                                        className="me-1"
-                                        onClick={() => blockUser(user.id)}
-                                        title="block"
-                                      >
-                                        <i className="bi bi-lock-fill text-white"></i>
-                                      </Button>
-                                    )}
+                                <Button variant="warning" size="sm" className="me-1" onClick={() => blockUser(user.id)} title="block">
+                                  <i className="bi bi-lock-fill text-white"></i>
+                                </Button>
+                              )}
                               {user.actions.includes("delete") && (
-                                <Button
-                                  variant="danger"
-                                  size="sm"
-                                  className="me-1"
-                                  onClick={() => deleteUser(user.id)}
-                                  title="Delete"
-                                >
+                                <Button variant="danger" size="sm" className="me-1" onClick={() => deleteUser(user.id)} title="Delete">
                                   <i className="bi bi-trash-fill"></i>
                                 </Button>
                               )}
@@ -673,15 +547,13 @@ const PaginationComponent = () => {
                     </tbody>
                   </Table>
 
-                  
-
                   <div className="d-flex justify-content-end mt-3">
                     <ActionButtons />
                   </div>
                 </>
               )}
             </Card.Body>
-             <GoToTopButton />
+            <GoToTopButton />
           </Card>
         </Col>
       </Row>
