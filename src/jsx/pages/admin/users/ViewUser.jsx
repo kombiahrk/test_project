@@ -44,6 +44,8 @@ const ViewUser = () => {
   const [modifiedBookIds, setModifiedBookIds] = useState(new Set());
   const [submittingBooks, setSubmittingBooks] = useState(false);
 
+  const [selectedConcept, setSelectedConcept] = useState("");
+
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 30;
 
@@ -195,14 +197,19 @@ const ViewUser = () => {
   useEffect(() => {
     const fetchAttendances = async () => {
       try {
-        const res = await axios.get(API_URLS.GET_LAST_ATTENDANCES, {
-          params: { user_id: id },
-        });
+        const res = await axios.post(API_URLS.GET_LAST_ATTENDANCES,
+          { 
+            user_id: id,
+            ...(selectedConcept && { concept_id: selectedConcept }) // 👈 include only if selected
+          }, { 
+            headers: { Authorization: `Bearer ${TOKEN}` } 
+          });
 
         if (res.data?.status) {
           setAttendances(res.data.data || []);
         } else {
           console.error("Failed to fetch attendance records");
+          setAttendances([]);
         }
       } catch (err) {
         console.error("Error fetching attendance records:", err);
@@ -212,7 +219,7 @@ const ViewUser = () => {
     };
 
     if (id) fetchAttendances();
-  }, [id]);
+  }, [id, selectedConcept]);
 
   // --- Fetch performance results ---
 
@@ -746,6 +753,21 @@ const ViewUser = () => {
                 )}
               </Tab>
               <Tab eventKey="attendance" title="Attendance Records">
+                <div className="mb-3 d-flex align-items-center justify-content-end">
+                  <Form.Label className="me-2 mb-0"><b>Filter by Concept:</b></Form.Label>
+                  <Form.Select
+                    value={selectedConcept}
+                    onChange={(e) => setSelectedConcept(e.target.value)}
+                    style={{ width: "250px" }}
+                  >
+                    <option value="">All Concepts</option>
+                    {user?.concept_slots?.map((concept, index) => (
+                      <option key={index} value={concept.concept_id}>
+                        {concept.concept_name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </div>
                 {attLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
                     <Spinner animation="border" />
