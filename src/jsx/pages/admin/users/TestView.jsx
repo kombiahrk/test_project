@@ -427,10 +427,7 @@ const TestView = () => {
                             </div>
                           );
                         })}
-
-                        <div
-                          className={`d-flex align-items-center justify-content-center border p-2 fw-bold 
-                     ${item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
+                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
                           style={{
                             height: "35px",
                             minWidth: "70px",
@@ -480,6 +477,35 @@ const TestView = () => {
                               }}
                             />
                           )}
+                        </div>
+                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
+                          style={{
+                            height: "35px",
+                            minWidth: "70px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            marginTop: "-1px",
+                          }}
+                        >
+                            <input
+                              type="text"
+                              value={item.correct_answer ?? ""}
+                              onChange={(e) => {
+                                if (editable) handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value);
+                              }}
+                              readOnly={!editable}
+                              style={{
+                                width: "70px",
+                                height: "35px",
+                                border: "none",
+                                outline: "none",
+                                background: "transparent",
+                                color: "#000",
+                                textAlign: "center",
+                                fontWeight: "bold",
+                                boxSizing: "border-box",
+                              }}
+                            />
                         </div>
                       </div>
                     );
