@@ -628,10 +628,25 @@ const ViewUser = () => {
                           <td>{item.book_name}</td>
                           <td>{item.created_at}</td>
                           <td>{item.total_questions}</td>
-                          <td>{item.score}</td>
+                          {/* <td>{item.score}</td> */}
+                          <td>
+                            {(() => {
+                              const correct = item.score ? parseInt(item.score.split("/")[0]) : 0;
+
+                              let answered = 0;
+                              if (item.answers) {
+                                Object.values(item.answers).forEach((section) => {
+                                  Object.values(section).forEach((ans) => {
+                                    if (ans !== null && ans !== "") answered++;
+                                  });
+                                });
+                              }
+
+                              return `${correct} / ${answered}`;
+                            })()}
+                          </td>
                           <td>{item.status_label}</td>
                           <td className="text-center">
-                            {/* 👇 View Icon Button */}
                             <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/book-view/${item.id}`, "_blank")}>
                               <i className="bi bi-eye-fill"></i>
                             </Button>
@@ -642,6 +657,7 @@ const ViewUser = () => {
                   </Table>
                 )}
               </Tab>
+
               <Tab eventKey="testResults" title="Speed Results">
                 {testLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
@@ -658,29 +674,35 @@ const ViewUser = () => {
                           <th>Test Name</th>
                           <th>Start Date</th>
                           <th>Start Time</th>
-                          <th>Total Score</th>
+                          <th>Total Questions</th>
                           <th>Score</th>
                           <th>History</th>
                           <th>Action</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {testResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
-                          <tr key={item.id || idx}>
-                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                            <td>{item.test_name}</td>
-                            <td>{item.test_start_date}</td>
-                            <td>{item.test_start_time}</td>
-                            <td>{item.total_score}</td>
-                            <td>{item.score}</td>
-                            <td>{item.history}</td>
-                            <td className="text-center">
-                              <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
-                                <i className="bi bi-eye-fill"></i>
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
+                        {testResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => {
+                          const answeredCount = Array.isArray(item.answers) ? item.answers.filter((ans) => ans !== null && ans !== "").length : 0;
+                          const correctCount = item.score || 0;
+                          const displayScore = answeredCount > 0 ? `${correctCount} / ${answeredCount}` : "0 / 0";
+
+                          return (
+                            <tr key={item.id || idx}>
+                              <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                              <td>{item.test_name}</td>
+                              <td>{item.test_start_date}</td>
+                              <td>{item.test_start_time}</td>
+                              <td>{item.total_score}</td>
+                              <td>{displayScore}</td>
+                              <td>{item.history}</td>
+                              <td className="text-center">
+                                <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </Table>
 
@@ -697,6 +719,8 @@ const ViewUser = () => {
                   </>
                 )}
               </Tab>
+
+              {/* ---------------- ASSESSMENT RESULTS ---------------- */}
               <Tab eventKey="asTestResults" title="Assessment Results">
                 {testLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
@@ -713,29 +737,34 @@ const ViewUser = () => {
                           <th>Test Name</th>
                           <th>Start Date</th>
                           <th>Start Time</th>
-                          <th>Total Score</th>
+                          <th>Total Question</th>
                           <th>Score</th>
                           <th>History</th>
                           <th>Action</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {asTestResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => (
-                          <tr key={item.id || idx}>
-                            <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
-                            <td>{item.test_name}</td>
-                            <td>{item.test_start_date}</td>
-                            <td>{item.test_start_time}</td>
-                            <td>{item.total_score}</td>
-                            <td>{item.score}</td>
-                            <td>{item.history}</td>
-                            <td className="text-center">
-                              <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
-                                <i className="bi bi-eye-fill"></i>
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
+                        {asTestResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => {
+                          const answeredCount = Array.isArray(item.answers) ? item.answers.filter((ans) => ans !== null && ans !== "").length : 0;
+                          const correctCount = item.score || 0;
+                          const displayScore = answeredCount > 0 ? `${correctCount} / ${answeredCount}` : "0 / 0";
+                          return (
+                            <tr key={item.id || idx}>
+                              <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
+                              <td>{item.test_name}</td>
+                              <td>{item.test_start_date}</td>
+                              <td>{item.test_start_time}</td>
+                              <td>{item.total_score}</td>
+                              <td>{displayScore}</td>
+                              <td>{item.history}</td>
+                              <td className="text-center">
+                                <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/test-view/${item.id}/${Number(id)}`, "_blank")}>
+                                  <i className="bi bi-eye-fill"></i>
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </Table>
 
@@ -752,6 +781,7 @@ const ViewUser = () => {
                   </>
                 )}
               </Tab>
+
               <Tab eventKey="attendance" title="Attendance Records">
                 <div className="mb-3 d-flex align-items-center justify-content-end">
                   <Form.Label className="me-2 mb-0"><b>Filter by Concept:</b></Form.Label>
@@ -955,9 +985,9 @@ const ViewUser = () => {
                             <td>{item.test_name}</td>
                             <td>{item.rapid_test_date}</td>
                             <td>{item.question_time}</td>
-                            <td>{item.total_questions}</td>
-                            <td>{item.answered}</td>
-                            <td>{item.score}</td>
+                            <td>{item.total_questions ? `${item.answered}/${item.total_questions}` : item.answered ?? "-"}</td>
+                            <td>{item.answered ?? "-"}</td>
+                            <td>{item.answered ? `${item.score}/${item.answered}` : item.score ?? "-"}</td>
                             <td>{item.time_taken}</td>
                             <td>
                               <Button variant="primary" size="sm" className="me-1" title="View" onClick={() => window.open(`/panel/rapid-view/${item.test_id}/${item.id}?user_id=${userdata?.id}`, "_blank")}>

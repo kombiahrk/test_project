@@ -31,39 +31,32 @@ const Dashboard = () => {
     document.title = "Dashboard Admin | Prodigy Academy";
   }, []);
 
-const exportLocationDetailsCSV = () => {
-  if (!filteredLocationDetails || Object.keys(filteredLocationDetails).length === 0) return;
+  const exportLocationDetailsCSV = () => {
+    if (!filteredLocationDetails || Object.keys(filteredLocationDetails).length === 0) return;
 
-  // CSV Headers
-  const headers = ["LOCATION", ...calibreHeaders, "Total"];
+    // CSV headers: LOCATION, Total, and all displayed calibre headers
+    const headers = ["LOCATION", "Total", ...displayedCalibreHeaders];
 
-  // Map rows
-  const rows = Object.keys(filteredLocationDetails).map((locationName) => {
-    const details = filteredLocationDetails[locationName];
-    return [
-      locationName,
-      ...calibreHeaders.map((header) => details[header] ?? 0),
-      details.total ?? 0,
-    ];
-  });
+    // Get only displayed rows (after search)
+    const rows = Object.keys(filteredLocationDetails).map((locationName) => {
+      const details = filteredLocationDetails[locationName];
+      return [locationName, details.total || 0, ...displayedCalibreHeaders.map((header) => details[header] ?? 0)];
+    });
 
-  // Add total row if stud_count exists
-  if (stud_count) {
-    const totalRow = ["Total", ...calibreHeaders.map((h) => stud_count[h] ?? 0), grandTotal];
-    rows.push(totalRow);
-  }
+    // Add Total row only for displayed data
+    if (displayedLocations.length > 0 && stud_count) {
+      const displayedTotals = displayedCalibreHeaders.map((header) => displayedLocations.reduce((sum, loc) => sum + (filteredLocationDetails[loc]?.[header] ?? 0), 0));
+      const grandTotal = displayedLocations.reduce((sum, loc) => sum + (filteredLocationDetails[loc]?.total ?? 0), 0);
+      rows.push(["Total", grandTotal, ...displayedTotals]);
+    }
 
-  // Convert to CSV string
-  const csvContent = [
-    headers.join(","), 
-    ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
-  ].join("\n");
+    // Convert to CSV string
+    const csvContent = [headers.join(","), ...rows.map((r) => r.map((v) => `"${v}"`).join(","))].join("\n");
 
-  // Download CSV
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  saveAs(blob, `location_details_${new Date().toISOString().split("T")[0]}.csv`);
-};
-
+    // Download CSV
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, `location_details_${new Date().toISOString().split("T")[0]}.csv`);
+  };
 
   const fetchDashboardData = async () => {
     if (!TOKEN) {
@@ -102,9 +95,7 @@ const exportLocationDetailsCSV = () => {
   // 🌍 Fetch Locations
   const fetchLocations = async () => {
     try {
-      const response = await axios.get(
-        API_URLS.GET_LOCATIONS
-      );
+      const response = await axios.get(API_URLS.GET_LOCATIONS);
       if (response.data.status && Array.isArray(response.data.data)) {
         setLocations(response.data.data);
         setActiveLocation(response.data.data[0]?.name || null);
@@ -120,75 +111,66 @@ const exportLocationDetailsCSV = () => {
   };
 
   // 🧩 Fetch concepts by location
-// --- Function to fetch concepts for a location using fetch() ---
-const fetchConceptsByLocation = async (locationId) => {
-  if (!locationId) {
-    console.warn("⚠️ No location ID provided to fetch concepts.");
-    return;
-  }
+  // --- Function to fetch concepts for a location using fetch() ---
+  const fetchConceptsByLocation = async (locationId) => {
+    if (!locationId) {
+      console.warn("⚠️ No location ID provided to fetch concepts.");
+      return;
+    }
 
-  setLoadingConcepts(true);
+    setLoadingConcepts(true);
 
-  try {
-    const response = await fetch(
-     API_URLS.GET_CONCEPT_LOCATIONS,
-      {
+    try {
+      const response = await fetch(API_URLS.GET_CONCEPT_LOCATIONS, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({ location_id: locationId }),
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        console.error("❌ Server error response:", response.status, text);
+        throw new Error(`Server returned ${response.status}`);
       }
-    );
 
-    if (!response.ok) {
-      const text = await response.text();
-      console.error("❌ Server error response:", response.status, text);
-      throw new Error(`Server returned ${response.status}`);
-    }
+      const data = await response.json();
+      console.log("✅ Concepts response:", data);
 
-    const data = await response.json();
-    console.log("✅ Concepts response:", data);
-
-    if (data.status && Array.isArray(data.data)) {
-      setConcepts(data.data);
-    } else {
+      if (data.status && Array.isArray(data.data)) {
+        setConcepts(data.data);
+      } else {
+        setConcepts([]);
+      }
+    } catch (err) {
+      console.error("Error fetching concepts:", err);
       setConcepts([]);
-    }
-  } catch (err) {
-    console.error("Error fetching concepts:", err);
-    setConcepts([]);
-  } finally {
-    setLoadingConcepts(false);
-  }
-};
-
-
-  // 🔹 Initial fetch
-  useEffect(() => {
-  const checkAndFetch = () => {
-    const token = localStorage.getItem("userDetails");
-    if (token) {
-      fetchDashboardData();
-      fetchLocations();
-    } else {
-      console.warn("Token not found yet. Retrying in 500ms...");
-      setTimeout(checkAndFetch, 500);
+    } finally {
+      setLoadingConcepts(false);
     }
   };
 
-  checkAndFetch();
-}, []);
+  // 🔹 Initial fetch
+  useEffect(() => {
+    const checkAndFetch = () => {
+      const token = localStorage.getItem("userDetails");
+      if (token) {
+        fetchDashboardData();
+        fetchLocations();
+      } else {
+        console.warn("Token not found yet. Retrying in 500ms...");
+        setTimeout(checkAndFetch, 500);
+      }
+    };
+
+    checkAndFetch();
+  }, []);
 
   // 🔁 Auto-refresh once on error
   useEffect(() => {
-    if (
-      error &&
-      !hasRefreshed &&
-      (error.includes("User token not found") ||
-        error.includes("Failed to load dashboard data"))
-    ) {
+    if (error && !hasRefreshed && (error.includes("User token not found") || error.includes("Failed to load dashboard data"))) {
       console.warn("⚠️ Error occurred, auto-refreshing page once...");
       setHasRefreshed(true);
       setTimeout(() => {
@@ -204,9 +186,7 @@ const fetchConceptsByLocation = async (locationId) => {
         setFilteredLocationDetails(dashboardData.location_details);
       } else {
         const filtered = Object.keys(dashboardData.location_details)
-          .filter((locationName) =>
-            locationName.toLowerCase().includes(searchTerm.toLowerCase())
-          )
+          .filter((locationName) => locationName.toLowerCase().includes(searchTerm.toLowerCase()))
           .reduce((obj, key) => {
             obj[key] = dashboardData.location_details[key];
             return obj;
@@ -219,10 +199,7 @@ const fetchConceptsByLocation = async (locationId) => {
   // ⏳ Loading state
   if (loading) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ height: "80vh" }}
-      >
+      <div className="d-flex justify-content-center align-items-center" style={{ height: "80vh" }}>
         <Spinner animation="border" role="status" />
         <h4 className="ms-3">Loading Dashboard...</h4>
       </div>
@@ -236,17 +213,17 @@ const fetchConceptsByLocation = async (locationId) => {
 
   // ⚠️ No data
   if (!dashboardData) {
-    return (
-      <div className="alert alert-warning m-4">
-        No dashboard data available.
-      </div>
-    );
+    return <div className="alert alert-warning m-4">No dashboard data available.</div>;
   }
 
   const { students, tests, stud_count, total_books } = dashboardData;
-  const grandTotal = stud_count
-    ? Object.values(stud_count).reduce((sum, count) => sum + count, 0)
-    : 0;
+  const grandTotal = stud_count ? Object.values(stud_count).reduce((sum, count) => sum + count, 0) : 0;
+
+  const displayedCalibreHeaders = calibreHeaders.filter((header) => {
+    return Object.values(filteredLocationDetails).some((loc) => (loc[header] ?? 0) > 0);
+  });
+
+  const displayedLocations = Object.keys(filteredLocationDetails);
 
   // 🧭 Main UI
   return (
@@ -259,58 +236,55 @@ const fetchConceptsByLocation = async (locationId) => {
         {locations.length === 0 ? (
           <div className="text-center text-muted p-3">No locations found.</div>
         ) : (
-         <Tabs
-          id="locations-tabs"
-          activeKey={activeLocation}
-          onSelect={(k) => {
-            const selectedLoc = locations.find((loc) => loc.name === k);
-            setActiveLocation(k);
-            fetchConceptsByLocation(selectedLoc?.id);
-          }}
-          className="mb-3 "
-        >
-   {locations.map((loc) => (
-  <Tab eventKey={loc.name} title={loc.name} key={loc.id}>
-    
-      <div className="mt-4">
-        {loadingConcepts ? (
-          <div className="d-flex align-items-center">
-            <Spinner animation="border" size="sm" className="me-2" />
-            <span>Loading concepts...</span>
-          </div>
-        ) : concepts.length > 0 ? (
-          <div className="row g-3 mt-3">
-            {concepts.map((c, index) => {
-              // Define an array of colors
-              const colors = ["#4285F4", "#34C759", "#FF9F0A", "#FF3B30", "#00C7BE", "#F4B428"];
-              const color = colors[index % colors.length]; // cycle through colors
+          <Tabs
+            id="locations-tabs"
+            activeKey={activeLocation}
+            onSelect={(k) => {
+              const selectedLoc = locations.find((loc) => loc.name === k);
+              setActiveLocation(k);
+              fetchConceptsByLocation(selectedLoc?.id);
+            }}
+            className="mb-3 "
+          >
+            {locations.map((loc) => (
+              <Tab eventKey={loc.name} title={loc.name} key={loc.id}>
+                <div className="mt-4">
+                  {loadingConcepts ? (
+                    <div className="d-flex align-items-center">
+                      <Spinner animation="border" size="sm" className="me-2" />
+                      <span>Loading concepts...</span>
+                    </div>
+                  ) : concepts.length > 0 ? (
+                    <div className="row g-3 mt-3">
+                      {concepts.map((c, index) => {
+                        // Define an array of colors
+                        const colors = ["#4285F4", "#34C759", "#FF9F0A", "#FF3B30", "#00C7BE", "#F4B428"];
+                        const color = colors[index % colors.length]; // cycle through colors
 
-              return (
-                <div className="col-md-6 col-lg-3" key={c.id}>
-                  <Card className="border-0 text-white" style={{ backgroundColor: color }}>
-                    <Card.Body className="d-flex align-items-center justify-content-between p-3">
-                      <i className="bi bi-people-fill fs-2 me-2"></i>
-                      <div className="text-end">
-                        <h3 style={{color:"white"}} className="mb-0">{c.users_count || 0}</h3>
-                        <p className="mb-0">{c.name}</p>
-                      </div>
-                    </Card.Body>
-                  </Card>
+                        return (
+                          <div className="col-md-6 col-lg-3" key={c.id}>
+                            <Card className="border-0 text-white" style={{ backgroundColor: color }}>
+                              <Card.Body className="d-flex align-items-center justify-content-between p-3">
+                                <i className="bi bi-people-fill fs-2 me-2"></i>
+                                <div className="text-end">
+                                  <h3 style={{ color: "white" }} className="mb-0">
+                                    {c.users_count || 0}
+                                  </h3>
+                                  <p className="mb-0">{c.name}</p>
+                                </div>
+                              </Card.Body>
+                            </Card>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-muted">No concepts found for this location.</p>
+                  )}
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="text-muted">No concepts found for this location.</p>
-        )}
-      </div>
-   
-  </Tab>
-))}
-
-
-      </Tabs>
-
+              </Tab>
+            ))}
+          </Tabs>
         )}
       </div>
 
@@ -319,16 +293,11 @@ const fetchConceptsByLocation = async (locationId) => {
         <h5 className="mb-3 pb-2 border-bottom">Students</h5>
         <div className="row g-3">
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#4285F4" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#4285F4" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-people-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {students?.all_users_count || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{students?.all_users_count || 0}</h3>
                   <p className="mb-0">Total</p>
                 </div>
               </Card.Body>
@@ -336,16 +305,11 @@ const fetchConceptsByLocation = async (locationId) => {
           </div>
 
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#34C759" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#34C759" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-person-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {students?.active_users_count || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{students?.active_users_count || 0}</h3>
                   <p className="mb-0">Active</p>
                 </div>
               </Card.Body>
@@ -353,16 +317,11 @@ const fetchConceptsByLocation = async (locationId) => {
           </div>
 
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#FF9F0A" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#FF9F0A" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-slash-circle-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {students?.blocked_users_count || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{students?.blocked_users_count || 0}</h3>
                   <p className="mb-0">Blocked</p>
                 </div>
               </Card.Body>
@@ -370,16 +329,11 @@ const fetchConceptsByLocation = async (locationId) => {
           </div>
 
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#FF3B30" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#FF3B30" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-person-x-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {students?.deleted_users_count || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{students?.deleted_users_count || 0}</h3>
                   <p className="mb-0">Deleted</p>
                 </div>
               </Card.Body>
@@ -393,10 +347,7 @@ const fetchConceptsByLocation = async (locationId) => {
         <h5 className="mb-3 pb-2 border-bottom">Tests</h5>
         <div className="row g-3">
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#4285F4" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#4285F4" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-book-fill fs-2 me-2"></i>
                 <div className="text-end">
@@ -408,10 +359,7 @@ const fetchConceptsByLocation = async (locationId) => {
           </div>
 
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#00C7BE" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#00C7BE" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-rocket-fill fs-2 me-2"></i>
                 <div className="text-end">
@@ -423,32 +371,22 @@ const fetchConceptsByLocation = async (locationId) => {
           </div>
 
           <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-              style={{ backgroundColor: "#F4B428" }}
-            >
+            <Card className="border-0 text-white" style={{ backgroundColor: "#F4B428" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-file-earmark-text-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {tests?.assessment_tests || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{tests?.assessment_tests || 0}</h3>
                   <p className="mb-0">Assessment Tests</p>
                 </div>
               </Card.Body>
             </Card>
           </div>
-            <div className="col-md-6 col-lg-3">
-            <Card
-              className="border-0 text-white"
-                style={{ backgroundColor: "#FF3B30" }}
-            >
+          <div className="col-md-6 col-lg-3">
+            <Card className="border-0 text-white" style={{ backgroundColor: "#FF3B30" }}>
               <Card.Body className="d-flex align-items-center justify-content-between p-3">
                 <i className="bi bi-file-earmark-text-fill fs-2 me-2"></i>
                 <div className="text-end">
-                  <h3 className="mb-0 text-white">
-                    {tests?.rapidTests || 0}
-                  </h3>
+                  <h3 className="mb-0 text-white">{tests?.rapidTests || 0}</h3>
                   <p className="mb-0">Rapid Tests</p>
                 </div>
               </Card.Body>
@@ -459,80 +397,76 @@ const fetchConceptsByLocation = async (locationId) => {
 
       {/* --- Location Details Section --- */}
       <div className="p-3 mb-4 bg-white rounded border shadow-sm">
-        
-       <div className="d-flex justify-content-between align-items-center mb-3">
-  {/* Left: Title */}
-  <h5 style={{ color: "#555", fontWeight: "normal" }}>Location Details</h5>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          {/* Left: Title */}
+          <h5 style={{ color: "#555", fontWeight: "normal" }}>Location Details</h5>
 
-  {/* Right: Search + Export */}
-  <div className="d-flex align-items-center">
-    <Form className="d-flex me-2">
-      <Form.Control
-        type="search"
-        placeholder="Search Location..."
-        style={{ width: "250px" }}
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </Form>
-    <button className="btn btn-secondary" onClick={exportLocationDetailsCSV}>
-      <i className="bi bi-download me-1"></i> Export CSV
-    </button>
-  </div>
-</div>
+          {/* Right: Search + Export */}
+          <div className="d-flex align-items-center">
+            <Form className="d-flex me-2">
+              <Form.Control type="search" placeholder="Search Location..." style={{ width: "250px" }} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            </Form>
+            <button className="btn btn-secondary" onClick={exportLocationDetailsCSV}>
+              <i className="bi bi-download me-1"></i> Export CSV
+            </button>
+          </div>
+        </div>
 
         <div className="table-responsive">
           <Table striped bordered hover className="mb-0">
-           <thead className="table-light">
-  <tr>
-    <th rowSpan="2" className="align-middle text-center">LOCATION</th>
-    <th rowSpan="2" className="align-middle text-center">Total</th> {/* Move Total here */}
-    <th colSpan={calibreHeaders.length} className="text-center">CALIBRE</th>
-  </tr>
-  <tr>
-    {calibreHeaders.map((header) => (
-      <th key={header} style={{ minWidth: "100px" }}>
-        {header}
-      </th>
-    ))}
-  </tr>
-</thead>
-
+            <thead className="table-light">
+              <tr>
+                <th rowSpan="2" className="align-middle text-center">
+                  LOCATION
+                </th>
+                <th rowSpan="2" className="align-middle text-center">
+                  Total
+                </th>
+                <th colSpan={displayedCalibreHeaders.length} className="text-center">
+                  CALIBRE
+                </th>
+              </tr>
+              <tr>
+                {displayedCalibreHeaders.map((header) => (
+                  <th key={header} style={{ minWidth: "100px" }}>
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
             <tbody>
-  {filteredLocationDetails && Object.keys(filteredLocationDetails).length > 0 ? (
-    Object.keys(filteredLocationDetails).map((locationName) => {
-      const details = filteredLocationDetails[locationName];
-      return (
-        <tr key={locationName}>
-          <td>{locationName}</td>
-          <td>{details?.total || 0}</td> {/* Total immediately after LOCATION */}
-          {calibreHeaders.map((header) => (
-            <td key={header}>
-              {details[header] !== undefined ? details[header] : 0}
-            </td>
-          ))}
-        </tr>
-      );
-    })
-  ) : (
-    <tr>
-      <td colSpan={calibreHeaders.length + 2} className="text-center p-4">
-        No matching locations found.
-      </td>
-    </tr>
-  )}
+              {displayedLocations.length > 0 ? (
+                displayedLocations.map((locationName) => {
+                  const details = filteredLocationDetails[locationName];
+                  return (
+                    <tr key={locationName}>
+                      <td>{locationName}</td>
+                      <td>{details.total || 0}</td>
+                      {displayedCalibreHeaders.map((header) => (
+                        <td key={header}>{details[header] || 0}</td>
+                      ))}
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={displayedCalibreHeaders.length + 2} className="text-center p-4">
+                    No matching locations found.
+                  </td>
+                </tr>
+              )}
 
-  {stud_count && (
-    <tr style={{ fontWeight: "bold", backgroundColor: "#f8f9fa" }}>
-      <td>Total</td>
-      <td>{grandTotal}</td> {/* Total column immediately after LOCATION */}
-      {calibreHeaders.map((header) => (
-        <td key={header}>{stud_count[header] || 0}</td>
-      ))}
-    </tr>
-  )}
-</tbody>
-
+              {/* Total row */}
+              {stud_count && displayedCalibreHeaders.length > 0 && (
+                <tr style={{ fontWeight: "bold", backgroundColor: "#f8f9fa" }}>
+                  <td>Total</td>
+                  <td>{grandTotal}</td>
+                  {displayedCalibreHeaders.map((header) => (
+                    <td key={header}>{stud_count[header] || 0}</td>
+                  ))}
+                </tr>
+              )}
+            </tbody>
           </Table>
         </div>
       </div>
