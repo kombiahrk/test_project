@@ -216,25 +216,49 @@ const getUniqueFilename = (prefix, extension) => {
 
 const hideNoPrintElements = () => {
   document.querySelectorAll(".no-print").forEach(el => (el.style.display = "none"));
+  document.querySelectorAll("#custom-sticky").forEach(el => (el.style.position = "inherit"));
 };
 
 const showNoPrintElements = () => {
   document.querySelectorAll(".no-print").forEach(el => (el.style.display = "flex"));
+  document.querySelectorAll("#custom-sticky").forEach(el => (el.style.position = "sticky"));
 };
 
 const handleDownloadPDF = async () => {
+  const element = document.getElementById("pdf-content");
+  if (!element) {
+    console.error("Element with id 'pdf-content' not found!");
+    return;
+  }
   hideNoPrintElements();
 
-  // wait a moment to ensure elements are hidden
+  // Temporarily expand scrollable containers
+  const originalStyles = [];
+  const allScrollableDivs = element.querySelectorAll("div[style*='overflow']");
+  allScrollableDivs.forEach(div => {
+    originalStyles.push({
+      div,
+      overflow: div.style.overflow,
+      width: div.style.width,
+      height: div.style.height,
+    });
+    div.style.overflow = "visible";
+    div.style.width = "auto";
+    div.style.height = "auto";
+  });
+
+  // Also make sure main wrapper is expanded
+  const originalOverflow = element.style.overflow;
+  element.style.overflow = "visible";
+
   await new Promise(resolve => setTimeout(resolve, 200));
 
-  const element = document.documentElement; // ✅ capture full scrollable page
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
-    scrollY: -window.scrollY, // ensures full page capture
-    windowWidth: document.documentElement.scrollWidth,
-    windowHeight: document.documentElement.scrollHeight,
+    backgroundColor: "#ffffff",
+    windowWidth: element.scrollWidth,
+    windowHeight: element.scrollHeight,
   });
 
   const imgData = canvas.toDataURL("image/png");
@@ -253,11 +277,21 @@ const handleDownloadPDF = async () => {
     if (heightLeft > 0) pdf.addPage();
   }
 
-  const filename = getUniqueFilename("SlotSchedule_pdf", "pdf");
-  pdf.save(filename);
+  // ✅ Restore all styles safely
+  originalStyles.forEach(({ div, overflow, width, height }) => {
+    if (div && div.style) {
+      div.style.overflow = overflow;
+      div.style.width = width;
+      div.style.height = height;
+    }
+  });
+  element.style.overflow = originalOverflow;
 
+  const filename = getUniqueFilename("SlotSchedule_Full", "pdf");
+  pdf.save(filename);
   showNoPrintElements();
 };
+
 
 
 const handleDownloadScreenshot = async () => {
@@ -792,7 +826,7 @@ const LeaveTempDropdowns = () => {
     : conceptsToShow;
 
   return (
-    <div className="container-fluid mt-3" style={{ backgroundColor: "white" }}>
+    <div className="container-fluid mt-3" id="pdf-content" style={{ backgroundColor: "white" }}>
       {!isViewMode ? ( 
         <>
         <PageTitle activeMenu="Slot Schedule" motherMenu="Home" />
@@ -961,7 +995,7 @@ const LeaveTempDropdowns = () => {
             return (
               
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
-                <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem", maxHeight: "75vh" }}>
+                <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem" }}>
                 {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter(d => d.abbr === selectedDay)).map((dayObj, index) => {
                       const dataForDay = groupedByDay[dayObj.abbr] || [];
                       const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
@@ -982,6 +1016,7 @@ const LeaveTempDropdowns = () => {
                                 borderBottom: "1px solid rgba(0,0,0,.125)",
                                 boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
                               }}
+                              id="custom-sticky"
                             >
                               <strong>{dayObj.label}</strong>
                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>

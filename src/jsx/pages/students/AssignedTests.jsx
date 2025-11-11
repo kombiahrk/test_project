@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Row, Card, Col } from "react-bootstrap";
+import { Row, Card, Col, Button } from "react-bootstrap";
 import Skeleton from "@mui/material/Skeleton";
 import { TOKEN } from "../../constant/Token";
 import { API_URLS } from "../../constant/Constants";
@@ -203,16 +203,23 @@ const AssignedTests = ({ isActive }) => {
                       <h4 className="card-title">{test.name}</h4>
                       <div className="card-content">
                         <div className="sweetalert">
-                          {test.test_taken_today == true &&
-                          test.type == "Speed" ? (
-                            <button
+                          {test.test_taken_today == true && test.type == "Speed" ? (
+                            <Button
                               className="btn btn-secondary"
                               disabled
                               style={{ cursor: "not-allowed" }}
                             >
                               Disable
-                            </button>
-                          ) : (
+                            </Button>
+                          ) : test.expired == true && test.type == "Assessment" ? (
+                            <Button
+                              className="btn btn-secondary"
+                              disabled
+                              style={{ cursor: "not-allowed", backgroundColor: "var(--bs-btn-disabled-bg)", borderColor: "var(--bs-btn-disabled-border-color)" }}
+                            >
+                              Expired
+                            </Button>
+                          ):(
                             <Link
                               to={`/student/test/${test.id}/show`}
                               className="btn btn-secondary"
