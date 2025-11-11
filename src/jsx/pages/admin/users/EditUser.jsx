@@ -1312,7 +1312,7 @@ const EditUser = () => {
                 </Form.Group>
               </Col>
             </Row>
-            {formData.location && formData.type === "student" && (
+            {formData.location && formData.type !== "admin" && (
               <div className="text-end">
                 <Button
                   variant="primary"
