@@ -34,19 +34,20 @@ const Dashboard = () => {
   const exportLocationDetailsCSV = () => {
     if (!filteredLocationDetails || Object.keys(filteredLocationDetails).length === 0) return;
 
-    // CSV Headers
-    const headers = ["LOCATION", ...calibreHeaders, "Total"];
+    // CSV headers: LOCATION, Total, and all displayed calibre headers
+    const headers = ["LOCATION", "Total", ...displayedCalibreHeaders];
 
-    // Map rows
+    // Get only displayed rows (after search)
     const rows = Object.keys(filteredLocationDetails).map((locationName) => {
       const details = filteredLocationDetails[locationName];
-      return [locationName, ...calibreHeaders.map((header) => details[header] ?? 0), details.total ?? 0];
+      return [locationName, details.total || 0, ...displayedCalibreHeaders.map((header) => details[header] ?? 0)];
     });
 
-    // Add total row if stud_count exists
-    if (stud_count) {
-      const totalRow = ["Total", ...calibreHeaders.map((h) => stud_count[h] ?? 0), grandTotal];
-      rows.push(totalRow);
+    // Add Total row only for displayed data
+    if (displayedLocations.length > 0 && stud_count) {
+      const displayedTotals = displayedCalibreHeaders.map((header) => displayedLocations.reduce((sum, loc) => sum + (filteredLocationDetails[loc]?.[header] ?? 0), 0));
+      const grandTotal = displayedLocations.reduce((sum, loc) => sum + (filteredLocationDetails[loc]?.total ?? 0), 0);
+      rows.push(["Total", grandTotal, ...displayedTotals]);
     }
 
     // Convert to CSV string
