@@ -547,7 +547,7 @@ const TestView = () => {
             const questionList = section.slice(1); // skip first row (header)
 
             return (
-              <div key={secIndex} style={{ marginBottom: "8px", color: "#000000" }}>
+              <div key={secIndex} style={{ marginBottom: "30px", color: "#000000" }}>
                 {/* Section Label */}
                 <div
                   style={{
