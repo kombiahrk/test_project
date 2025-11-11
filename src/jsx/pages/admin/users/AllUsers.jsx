@@ -46,6 +46,7 @@ const AllUsers = () => {
           params: {
             // New: Pass concept_id as a parameter
             concept_id: conceptFilter ? concepts.find((c) => c.name === conceptFilter)?.id : undefined,
+            user_type: roleFilter || undefined,
           },
         });
 
@@ -66,7 +67,9 @@ const AllUsers = () => {
               name: u.name,
               email: u.email,
               role: u.type,
-              subrole: u.type === "student" && u.concepts && u.concepts.length > 0 ? u.concepts.map((c) => c.name).join(", ") : "",
+              subrole: u.type === "student" && u.active_concepts && u.active_concepts.length > 0
+                ? u.active_concepts.map(c => c.name).join(", ")
+                : "",
               roll: u.roll_no,
               calibre: u.level,
               doj: u.doj,
