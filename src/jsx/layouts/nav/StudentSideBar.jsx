@@ -17,6 +17,7 @@ const StudentSideBar = () => {
   const [paymentLoading, setPaymentLoading] = useState(true);
   const [selectedConcept, setSelectedConcept] = useState(null);
   const [events, setEvents] = useState([]);
+  const [performance, setPerformance] = useState(null);
 
   const fileInputRef = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -37,11 +38,7 @@ const StudentSideBar = () => {
     if (selectedConcept) {
       const fetchUserSlots = async () => {
         try {
-          const response = await axios.post(
-            API_URLS.CHECK_USER_SLOTS,
-            { concept_id: selectedConcept },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
+          const response = await axios.post(API_URLS.CHECK_USER_SLOTS, { concept_id: selectedConcept }, { headers: { Authorization: `Bearer ${TOKEN}` } });
 
           if (response.data.status) {
             const slotsData = response.data.slots;
@@ -70,11 +67,7 @@ const StudentSideBar = () => {
                   title: slot.time,
                   start,
                   end,
-                  color: slot.on_leave
-                    ? "#dc3545"
-                    : slot.type === "temporary"
-                      ? "#ffc107" : slot.slot_type === "primary"
-                        ? "#28a745" : "#808080",
+                  color: slot.on_leave ? "#dc3545" : slot.type === "temporary" ? "#ffc107" : slot.slot_type === "primary" ? "#28a745" : "#808080",
                   textColor: "#fff",
                   on_leave: slot.on_leave,
                   booked: slot.booked,
@@ -115,16 +108,13 @@ const StudentSideBar = () => {
       if (!savedProfile) setLoading(true);
 
       try {
-        const response = await fetch(
-          `${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch data");
@@ -143,18 +133,11 @@ const StudentSideBar = () => {
 
         // Try to locate payment info in response (flexible)
         const paymentFromResponse =
-          responseData?.data?.payment_status ||
-            responseData?.data?.user_detail?.payment_status ||
-            responseData?.data?.user_detail?.paid !== undefined
+          responseData?.data?.payment_status || responseData?.data?.user_detail?.payment_status || responseData?.data?.user_detail?.paid !== undefined
             ? {
-              paid:
-                !!(responseData?.data?.payment_status?.paid ||
-                  responseData?.data?.user_detail?.paid),
-              endDate:
-                responseData?.data?.payment_status?.endDate ||
-                responseData?.data?.user_detail?.endDate ||
-                null,
-            }
+                paid: !!(responseData?.data?.payment_status?.paid || responseData?.data?.user_detail?.paid),
+                endDate: responseData?.data?.payment_status?.endDate || responseData?.data?.user_detail?.endDate || null,
+              }
             : null;
 
         if (paymentFromResponse) {
@@ -215,8 +198,6 @@ const StudentSideBar = () => {
       }
     };
 
-
-
     if (token) {
       // reset paymentLoading each time we start fetching
       setPaymentLoading(true);
@@ -246,10 +227,7 @@ const StudentSideBar = () => {
   useEffect(() => {
     const fetchConcepts = async () => {
       try {
-        const response = await axios.get(
-          API_URLS.GET_USER_CONCEPTS,
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const response = await axios.get(API_URLS.GET_USER_CONCEPTS, { headers: { Authorization: `Bearer ${TOKEN}` } });
         if (response.data.status) {
           setConcepts(response.data.concepts);
           if (response.data.concepts.length > 0) {
@@ -262,6 +240,29 @@ const StudentSideBar = () => {
     };
     fetchConcepts();
   }, []);
+
+  useEffect(() => {
+    const fetchPerformance = async () => {
+      try {
+        if (!userDetail?.user_id) return;
+
+        const res = await axios.get(API_URLS.PERFORMANCE_DATA, {
+          params: { user_id: userDetail.user_id },
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        console.log("Performance API Response:", res.data);
+        const perfData = res.data?.data ? res.data.data : res.data;
+        setPerformance(perfData);
+      } catch (err) {
+        console.error("Error fetching performance:", err);
+      }
+    };
+
+    if (userDetail?.user_id) {
+      fetchPerformance();
+    }
+  }, [userDetail, token]);
 
   // Handle file selection + upload
   const handleFileChange = async (e) => {
@@ -342,20 +343,10 @@ const StudentSideBar = () => {
         }}
       >
         <div className="profile-photo position-relative d-inline-block">
-          <img
-            src={preview || userDetail.photo_url || IMAGES.Profile}
-            width="100"
-            height="100"
-            className="img-fluid rounded-circle"
-            alt="Profile"
-          />
+          <img src={preview || userDetail.photo_url || IMAGES.Profile} width="100" height="100" className="img-fluid rounded-circle" alt="Profile" />
 
           {/* Camera Icon Overlay */}
-          <div
-            className="camera-icon position-absolute bottom-0 end-0 bg-dark rounded-circle p-2"
-            style={{ cursor: "pointer" }}
-            onClick={() => fileInputRef.current.click()}
-          >
+          <div className="camera-icon position-absolute bottom-0 end-0 bg-dark rounded-circle p-2" style={{ cursor: "pointer" }} onClick={() => fileInputRef.current.click()}>
             {userDetail && userDetail.photo_name ? <FaPen className="text-white" /> : <FaCamera className="text-white" />}
           </div>
 
@@ -384,36 +375,19 @@ const StudentSideBar = () => {
         {/* Payment Status */}
         <li className="list-group-item d-flex justify-content-between align-items-center">
           <span className="mb-0">Payment Status</span>
-          <div>
-            {paymentLoading ? (
-              <Skeleton variant="text" width={80} />
-            ) : paymentStatus ? (
-              <strong className={`text-${paymentStatus.paid ? "success" : "danger"}`}>
-                {paymentStatus.paid ? "Paid" : "Expired"}
-              </strong>
-            ) : (
-              <strong className="text-danger">Expired</strong>
-            )}
-          </div>
+          <div>{paymentLoading ? <Skeleton variant="text" width={80} /> : paymentStatus ? <strong className={`text-${paymentStatus.paid ? "success" : "danger"}`}>{paymentStatus.paid ? "Paid" : "Expired"}</strong> : <strong className="text-danger">Expired</strong>}</div>
         </li>
 
         {/* Paid upto */}
         <li className="list-group-item d-flex justify-content-between align-items-center">
           <span className="mb-0">Paid upto</span>
-          <div>
-            {paymentLoading ? (
-              <Skeleton variant="text" width={100} />
-            ) : paymentStatus && paymentStatus.endDate ? (
-              <strong className={paymentStatus.paid ? "text-dark" : "text-danger"}>{paymentStatus.endDate}</strong>
-            ) : (
-              <strong className="text-danger">N/A</strong>
-            )}
-          </div>
+          <div>{paymentLoading ? <Skeleton variant="text" width={100} /> : paymentStatus && paymentStatus.endDate ? <strong className={paymentStatus.paid ? "text-dark" : "text-danger"}>{paymentStatus.endDate}</strong> : <strong className="text-danger">N/A</strong>}</div>
         </li>
         <li className="list-group-item d-flex justify-content-between align-items-center">
-
           <div>
-            <h4 className="mb-0" style={{ textAlign: 'center' }}>Current Slots</h4>
+            <h4 className="mb-0" style={{ textAlign: "center" }}>
+              Current Slots
+            </h4>
             {userSlots.length === 0 ? (
               <p>No slots assigned.</p>
             ) : (
@@ -421,9 +395,9 @@ const StudentSideBar = () => {
                 {userSlots.map((slot, idx) => {
                   const isDisabled = slot.booked;
 
-                  let slotExtraInfo = '';
+                  let slotExtraInfo = "";
                   if (isDisabled) {
-                    slotExtraInfo = ' (Booked)';
+                    slotExtraInfo = " (Booked)";
                   } else if (slot.slot_type) {
                     slotExtraInfo = ` (${slot.slot_type})`;
                   }
@@ -441,7 +415,8 @@ const StudentSideBar = () => {
                         marginBottom: "4px",
                       }}
                     >
-                      {slot.day} - {slot.time}{slotExtraInfo}
+                      {slot.day} - {slot.time}
+                      {slotExtraInfo}
                     </li>
                   );
                 })}
@@ -450,13 +425,17 @@ const StudentSideBar = () => {
           </div>
         </li>
 
-
-        {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
-          <li className="list-group-item d-flex justify-content-between">
-            <span className="mb-0">🏆 Number of Century</span>
-            <strong className={"text-dark"}>{userDetail.perfect_speed_tests.length}</strong>
-          </li>
-        )}
+        <li className="list-group-item d-flex justify-content-between">
+          <span className="mb-0">🏆 Number of Century</span>
+          <strong className="text-dark">
+            {Array.isArray(performance?.speed_test_result)
+              ? performance.speed_test_result.filter((item) => {
+                  const score = item?.score || item?.total_score || item?.marks || 0;
+                  return Number(score) >= 100;
+                }).length
+              : "Loading..."}
+          </strong>
+        </li>
       </ul>
     </div>
   );
