@@ -536,8 +536,8 @@ const ViewUser = () => {
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
             {user.fullName} <Badge bg="info">{user.calibre}</Badge> {user?.premium_user === true && <Badge bg="warning">Premium student</Badge>}
             <p style={{ marginTop: "10px", color: "rgb(68 68 68 / 75%)" }}>
-              {userSelectedSlot !== null && <span style={{ color: "green" }}>({userSelectedSlot})</span>}
-              {lastLevelBookDiff !== null && <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>}
+              {userSelectedSlot !== null && <span style={{ color: "green" }}>({userSelectedSlot}), </span>}
+              {lastLevelBookDiff !== null && <span style={{ color: "green" }}>({lastLevelBookDiff})</span>}
             </p>
           </h5>
 
@@ -1076,6 +1076,7 @@ const ViewUser = () => {
                         <th>#</th>
                         <th>Month</th>
                         <th>Score</th>
+                        <th>Total Hours</th>
                         <th>Total Days</th>
                       </tr>
                     </thead>
@@ -1090,6 +1091,7 @@ const ViewUser = () => {
                             <td>{idx + 1}</td>
                             <td>{item.month_year}</td>
                             <td>{item.score}</td>
+                            <td>{item.total_hours}</td>
                             <td>{item.total_days}</td>
                           </tr>
                         );
