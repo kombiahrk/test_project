@@ -381,9 +381,9 @@ const Branches = () => {
               <table className="table table-bordered align-middle text-center mb-0 bg-white">
                 <thead className="table-light">
                   <tr>
+                    <th>Order#</th>
                     <th>Name</th>
                     <th>Address</th>
-                    <th>Order#</th>
                     <th>Image</th>
                     <th style={{ width: "25%" }}>Options</th>
                   </tr>
@@ -397,9 +397,9 @@ const Branches = () => {
                     branches.map((b) => (
                       <React.Fragment key={b.id}>
                         <tr>
+                          <td>{b.order_no || "-"}</td>
                           <td>{b.business_name || "-"}</td>
                           <td>{b.address || "-"}</td>
-                          <td>{b.order_no || "-"}</td>
                           <td>
                             {b.banner_image ? (
                               <img

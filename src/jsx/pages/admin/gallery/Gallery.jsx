@@ -90,14 +90,22 @@ const Gallery = () => {
       formData.append("sub_title", form.subtitle);
       formData.append("description", form.description);
       formData.append("order_no", form.order);
-      if (form.album instanceof File) formData.append("banner_image", form.album);
+      if (form.album instanceof File)
+        formData.append("banner_image", form.album);
 
       const res = await axios.post(API_URLS.SAVE, formData, {
-        headers: { Authorization: token, "Content-Type": "multipart/form-data" },
+        headers: {
+          Authorization: token,
+          "Content-Type": "multipart/form-data",
+        },
       });
 
       if (res.data?.status_code === 200) {
-        setSuccess(form.id ? "✅ Album updated successfully!" : "✅ Album added successfully!");
+        setSuccess(
+          form.id
+            ? "✅ Album updated successfully!"
+            : "✅ Album added successfully!"
+        );
         fetchAlbums();
         resetForm();
         setTimeout(() => setSuccess(""), 3000); // auto-hide
@@ -125,7 +133,9 @@ const Gallery = () => {
   const toggleAlbum = async (album) => {
     if (!token) return;
     setAlbums((prev) =>
-      prev.map((a) => (a.id === album.id ? { ...a, is_active: !a.is_active } : a))
+      prev.map((a) =>
+        a.id === album.id ? { ...a, is_active: !a.is_active } : a
+      )
     );
     try {
       await axios.post(
@@ -213,6 +223,7 @@ const Gallery = () => {
           <table className="table table-bordered align-middle text-center bg-white shadow-sm">
             <thead className="table-light">
               <tr>
+                <th>Order#</th>
                 <th>Title</th>
                 <th>Subtitle</th>
                 <th>Album</th>
@@ -224,6 +235,7 @@ const Gallery = () => {
               {albums.map((a) => (
                 <React.Fragment key={a.id}>
                   <tr>
+                    <td>{a.order_no || "-"}</td>
                     <td>{a.title}</td>
                     <td>{a.sub_title || "-"}</td>
                     <td>
@@ -307,8 +319,8 @@ const Gallery = () => {
                           {viewAlbum.details?.order_no || "—"}
                         </p>
 
-                        {viewAlbum.details?.banner_image && (
-                          isVideoFile(viewAlbum.details.banner_image) ? (
+                        {viewAlbum.details?.banner_image &&
+                          (isVideoFile(viewAlbum.details.banner_image) ? (
                             <video
                               src={viewAlbum.details.banner_image}
                               controls
@@ -330,8 +342,7 @@ const Gallery = () => {
                                 borderRadius: 6,
                               }}
                             />
-                          )
-                        )}
+                          ))}
                       </td>
                     </tr>
                   )}

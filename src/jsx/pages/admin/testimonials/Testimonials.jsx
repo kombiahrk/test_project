@@ -264,6 +264,7 @@ const Testimonials = () => {
             <table className="table table-bordered align-middle text-center bg-white">
               <thead className="table-light">
                 <tr>
+                  <th>Order#</th>
                   <th>Name</th>
                   <th>Place</th>
                   <th style={{ width: "40%" }}>Testimonial</th>
@@ -281,6 +282,7 @@ const Testimonials = () => {
                   testimonials.map((t) => (
                     <React.Fragment key={t.id}>
                       <tr>
+                        <td>{t.order_no || "-"}</td>
                         <td>{t.name}</td>
                         <td>{t.place || "-"}</td>
                         <td className="text-start">

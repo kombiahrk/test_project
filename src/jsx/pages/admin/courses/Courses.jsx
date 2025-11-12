@@ -59,7 +59,7 @@ const Courses = () => {
     let tempErrors = {};
 
     if (!form.title.trim()) tempErrors.title = "Title is required";
- 
+
     if (!form.banner_image && !form.id)
       tempErrors.banner_image = "Course image is required";
 
@@ -79,33 +79,37 @@ const Courses = () => {
 
     try {
       const res = await axios.post(API_URLS.SAVE_COURSES, formData, {
-        headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: TOKEN,
+        },
       });
 
       if (res.data.status_code === 200) {
         fetchCourses();
         resetForm();
         setErrors({});
-        setSuccessMessage(form.id ? "Course updated successfully" : "Course added successfully");
+        setSuccessMessage(
+          form.id ? "Course updated successfully" : "Course added successfully"
+        );
         setTimeout(() => setSuccessMessage(""), 3000); // message disappears after 3s
       } else {
         setErrors({ submit: res.data.message || "Save failed" });
       }
     } catch (err) {
-  if (err.response && err.response.data) {
-    const serverError = err.response.data;
-    const firstError =
-      serverError.errors && typeof serverError.errors === "object"
-        ? Object.values(serverError.errors).flat()[0]
-        : serverError.message || "Something went wrong";
+      if (err.response && err.response.data) {
+        const serverError = err.response.data;
+        const firstError =
+          serverError.errors && typeof serverError.errors === "object"
+            ? Object.values(serverError.errors).flat()[0]
+            : serverError.message || "Something went wrong";
 
-    setErrors({ submit: firstError });
-  } else {
-    setErrors({ submit: "Network or server error" });
-  }
-  console.error("Save course error:", err.response?.data || err);
-}
-
+        setErrors({ submit: firstError });
+      } else {
+        setErrors({ submit: "Network or server error" });
+      }
+      console.error("Save course error:", err.response?.data || err);
+    }
   };
 
   const resetForm = () => {
@@ -127,7 +131,10 @@ const Courses = () => {
       const formData = new FormData();
       formData.append("id", id);
       const res = await axios.post(API_URLS.VIEW_COURSE, formData, {
-        headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: TOKEN,
+        },
       });
 
       if (res.data.status_code === 200) {
@@ -156,7 +163,10 @@ const Courses = () => {
       const formData = new FormData();
       formData.append("id", id);
       const res = await axios.post(API_URLS.TOGGLE_COURSE, formData, {
-        headers: { "Content-Type": "multipart/form-data", Authorization: TOKEN },
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: TOKEN,
+        },
       });
 
       if (res.data.status_code === 200) {
@@ -178,6 +188,7 @@ const Courses = () => {
     return courses.length > 0 ? (
       courses.map((c) => (
         <tr key={c.id}>
+          <td>{c.order_no || "—"}</td>
           <td>{c.title}</td>
           <td>{c.sub_title || "—"}</td>
           <td>
@@ -192,16 +203,26 @@ const Courses = () => {
             )}
           </td>
           <td>
-            <span className={`badge ${c.is_active ? "bg-success" : "bg-danger"}`}>
+            <span
+              className={`badge ${c.is_active ? "bg-success" : "bg-danger"}`}
+            >
               {c.is_active ? "Active" : "Inactive"}
             </span>
           </td>
           <td>
-            <button className="btn btn-sm btn-outline-primary me-2" onClick={() => handleEdit(c.id)}>
+            <button
+              className="btn btn-sm btn-outline-primary me-2"
+              onClick={() => handleEdit(c.id)}
+            >
               <i className="bi bi-pencil"></i>
             </button>
-            <button className="btn btn-sm btn-outline-warning" onClick={() => handleToggle(c.id)}>
-              <i className={`bi ${c.is_active ? "bi-eye-slash" : "bi-eye"}`}></i>
+            <button
+              className="btn btn-sm btn-outline-warning"
+              onClick={() => handleToggle(c.id)}
+            >
+              <i
+                className={`bi ${c.is_active ? "bi-eye-slash" : "bi-eye"}`}
+              ></i>
             </button>
           </td>
         </tr>
@@ -221,7 +242,9 @@ const Courses = () => {
           <form onSubmit={handleSubmit}>
             <h4>{form.id ? "Edit Course" : "Add Course"}</h4>
 
-            {successMessage && <div className="alert alert-success">{successMessage}</div>}
+            {successMessage && (
+              <div className="alert alert-success">{successMessage}</div>
+            )}
 
             <div className="mb-3">
               <label>Title</label>
@@ -232,19 +255,25 @@ const Courses = () => {
                 value={form.title}
                 onChange={handleChange}
               />
-              {errors.title && <div className="invalid-feedback">{errors.title}</div>}
+              {errors.title && (
+                <div className="invalid-feedback">{errors.title}</div>
+              )}
             </div>
 
             <div className="mb-3">
               <label>Subtitle</label>
               <input
                 type="text"
-                className={`form-control ${errors.sub_title ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.sub_title ? "is-invalid" : ""
+                }`}
                 name="sub_title"
                 value={form.sub_title}
                 onChange={handleChange}
               />
-              {errors.sub_title && <div className="invalid-feedback">{errors.sub_title}</div>}
+              {errors.sub_title && (
+                <div className="invalid-feedback">{errors.sub_title}</div>
+              )}
             </div>
 
             <div className="mb-3">
@@ -254,7 +283,9 @@ const Courses = () => {
                 onChange={handleDescriptionChange}
                 className={errors.description ? "border border-danger" : ""}
               />
-              {errors.description && <small className="text-danger">{errors.description}</small>}
+              {errors.description && (
+                <small className="text-danger">{errors.description}</small>
+              )}
             </div>
 
             <div className="mb-3">
@@ -272,11 +303,15 @@ const Courses = () => {
               <label>Course Image</label>
               <input
                 type="file"
-                className={`form-control ${errors.banner_image ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.banner_image ? "is-invalid" : ""
+                }`}
                 name="banner_image"
                 onChange={handleChange}
               />
-              {errors.banner_image && <div className="invalid-feedback">{errors.banner_image}</div>}
+              {errors.banner_image && (
+                <div className="invalid-feedback">{errors.banner_image}</div>
+              )}
             </div>
 
             {form.preview && (
@@ -290,7 +325,9 @@ const Courses = () => {
               </div>
             )}
 
-            {errors.submit && <div className="text-danger mb-2">{errors.submit}</div>}
+            {errors.submit && (
+              <div className="text-danger mb-2">{errors.submit}</div>
+            )}
 
             <button type="submit" className="btn btn-primary w-50">
               {form.id ? "Update Course" : "Add Course"}
@@ -304,6 +341,7 @@ const Courses = () => {
             <table className="table table-bordered text-center align-middle">
               <thead className="table-light">
                 <tr>
+                  <th>Order#</th>
                   <th>Title</th>
                   <th>Subtitle</th>
                   <th>Image</th>
