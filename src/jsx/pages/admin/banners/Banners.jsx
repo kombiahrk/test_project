@@ -2,13 +2,12 @@ import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 
-
 const Banners = () => {
   const [form, setForm] = useState({
-    id: null, 
-    title: "", 
+    id: null,
+    title: "",
     sub_title: "",
-    description: "", 
+    description: "",
     order_no: "",
     banner_image: null,
   });
@@ -47,7 +46,7 @@ const Banners = () => {
   };
 
   useEffect(() => {
-     document.title = "Banners | Prodigy Academy";
+    document.title = "Banners | Prodigy Academy";
     fetchBanners();
   }, [token]);
 
@@ -96,14 +95,19 @@ const Banners = () => {
         formData.append("banner_image", form.banner_image);
 
       await axios.post(API_URLS.SAVE_BANNER, formData, {
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
       });
 
       fetchBanners();
       resetForm();
 
       // ✅ show success message
-      setSuccessMessage(form.id ? "Banner updated successfully!" : "Banner saved successfully!");
+      setSuccessMessage(
+        form.id ? "Banner updated successfully!" : "Banner saved successfully!"
+      );
       setTimeout(() => setSuccessMessage(""), 3000); // hide after 3 sec
     } catch (err) {
       console.error("Error saving banner", err);
@@ -142,7 +146,10 @@ const Banners = () => {
     try {
       const payload = { id, is_active: currentStatus ? 0 : 1 };
       const res = await axios.post(API_URLS.ENABLE_DISABLE_BANNER, payload, {
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
 
       if (res.data.status_code === 200) {
@@ -163,7 +170,9 @@ const Banners = () => {
             <h4 className="mb-3">{form.id ? "Edit Banner" : "Add Banner"}</h4>
 
             {/* ✅ success message */}
-            {successMessage && <div className="alert alert-success py-2">{successMessage}</div>}
+            {successMessage && (
+              <div className="alert alert-success py-2">{successMessage}</div>
+            )}
 
             <div className="mb-3">
               <label className="form-label">Title</label>
@@ -175,64 +184,86 @@ const Banners = () => {
                 onChange={handleChange}
                 placeholder="Enter title"
               />
-              {errors.title && <div className="invalid-feedback">{errors.title}</div>}
+              {errors.title && (
+                <div className="invalid-feedback">{errors.title}</div>
+              )}
             </div>
 
             <div className="mb-3">
               <label className="form-label">Subtitle</label>
               <input
                 type="text"
-                className={`form-control ${errors.sub_title ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.sub_title ? "is-invalid" : ""
+                }`}
                 name="sub_title"
                 value={form.sub_title}
                 onChange={handleChange}
                 placeholder="Enter subtitle"
               />
-              {errors.sub_title && <div className="invalid-feedback">{errors.sub_title}</div>}
+              {errors.sub_title && (
+                <div className="invalid-feedback">{errors.sub_title}</div>
+              )}
             </div>
 
             <div className="mb-3">
               <label className="form-label">Description</label>
               <textarea
-                className={`form-control ${errors.description ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.description ? "is-invalid" : ""
+                }`}
                 name="description"
                 rows="2"
                 value={form.description}
                 onChange={handleChange}
                 placeholder="Enter description"
               ></textarea>
-              {errors.description && <div className="invalid-feedback">{errors.description}</div>}
+              {errors.description && (
+                <div className="invalid-feedback">{errors.description}</div>
+              )}
             </div>
 
             <div className="mb-3">
               <label className="form-label">Order#</label>
               <input
                 type="number"
-                className={`form-control ${errors.order_no ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.order_no ? "is-invalid" : ""
+                }`}
                 name="order_no"
                 value={form.order_no}
                 onChange={handleChange}
                 placeholder="Enter order no"
               />
-              {errors.order_no && <div className="invalid-feedback">{errors.order_no}</div>}
+              {errors.order_no && (
+                <div className="invalid-feedback">{errors.order_no}</div>
+              )}
             </div>
 
             <div className="mb-3">
               <label className="form-label">Banner Image</label>
               <input
                 type="file"
-                className={`form-control ${errors.banner_image ? "is-invalid" : ""}`}
+                className={`form-control ${
+                  errors.banner_image ? "is-invalid" : ""
+                }`}
                 name="banner_image"
                 onChange={handleChange}
               />
-              {errors.banner_image && <div className="invalid-feedback">{errors.banner_image}</div>}
+              {errors.banner_image && (
+                <div className="invalid-feedback">{errors.banner_image}</div>
+              )}
             </div>
 
             <button type="submit" className="btn btn-primary me-2">
               {form.id ? "Update" : "Submit"}
             </button>
             {form.id && (
-              <button type="button" className="btn btn-secondary" onClick={resetForm}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={resetForm}
+              >
                 Cancel
               </button>
             )}
@@ -249,6 +280,7 @@ const Banners = () => {
                 <table className="table table-bordered align-middle text-center mb-0 bg-white">
                   <thead className="table-light">
                     <tr>
+                      <th>Order#</th>
                       <th>Title</th>
                       <th>Subtitle</th>
                       <th>Banner</th>
@@ -259,6 +291,7 @@ const Banners = () => {
                   <tbody>
                     {banners.map((b) => (
                       <tr key={b.id}>
+                        <td>{b.order_no}</td>
                         <td>{b.title}</td>
                         <td>{b.sub_title}</td>
                         <td>
@@ -266,7 +299,11 @@ const Banners = () => {
                             <img
                               src={`${b.banner_image}`}
                               alt="banner"
-                              style={{ width: "60px", height: "40px", objectFit: "cover" }}
+                              style={{
+                                width: "60px",
+                                height: "40px",
+                                objectFit: "cover",
+                              }}
                             />
                           ) : (
                             "-"
@@ -292,7 +329,11 @@ const Banners = () => {
                               onClick={() => handleToggle(b.id, b.is_active)}
                               title={b.is_active ? "Disable" : "Enable"}
                             >
-                              <i className={`bi ${b.is_active ? "bi-eye-slash" : "bi-eye"}`}></i>
+                              <i
+                                className={`bi ${
+                                  b.is_active ? "bi-eye-slash" : "bi-eye"
+                                }`}
+                              ></i>
                             </button>
                           </div>
                         </td>
