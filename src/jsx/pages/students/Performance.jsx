@@ -356,7 +356,7 @@ const Performance = () => {
                           <th>Month Key</th>
                           <th>Month/Year</th>
                           <th>5PP Score</th>
-                          <th>Total Days</th>
+                          {/* <th>Total Days</th> */}
                         </tr>
                       </thead>
                       <tbody>
@@ -371,7 +371,7 @@ const Performance = () => {
                               <td style={cellStyle}>{item.month_key}</td>
                               <td style={cellStyle}>{item.month_year}</td>
                               <td style={cellStyle}>{item.score}</td>
-                              <td style={cellStyle}>{item.total_days}</td>
+                              {/* <td style={cellStyle}>{item.total_days}</td> */}
                             </tr>
                           );
                         })}
