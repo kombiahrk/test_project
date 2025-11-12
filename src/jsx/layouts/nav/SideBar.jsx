@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useMenuList } from "./Menu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
+import FullLoader from "../../components/FullLoader";
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -69,6 +70,10 @@ const SideBar = () => {
 
     setState({ active, activeSubmenu });
   }, [path, menuList]);
+
+  if (loading) {
+    return <FullLoader />;
+  }
 
   return (
     <div

@@ -211,7 +211,7 @@ const Markup = () => {
       url: "attendance/edit-entry/:attendanceId",
       component: <EditAttendanceEntry />,
     },
-    { url: "delete-attendance", component: <DeleteAttendance /> },
+    { url: "deleted-attendance", component: <DeleteAttendance /> },
 
     //Test
 

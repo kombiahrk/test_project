@@ -164,7 +164,7 @@ const EnterAttendance = () => {
             (student) =>
               student.name.toLowerCase().includes(lowercasedTerm) ||
               (student.roll_no &&
-                student.roll_no.toLowerCase().includes(lowcasedTerm))
+                student.roll_no.toLowerCase().includes(lowercasedTerm))
           )
         : [];
       setFilteredStudents(filtered);
@@ -450,6 +450,7 @@ const EnterAttendance = () => {
                     onChange={handleDateChange}
                     dateFormat="dd-MM-yyyy"
                     className="form-control"
+                    maxDate={new Date()}
                   />
                 </Form.Group>
                 <Form.Group className="me-3 mb-2">
