@@ -627,7 +627,9 @@ if (totalPages > 1) {
     const currentYear = new Date().getFullYear();
 
     const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
-    const formattedDate = date.toISOString().split("T")[0];
+    // const formattedDate = date.toISOString().split("T")[0];
+    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
     // console.log(formattedDate);
     
     const locObj = locations.find((loc) => loc.name === slot.location);
@@ -677,6 +679,7 @@ if (totalPages > 1) {
               slot_id: slot.slot_id,
               user_id: selectedUserId,
               loc_id: locObj.id,
+              date: formattedDate,
             }),
           });
 
