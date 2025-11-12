@@ -424,18 +424,19 @@ const StudentSideBar = () => {
             )}
           </div>
         </li>
-
-        <li className="list-group-item d-flex justify-content-between">
-          <span className="mb-0">🏆 Number of Century</span>
-          <strong className="text-dark">
-            {Array.isArray(performance?.speed_test_result)
-              ? performance.speed_test_result.filter((item) => {
-                  const score = item?.score || item?.total_score || item?.marks || 0;
-                  return Number(score) >= 100;
-                }).length
-              : "Loading..."}
-          </strong>
-        </li>
+        {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
+          <li className="list-group-item d-flex justify-content-between">
+            <span className="mb-0">🏆 Number of Century</span>
+            <strong className="text-dark">
+              {Array.isArray(performance?.speed_test_result)
+                ? performance.speed_test_result.filter((item) => {
+                    const score = item?.score || item?.total_score || item?.marks || 0;
+                    return Number(score) >= 100;
+                  }).length
+                : "Loading..."}
+            </strong>
+          </li>
+        )}
       </ul>
     </div>
   );
