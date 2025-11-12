@@ -534,8 +534,7 @@ const ViewUser = () => {
           }}
         >
           <h5 className="mb-0" style={{ fontSize: "20px" }}>
-            {user.fullName} <Badge bg="info">{user.calibre}</Badge> {console.log(user.premium_user)}
-            {user?.premium_user && <Badge bg="warning">Premium student</Badge>}
+            {user.fullName} <Badge bg="info">{user.calibre}</Badge> {user?.premium_user === true && <Badge bg="warning">Premium student</Badge>}
             <p style={{ marginTop: "10px", color: "rgb(68 68 68 / 75%)" }}>
               {userSelectedSlot !== null && <span style={{ color: "green" }}>({userSelectedSlot})</span>}
               {lastLevelBookDiff !== null && <span style={{ color: "green" }}>, ({lastLevelBookDiff})</span>}
@@ -1156,7 +1155,7 @@ const ViewUser = () => {
                     <tbody>
                       {(() => {
                         const dateDiff = (startDate, endDate = new Date()) => {
-                          if (!startDate) return "-";
+                          if (!startDate || isNaN(new Date(startDate))) return "-";
                           const start = new Date(startDate);
                           const end = new Date(endDate);
 
@@ -1169,22 +1168,23 @@ const ViewUser = () => {
                             const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
                             days += prevMonth.getDate();
                           }
-
                           if (months < 0) {
                             years--;
                             months += 12;
                           }
-
                           return `${years} years, ${months} months, ${days} days`;
                         };
 
-                        const firstDate = user.dateOfJoining
-                          ? new Date(user.dateOfJoining).toLocaleDateString("en-GB", {
+
+                        const rawFirstDate = user.dateOfJoining ? new Date(user.dateOfJoining) : null;
+                        const firstDateFormatted = rawFirstDate
+                          ? rawFirstDate.toLocaleDateString("en-GB", {
                               day: "2-digit",
                               month: "numeric",
                               year: "numeric",
                             })
                           : "-";
+
 
                         const lastDate = levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
                         console.log(user.dateOfJoining);
@@ -1195,7 +1195,7 @@ const ViewUser = () => {
                                 <span>
                                   <i className="lar la-clock fa-xl"></i>
                                 </span>{" "}
-                                Joined on <b>{firstDate || "-"}</b> — {dateDiff(firstDate)} ago
+                                Joined on <b>{firstDateFormatted}</b> — {rawFirstDate ? dateDiff(rawFirstDate) : "-"} ago
                               </td>
                             </tr>
 
@@ -1284,6 +1284,7 @@ const ViewUser = () => {
                     <thead>
                       <tr>
                         <th>#</th>
+                        <th>Concept</th>
                         <th>Receipt UUID</th>
                         <th>Receipt Date</th>
                         <th>Collected Amount</th>
@@ -1299,6 +1300,7 @@ const ViewUser = () => {
                       {fees.map((item, idx) => (
                         <tr key={item.id}>
                           <td>{idx + 1}</td>
+                          <td>{item.concept_name || ""}</td>
                           <td>{item.receipt_uuid}</td>
                           <td>{item.receipt_date}</td>
                           <td>{item.amount}</td>
