@@ -201,6 +201,7 @@ const TestView = () => {
         test_id: testData.test.id,
         answers: [],
         answers_history: [],
+        admin: true,
       };
 
       testData.test.questions.forEach((section, secIndex) => {
