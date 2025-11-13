@@ -576,7 +576,7 @@ const CreateReceipt = () => {
                               )}
                             </td>
                             <td>
-                              <input type="date" style={{ maxWidth: "102px" }} className="form-control" value={s.end_date || ""} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, end_date: e.target.value } : st)))} />
+                              <input readOnly={true} type="date" style={{ maxWidth: "102px" }} className="form-control" value={s.end_date || ""} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, end_date: e.target.value } : st)))} />
                             </td>
                             <td>
                               <input style={{ minWidth: "100px" }} type="number" className="form-control" value={s.balance_amount || ""} readOnly />
