@@ -118,7 +118,7 @@ const TestView = () => {
         response.data.test.questions.forEach((section, secIndex) => {
           section.slice(1).forEach((qItem, qIndex) => {
             const key = `${secIndex}-${qIndex}`;
-            initialAdminCorrections[key] = qItem.admin_answer ?? "";
+            initialAdminCorrections[key] = qItem.admin_answer ?? qItem.user_answer;
           });
         });
         setAdminCorrections(initialAdminCorrections);
@@ -524,55 +524,75 @@ const TestView = () => {
                             }}
                           />
                         </div>
-                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.admin_status === "correct" ? "bg-success text-white" : item.admin_status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
-                          style={{
-                            height: "35px",
-                            minWidth: "70px",
-                            fontSize: "0.9rem",
-                            borderColor: "#dee2e6",
-                            marginTop: "-1px",
-                          }}
-                        >
-                          {item.admin_status === "correct" ? (
-                            item.correct_answer
-                          ) : item.admin_status === "not_answered" ? (
-                            <input
-                              type="text"
-                              value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
-                              onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
-                              readOnly={!editable}
+                        {editable && (() => {
+                          const adminStatus =
+                            item.admin_answer === null || item.admin_answer === undefined
+                              ? item.status
+                              : item.admin_status;
+                          return (
+                            <div
+                              className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${
+                                adminStatus == "correct"
+                                  ? "bg-success text-white"
+                                  : adminStatus == "not_answered"
+                                  ? "bg-white text-dark"
+                                  : "bg-danger text-white"
+                              }`}
                               style={{
-                                width: "70px",
                                 height: "35px",
-                                border: "none",
-                                outline: "none",
-                                background: "transparent",
-                                color: "#000",
-                                textAlign: "center",
-                                fontWeight: "bold",
-                                boxSizing: "border-box",
+                                minWidth: "70px",
+                                fontSize: "0.9rem",
+                                borderColor: "#dee2e6",
+                                marginTop: "-1px",
                               }}
-                            />
-                          ) : (
-                            <input
-                              type="text"
-                              value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
-                              onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
-                              readOnly={!editable} // Still apply readOnly for non-editable state
-                              style={{
-                                width: "70px",
-                                height: "35px",
-                                border: "none",
-                                outline: "none",
-                                background: "transparent",
-                                color: "#fff",
-                                textAlign: "center",
-                                fontWeight: "bold",
-                                boxSizing: "border-box",
-                              }}
-                            />
-                          )}
-                        </div>
+                            >
+                              {adminStatus === "correct" ? (
+                                item.correct_answer
+                              ) : adminStatus === "not_answered" ? (
+                                <input
+                                  type="text"
+                                  value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                                  onChange={(e) =>
+                                    handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)
+                                  }
+                                  readOnly={!editable}
+                                  style={{
+                                    width: "70px",
+                                    height: "35px",
+                                    border: "none",
+                                    outline: "none",
+                                    background: "transparent",
+                                    color: "#000",
+                                    textAlign: "center",
+                                    fontWeight: "bold",
+                                    boxSizing: "border-box",
+                                  }}
+                                />
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                                  onChange={(e) =>
+                                    handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)
+                                  }
+                                  readOnly={!editable}
+                                  style={{
+                                    width: "70px",
+                                    height: "35px",
+                                    border: "none",
+                                    outline: "none",
+                                    background: "transparent",
+                                    color: "#fff",
+                                    textAlign: "center",
+                                    fontWeight: "bold",
+                                    boxSizing: "border-box",
+                                  }}
+                                />
+                              )}
+                            </div>
+                          );
+                        })()}
+
                       </div>
                     );
                   })}
