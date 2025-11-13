@@ -68,7 +68,7 @@ export function loginAction(email, password, navigate) {
                     navigate,
                 );
                 dispatch(loginConfirmedAction(response.data));	
-                setTimeout(() => {
+                // setTimeout(() => {
                     if(response.data.userType === "admin")		              
                         navigate('/admin-dashboard');  
                     else if(response.data.userType === "staff")		              
@@ -76,7 +76,7 @@ export function loginAction(email, password, navigate) {
                     else  
                         navigate('/dashboard');              
 
-                }, 2000); 
+                // }, 2000); 
             })
             .catch((error) => {
                 let errorMessage = "Something went wrong";
