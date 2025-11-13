@@ -197,13 +197,16 @@ const ViewUser = () => {
   useEffect(() => {
     const fetchAttendances = async () => {
       try {
-        const res = await axios.post(API_URLS.GET_LAST_ATTENDANCES,
-          { 
+        const res = await axios.post(
+          API_URLS.GET_LAST_ATTENDANCES,
+          {
             user_id: id,
-            ...(selectedConcept && { concept_id: selectedConcept }) // 👈 include only if selected
-          }, { 
-            headers: { Authorization: `Bearer ${TOKEN}` } 
-          });
+            ...(selectedConcept && { concept_id: selectedConcept }), // 👈 include only if selected
+          },
+          {
+            headers: { Authorization: `Bearer ${TOKEN}` },
+          }
+        );
 
         if (res.data?.status) {
           setAttendances(res.data.data || []);
@@ -626,8 +629,17 @@ const ViewUser = () => {
                           <td>{idx + 1}</td>
                           <td>{item.book_name}</td>
                           <td>{item.created_at}</td>
-                          <td>{item.total_questions}</td>
-                          {/* <td>{item.score}</td> */}
+                          <td>
+                            {(() => {
+                              let totalQuestions = 0;
+                              if (item.answers) {
+                                Object.values(item.answers).forEach((section) => {
+                                  totalQuestions += Object.keys(section).length;
+                                });
+                              }
+                              return totalQuestions;
+                            })()}
+                          </td>
                           <td>
                             {(() => {
                               const correct = item.score ? parseInt(item.score.split("/")[0]) : 0;
@@ -719,7 +731,6 @@ const ViewUser = () => {
                 )}
               </Tab>
 
-              {/* ---------------- ASSESSMENT RESULTS ---------------- */}
               <Tab eventKey="asTestResults" title="Assessment Results">
                 {testLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
@@ -736,7 +747,7 @@ const ViewUser = () => {
                           <th>Test Name</th>
                           <th>Start Date</th>
                           <th>Start Time</th>
-                          <th>Total Question</th>
+                          <th>Total Questions</th>
                           <th>Score</th>
                           <th>History</th>
                           <th>Action</th>
@@ -744,16 +755,20 @@ const ViewUser = () => {
                       </thead>
                       <tbody>
                         {asTestResults.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item, idx) => {
+                          const totalQuestions = Array.isArray(item.answers) ? item.answers.length : item.total_questions || 0;
+
                           const answeredCount = Array.isArray(item.answers) ? item.answers.filter((ans) => ans !== null && ans !== "").length : 0;
+
                           const correctCount = item.score || 0;
                           const displayScore = answeredCount > 0 ? `${correctCount} / ${answeredCount}` : "0 / 0";
+
                           return (
                             <tr key={item.id || idx}>
                               <td>{(currentPage - 1) * itemsPerPage + idx + 1}</td>
                               <td>{item.test_name}</td>
                               <td>{item.test_start_date}</td>
                               <td>{item.test_start_time}</td>
-                              <td>{item.total_score}</td>
+                              <td>{totalQuestions}</td>
                               <td>{displayScore}</td>
                               <td>{item.history}</td>
                               <td className="text-center">
@@ -767,7 +782,6 @@ const ViewUser = () => {
                       </tbody>
                     </Table>
 
-                    {/* Pagination */}
                     <div className="d-flex justify-content-center">
                       <Pagination>
                         {Array.from({ length: totalasresultsPages }, (_, i) => (
@@ -783,12 +797,10 @@ const ViewUser = () => {
 
               <Tab eventKey="attendance" title="Attendance Records">
                 <div className="mb-3 d-flex align-items-center justify-content-end">
-                  <Form.Label className="me-2 mb-0"><b>Filter by Concept:</b></Form.Label>
-                  <Form.Select
-                    value={selectedConcept}
-                    onChange={(e) => setSelectedConcept(e.target.value)}
-                    style={{ width: "250px" }}
-                  >
+                  <Form.Label className="me-2 mb-0">
+                    <b>Filter by Concept:</b>
+                  </Form.Label>
+                  <Form.Select value={selectedConcept} onChange={(e) => setSelectedConcept(e.target.value)} style={{ width: "250px" }}>
                     <option value="">All Concepts</option>
                     {user?.concept_slots?.map((concept, index) => (
                       <option key={index} value={concept.concept_id}>
@@ -1101,39 +1113,6 @@ const ViewUser = () => {
                 )}
               </Tab>
 
-              {/* TAB 4: Assessment Test Results
-                  <Tab eventKey="assessment" title="Assessment Test Results">
-                    {performance?.assesment_test_result?.length === 0 ? (
-                      <div className="alert alert-info text-center">No data found!</div>
-                    ) : (
-                      <Table striped bordered hover responsive>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Level Name</th>
-                            <th>Score</th>
-                            <th>Total Score</th>
-                            <th>Formatted</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {performance?.assesment_test_result?.map((item, idx) => (
-                            <tr key={idx}>
-                              <td>{idx + 1}</td>
-                              <td>{item.level_name}</td>
-                              <td>{item.score}</td>
-                              <td>{item.total_score}</td>
-                              <td>{item.formatted_score}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-                  </Tab> */}
-
-              {/* TAB 8: Book Issue Records */}
-              {/* TAB 9: Attendance Records */}
-
               <Tab eventKey="levelBookIssues" title="Level Perf">
                 {levelBookLoading ? (
                   <div className="d-flex justify-content-center align-items-center">
@@ -1177,7 +1156,6 @@ const ViewUser = () => {
                           return `${years} years, ${months} months, ${days} days`;
                         };
 
-
                         const rawFirstDate = user.dateOfJoining ? new Date(user.dateOfJoining) : null;
                         const firstDateFormatted = rawFirstDate
                           ? rawFirstDate.toLocaleDateString("en-GB", {
@@ -1186,10 +1164,18 @@ const ViewUser = () => {
                               year: "numeric",
                             })
                           : "-";
-
-
                         const lastDate = levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
-                        console.log(user.dateOfJoining);
+
+                        const getScoreFromBook = (level, date) => {
+                          const match = bookIssues.find((b) => (b.level && b.level === level) || (b.book_issue_date && b.book_issue_date === date));
+
+                          if (match) {
+                            return `${match.score || "-"} / ${match.total_questions || "-"}`;
+                          }
+
+                          return "- / -";
+                        };
+
                         return (
                           <>
                             <tr style={{ backgroundColor: "#e8f5e9", fontWeight: "bold" }}>
@@ -1207,20 +1193,27 @@ const ViewUser = () => {
                                 <td>{item.level}</td>
                                 <td>{item.book_issue_date || "-"}</td>
                                 <td>{item.result || "-"}</td>
-                                <td>
-                                  {item.score || "-"} / {item.total_score || "-"}
-                                </td>
+
+                                <td>{getScoreFromBook(item.level, item.book_issue_date)}</td>
+
                                 <td>{item.diff_in_doj || "-"}</td>
                                 <td>{item.created_at ? new Date(item.created_at).toLocaleString() : "-"}</td>
                               </tr>
                             ))}
-
                             <tr style={{ backgroundColor: "#fff3e0", fontWeight: "bold" }}>
                               <td colSpan="7" style={{ color: "#ef6c00" }} align="center">
                                 <span>
                                   <i className="lar la-clock fa-xl"></i>
                                 </span>{" "}
-                                Current level till today <b>{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "numeric", year: "numeric" })}</b> — {dateDiff(lastDate)}
+                                Current level till today{" "}
+                                <b>
+                                  {new Date().toLocaleDateString("en-GB", {
+                                    day: "2-digit",
+                                    month: "numeric",
+                                    year: "numeric",
+                                  })}
+                                </b>{" "}
+                                — {dateDiff(lastDate)}
                               </td>
                             </tr>
                           </>
@@ -1230,50 +1223,6 @@ const ViewUser = () => {
                   </Table>
                 )}
               </Tab>
-
-              {/* <Tab
-                eventKey="RecentAttendanceRecords"
-                title="Recent Attendance Records"
-              >
-                {attLoading ? (
-                  <div className="d-flex justify-content-center align-items-center">
-                    <Spinner animation="border" />
-                  </div>
-                ) : attendances.length === 0 ? (
-                  <div className="alert alert-info text-center">
-                    No attendance records found!
-                  </div>
-                ) : (
-                  <Table striped bordered hover responsive>
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Date</th>
-                        <th>Level</th>
-                        <th>Present</th>
-                        <th>Time</th>
-                        <th>Hours</th>
-                        <th>HW</th>
-                        <th>Score</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {attendances.slice(0, 8).map((item, idx) => (
-                        <tr key={item.id}>
-                          <td>{idx + 1}</td>
-                          <td>{new Date(item.date).toLocaleDateString()}</td>
-                          <td>{item.level}</td>
-                          <td>{item.present}</td>
-                          <td>{item.time}</td>
-                          <td>{item.hours}</td>
-                          <td>{item.hw}</td>
-                          <td>{item.score}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                )}
-              </Tab> */}
               <Tab eventKey="FeeRecords" title="Fee Records">
                 {feesLoading ? (
                   <div className="d-flex justify-content-center align-items-center">

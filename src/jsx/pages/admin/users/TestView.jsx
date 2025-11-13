@@ -122,7 +122,6 @@ const TestView = () => {
           });
         });
         setAdminCorrections(initialAdminCorrections);
-
       } else {
         console.error("Failed to fetch test data:", response.data.message);
       }
@@ -180,7 +179,6 @@ const TestView = () => {
     setAdminCorrections((prev) => ({ ...prev, [key]: value }));
   };
 
-
   // --------------------------
   // Handle input change
   // --------------------------
@@ -209,13 +207,11 @@ const TestView = () => {
           const key = `${secIndex}-${qIndex}`;
           const studentAnswer = qItem.user_answer ?? "";
           const adminAnswer = adminCorrections[key] ?? "";
-            
+
           payload.answers.push(String(studentAnswer));
           payload.answers_history.push(String(adminAnswer));
         });
       });
-
-
 
       const response = await axios.post(API_URLS.UPDATE_ANSWER, payload, {
         headers: {
@@ -258,6 +254,23 @@ const TestView = () => {
 
   const { test } = testData;
 
+  // let totalQuestions = 0;
+  // let answeredCount = 0;
+  // let correctCount = 0;
+
+  // test.questions.forEach((section) => {
+  //   section.slice(1).forEach((qItem) => {
+  //     totalQuestions++;
+  //     if (qItem.admin_answer && qItem.admin_answer !== "") {
+  //       answeredCount++;
+  //       if (qItem.admin_status === "correct") correctCount++;
+  //     } else if (qItem.user_answer && qItem.user_answer !== "") {
+  //       answeredCount++;
+  //       if (qItem.status === "correct") correctCount++;
+  //     }
+  //   });
+  // });
+
   let totalQuestions = 0;
   let answeredCount = 0;
   let correctCount = 0;
@@ -265,12 +278,14 @@ const TestView = () => {
   test.questions.forEach((section) => {
     section.slice(1).forEach((qItem) => {
       totalQuestions++;
-      if (qItem.admin_answer && qItem.admin_answer !== "") {
+
+      const userAnswered = qItem.user_answer && qItem.user_answer.trim() !== "";
+
+      if (userAnswered) {
         answeredCount++;
-        if (qItem.admin_status === "correct") correctCount++;
-      } else if (qItem.user_answer && qItem.user_answer !== "") {
-        answeredCount++;
-        if (qItem.status === "correct") correctCount++;
+        if (qItem.admin_status === "correct" || qItem.status === "correct") {
+          correctCount++;
+        }
       }
     });
   });
@@ -445,7 +460,8 @@ const TestView = () => {
                             </div>
                           );
                         })}
-                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
+                        <div
+                          className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
                           style={{
                             height: "35px",
                             minWidth: "70px",
@@ -496,7 +512,8 @@ const TestView = () => {
                             />
                           )}
                         </div>
-                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
+                        <div
+                          className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
                           style={{
                             height: "35px",
                             minWidth: "70px",
@@ -525,75 +542,62 @@ const TestView = () => {
                             }}
                           />
                         </div>
-                        {editable && (() => {
-                          const adminStatus =
-                            item.admin_answer === null || item.admin_answer === undefined
-                              ? item.status
-                              : item.admin_status;
-                          return (
-                            <div
-                              className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${
-                                adminStatus == "correct"
-                                  ? "bg-success text-white"
-                                  : adminStatus == "not_answered"
-                                  ? "bg-white text-dark"
-                                  : "bg-danger text-white"
-                              }`}
-                              style={{
-                                height: "35px",
-                                minWidth: "70px",
-                                fontSize: "0.9rem",
-                                borderColor: "#dee2e6",
-                                marginTop: "-1px",
-                              }}
-                            >
-                              {adminStatus === "correct" ? (
-                                item.correct_answer
-                              ) : adminStatus === "not_answered" ? (
-                                <input
-                                  type="text"
-                                  value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
-                                  onChange={(e) =>
-                                    handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)
-                                  }
-                                  readOnly={!editable}
-                                  style={{
-                                    width: "70px",
-                                    height: "35px",
-                                    border: "none",
-                                    outline: "none",
-                                    background: "transparent",
-                                    color: "#000",
-                                    textAlign: "center",
-                                    fontWeight: "bold",
-                                    boxSizing: "border-box",
-                                  }}
-                                />
-                              ) : (
-                                <input
-                                  type="text"
-                                  value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
-                                  onChange={(e) =>
-                                    handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)
-                                  }
-                                  readOnly={!editable}
-                                  style={{
-                                    width: "70px",
-                                    height: "35px",
-                                    border: "none",
-                                    outline: "none",
-                                    background: "transparent",
-                                    color: "#fff",
-                                    textAlign: "center",
-                                    fontWeight: "bold",
-                                    boxSizing: "border-box",
-                                  }}
-                                />
-                              )}
-                            </div>
-                          );
-                        })()}
-
+                        {editable &&
+                          (() => {
+                            const adminStatus = item.admin_answer === null || item.admin_answer === undefined ? item.status : item.admin_status;
+                            return (
+                              <div
+                                className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${adminStatus == "correct" ? "bg-success text-white" : adminStatus == "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
+                                style={{
+                                  height: "35px",
+                                  minWidth: "70px",
+                                  fontSize: "0.9rem",
+                                  borderColor: "#dee2e6",
+                                  marginTop: "-1px",
+                                }}
+                              >
+                                {adminStatus === "correct" ? (
+                                  item.correct_answer
+                                ) : adminStatus === "not_answered" ? (
+                                  <input
+                                    type="text"
+                                    value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                                    onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
+                                    readOnly={!editable}
+                                    style={{
+                                      width: "70px",
+                                      height: "35px",
+                                      border: "none",
+                                      outline: "none",
+                                      background: "transparent",
+                                      color: "#000",
+                                      textAlign: "center",
+                                      fontWeight: "bold",
+                                      boxSizing: "border-box",
+                                    }}
+                                  />
+                                ) : (
+                                  <input
+                                    type="text"
+                                    value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                                    onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
+                                    readOnly={!editable}
+                                    style={{
+                                      width: "70px",
+                                      height: "35px",
+                                      border: "none",
+                                      outline: "none",
+                                      background: "transparent",
+                                      color: "#fff",
+                                      textAlign: "center",
+                                      fontWeight: "bold",
+                                      boxSizing: "border-box",
+                                    }}
+                                  />
+                                )}
+                              </div>
+                            );
+                          })()}
                       </div>
                     );
                   })}
