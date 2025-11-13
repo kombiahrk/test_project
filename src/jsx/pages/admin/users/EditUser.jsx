@@ -1012,8 +1012,8 @@ const EditUser = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("Form Data STATE Submitted for Edit:", formData);
-
-    if (!formData.name || !formData.email || !formData.roll_no) {
+    // !formData.email
+    if (!formData.name || !formData.roll_no) {
       alert("Name, Email, and Roll No are required fields.");
       return;
     }
@@ -1386,7 +1386,8 @@ const EditUser = () => {
 
                   <Form.Group>
                     <Form.Label>
-                      E-mail Address <span className="text-danger">*</span>
+                      E-mail Address 
+                      {/* <span className="text-danger">*</span> */}
                     </Form.Label>
                     <Form.Control type="email" name="email" autoComplete="new-email" value={formData.email} onChange={handleChange} />
                   </Form.Group>
@@ -1441,7 +1442,8 @@ const EditUser = () => {
                 )}
                 <Form.Group className="mt-2">
                   <Form.Label>
-                    Choose Photo (Max : 3MB) <span className="text-danger">*</span>
+                    Choose Photo (Max : 3MB) 
+                    {/* <span className="text-danger">*</span> */}
                   </Form.Label>
                   <Form.Control
                     type="file"
