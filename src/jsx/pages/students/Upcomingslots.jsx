@@ -365,7 +365,7 @@ const Upcomingslots = ({ isActive }) => {
             try {
               await axios.post(
                 API_URLS.TIMESLOT_CHANGE,
-                { concept_id: selectedConcept, slot_id: result.value[0] },
+                { concept_id: selectedConcept, slot_id: result.value[0], date: eventClick.event.start.toISOString().split("T")[0], },
                 { headers: { Authorization: `Bearer ${TOKEN}` } }
               );
               console.log("Timeslot change API called successfully");
