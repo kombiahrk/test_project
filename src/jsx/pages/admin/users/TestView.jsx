@@ -18,6 +18,7 @@ const TestView = () => {
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [answers, setAnswers] = useState({});
+  const [adminCorrections, setAdminCorrections] = useState({});
   const [downloading, setDownloading] = useState(false);
 
   const token = useMemo(() => {
@@ -113,6 +114,15 @@ const TestView = () => {
           });
         });
         setAnswers(initialAnswers);
+        const initialAdminCorrections = {};
+        response.data.test.questions.forEach((section, secIndex) => {
+          section.slice(1).forEach((qItem, qIndex) => {
+            const key = `${secIndex}-${qIndex}`;
+            initialAdminCorrections[key] = qItem.admin_answer ?? "";
+          });
+        });
+        setAdminCorrections(initialAdminCorrections);
+
       } else {
         console.error("Failed to fetch test data:", response.data.message);
       }
@@ -166,6 +176,11 @@ const TestView = () => {
     }
   };
 
+  const handleAdminCorrectionChange = (key, value) => {
+    setAdminCorrections((prev) => ({ ...prev, [key]: value }));
+  };
+
+
   // --------------------------
   // Handle input change
   // --------------------------
@@ -188,19 +203,18 @@ const TestView = () => {
         answers_history: [],
       };
 
-      // Loop over all questions (qItem) ONLY ONCE
       testData.test.questions.forEach((section, secIndex) => {
         section.slice(1).forEach((qItem, qIndex) => {
-          // Use the consistent key structure
           const key = `${secIndex}-${qIndex}`;
-          const answerValue = answers[key] ?? qItem.user_answer ?? "";
-
-          // Push the answer once per question
-          payload.answers.push(String(answerValue));
+          const studentAnswer = qItem.user_answer ?? "";
+          const adminAnswer = adminCorrections[key] ?? "";
+            
+          payload.answers.push(String(studentAnswer));
+          payload.answers_history.push(String(adminAnswer));
         });
       });
 
-      payload.answers_history = [...payload.answers];
+
 
       const response = await axios.post(API_URLS.UPDATE_ANSWER, payload, {
         headers: {
@@ -250,7 +264,10 @@ const TestView = () => {
   test.questions.forEach((section) => {
     section.slice(1).forEach((qItem) => {
       totalQuestions++;
-      if (qItem.user_answer && qItem.user_answer !== "") {
+      if (qItem.admin_answer && qItem.admin_answer !== "") {
+        answeredCount++;
+        if (qItem.admin_status === "correct") correctCount++;
+      } else if (qItem.user_answer && qItem.user_answer !== "") {
         answeredCount++;
         if (qItem.status === "correct") correctCount++;
       }
@@ -445,7 +462,7 @@ const TestView = () => {
                               onChange={(e) => {
                                 if (editable) handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value);
                               }}
-                              readOnly={!editable}
+                              readOnly={true}
                               style={{
                                 width: "70px",
                                 height: "35px",
@@ -463,7 +480,7 @@ const TestView = () => {
                               type="text"
                               value={answers[`${secIndex}-${qIndex}`] ?? item.user_answer ?? ""}
                               onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
-                              readOnly={!editable} // Still apply readOnly for non-editable state
+                              readOnly={true}
                               style={{
                                 width: "70px",
                                 height: "35px",
@@ -487,12 +504,42 @@ const TestView = () => {
                             marginTop: "-1px",
                           }}
                         >
+                          <input
+                            type="text"
+                            value={item.correct_answer ?? ""}
+                            onChange={(e) => {
+                              if (editable) handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value);
+                            }}
+                            readOnly={true}
+                            style={{
+                              width: "70px",
+                              height: "35px",
+                              border: "none",
+                              outline: "none",
+                              background: "transparent",
+                              color: "#000",
+                              textAlign: "center",
+                              fontWeight: "bold",
+                              boxSizing: "border-box",
+                            }}
+                          />
+                        </div>
+                        <div className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.admin_status === "correct" ? "bg-success text-white" : item.admin_status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
+                          style={{
+                            height: "35px",
+                            minWidth: "70px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            marginTop: "-1px",
+                          }}
+                        >
+                          {item.admin_status === "correct" ? (
+                            item.correct_answer
+                          ) : item.admin_status === "not_answered" ? (
                             <input
                               type="text"
-                              value={item.correct_answer ?? ""}
-                              onChange={(e) => {
-                                if (editable) handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value);
-                              }}
+                              value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                              onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
                               readOnly={!editable}
                               style={{
                                 width: "70px",
@@ -506,6 +553,25 @@ const TestView = () => {
                                 boxSizing: "border-box",
                               }}
                             />
+                          ) : (
+                            <input
+                              type="text"
+                              value={adminCorrections[`${secIndex}-${qIndex}`] ?? item.admin_answer ?? ""}
+                              onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
+                              readOnly={!editable} // Still apply readOnly for non-editable state
+                              style={{
+                                width: "70px",
+                                height: "35px",
+                                border: "none",
+                                outline: "none",
+                                background: "transparent",
+                                color: "#fff",
+                                textAlign: "center",
+                                fontWeight: "bold",
+                                boxSizing: "border-box",
+                              }}
+                            />
+                          )}
                         </div>
                       </div>
                     );
