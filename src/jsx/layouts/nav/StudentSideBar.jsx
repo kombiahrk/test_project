@@ -266,51 +266,72 @@ const StudentSideBar = () => {
 
   // Handle file selection + upload
   const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const imageURL = URL.createObjectURL(file);
-      setPreview(imageURL);
+  const file = e.target.files[0];
+  if (!file) return;
 
-      try {
-        const formData = new FormData();
-        formData.append("photo", file);
+  // Show local preview immediately
+  const imageURL = URL.createObjectURL(file);
+  setPreview(imageURL);
 
-        const response = await fetch(API_URLS.UPDATE_STUDENT_PHOTO, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        });
+  try {
+    const formData = new FormData();
+    formData.append("photo", file);
 
-        const data = await response.json();
+    // Use axios like your CreateUser.jsx
+    const response = await axios.post(API_URLS.UPDATE_STUDENT_PHOTO, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+        Accept: "application/json",
+      },
+    });
 
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to upload photo");
-        }
+    console.log("Photo upload response:", response.data);
 
-        if (data.status && data.data && data.data.photo_url) {
-          const currentProfileString = localStorage.getItem("studentProfile");
-          const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
+    if (response.data.status && response.data.data?.photo_url) {
+      const { photo_url, photo_name } = response.data.data;
 
-          const completeUpdatedProfile = {
-            ...currentProfile,
-            photo_url: data.data.photo_url,
-            photo_name: data.data.photo_name,
-          };
+      // Merge into existing cached profile
+      const currentProfileString = localStorage.getItem("studentProfile");
+      const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
 
-          setUserDetail(completeUpdatedProfile);
-          localStorage.setItem("studentProfile", JSON.stringify(completeUpdatedProfile));
-        } else {
-          throw new Error(data.message || "Failed to process photo upload.");
-        }
-      } catch (err) {
-        console.error("Error uploading profile photo:", err);
-        alert(err.message);
-        setPreview(null);
-      }
+      const updatedProfile = {
+        ...currentProfile,
+        photo_url,
+        photo_name,
+      };
+
+      setUserDetail(updatedProfile);
+      localStorage.setItem("studentProfile", JSON.stringify(updatedProfile));
+      localStorage.setItem("studentPhoto", photo_url);
+    } else {
+      throw new Error(response.data.message || "Upload failed");
     }
-  };
+  } catch (error) {
+    console.error("Error uploading profile photo:", error);
+    alert(
+      error.response?.data?.message ||
+        error.message ||
+        "Error uploading photo"
+    );
+    setPreview(null);
+  }
+};
+useEffect(() => {
+  const savedProfile = localStorage.getItem("studentProfile");
+  const savedPhoto = localStorage.getItem("studentPhoto");
+
+  if (savedProfile) {
+    const profileData = JSON.parse(savedProfile);
+    if (savedPhoto && !profileData.photo_url) {
+      profileData.photo_url = savedPhoto;
+    }
+    setUserDetail(profileData);
+    setLoading(false);
+  }
+}, []);
+
+
 
   if (loading) {
     return (

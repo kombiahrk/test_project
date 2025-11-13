@@ -477,6 +477,29 @@ const TestTakingPage = () => {
     }
   }, [loading, isTestStarted]);
 
+  useEffect(() => {
+    const disableClicks = (e) => {
+      const insideTestArea = e.target.closest(".test-content-area");
+      if (insideTestArea) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    };
+
+    document.addEventListener("contextmenu", disableClicks, true);
+
+    document.addEventListener("mousedown", disableClicks, true);
+
+    return () => {
+      document.removeEventListener("contextmenu", disableClicks, true);
+      document.removeEventListener("mousedown", disableClicks, true);
+    };
+  }, []);
+
+
+
+
   const handleAnswerChange = (sectionKey, qNo, value) => {
     const regex = /^-?\d*\.?\d*$/;
     if (regex.test(value)) {
@@ -736,7 +759,7 @@ const TestTakingPage = () => {
         </div>
         <GoToTopButton />
 
-        <Container fluid style={{ margin: "70px" }}>
+        <Container fluid style={{ margin: "70px auto" }}>
           <Row
             className="justify-content-center main-content-row"
             style={{ paddingTop: "100px" }}
