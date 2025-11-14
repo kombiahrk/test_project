@@ -27,7 +27,7 @@ const CreateReceipt = () => {
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("");
   const [selectedPlan, setSelectedPlan] = useState("");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [searchText, setSearchText] = useState("");
   const [selectedFromDate, setSelectedFromDate] = useState(null);
