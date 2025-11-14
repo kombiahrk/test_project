@@ -63,6 +63,7 @@ export const API_URLS = {
   GET_USER_BY_CONCEPTS: `${DOMAIN_URL}/api/get-users-by-concept`,
   TIME_SLOT_UPDATE_BY_ADMIN: `${DOMAIN_URL}/api/timeslot-change-by-admin`,
   GET_PERMANENT_SLOT_REQUEST: `${DOMAIN_URL}/api/get-permanant-user-request`,
+  GET_PENDING_PERMANENT_SLOT_REQUESTS_COUNT: `${DOMAIN_URL}/api/get-pending-permanent-slot-requests-count`,
   STUDENT_SIDEBAR: `${DOMAIN_URL}/api/student-sidebar`,
   UPDATE_STUDENT_PHOTO: `${DOMAIN_URL}/api/student/update-photo`,
   CREATE_LOCATION: `${DOMAIN_URL}/api/create-location`,

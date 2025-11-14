@@ -5,6 +5,9 @@ import { useMenuList } from "./Menu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
 import FullLoader from "../../components/FullLoader";
+import axios from "axios";
+import { API_URLS } from "../../constant/Constants";
+import { TOKEN } from "../../constant/Token";
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -30,6 +33,26 @@ const SideBar = () => {
 
   const [state, setState] = useReducer(reducer, initialState);
   const [hideOnScroll, setHideOnScroll] = useState(true);
+  const [pendingRequestCount, setPendingRequestCount] = useState(0);
+
+  useEffect(() => {
+    const fetchPendingRequestCount = async () => {
+      try {
+        const response = await axios.get(API_URLS.GET_PENDING_PERMANENT_SLOT_REQUESTS_COUNT, {
+          headers: {
+            Authorization: `Bearer ${TOKEN}`,
+          },
+        });
+        if (response.data.status) {
+          setPendingRequestCount(response.data.count);
+        }
+      } catch (error) {
+        console.error("Error fetching pending permanent slot request count:", error);
+      }
+    };
+
+    fetchPendingRequestCount();
+  }, []);
 
   useScrollPosition(
     ({ prevPos, currPos }) => {
@@ -128,8 +151,12 @@ const SideBar = () => {
                           ? <i className={menu.iconStyle}></i>
                           : null}
                         <span className="nav-text">
-                          {typeof menu.title === "string" ? menu.title : ""}
-                        </span>
+                        {typeof menu.title === "string" ? menu.title : ""}
+                        {console.log('Rendering menu:', menu.title)}
+                        {menu.title === "Time Slot & Docs" && pendingRequestCount > 0 && (
+                          <span className="badge badge-primary ms-2">{pendingRequestCount}</span>
+                        )}
+                      </span>
                       </Link>
 
                       <Collapse in={state.active === menu.title}>
