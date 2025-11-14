@@ -149,7 +149,10 @@ const CreateTest = () => {
     const form = new FormData();
     form.append("test_level", formData.testLevel || "");
     form.append("test_type", formData.testType || "");
-    form.append("test_mode", formData.testMode || "");
+    form.append(
+      "test_mode",
+      formData.testMode === "Editable" ? "editable" : "non-editable"
+    );
     form.append("test_duration", formData.testDuration || "");
     form.append("test_name", formData.testName || "");
     form.append("by_listening", formData.listening || "");

@@ -291,7 +291,7 @@ const AllTest = () => {
                             {test.type}
                           </td>
                           <td style={{ border: "1px solid #ddd" }}>
-                            {test.action}
+                            {test.action === "editable" ? "Editable" : "Non-Editable"}
                           </td>
                           
                           <td style={{ border: "1px solid #ddd" }}>

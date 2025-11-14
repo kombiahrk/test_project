@@ -188,11 +188,7 @@ const AssignedTests = ({ isActive }) => {
       <Row>
         {AssignedTests.length > 0
           ? AssignedTests.map((test) => {
-              const isApiDisabled = test.action === "non-editable";
-              let isLocallyDisabled = false;
-
-              const isDisabled = isApiDisabled || isLocallyDisabled;
-
+            {console.log("test data", test);}
               return (
                 <div
                   key={test.id}
@@ -203,23 +199,56 @@ const AssignedTests = ({ isActive }) => {
                       <h4 className="card-title">{test.name}</h4>
                       <div className="card-content">
                         <div className="sweetalert">
-                          {test.test_taken_today == true && test.type == "Speed" ? (
-                            <Button
-                              className="btn btn-secondary"
-                              disabled
-                              style={{ cursor: "not-allowed" }}
-                            >
-                              Disable
-                            </Button>
-                          ) : test.expired == true && test.type == "Assessment" ? (
-                            <Button
-                              className="btn btn-secondary"
-                              disabled
-                              style={{ cursor: "not-allowed", backgroundColor: "var(--bs-btn-disabled-bg)", borderColor: "var(--bs-btn-disabled-border-color)" }}
-                            >
-                              Expired
-                            </Button>
-                          ):(
+                          {test.type === "Assessment" ? (
+                            test.test_taken ? (
+                              <Button
+                                className="btn btn-secondary"
+                                disabled
+                                style={{ cursor: "not-allowed" }}
+                              >
+                                Completed
+                              </Button>
+                            ) : test.test_paused ? (
+                              <Link
+                                to={`/student/test/${test.id}/show`}
+                                className="btn btn-warning"
+                              >
+                                Resume Test
+                              </Link>
+                            ) : test.expired ? (
+                              <Button
+                                className="btn btn-secondary"
+                                disabled
+                                style={{ cursor: "not-allowed", backgroundColor: "var(--bs-btn-disabled-bg)", borderColor: "var(--bs-btn-disabled-border-color)" }}
+                              >
+                                Expired
+                              </Button>
+                            ) : (
+                              <Link
+                                to={`/student/test/${test.id}/show`}
+                                className="btn btn-secondary"
+                              >
+                                Start Test
+                              </Link>
+                            )
+                          ) : test.type === "Speed" ? (
+                            test.test_taken_today ? (
+                              <Button
+                                className="btn btn-secondary"
+                                disabled
+                                style={{ cursor: "not-allowed" }}
+                              >
+                                Disable
+                              </Button>
+                            ) : (
+                              <Link
+                                to={`/student/test/${test.id}/show`}
+                                className="btn btn-secondary"
+                              >
+                                Take test
+                              </Link>
+                            )
+                          ) : (
                             <Link
                               to={`/student/test/${test.id}/show`}
                               className="btn btn-secondary"

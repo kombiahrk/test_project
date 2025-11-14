@@ -1228,7 +1228,7 @@ const ViewUser = () => {
                   <div className="d-flex justify-content-center align-items-center">
                     <Spinner animation="border" />
                   </div>
-                ) : attendances.length === 0 ? (
+                ) : fees.length === 0 ? (
                   <div className="alert alert-info text-center">No fee records found!</div>
                 ) : (
                   <Table striped bordered hover responsive>

@@ -211,6 +211,7 @@ const EditUser = () => {
   const [speedTests, setSpeedTests] = useState([]);
   const [assessmentTests, setAssessmentTests] = useState([]);
   const [rapidTests, setRapidTests] = useState([]);
+  const [completedAssessmentTestIds, setCompletedAssessmentTestIds] = useState([]); // NEW STATE
   const [slot1, setSlot1] = useState(null);
   const [slot2, setSlot2] = useState(null);
   const [slot3, setSlot3] = useState(null);
@@ -323,7 +324,8 @@ const EditUser = () => {
         const userRes = await axios.post(API_URLS.VIEW_USER, { id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
 
         const userData = userRes.data.data.user;
-
+        const completedAssmtIds = userRes.data.data.completed_assessment_test_ids || []; // NEW
+        setCompletedAssessmentTestIds(completedAssmtIds); // NEW
         // ✅ Parse allowed_menus (comma-separated string → number array)
         let allowedMenuIds = [];
         if (userData.allowed_menus && typeof userData.allowed_menus === "string") {
@@ -467,10 +469,23 @@ const EditUser = () => {
         const fetchedAssessmentDates = {};
         if (Array.isArray(userData.assmt_expiry_info)) {
           userData.assmt_expiry_info.forEach((info) => {
-            fetchedAssessmentDates[info.test_id] = {
-              date: info.expiry_date || "",
-              time: info.expiry_time || "",
-            };
+            const testId = info.test_id;
+            const newDate = info.expiry_date || "";
+            const newTime = info.expiry_time || "";
+            
+            if (fetchedAssessmentDates[testId]) {
+              if (fetchedAssessmentDates[testId].date === "" && newDate !== "") {
+                fetchedAssessmentDates[testId].date = newDate;
+              }
+              if (fetchedAssessmentDates[testId].time === "" && newTime !== "") {
+                fetchedAssessmentDates[testId].time = newTime;
+              }
+            } else {
+              fetchedAssessmentDates[testId] = {
+                date: newDate,
+                time: newTime,
+              };
+            }
           });
         }
         initialFormData.assessmentDates = fetchedAssessmentDates;
@@ -1619,7 +1634,22 @@ const EditUser = () => {
 
                               return (
                                 <Dropdown.Item as="div" key={t.id} onClick={(e) => e.stopPropagation()} className="py-1">
-                                  <Form.Check type="checkbox" label={<span style={{ whiteSpace: "nowrap" }}>{t.name || t.test_name || t.title}</span>} checked={isSelected} onChange={() => handleTestSelection("assessment", t.id)} />
+                                  <Form.Check
+                                    type="checkbox"
+                                    label={
+                                      <span
+                                        style={{
+                                          whiteSpace: "nowrap",
+                                          color: completedAssessmentTestIds.includes(t.id) ? "green" : "inherit", // NEW STYLE
+                                          fontWeight: completedAssessmentTestIds.includes(t.id) ? "bold" : "normal", // Optional: make it bold too
+                                        }}
+                                      >
+                                        {t.name || t.test_name || t.title}
+                                      </span>
+                                    }
+                                    checked={isSelected}
+                                    onChange={() => handleTestSelection("assessment", t.id)}
+                                  />
 
                                   {/* Date & Time Pickers */}
                                   {isSelected && (

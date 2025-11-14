@@ -147,9 +147,6 @@ const Performance = () => {
     }
 
     if (activeKey === "2" && assessmentData) {
-      console.log(
-        "Assessment block kulla vanthen! Animation trigger panna poren."
-      );
       // const hasPerfectAssessmentScore = true;
 
       const hasPerfectAssessmentScore =
