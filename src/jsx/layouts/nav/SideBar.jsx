@@ -152,7 +152,6 @@ const SideBar = () => {
                           : null}
                         <span className="nav-text">
                         {typeof menu.title === "string" ? menu.title : ""}
-                        {console.log('Rendering menu:', menu.title)}
                         {menu.title === "Time Slot & Docs" && pendingRequestCount > 0 && (
                           <span className="badge badge-primary ms-2">{pendingRequestCount}</span>
                         )}
