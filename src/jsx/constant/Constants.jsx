@@ -20,6 +20,7 @@ export const API_URLS = {
   ASSIGNED_TESTS_INSTRUCTIONS: `${DOMAIN_URL}/api/assigned-tests-instructions`,
   TEST_ANSWERS: `${DOMAIN_URL}/api/test-answers`,
   ASSIGNED_TEST_DATA: `${DOMAIN_URL}/api/assigned-tests-data`,
+  SAVE_TEMP_TEST_ANSWERS: `${DOMAIN_URL}/api/store-test-temp`,
   STUDENTS_PAYMENTS_DATA: `${DOMAIN_URL}/api/get-students-payments-data`,
   LOCATIONS: `${DOMAIN_URL}/api/get-locations`,
   CONCEPTS_LOCATIONS: `${DOMAIN_URL}/api/get-concepts-locations`,

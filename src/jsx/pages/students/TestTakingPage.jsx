@@ -176,11 +176,34 @@ const TestTakingPage = () => {
   const [answeredCount, setAnsweredCount] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [previousAnswers, setPreviousAnswers] = useState({});
-  const startTime = useMemo(() => new Date(), []);
+  const [pauseCounter, setPauseCounter] = useState(0); // NEW STATE
+  const [firstUnansweredInputIndex, setFirstUnansweredInputIndex] = useState(0); // NEW STATE
+  const startTime = useRef(new Date()); // Changed from useMemo to useRef
   const inputRefs = useRef([]);
 
   const answersRef = useRef(answers);
   answersRef.current = answers;
+
+  // Helper function to calculate the first unanswered input index
+  const calculateFirstUnansweredIndex = useCallback((currentAnswers, questionsData) => {
+    let firstUnansweredFound = false;
+    let currentInputGlobalIndex = 0;
+    let indexToFocus = 0; // Default to the very first input
+
+    if (!questionsData) return 0;
+
+    Object.entries(questionsData).forEach(([sectionKey, sectionData]) => {
+      Object.keys(sectionData.questions).forEach((qNo) => {
+        const userAnswer = currentAnswers[sectionKey]?.[qNo];
+        if (!firstUnansweredFound && (userAnswer === null || userAnswer === undefined || userAnswer.toString() === "")) {
+          indexToFocus = currentInputGlobalIndex;
+          firstUnansweredFound = true;
+        }
+        currentInputGlobalIndex++;
+      });
+    });
+    return indexToFocus;
+  }, []);
 
   // NEW: Memoized calculation to map section letters to their titles
   const sectionTitleMap = useMemo(() => {
@@ -247,20 +270,31 @@ const TestTakingPage = () => {
   };
 
   const handleSubmit = useCallback(
-    async (currentAnswers, isAutoSubmit = false, isPause = false) => {
+    async (currentAnswers, isAutoSubmit = false, isPause = false, currentPauseCounter = 0) => {
       if (!isPause) {
         console.log("Submitting test...");
       }
       const endTime = new Date();
+      // Calculate timeUsed based on the test's total duration and the current timeLeft
+      // This ensures that time spent while paused is not counted.
+      const totalTestDurationSeconds = testData.test.duration * 60;
+      const timeUsed = totalTestDurationSeconds - timeLeft;
+      if (timeUsed < 0) { // Should not happen if timeLeft is correctly managed, but as a safeguard
+        //console.warn("Calculated timeUsed is negative, setting to 0.");
+        timeUsed = 0;
+      }
+
       const payload = {
         test_id: Number(id),
         answers: [],
         answers_history: [],
-        test_start_date: formatDateTime(startTime),
-        test_start_time: formatTimeForPayload(startTime),
+        test_start_date: formatDateTime(startTime.current),
+        test_start_time: formatTimeForPayload(startTime.current),
         test_end_date: formatDateTime(endTime),
         test_end_time: formatTimeForPayload(endTime),
         remaining_time: timeLeft,
+        pause_counter: currentPauseCounter, // Add pause_counter
+        time_used: timeUsed, // Add time_used
       };
       let answersForPayload = [];
       if (testData?.questions) {
@@ -279,14 +313,17 @@ const TestTakingPage = () => {
 
       console.log("SENDING THIS PAYLOAD:", JSON.stringify(payload, null, 2));
       try {
-        const response = await fetch(API_URLS.TEST_ANSWERS, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${TOKEN}`,
-          },
-          body: JSON.stringify(payload),
-        });
+        const response = await fetch(
+          isPause ? API_URLS.SAVE_TEMP_TEST_ANSWERS : API_URLS.TEST_ANSWERS,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${TOKEN}`,
+            },
+            body: JSON.stringify(payload),
+          }
+        );
         const result = await response.json();
         if (response.ok && result.status) {
           if (isSpeedTest && !isAutoSubmit) {
@@ -333,7 +370,8 @@ const TestTakingPage = () => {
 
   const handlePause = () => {
     setIsPaused(true);
-    handleSubmit(answers, false, true);
+    setPauseCounter((prev) => prev + 1); // Increment pause counter
+    handleSubmit(answers, false, true, pauseCounter + 1); // Pass the incremented value
   };
 
   useEffect(() => {
@@ -363,27 +401,41 @@ const TestTakingPage = () => {
             setTimeLeft(durationInSeconds);
           }
 
+          // NEW: Set pauseCounter if available
+          if (rawTest.pauseCounter !== undefined) {
+            setPauseCounter(rawTest.pauseCounter);
+          }
+
+          // NEW: Reconstruct startTime if paused
+          if (rawTest.paused && rawTest.tempTestStartDate && rawTest.tempTestStartTime) {
+            const [year, month, day] = rawTest.tempTestStartDate.split('-').map(Number);
+            const [hours, minutes, seconds] = rawTest.tempTestStartTime.split(':').map(Number);
+            startTime.current = new Date(year, month - 1, day, hours, minutes, seconds);
+          } else {
+            startTime.current = new Date(); // Ensure it's set if not paused
+          }
+
           const transformedQuestions = transformQuestions(rawTest.questions);
           setTestData({ ...rawTest, questions: transformedQuestions });
 
           const initialAnswers = {};
           const savedPreviousAnswers = {};
+          let currentInputGlobalIndex = 0; // To track the global index of inputs
 
           if (rawTest.answers && Array.isArray(rawTest.answers)) {
-            let answerIndex = 0;
             Object.entries(transformedQuestions).forEach(
               ([sectionKey, sectionData]) => {
                 initialAnswers[sectionKey] = {};
                 savedPreviousAnswers[sectionKey] = {};
                 Object.keys(sectionData.questions).forEach((qNo) => {
-                  if (rawTest.answers[answerIndex]) {
-                    const userAnswer = rawTest.answers[answerIndex].user_answer;
+                  if (rawTest.answers[currentInputGlobalIndex]) {
+                    const userAnswer = rawTest.answers[currentInputGlobalIndex].user_answer;
                     initialAnswers[sectionKey][qNo] = userAnswer || "";
                     if (userAnswer !== null && userAnswer !== "") {
                       savedPreviousAnswers[sectionKey][qNo] = true;
                     }
                   }
-                  answerIndex++;
+                  currentInputGlobalIndex++;
                 });
               }
             );
@@ -391,6 +443,11 @@ const TestTakingPage = () => {
 
           setAnswers(initialAnswers);
           setPreviousAnswers(savedPreviousAnswers);
+
+          // Calculate and set firstUnansweredInputIndex after initial answers are set
+          const initialFirstUnansweredIndex = calculateFirstUnansweredIndex(initialAnswers, transformedQuestions);
+          setFirstUnansweredInputIndex(initialFirstUnansweredIndex);
+          //console.log("Initial first unanswered index set to:", initialFirstUnansweredIndex);
 
           let count = 0;
           Object.values(initialAnswers).forEach((section) => {
@@ -462,20 +519,35 @@ const TestTakingPage = () => {
     if (isPaused) return;
     const interval = setInterval(() => {
       if (answersRef.current && Object.keys(answersRef.current).length > 0) {
-        handleSubmit(answersRef.current, true, true);
+        handleSubmit(answersRef.current, true, true, pauseCounter);
       }
     }, 60000);
     return () => clearInterval(interval);
-  }, [handleSubmit, isPaused]);
+  }, [handleSubmit, isPaused, pauseCounter]);
 
   useEffect(() => {
-    if (!loading && isTestStarted && inputRefs.current.length > 0) {
-      const firstEnabledInput = inputRefs.current.find(
-        (ref) => ref && !ref.disabled
-      );
-      if (firstEnabledInput) firstEnabledInput.focus();
+    // When test is resumed (isPaused becomes false)
+    // This useEffect should only trigger when isPaused changes, not on every answer change
+    if (!isPaused && testData) { // Removed Object.keys(answers).length > 0 from condition
+      const newFirstUnansweredIndex = calculateFirstUnansweredIndex(answers, testData.questions);
+      if (newFirstUnansweredIndex !== firstUnansweredInputIndex) {
+        setFirstUnansweredInputIndex(newFirstUnansweredIndex);
+        //console.log("Recalculated first unanswered index on resume:", newFirstUnansweredIndex);
+      }
     }
-  }, [loading, isTestStarted]);
+  }, [isPaused, testData, calculateFirstUnansweredIndex, firstUnansweredInputIndex]); // Removed answers from dependencies
+
+  useEffect(() => {
+    console.log("Focus useEffect triggered:", { loading, isTestStarted, inputRefsLength: inputRefs.current.length, firstUnansweredInputIndex, isPaused });
+    if (!loading && isTestStarted && !isPaused && inputRefs.current.length > 0) { // Added !isPaused condition
+      // Focus on the first unanswered input, or the very first input if all are answered
+      const targetInput = inputRefs.current[firstUnansweredInputIndex] || inputRefs.current[0];
+      //console.log("Attempting to focus on:", targetInput);
+      if (targetInput && !targetInput.disabled) {
+        targetInput.focus();
+      }
+    }
+  }, [loading, isTestStarted, firstUnansweredInputIndex, isPaused]); // Added isPaused to dependencies
 
   useEffect(() => {
     const disableClicks = (e) => {
@@ -520,14 +592,17 @@ const TestTakingPage = () => {
     }
   };
 
-  const handleKeyDown = (e, currentIndex) => {
+  const handleKeyDown = (e, currentIndex, sectionKey, qNo) => {
+    //console.log("handleKeyDown:", e.key, "value:", e.target.value, "currentIndex:", currentIndex);
     if (e.key === "ArrowRight") {
       e.preventDefault();
       if (e.target.value) {
-        e.target.disabled = true;
+        if (isSpeedTest) { // Re-enabled
+            lockCell(sectionKey, qNo); // Re-enabled
+        }
+
         const nextInput = inputRefs.current[currentIndex + 1];
         if (nextInput) {
-          nextInput.disabled = false;
           nextInput.focus();
         }
       }
@@ -616,7 +691,7 @@ const TestTakingPage = () => {
                         onChange={(e) =>
                           handleAnswerChange(sectionKey, qNo, e.target.value)
                         }
-                        onKeyDown={(e) => handleKeyDown(e, currentInputIndex)}
+                        onKeyDown={(e) => handleKeyDown(e, currentInputIndex, sectionKey, qNo)}
                         style={{
                           textAlign: "center",
                           width: "100%",
@@ -629,7 +704,7 @@ const TestTakingPage = () => {
                         placeholder="Ans"
                         autoComplete="off"
                         ref={(el) => (inputRefs.current[currentInputIndex] = el)}
-                        onBlur={() => lockCell(sectionKey, qNo)}
+                        // onBlur={() => lockCell(sectionKey, qNo)}
                         disabled={
                           isPaused ||
                           !isTestStarted ||
