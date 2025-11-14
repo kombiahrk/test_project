@@ -150,7 +150,7 @@ const EditTest = () => {
 
 
     if (selectedFile) {
-      formData.append("test_questions", selectedFile);
+      formData.append("test", selectedFile);
     } else if (fileNameFromAPI) {
       formData.append("test_questions_filename", fileNameFromAPI);
     }
