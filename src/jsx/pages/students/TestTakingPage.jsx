@@ -538,7 +538,7 @@ const TestTakingPage = () => {
   }, [isPaused, testData, calculateFirstUnansweredIndex, firstUnansweredInputIndex]); // Removed answers from dependencies
 
   useEffect(() => {
-    console.log("Focus useEffect triggered:", { loading, isTestStarted, inputRefsLength: inputRefs.current.length, firstUnansweredInputIndex, isPaused });
+    // console.log("Focus useEffect triggered:", { loading, isTestStarted, inputRefsLength: inputRefs.current.length, firstUnansweredInputIndex, isPaused });
     if (!loading && isTestStarted && !isPaused && inputRefs.current.length > 0) { // Added !isPaused condition
       // Focus on the first unanswered input, or the very first input if all are answered
       const targetInput = inputRefs.current[firstUnansweredInputIndex] || inputRefs.current[0];
@@ -552,11 +552,11 @@ const TestTakingPage = () => {
   useEffect(() => {
     const disableClicks = (e) => {
       const insideTestArea = e.target.closest(".test-content-area");
-      if (insideTestArea) {
+      if (isSpeedTest && insideTestArea) {
         e.preventDefault();
         e.stopPropagation();
         return false;
-      }
+      }      
     };
 
     document.addEventListener("contextmenu", disableClicks, true);
@@ -567,7 +567,7 @@ const TestTakingPage = () => {
       document.removeEventListener("contextmenu", disableClicks, true);
       document.removeEventListener("mousedown", disableClicks, true);
     };
-  }, []);
+  }, [isSpeedTest]);
 
 
 
