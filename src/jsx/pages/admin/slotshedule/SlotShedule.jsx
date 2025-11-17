@@ -1044,13 +1044,33 @@ const LeaveTempDropdowns = () => {
                                         style={{ cursor: "pointer" , padding: "3px"}}
                                         onClick={async () => {
                                         const dayLabel = daysOrder.find(d => d.abbr === slot.day)?.label || slot.day;
-                                          const newCapacity = window.prompt(
+                                          const newCapacityInput = window.prompt(
                                             `Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`,
                                             slot.max_capacity
                                           );
-                                          if (!newCapacity) return;
+
+                                          if (newCapacityInput === null) return; // User cancelled
+
+                                          const newCapacity = Number(newCapacityInput);
+
+                                          if (isNaN(newCapacity)) {
+                                            Swal.fire('Error', 'Please enter a valid number for capacity.', 'error');
+                                            return;
+                                          }
+
+                                          const current_occupancy = slot.permanant_count + slot.temporary_count;
+                                          if (newCapacity < current_occupancy) {
+                                            Swal.fire({
+                                              icon: 'error',
+                                              title: 'Invalid Capacity',
+                                              text: `Cannot set capacity to ${newCapacity} as it is below the current total occupancy of ${current_occupancy}.`,
+                                              confirmButtonColor: '#dc3545',
+                                            });
+                                            return;
+                                          }
+
                                           try {
-                                              const res = await fetch(
+                                            const res = await fetch(
                                               API_URLS.UPDATE_CAPACITY,
                                               {
                                                 method: "POST",
@@ -1059,21 +1079,32 @@ const LeaveTempDropdowns = () => {
                                                   Authorization: `Bearer ${TOKEN}`,
                                                 },
                                                 body: JSON.stringify({
-                                                   slot_id: slot.slot_id,
-                                                  max_capacity: Number(newCapacity),
+                                                  slot_id: slot.slot_id,
+                                                  max_capacity: newCapacity,
                                                 }),
                                               }
                                             );
 
-                                            if (res.status ) {
-                                              alert("Capacity updated successfully!");
-                                              window.location.reload(); 
+                                            const resData = await res.json();
+
+                                            if (resData.status) {
+                                              Swal.fire({
+                                                icon: 'success',
+                                                title: 'Success!',
+                                                text: 'Capacity updated successfully!',
+                                              }).then(() => {
+                                                fetchSlots(); // Re-fetch data instead of reloading the whole page
+                                              });
                                             } else {
-                                              alert("Update failed: " + res.data.message);
+                                              Swal.fire({
+                                                icon: 'error',
+                                                title: 'Update Failed',
+                                                text: resData.message || 'An unknown error occurred.',
+                                              });
                                             }
                                           } catch (err) {
                                             console.error(err);
-                                            alert("Error updating capacity");
+                                            Swal.fire('Error', 'An error occurred while updating capacity.', 'error');
                                           }
                                         }}></i>
                                        ) : null}
