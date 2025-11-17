@@ -484,7 +484,7 @@ const AllUsers = () => {
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>
                               <div>{user.userId}</div>
-                              <Badge bg={user.role === "admin" ? "info" : "success"} text={user.role === "admin" ? "dark" : "white"}>
+                              <Badge bg={user.role === "admin" ? "info" : user.role === "staff" ? "warning" : "success"} text={user.role === "admin" ? "dark" : "white"}>
                                 {user.role}
                               </Badge>
                             </td>
