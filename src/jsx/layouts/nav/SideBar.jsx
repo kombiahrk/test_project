@@ -215,7 +215,10 @@ const SideBar = () => {
                                 >
                                   {typeof sub.title === "string"
                                     ? sub.title
-                                    : ""}
+                                    : ""} 
+                                    {sub.title === "Permanent Requests" && pendingRequestCount > 0 && (
+                                      <span className="badge badge-primary ms-2">{pendingRequestCount}</span>
+                                    )}
                                 </Link>
                               )}
                             </li>
