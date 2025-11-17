@@ -184,8 +184,20 @@ const ViewOneBook = () => {
           {Object.values(bookDetails.questions).map((section) => (
             <Button
               key={section.key}
-              variant="primary"
+              variant="success"
               size="sm"
+              style={{
+                  minWidth: "30px",
+                  height: "30px",
+                  fontSize: "0.8rem",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#007bff",
+                  borderColor: "#007bff",
+                  marginRight: "8px",
+                  marginBottom: "8px",
+                }}
               onClick={() =>
                 document
                   .getElementById(`section-${section.key}`)

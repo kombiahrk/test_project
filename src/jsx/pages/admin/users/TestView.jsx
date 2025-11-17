@@ -371,6 +371,15 @@ const TestView = () => {
                   variant="primary"
                   size="sm"
                   className="me-1 mb-1"
+                  style={{
+                    minWidth: "30px",
+                    height: "30px",
+                    fontSize: "0.8rem",
+                    backgroundColor: "#007bff",
+                    borderColor: "#007bff",
+                    marginRight: "8px",
+                    marginBottom: "8px",
+                  }}
                   onClick={() => {
                     const element = document.getElementById(`section-${letter}`);
                     if (element) {
@@ -418,7 +427,21 @@ const TestView = () => {
             return (
               <div key={secIndex} id={`section-${header}`} className="mb-5">
                 {/* NEW CODE: Display the section title */}
-                {sectionTitle && <h4 className="bg-primary text-white px-3 py-2 rounded d-inline-block mb-4">{sectionTitle}</h4>}
+                {/* {sectionTitle && <h4 className="bg-primary text-white px-3 py-2 rounded d-inline-block mb-4">{sectionTitle}</h4>} */}
+                {sectionTitle && 
+                  <p 
+                   style={{
+                    color: "white",
+                    backgroundColor: "#29b6f6",
+                    padding: "5px 10px",
+                    borderRadius: "4px",
+                    display: "inline-block",
+                    margin: "0 0 20px 0",
+                  }}
+                  >
+                    {sectionTitle}
+                  </p>
+                }
 
                 <div className="d-flex flex-wrap justify-content-start" style={{ overflowX: "auto" }}>
                   {questionList.map((item, qIndex) => {

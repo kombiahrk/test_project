@@ -245,19 +245,27 @@ const RapidAdminView = () => {
       <Card className="shadow-sm mb-4 p-3">
         <div className="d-flex flex-wrap gap-2">
           {topButtons.map((btn) => (
-            <Button key={btn.id} size="sm" variant="primary" onClick={() => document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" })}>
+            <Button 
+              key={btn.id} 
+              size="sm" 
+              variant="primary" 
+              style={{
+                  backgroundColor: "#007bff",
+                  borderColor: "#007bff",
+                }}
+              onClick={() => document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" })}>
               {btn.label}
             </Button>
-          ))}
-        </div>
-        <Row className="mb-4">
-          <Col className="d-flex justify-content-end">
-            <Button variant="success" onClick={handleSubmit}>
-              Submit Answers
-            </Button>
-          </Col>
-        </Row>
+          ))}          
+        </div>        
       </Card>
+      <Row className="mb-4">
+            <Col className="d-flex justify-content-end">
+              <Button variant="success" onClick={handleSubmit}>
+                Submit Answers
+              </Button>
+            </Col>
+          </Row>
 
       {/* Question Sections */}
       {sectionKeys.map((sectionKey) => {
@@ -266,10 +274,22 @@ const RapidAdminView = () => {
         const questions = section.questions || {};
 
         return (
-          <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
-            <Card.Header>
+          <div>
+            <p
+                style={{
+                  color: "white",
+                  backgroundColor: "#29b6f6",
+                  padding: "5px 10px",
+                  borderRadius: "4px",
+                  display: "inline-block",
+                }}
+              >
+              {section?.title || sectionKey}
+            </p>
+            <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
+            {/* <Card.Header>
               <h6 className="fw-bold mb-0">{section.title || sectionKey}</h6>
-            </Card.Header>
+            </Card.Header> */}
 
             {/* 🟢 FIXED LAYOUT: Use horizontal scroll for question columns */}
             <Card.Body
@@ -342,11 +362,12 @@ const RapidAdminView = () => {
                           height: "35px",
                           minWidth: "70px",
                           fontSize: "0.9rem",
+                          fontWeight: "bold",
                           textAlign: "center",
                           border: "1px solid #ccc",
                           backgroundColor:
                             questionObj.status === "correct"
-                              ? "#28a745" // ✅ Green
+                              ? "rgb(125 210 32)" // ✅ Green
                               : questionObj.status === "wrong"
                               ? "#dc3545" // ❌ Red
                               : "#fff", // ⚪ White
@@ -358,21 +379,16 @@ const RapidAdminView = () => {
 
                       {/* ✅ Correct Answer Display */}
                       <div
-                        className="d-flex align-items-center justify-content-center fw-bold text-white"
-                        style={{
-                          height: "35px",
-                          backgroundColor:
-                            questionObj.status === "correct"
-                              ? "#28a745" // ✅ Green
-                              : questionObj.status === "wrong"
-                              ? "#dc3545" // ❌ Red
-                              : "#6c757d", // 🩶 Grey if unanswered
-                          border: "1px solid #ccc",
-                          borderTop: "none",
-                          borderRadius: "0 0 4px 4px",
-                        }}
+                        className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
+                          style={{
+                            height: "35px",
+                            minWidth: "70px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            marginTop: "-1px",
+                          }}
                       >
-                        {questionObj.correct_answer_value ?? correctAnswerValue}
+                        <span className="text-dark">{questionObj.correct_answer_value ?? correctAnswerValue}</span>
                       </div>
                     </div>
                   </div>
@@ -416,6 +432,8 @@ const RapidAdminView = () => {
       </div>
       */}
           </Card>
+          </div>
+          
         );
       })}
 

@@ -138,6 +138,18 @@ const ViewRapidTest = () => {
                     key={sec}
                     variant="primary"
                     size="sm"
+                    style={{
+                      minWidth: "30px",
+                      height: "30px",
+                      fontSize: "0.8rem",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: "#007bff",
+                      borderColor: "#007bff",
+                      marginRight: "8px",
+                      marginBottom: "8px",
+                    }}
                     onClick={() =>
                       document
                         .getElementById(`section-${sec}`)
@@ -157,9 +169,21 @@ const ViewRapidTest = () => {
 
                 return (
                   <div id={`section-${sec}`} key={sec} className="mb-5">
-                    <Button variant="outline-primary" className="mb-3">
+                    {/* <Button variant="outline-primary" className="mb-3">
                       {section.title || sec}
-                    </Button>
+                    </Button> */}
+                    
+                    <p
+                      style={{
+                        color: "white",
+                        backgroundColor: "#29b6f6",
+                        padding: "5px 10px",
+                        borderRadius: "4px",
+                        display: "inline-block",
+                      }}
+                    >
+                    {section.title || sec}
+                  </p>
 
                     {/* Column-based layout (like ViewAllTest) */}
                     <div className="d-flex flex-wrap justify-content-start">

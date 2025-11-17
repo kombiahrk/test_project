@@ -10958,7 +10958,7 @@ svg.pulse-svg {
         display: inline-block;
         padding: var(--dz-side-nav-padding);
         font-size: var(--dz-side-nav-size);
-        color: var(--text-gray); }
+        color: #393085; }
         .dlabnav .metismenu > li > a i {
           color: #96A0AF; }
         .dlabnav .metismenu > li > a svg {
@@ -10975,8 +10975,9 @@ svg.pulse-svg {
         .dlabnav .metismenu > li:hover > a g [fill], .dlabnav .metismenu > li:focus > a g [fill] {
           fill: var(--primary); }
       .dlabnav .metismenu > li.mm-active > a {
-        color: var(--primary);
-        background: var(--rgba-primary-1);
+        color: white;
+        background: green;
+        font-size: larger;
         box-shadow: none; }
         .dlabnav .metismenu > li.mm-active > a g [fill] {
           fill: var(--primary); }
@@ -10998,7 +10999,8 @@ svg.pulse-svg {
         transition: all 0.5s; }
         .dlabnav .metismenu ul a:hover, .dlabnav .metismenu ul a:focus, .dlabnav .metismenu ul a.mm-active {
           text-decoration: none;
-          color: var(--primary); }
+          color: var(--primary);
+          font-size: larger; }
     .dlabnav .metismenu a {
       position: relative;
       display: block;

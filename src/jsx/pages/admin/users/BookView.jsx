@@ -250,6 +250,18 @@ const BookView = () => {
               key={btn.id}
               size="sm"
               variant="primary"
+              style={{
+                  minWidth: "30px",
+                  height: "30px",
+                  fontSize: "0.8rem",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#007bff",
+                  borderColor: "#007bff",
+                  marginRight: "8px",
+                  marginBottom: "8px",
+                }}
               onClick={() => {
                 document.getElementById(btn.id)?.scrollIntoView({ behavior: "smooth" });
               }}
@@ -357,14 +369,27 @@ const BookView = () => {
         const section = book_info.questions[sectionKey];
         const cleanKey = sectionKey.replace(/\s|\n/g, "");
         const questions = section?.questions || {};
-
+        
         return (
+          <div>
+            <p
+                style={{
+                  color: "white",
+                  backgroundColor: "#29b6f6",
+                  padding: "5px 10px",
+                  borderRadius: "4px",
+                  display: "inline-block",
+                }}
+              >
+              {section?.title || sectionKey}
+            </p>
           <Card className="shadow-sm mb-4" key={sectionKey} id={`section-${cleanKey}`}>
-            <Card.Header>
-              <h6 className="fw-bold mb-0">{section?.title || sectionKey}</h6>
-            </Card.Header>
+            {/* <Card.Header>
+              <h6 className="fw-bold mb-0">{section?.title || sectionKey}</h6>              
+            </Card.Header> */}
             <Card.Body className="d-flex flex-wrap gap-3">
               {Object.entries(questions).map(([qKey, questionData], idx) => (
+                <div>
                 <div
                   key={qKey}
                   className="d-flex flex-column"
@@ -481,9 +506,27 @@ const BookView = () => {
                     />
                   )}
                 </div>
+                <div>
+                  <div className="d-flex flex-column align-items-center">
+                    <div
+                      className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
+                          style={{
+                            height: "35px",
+                            minWidth: "70px",
+                            fontSize: "0.9rem",
+                            borderColor: "#dee2e6",
+                            marginTop: "-1px",
+                          }}
+                    >
+                      <span className="text-dark">{questionData?.user_answer}</span>
+                    </div>
+                  </div>
+                </div>
+                </div>
               ))}
             </Card.Body>
           </Card>
+          </div>          
         );
       })}
 
