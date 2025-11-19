@@ -149,7 +149,7 @@ const CreateReceipt = () => {
     document.title = "Fee Info | Prodigy Academy";
     fetchLocations();
     // Initial fetch is needed to populate the table on load
-    fetchStudents();
+    // fetchStudents();
   }, []);
 
   // Sync horizontal scroll
@@ -166,17 +166,7 @@ const CreateReceipt = () => {
     return () => topScroll.removeEventListener("scroll", syncScroll);
   }, []);
 
-  // Fetch students when filters change
-  useEffect(() => {
-    const isDateFilterActive = selectedFromDate || selectedToDate;
-
-    // If the user clears all filters (unlikely since month/year default),
-    // we'll still call the API to show default month/year data.
-    // The condition below ensures that if anything in the dependencies changes,
-    // we debounce and fetch.
-    const debounce = setTimeout(() => fetchStudents(), 500);
-    return () => clearTimeout(debounce);
-  }, [selectedMonth, selectedYear, selectedLocation, selectedConcept, searchText, selectedPaymentStatus, selectedPlan, selectedPaymentMode, selectedFromDate, selectedToDate]);
+  // Remove automatic filtering - now controlled by submit button
 
   // Pagination calculation
   const indexOfLastRow = currentPage * rowsPerPage;
@@ -370,6 +360,27 @@ const CreateReceipt = () => {
                         </div>
                       </Col>
                     )}
+                    {/* Filter Submit Button */}
+                    <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                      <Form.Group>
+                        <Form.Label>&nbsp;</Form.Label>
+                        <div>
+                          <Button variant="primary" onClick={fetchStudents} disabled={loading} className="w-100">
+                            {loading ? (
+                              <>
+                                <Spinner animation="border" size="sm" className="me-1" />
+                                Filtering...
+                              </>
+                            ) : (
+                              <>
+                                Search
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </Form.Group>
+                    </Col>
+
                     {/* Search and Scroll Buttons (Layout adjusted) */}
 
                     <Col xl={2} lg={3} md={4} sm={6} className="mb-3 text-center">
