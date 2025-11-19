@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 import GoToTopButton from "../../../components/GoToTopButton";
 import { API_URLS } from "../../../constant/Constants";
 import Profile from "../../../../assets/images/profile/user-profile.jpg";
+import AbacusBeads from "../../../components/AbacusBeads.jsx";
 
 const API_URL = API_URLS.STUDENT_BOOK_RESULTS;
 
@@ -394,7 +395,7 @@ const BookView = () => {
                   key={qKey}
                   className="d-flex flex-column"
                   style={{
-                    width: "70px",
+                    width: "100px",
                     border: "1px solid #dee2e6",
                     borderRadius: "4px",
                     backgroundColor: "#fff",
@@ -422,20 +423,7 @@ const BookView = () => {
                     {/* Numbers or Beads Logic */}
                     {questionData?.question_data && questionData.question_data.length === 1 && Number(questionData.question_data[0]) > 0
                       ? // BEADS
-                        Array.from({
-                          length: Number(questionData.question_data[0]),
-                        }).map((_, beadIdx) => (
-                          <img
-                            key={beadIdx}
-                            src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                            alt="Abacus bead"
-                            style={{
-                              width: "25px",
-                              height: "auto",
-                              marginBottom: "2px",
-                            }}
-                          />
-                        ))
+                        <AbacusBeads value={questionData.question_data[0]} />
                       : // NUMBERS
                         questionData?.question_data?.map((num, i) => (
                           <div
@@ -457,7 +445,7 @@ const BookView = () => {
                       className="d-flex align-items-center justify-content-center border bg-success text-white fw-bold"
                       style={{
                         height: "35px",
-                        minWidth: "70px",
+                        minWidth: "100px",
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                       }}
@@ -471,7 +459,7 @@ const BookView = () => {
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "70px",
+                        width: "100px",
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#fff",
@@ -491,7 +479,7 @@ const BookView = () => {
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "70px",
+                        width: "100px",
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#dc3545",
@@ -512,13 +500,13 @@ const BookView = () => {
                       className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
                           style={{
                             height: "35px",
-                            minWidth: "70px",
+                            minWidth: "100px",
                             fontSize: "0.9rem",
                             borderColor: "#dee2e6",
                             marginTop: "-1px",
                           }}
                     >
-                      <span className="text-dark">{questionData?.user_answer}</span>
+                      <span className="text-dark">{questionData?.correct_answer}</span>
                     </div>
                   </div>
                 </div>

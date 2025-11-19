@@ -23242,6 +23242,18 @@ span#counter {
 .stu_book_ques .form-control {
   border-radius: unset;
 }
+.bead_column hr {
+    opacity: 1;
+}
+.bead_hr {
+    background-color: #CCCCCC;
+    height: 10px;
+}
+.bead_hr_dot {
+    background-image: url(../images/dot.png);
+    background-position: center;
+    background-repeat: no-repeat;
+}
 @keyframes blinkColors {
   0% {
     background-color: #A4C835;

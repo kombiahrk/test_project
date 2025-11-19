@@ -7,6 +7,7 @@ import { API_URLS } from "../../constant/Constants";
 import GoToTopButton from "../../components/GoToTopButton";
 import confetti from "canvas-confetti";
 import "animate.css";
+import AbacusBeads from "../../components/AbacusBeads.jsx";
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -313,14 +314,14 @@ const BookDetail = () => {
                   className="stu_book_ques"
                   style={{
                     listStyleType: "none",
-                    display: "flex",
+                    display: "flex", 
+                    width:"100px",
                     flexDirection: "column",
                     justifyContent: "space-between",
                     height: "100%",
                     margin: 0,
                     padding: 0,
                     top: 65,
-                    
                   }}
                   
                 >
@@ -340,30 +341,16 @@ const BookDetail = () => {
                   {questionList.length === 1 ? (
                     <li
                       style={{
-                        textAlign: "center",
-                        padding: "5px",
-                        height: "100%",
                         border: "1px solid #B8B8B8",
+                        minHeight: "160px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "5px",
+                        flexGrow: 1,
                       }}
                     >
-                      {Number(questionList[0]) === 1 ? (
-                        <img
-                          src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                          alt="Abacus bead"
-                          style={{ width: "50px", height: "auto" }}
-                        />
-                      ) : Number(questionList[0]) > 1 ? (
-                        Array.from({ length: Number(questionList[0]) }).map((_, idx) => (
-                          <img
-                            key={idx}
-                            src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                            alt="Abacus bead"
-                            style={{ width: "50px", height: "auto", marginRight: "4px" }}
-                          />
-                        ))
-                      ) : (
-                        questionList[0]
-                      )}
+                      <AbacusBeads value={questionList[0]} />
                     </li>
                   ) : (
                     questionList.map((q, i) => (

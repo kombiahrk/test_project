@@ -6,6 +6,7 @@ import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
 import { Spinner } from "react-bootstrap";
+import AbacusBeads from "../../../components/AbacusBeads.jsx";
 
 const ViewOneBook = () => {
   const navigate = useNavigate();
@@ -254,12 +255,14 @@ const ViewOneBook = () => {
                   if (answer === null || answer === undefined) {
                     answer = "N/A";
                   }
+                  
+                  const showBeads = numbers.length === 1 && !isNaN(numbers[0]);
 
                   return (
                     <div
                       key={colIndex}
                       style={{
-                        flex: "0 1 80px",
+                        flex: "0 1 100px",
                         textAlign: "center",
                         display: "flex",
                         flexDirection: "column",
@@ -268,47 +271,32 @@ const ViewOneBook = () => {
                       <p style={{ fontWeight: "bold", margin: "0 0 10px 0" }}>
                         {`${group.key.replace(/\s/g, "")}-${colIndex + 1}`}
                       </p>
-                      <div
+                      <div 
                         style={{
-                          border: "1px solid #ccc",
-                          borderRadius: "4px",
-                          flexGrow: 1,
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "space-between",
-                        }}
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            flexGrow: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                          }}
                       >
-                        {numbers.length === 1 ? (
-                          Number(numbers[0]) > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: "5px 0", }}>
-                              {Array.from({ length: Number(numbers[0]) }).map((_, idx) => (
-                                <img
-                                  key={idx}
-                                  src={`${window.location.origin}${import.meta.env.BASE_URL}abacus/abacus_beads.webp`}
-                                  alt="Abacus bead"
-                                  style={{ width: "30px", height: "auto", marginBottom: "2px" }}
-                                />
-                              ))}
-                            </div>
-                          ) : (
-                            numbers[0]
-                          )
-                        ) : (
-                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                            {numbers.map((num, numIndex) => (
-                              <p
-                                key={numIndex}
-                                style={{
-                                  margin: 0,
-                                  padding: "4px 0",
-                                }}
-                              >
-                                {num}
-                              </p>
-                            ))}
-                          </div>
-                        )}
-                        <p
+
+                      {showBeads ? (
+                        // If showBeads is true, use our new AbacusBeads component
+                        <AbacusBeads value={numbers[0]} />
+                      ) : (
+                        // Otherwise, render the numbers as text (the fallback)
+                        <div style={{ padding: '10px', minHeight: '150px' }}>
+                          {numbers.map((num, numIndex) => (
+                            <p key={numIndex} style={{ margin: 0, padding: "4px 0", textAlign: 'center' }}>
+                              {num}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                      
+                      <p 
                           className={` ${answer !== "N/A"
                             ? "bg-success text-white"
                             : "bg-light text-white"
@@ -317,11 +305,11 @@ const ViewOneBook = () => {
                             margin: 0,
                             padding: "8px 0",
                             fontWeight: "bold",
-                          }}
-                        >
-                          {answer}
-                        </p>
-                      </div>
+                          }}>
+                        {answer}
+                      </p>
+                    </div>
+
                     </div>
                   );
                 })}
