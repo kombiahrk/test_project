@@ -77,6 +77,33 @@ const StudentSideBar = () => {
                 userSlotsList.push({ ...slot, day });
               });
             });
+            
+            const getSortPriority = (slot) => {
+                if (slot.on_leave) {
+                    return 1; // Highest priority
+                }
+                if (slot.type === 'temporary') {
+                    return 2; // Second priority
+                }
+                return 3; // Lowest priority (for 'permanent' and others)
+            };
+
+            // Sort the userSlotsList based on the priority
+            userSlotsList.sort((a, b) => {
+                const priorityA = getSortPriority(a);
+                const priorityB = getSortPriority(b);
+
+                // If priorities are different, sort by priority
+                if (priorityA !== priorityB) {
+                    return priorityA - priorityB;
+                }
+
+                // Optional: If priorities are the same, sort by day
+                const dayA = dayMap[a.day];
+                const dayB = dayMap[b.day];
+                return dayA - dayB;
+            });
+            
             setEvents(mappedEvents);
             setUserSlots(userSlotsList);
           } else {
@@ -415,12 +442,17 @@ useEffect(() => {
               <ul className="list-group">
                 {userSlots.map((slot, idx) => {
                   const isDisabled = slot.booked;
+                  const onLeave = slot.on_leave;
 
                   let slotExtraInfo = "";
                   if (isDisabled) {
                     slotExtraInfo = " (Booked)";
                   } else if (slot.slot_type) {
                     slotExtraInfo = ` (${slot.slot_type})`;
+                  }
+                  
+                  if (onLeave) {
+                    slotExtraInfo += " (On Leave)";
                   }
 
                   return (
@@ -436,8 +468,7 @@ useEffect(() => {
                         marginBottom: "4px",
                       }}
                     >
-                      {slot.day} - {slot.time}
-                      {slotExtraInfo}
+                      {slot.day} - {slot.time} {slotExtraInfo}                      
                     </li>
                   );
                 })}

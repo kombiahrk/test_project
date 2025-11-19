@@ -304,7 +304,7 @@ const Upcomingslots = ({ isActive }) => {
         try {
           // Directly call API without date
           const response = await axios.post(
-            API_URLS.CHECK_AVAILABLE_SLOTS,
+            API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
             { concept_id: selectedConcept },
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
