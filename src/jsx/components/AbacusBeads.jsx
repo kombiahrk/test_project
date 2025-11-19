@@ -27,6 +27,7 @@ const AbacusBeads = ({ value }) => {
                 // --- Abacus Logic ---
                 const isUpperBeadActive = digit >= 5;
                 const lowerBeadsCount = digit % 5;
+                const showDot = index === digits.length - 1; 
 
                 return (
                     // This is the container for a single rod/digit column
@@ -49,7 +50,10 @@ const AbacusBeads = ({ value }) => {
                         </div>
 
                         {/* ----- Beam ----- */}
-                        <hr style={{ width: '100%', padding: 0, margin: '2px 0', borderTop: '1px solid rgba(0,0,0,.1)' }} className={`bead_hr ${isUpperBeadActive ? "bead_hr_dot" : ""}`} />
+                        <hr 
+                            style={{ width: '100%', padding: 0, margin: '2px 0', borderTop: '1px solid rgba(0,0,0,.1)' }} 
+                            className={`bead_hr ${showDot ? "bead_hr_dot" : ""}`}
+                        />
 
                         {/* ----- Lower Deck (Earth Beads) ----- */}
                         <div style={{ height: '90px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
