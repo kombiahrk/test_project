@@ -464,6 +464,16 @@ const renderStudentNames = (students, setStudents) => {
 
       const data = await response.json();
       const users = data.users || [];
+      
+      const dayLabelObj = daysOrder.find(d => d.abbr === slot.day);
+      
+      const currentYear = new Date().getFullYear();
+
+    const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
+    // const formattedDate = date.toISOString().split("T")[0];
+    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+    // console.log(formattedDate);
 
     const userListHTML = users.length
     ? `<ul style="list-style:none; padding-left:0;">
@@ -504,6 +514,7 @@ const renderStudentNames = (students, setStudents) => {
                 concept_id: slot.concept_id, 
                 slot_id: slot.slot_id,
                 user_id: selectedUserId,
+                applied_date: formattedDate,
               }),
             });
 
