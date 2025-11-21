@@ -174,21 +174,31 @@ const Upcomingslots = ({ isActive }) => {
             const userSlotsList = [];
             Object.keys(slotsData).forEach((day) => {
               slotsData[day].forEach((slot) => {
-                const today = new Date();
-                const todayDay = today.getDay();
-                const slotDay = dayMap[day];
-                let diff = slotDay - todayDay;
-                if (diff < 0) diff += 7;
-
-                const slotDate = new Date(today);
-                slotDate.setDate(today.getDate() + diff);
+                
+                let start, end;
                 const [startTimeStr, endTimeStr] = slot.time.split(" - ");
-                const start = new Date(slotDate);
-                const end = new Date(slotDate);
                 const startTime = parseTime(startTimeStr);
                 const endTime = parseTime(endTimeStr);
+                
+                if (slot.type === 'temporary' && slot.date) {
+                  start = new Date(`${slot.date} 00:00:00`);
+                  end = new Date(`${slot.date} 00:00:00`);
+                } else {
+                  const today = new Date();
+                  const todayDay = today.getDay();
+                  const slotDay = dayMap[day];
+                  let diff = slotDay - todayDay;
+                  if (diff < 0) diff += 7;
+
+                  const slotDate = new Date(today);
+                  slotDate.setDate(today.getDate() + diff);
+                  start = new Date(slotDate);
+                  end = new Date(slotDate);
+                }
+                
                 start.setHours(startTime.hours, startTime.minutes);
-                end.setHours(endTime.hours, endTime.minutes);
+                end.setHours(endTime.hours, endTime.minutes);                
+              
                 mappedEvents.push({
                   id: slot.slot_id,
                   title: slot.time,
@@ -300,6 +310,12 @@ const Upcomingslots = ({ isActive }) => {
 
       didOpen: async () => {
         const slotsContainer = document.getElementById("replacementSlots");
+        
+        const bookedTempSlotTimes = new Set(
+          events
+            .filter(e => e.type === 'temporary')
+            .map(e => e.start.toISOString().split('T')[0])
+        );
 
         try {
           // Directly call API without date
@@ -331,14 +347,19 @@ const Upcomingslots = ({ isActive }) => {
 
                 // Only show future dates
                 if (upcomingDate > new Date()) {
+                    const isBooked = bookedTempSlotTimes.has(upcomingDate.toISOString().split('T')[0]);
+                    const disabledAttr = isBooked || s.existing ? 'disabled' : '';
+                    const labelStyle = isBooked || s.existing ? 'style="color: #999; text-decoration: line-through;"' : '';
+                    const extraText = isBooked ? ' (Booked)' : (s.existing ? ' (Your slot)' : '');
+                    
                     const formattedDate = upcomingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                     const dateForPayload = upcomingDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
 
                     slotHTML += `
                     <div>
-                        <input type="radio" id="${uniqueId}" name="replacementSlot" value="${s.id}|${dateForPayload}" ${s.existing ? "disabled" : ""}/>
-                        <label for="${uniqueId}" ${s.existing ? 'style="color: #ccc;"' : ""}>
-                        ${formattedDate} - ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
+                        <input type="radio" id="${uniqueId}" name="replacementSlot" value="${s.id}|${dateForPayload}" ${disabledAttr}/>
+                        <label for="${uniqueId}" ${labelStyle}>
+                        ${formattedDate} - ${s.day} - ${s.slot} ${extraText}
                         </label>
                     </div>
                     `;
@@ -514,7 +535,7 @@ const Upcomingslots = ({ isActive }) => {
                       if (slot.on_leave) {
                         slotExtraInfo = ' (On Leave)';
                       } else if (isDisabled) {
-                        slotExtraInfo = ' (Booked)';
+                        slotExtraInfo = ` (${slot.date} Booked)`;
                       } else if (slot.slot_type) {
                         slotExtraInfo = ` (${slot.slot_type})`;
                       }

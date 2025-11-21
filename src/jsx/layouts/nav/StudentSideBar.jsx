@@ -463,7 +463,7 @@ useEffect(() => {
 
                   let slotExtraInfo = "";
                   if (isDisabled) {
-                    slotExtraInfo = " (Booked)";
+                    slotExtraInfo = ` (${slot.date} Booked)`;
                   } else if (slot.slot_type) {
                     slotExtraInfo = ` (${slot.slot_type})`;
                   }
