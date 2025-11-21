@@ -315,22 +315,40 @@ const Upcomingslots = ({ isActive }) => {
 
           if (slots.length > 0) {
             Swal.getConfirmButton().style.display = "inline-block";
+            const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            for (let i = 0; i < 3; i++) {
+              slots.forEach((s, idx) => {
+                const uniqueId = `${s.id}_${i}_${idx}`;
+                const referenceDate = new Date(eventClick.event.start);
+                
+                // Set reference to the start of the week for calculation
+                const startOfWeek = new Date(referenceDate);
+                startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay() + (i * 7));
 
-            slots.forEach((s, idx) => {
-              slotHTML += `
-              <div>
-                <input type="radio" id="slot_${idx}" name="replacementSlot" value="${s.id}" ${s.existing ? "disabled" : ""}/>
-                <label for="slot_${idx}" ${s.existing ? 'style="color: #ccc;"' : ""}>
-                  ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
-                </label>
-              </div>
-            `;
-            });
+                const slotDay = dayMap[s.day];
+                const upcomingDate = new Date(startOfWeek);
+                upcomingDate.setDate(startOfWeek.getDate() + slotDay);
+
+                // Only show future dates
+                if (upcomingDate > new Date()) {
+                    const formattedDate = upcomingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    const dateForPayload = upcomingDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+                    slotHTML += `
+                    <div>
+                        <input type="radio" id="${uniqueId}" name="replacementSlot" value="${s.id}|${dateForPayload}" ${s.existing ? "disabled" : ""}/>
+                        <label for="${uniqueId}" ${s.existing ? 'style="color: #ccc;"' : ""}>
+                        ${formattedDate} - ${s.day} - ${s.slot} ${s.existing ? '(Your slot)' : ''}
+                        </label>
+                    </div>
+                    `;
+                }
+              });
+            }
           } else {
             slotHTML = "<p class='text-danger'>No slots available.</p>";
             Swal.getConfirmButton().style.display = "none";
           }
-
           slotsContainer.innerHTML = slotHTML;
         } catch (err) {
           console.error("Failed to fetch slots:", err);
@@ -346,7 +364,8 @@ const Upcomingslots = ({ isActive }) => {
           Swal.showValidationMessage("Please select a replacement slot.");
           return;
         }
-        return [selectedSlot.value];
+        const [slotId, date] = selectedSlot.value.split('|');
+        return { slot_id: slotId, date: date };
       },
     }).then(async (result) => {
       if (!isOnLeave && result.isConfirmed) {
@@ -356,7 +375,8 @@ const Upcomingslots = ({ isActive }) => {
             {
               concept_id: selectedConcept,
               slot_id: eventClick.event.id,
-              replacement_slots: result.value,
+              replacement_slot_id:  result.value.slot_id,
+              applied_date: eventClick.event.start.toISOString().split("T")[0],
             },
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
@@ -365,7 +385,11 @@ const Upcomingslots = ({ isActive }) => {
             try {
               await axios.post(
                 API_URLS.TIMESLOT_CHANGE,
-                { concept_id: selectedConcept, slot_id: result.value[0], date: eventClick.event.start.toISOString().split("T")[0], },
+                { 
+                  concept_id: selectedConcept, 
+                  slot_id: result.value.slot_id, 
+                  applied_date: result.value.date, 
+                },
                 { headers: { Authorization: `Bearer ${TOKEN}` } }
               );
               console.log("Timeslot change API called successfully");
