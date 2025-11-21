@@ -7,6 +7,7 @@ const StudentProfile = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [bookIssue, setBookIssue] = useState(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -38,6 +39,22 @@ const StudentProfile = () => {
 
     fetchProfile();
   }, [TOKEN]);
+
+  useEffect(() => {
+    const fetchBookIssue = async () => {
+      if (profile) {
+        try {
+          const res = await axios.post(API_URLS.SHOW_BOOK_ISSUE, { user_id: profile.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          if (res.data.status) {
+            setBookIssue(res.data.answers);
+          }
+        } catch (err) {
+          console.error("Error fetching book issue:", err);
+        }
+      }
+    };
+    fetchBookIssue();
+  }, [profile]);
 
   if (loading) return <div className="text-center py-5">Loading profile...</div>;
   if (error) return <div className="text-danger text-center">Error: {error}</div>;
@@ -96,6 +113,26 @@ const StudentProfile = () => {
           <div className="col-md-3"><strong>Slot 3:</strong><br />{profile.slot_3 || "-"}</div>
           <div className="col-md-3"><strong>Slot 4:</strong><br />{profile.slot_4 || "-"}</div>
         </div>
+
+        {/* Book Issue Details */}
+        {bookIssue && (
+          <div className="row mb-4 fs-5" style={{ fontSize: "18px", marginTop: "40px" }}>
+            <div className="col-md-12">
+              <h5>Level Topper</h5>
+            </div>
+
+            {bookIssue.map((book, index) => 
+              book.toper_rank !== null && (
+                <div key={index} className="col-md-6 mb-3">
+                  <div className="card card-body">
+                    <strong>Exam Name:</strong> {book.test_level_name || "-"}<br />
+                    <strong>Toper:</strong> {book.toper_rank || "-"}
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        )}
 
         {/* Address */}
         <div className="row mb-4 fs-5"style={{fontSize: "18px" , marginTop: "40px"}} >

@@ -23,6 +23,7 @@ const StudentSideBar = () => {
   const [preview, setPreview] = useState(null);
   const [concepts, setConcepts] = useState([]);
   const [userSlots, setUserSlots] = useState([]);
+  const [bookIssue, setBookIssue] = useState(null);
 
   const tokenDetailsString = localStorage.getItem("userDetails");
   const tokenDetails = tokenDetailsString ? JSON.parse(tokenDetailsString) : null;
@@ -116,6 +117,22 @@ const StudentSideBar = () => {
       fetchUserSlots();
     }
   }, [selectedConcept]);
+
+  useEffect(() => {
+    const fetchBookIssue = async () => {
+      if (userDetail) {
+        try {
+          const res = await axios.post(API_URLS.SHOW_BOOK_ISSUE, { user_id: userDetail.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          if (res.data.status) {
+            setBookIssue(res.data.answers);
+          }
+        } catch (err) {
+          console.error("Error fetching book issue:", err);
+        }
+      }
+    };
+    fetchBookIssue();
+  }, [userDetail]);
 
   useEffect(() => {
     const savedProfile = localStorage.getItem("studentProfile");
@@ -476,6 +493,28 @@ useEffect(() => {
             )}
           </div>
         </li>
+        {bookIssue && (
+        <li className="list-group-item">
+          <div>
+            <h4 className="mb-0" style={{ textAlign: "center" }}>
+              Level Topper
+            </h4>
+            {bookIssue.length === 0 ? (
+              <p>No records found.</p>
+            ) : (
+              <ul className="list-group">
+                {bookIssue.map((book, index) => (
+                  book.toper_rank !== null && (
+                    <li key={index} className="list-group-item" style={{ border: "none" }}>
+                      {book.test_level_name || "-"} - {book.toper_rank || "-"}
+                    </li>
+                  )
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+        )}
         {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
           <li className="list-group-item d-flex justify-content-between">
             <span className="mb-0">🏆 Number of Century</span>
