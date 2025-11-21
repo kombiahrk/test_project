@@ -16,7 +16,7 @@ const parseSlotTimes = (fullSlot) => {
   const parts = strSlot.split(" - ");
   return { from: parts[0] || "", to: parts[1] || "" };
 };
-const sendWhatsApp = (email, password, phone, name, rollNo, type, location) => {
+const sendWhatsApp = (email, password, phone, name, rollNo, userId, type, location) => {
   if (!phone) {
     Swal.fire({
       icon: "warning",
@@ -27,10 +27,12 @@ const sendWhatsApp = (email, password, phone, name, rollNo, type, location) => {
   }
 
   const message = `👋 *Hello ${name || ""}!* 
+*Welcome to Prodigy Academy*
+Your login details for https://www.myprodigyacademy.com is given below:
 
-Your details for *Prodigy Academy* are below:
 
 🆔 *Roll Number:* ${rollNo || "N/A"}
+🆔 *User ID:* ${userId || "N/A"}
 📍 *Location:* ${location || "N/A"}
 🎓 *User Type:* ${type || "N/A"}
 
@@ -413,6 +415,7 @@ const EditUser = () => {
         const initialFormData = {
           name: userData.name || "",
           roll_no: userData.roll_no || "",
+          user_id: userData.user_id || "",
           doj: userData.doj || "",
           email: userData.email || "",
           location: userData.location || "",
@@ -1856,7 +1859,7 @@ const EditUser = () => {
                         marginLeft: "5px",
                         padding: "0",
                       }}
-                      onClick={() => sendWhatsApp(formData.email, formData.password, formData.contact_2, formData.name, formData.roll_no, formData.type, formData.location)}
+                      onClick={() => sendWhatsApp(formData.email, formData.password, formData.contact_2, formData.name, formData.roll_no, formData.user_id, formData.type, formData.location)}
                       title="Send login details on WhatsApp"
                     >
                       <i className="bi bi-whatsapp fs-5 text-white"></i>

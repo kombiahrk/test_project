@@ -579,7 +579,7 @@ const CreateReceipt = () => {
                             </td>
                             <td className="text-center">
                               {s.contact_1 ? (
-                                <a href={`https://wa.me/${s.contact_1.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm">
+                                <a href={`https://wa.me/${s.contact_1.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- User Id: ${s.user_id}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Collected Amount: ₹${s.amount}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}\n- Next Due Date: ${s.end_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm">
                                   <i className="bi bi-whatsapp"></i>
                                 </a>
                               ) : (
