@@ -30,12 +30,15 @@ const EditAttendance = () => {
   const [staffs, setStaffs] = useState([]);
   const [attendanceData, setAttendanceData] = useState([]);
 
+  const [timeslots, setTimeslots] = useState([]);
+
   const [currentPage, setCurrentPage] = useState(1);
    const [totalPages, setTotalPages] = useState(1);
 
   const [isLoading, setIsLoading] = useState({
     page: true,
     concepts: false,
+    timeslots: false,
     students: false,
     downloading: false,
   });
@@ -50,6 +53,7 @@ const EditAttendance = () => {
     locationId: "",
     conceptId: "",
     staffId: "",
+    timeslotId: "",
   });
 
   const [dayInfo, setDayInfo] = useState({ day: "", totalEntries: 0 });
@@ -127,9 +131,44 @@ const EditAttendance = () => {
     fetchConcepts();
   }, [filters.locationId, filters.topLocationId]);
 
+  useEffect(() => {
+    const fetchTimeslots = async () => {
+      if (filters.locationId && filters.conceptId && filters.searchDate && TOKEN) {
+        setIsLoading((prev) => ({ ...prev, timeslots: true }));
+        setTimeslots([]);
+        try {
+          const response = await fetch(API_URLS.GET_TIMESLOTS_FOR_ATTENDANCE, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${TOKEN}`,
+            },
+            body: JSON.stringify({
+              location_id: parseInt(filters.locationId, 10),
+              concept_id: parseInt(filters.conceptId, 10),
+              day: filters.searchDate.toLocaleString("en-US", { weekday: "short" }),
+            }),
+          });
+          if (!response.ok) throw new Error(`Server error: ${response.status}`);
+          const timeslotsData = await response.json();
+          if (timeslotsData.status) setTimeslots(timeslotsData.data || []);
+          else
+            throw new Error(timeslotsData.message || "Could not load timeslots.");
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setIsLoading((prev) => ({ ...prev, timeslots: false }));
+        }
+      } else {
+        setTimeslots([]);
+      }
+    };
+    fetchTimeslots();
+  }, [filters.locationId, filters.conceptId, filters.searchDate]);
+
   const fetchAttendanceData = async (page = 1) => {
     if (!filters.searchDate || !filters.conceptId) {
-      setError("Please select a Search Date and Concept.");
+      setError("Please select a Search Date, Location and Concept.");
       return;
     }
     setIsLoading((prev) => ({ ...prev, students: true }));
@@ -137,16 +176,18 @@ const EditAttendance = () => {
     setAttendanceData([]);
 
     try {
-      const payload = {
-         date: formatDateForAPI(filters.searchDate),
-        concept_id: Number(filters.conceptId),
-        location_id: Number(filters.locationId),
-      };
-
-      if (filters.staffId) {
-        payload.staff_id = Number(filters.staffId);
-      }
-
+             const payload = {
+               date: formatDateForAPI(filters.searchDate),
+              concept_id: Number(filters.conceptId),
+              location_id: Number(filters.locationId),
+            };
+      
+            if (filters.staffId) {
+              payload.staff_id = Number(filters.staffId);
+            }
+            if (filters.timeslotId) {
+              payload.timeslot_id = Number(filters.timeslotId);
+            }
        const res = await fetch(`${API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT}?page=${page}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
@@ -189,11 +230,17 @@ const EditAttendance = () => {
   // Handlers
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    setFilters((prev) => ({
-      ...prev,
-      [name]: value,
-      ...(name === "locationId" && { conceptId: "" }),
-    }));
+    setFilters((prev) => {
+      const newFilters = { ...prev, [name]: value };
+      if (name === "locationId") {
+        newFilters.conceptId = "";
+        newFilters.timeslotId = "";
+      }
+      if (name === "conceptId") {
+        newFilters.timeslotId = "";
+      }
+      return newFilters;
+    });
   };
   const handleDateChange = (name, date) => {
     setFilters((prev) => ({ ...prev, [name]: date }));
@@ -301,7 +348,7 @@ const EditAttendance = () => {
   };
 
   const selectedBranchName =
-    locations.find((loc) => loc.id == filters.locationId)?.name || "N/A";
+    locations.find((loc) => loc.id == filters.locationId)?.name ?? "N/A";
 
   if (isLoading.page) {
     return (
@@ -451,6 +498,28 @@ const EditAttendance = () => {
               </Col>
               <Col>
                 <Form.Group>
+                  <Form.Label>Timeslot</Form.Label>
+                  <Form.Select
+                    name="timeslotId"
+                    value={filters.timeslotId}
+                    onChange={handleFilterChange}
+                    disabled={isLoading.timeslots || !filters.conceptId || !filters.searchDate}
+                  >
+                    {isLoading.timeslots ? (
+                      <option>Loading...</option>
+                    ) : (
+                      <option value="">All Timeslots</option>
+                    )}
+                    {timeslots.map((ts) => (
+                      <option key={ts.id} value={ts.id}>
+                        {ts.day} - {ts.slot}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group>
                   <Form.Label>All Staff</Form.Label>
                   <Form.Select
                     name="staffId"
@@ -485,7 +554,8 @@ const EditAttendance = () => {
           <Table responsive striped>
             <thead className="table-light">
               <tr>
-                <th>Branch</th>
+                <th>Location</th>
+                <th>Concepts</th>
                 <th>Roll Number</th>
                 <th>Name</th>
                 <th>Present</th>
@@ -499,16 +569,15 @@ const EditAttendance = () => {
             <tbody>
               {isLoading.students ? (
                 <tr>
-                  <td colSpan="9" className="text-center">
+                  <td colSpan="10" className="text-center">
                     <Spinner size="sm" /> Searching...
                   </td>
                 </tr>
               ) : attendanceData.length > 0 ? (
                  attendanceData.map((item) => (
                   <tr key={item.id}>
-                    <td>
-                      <td>{selectedBranchName}</td>
-                    </td>{" "}
+                    <td>{selectedBranchName}</td>
+                    <td>{item.concept_name || "N/A"}</td>
                     <td>{item.user?.roll_no || "N/A"}</td>
                     <td>{item.student_name}</td>
                     <td>{item.present}</td>
@@ -537,7 +606,7 @@ const EditAttendance = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="9" className="text-center">
+                  <td colSpan="10" className="text-center">
                     Select filters and submit to view attendance.
                   </td>
                 </tr>

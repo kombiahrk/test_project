@@ -255,8 +255,10 @@ const EnterAttendance = () => {
       url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
       url.searchParams.append("location_id", filters.locationId);
       url.searchParams.append("concept_id", filters.conceptId);
-      url.searchParams.append("staff_id", filters.staffId);
-      url.searchParams.append("day", filters.day);
+      if (filters.staffId){
+        url.searchParams.append("staff_id", filters.staffId);
+      }
+      // url.searchParams.append("day", filters.day);
       // 5. Modify handleSearch to include timeslot_id
       if (filters.timeslotId) {
         url.searchParams.append("timeslot_id", filters.timeslotId);
@@ -383,6 +385,7 @@ const EnterAttendance = () => {
       "Roll Number",
       "Name",
       "Calibre",
+      'Slot Time',
       "Present",
       "Hours",
       "Time",
@@ -394,6 +397,7 @@ const EnterAttendance = () => {
       s.roll_no,
       s.name,
       s.calibre,
+      s.slot_time,
       s.present === "1" ? "Yes" : "No",
       s.hours,
       s.time,
@@ -632,6 +636,7 @@ const EnterAttendance = () => {
                       <th>Name</th>
                       <th>Calibre</th>
                       <th>Slot Time</th>
+                      <th>Staff Name</th>
                       <th className="text-center">Present</th>
                       <th className="text-center">Hours</th>
                       <th className="text-center">Time</th>
@@ -644,7 +649,7 @@ const EnterAttendance = () => {
                   <tbody>
                     {isLoading.students ? (
                       <tr>
-                        <td colSpan="10" className="text-center p-4">
+                        <td colSpan="13" className="text-center p-4">
                           <Spinner /> Fetching Students...
                         </td>
                       </tr>
@@ -658,6 +663,12 @@ const EnterAttendance = () => {
                           <td className="align-middle">{student.name}</td>
                           <td className="align-middle">{student.calibre}</td>
                           <td className="align-middle">{student.slot_time}</td>
+                          <td className="align-middle">
+                            {
+                              staffs.find((staff) => staff.id == filters.staffId)
+                                ?.name || "N/A"
+                            }
+                          </td>
                           <td className="text-center align-middle">
                             <Form.Check
                               type="checkbox"
@@ -696,7 +707,7 @@ const EnterAttendance = () => {
                               name={`hours-${student.id}`}
                               value="2"
                               checked={student.hours === "2"}
-                              disabled={student.present !== "1"}
+                              disabled="true"
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
@@ -861,7 +872,7 @@ const EnterAttendance = () => {
                     ) : (
                       <tr>
 
-                        <td colSpan="11" className="text-center p-4">
+                        <td colSpan="13" className="text-center p-4">
 
                           Please select filters and click Search to get student
                           list.

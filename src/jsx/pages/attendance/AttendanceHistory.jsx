@@ -390,6 +390,7 @@ const AttendanceHistory = () => {
                   <th>Date</th>
                   <th>Day</th>
                   <th>Location</th>
+                  <th>Concepts</th>
                   <th>Staff</th>
                   <th>Time Slot</th>
                   <th>Present</th>
@@ -409,6 +410,7 @@ const AttendanceHistory = () => {
                       <td>{formatDate(record.date)}</td>
                       <td>{getDayOfWeek(record.date)}</td>
                       <td>{record.location?.name || "N/A"}</td>
+                      <td>{record.concept?.name || "N/A"}</td>
                       <td>{record.staff?.name || "N/A"}</td>
                       <td>{record.timeslot ? record.timeslot.slot : "N/A"}</td>
                       <td>{record.present === "1" ? "Y" : "N"}</td>

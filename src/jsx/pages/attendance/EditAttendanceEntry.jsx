@@ -336,6 +336,7 @@ const EditAttendanceEntry = () => {
                       name="hours"
                       value="2"
                       checked={entry.hours === "2"}
+                      disabled={true}
                       onChange={(e) =>
                         handleValueChange("hours", e.target.value)
                       }

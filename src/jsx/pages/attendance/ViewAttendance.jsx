@@ -312,7 +312,7 @@ const exportToCSV = async () => {
                 <tbody>
                   {isLoading ? (
                     <tr>
-                      <td colSpan="5" className="text-center p-5">
+                      <td colSpan="6" className="text-center p-5">
                         <Spinner animation="border" />
                       </td>
                     </tr>
@@ -363,7 +363,7 @@ const exportToCSV = async () => {
                   ) : (
                     !isLoading && (
                       <tr>
-                        <td colSpan="5" className="text-center p-5">
+                        <td colSpan="6" className="text-center p-5">
                           No matching students found.
                         </td>
                       </tr>
