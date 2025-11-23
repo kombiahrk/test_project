@@ -69,14 +69,13 @@ const SlotSchedule = () => {
     const locationsData = await fetchLocationsApi();
     if (locationsData?.status && locationsData.data.length > 0) {
       setLocations(locationsData.data);
-      const firstLoc = locationsData.data[0];
-      setSelectedLocation(firstLoc.name);
-      if (isViewMode) {
+      if (isViewMode && locationParam) {
         setSelectedLocation(locationParam);
       }
-      fetchConcepts(firstLoc.id);
+      return locationsData.data;
     } else {
       setLocations([]);
+      return [];
     }
   };
 
@@ -84,8 +83,13 @@ const SlotSchedule = () => {
     const conceptsData = await fetchConceptsApi(locationId);
     if (conceptsData?.status && conceptsData.data.length > 0) {
       setConcepts(conceptsData.data);
-      setSelectedConcept("");
-      setActiveTab(conceptsData.data[0].name);
+      if (isViewMode && conceptParam) {
+        setSelectedConcept(conceptParam);
+        setActiveTab(conceptParam);
+      } else {
+        setSelectedConcept("");
+        setActiveTab(conceptsData.data[0].name);
+      }
     } else {
       setConcepts([]);
       setActiveTab("");
@@ -390,18 +394,22 @@ const SlotSchedule = () => {
   const [newCapacity, setNewCapacity] = useState(0);
   useEffect(() => {
     const initialize = async () => {
-      fetchLocations();
+      const availableLocations = await fetchLocations();
       setDaysOrder(getNext7Days());
+
+      if (isViewMode && locationParam && availableLocations.length > 0) {
+        const loc = availableLocations.find(l => l.name === locationParam);
+        if (loc) {
+          await fetchConcepts(loc.id);
+        }
+      }
+
       if (isViewMode) {
-        if (conceptParam) setSelectedConcept(decodeURIComponent(conceptParam));
         if (dayParam) setSelectedDay(decodeURIComponent(dayParam));
-        if (locationParam) setSelectedLocation(decodeURIComponent(locationParam));
-      } else {
-        fetchSlots();
       }
     };
     initialize();
-  }, [isViewMode, conceptParam, dayParam, locationParam]);
+  }, [isViewMode, locationParam, conceptParam, dayParam]);
 
   useEffect(() => {
     if (isViewMode && selectedLocation) {
@@ -411,7 +419,7 @@ const SlotSchedule = () => {
 
   useEffect(() => {
     // Re-fetch slots whenever the main filters change in normal mode
-    if (!isViewMode) {
+    if (!isViewMode && selectedLocation) {
       fetchSlots();
     }
   }, [selectedLocation, selectedConcept, selectedDay]);
@@ -487,7 +495,7 @@ const SlotSchedule = () => {
 
             return leaveData;
           } catch (err) {
-            Swal.showValidationMessage(`⚠️ API request failed.`);
+            Swal.showValidationMessage(`⚠️ API leave request failed.`);
           }
         },
       }).then((result) => {
@@ -667,7 +675,7 @@ const SlotSchedule = () => {
             }
             return leaveData;
           } catch (err) {
-            Swal.showValidationMessage(`⚠️ API request failed.`);
+            Swal.showValidationMessage(`⚠️ API time slot update request failed.`);
           }
         },
       }).then((result) => {
@@ -794,6 +802,7 @@ const SlotSchedule = () => {
                         else setConcepts([]);
                       }}
                     >
+                      <option value="">Select a Location</option>
                       {locations.map((loc) => (
                         <option key={loc.id} value={loc.name}>
                           {loc.name}
@@ -938,7 +947,6 @@ const SlotSchedule = () => {
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem" }}>
                   {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter((d) => d.abbr === selectedDay)).map((dayObj, index) => {
                     const dataForDay = groupedByDay[dayObj.abbr] || [];
-                    console.log("Data for concept:", conceptName, "Day:", dayObj.label, ":",  dataForDay);
                     const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
                     return (
                       <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
