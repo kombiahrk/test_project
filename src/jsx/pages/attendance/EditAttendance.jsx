@@ -15,6 +15,7 @@ import { API_URLS } from "../../constant/Constants";
 import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import GoToTopButton from "../../components/GoToTopButton";
 
 const formatDateForAPI = (date) => {
   if (!date) return null;
@@ -202,19 +203,20 @@ const EditAttendance = () => {
 
       if (data.status) {
         const apiResponse = data.data; 
-        const dataArray = Array.isArray(apiResponse.data) ? apiResponse.data : [];
+        console.log("Attendance API Response:", apiResponse);
+        // const dataArray = Array.isArray(apiResponse.data) ? apiResponse.data : [];
 
-        setAttendanceData(dataArray);
+        setAttendanceData(apiResponse);
        setCurrentPage(apiResponse.current_page);
         setTotalPages(apiResponse.last_page);
 
-        if (dataArray.length === 0) {
-          setError("No records found.");
-        } else {
-          setError("");
-        }
+        // if (dataArray.length === 0) {
+        //   setError("No records found.");
+        // } else {
+        //   setError("");
+        // }
 
-          const dayName = filters.searchDate.toLocaleDateString("en-US", { weekday: "long" });
+        const dayName = filters.searchDate.toLocaleDateString("en-US", { weekday: "long" });
         setDayInfo({ day: dayName, totalEntries: apiResponse.total || 0 });
       } else {
         throw new Error(data.message || "Failed to fetch records.");
@@ -243,7 +245,14 @@ const EditAttendance = () => {
     });
   };
   const handleDateChange = (name, date) => {
-    setFilters((prev) => ({ ...prev, [name]: date }));
+    setFilters((prev) => {
+      const newFilters = { ...prev, [name]: date };
+      newFilters.locationId = "";
+      newFilters.conceptId = "";
+      newFilters.timeslotId = "";
+      newFilters.staffId = "";      
+      return newFilters;
+    });
   };
 
   const handleEdit = (item) => {
@@ -558,6 +567,8 @@ const EditAttendance = () => {
                 <th>Concepts</th>
                 <th>Roll Number</th>
                 <th>Name</th>
+                <th>Slot</th>
+                <th>Staff</th>
                 <th>Present</th>
                 <th>Hours</th>
                 <th>Time</th>
@@ -569,7 +580,7 @@ const EditAttendance = () => {
             <tbody>
               {isLoading.students ? (
                 <tr>
-                  <td colSpan="10" className="text-center">
+                  <td colSpan="12" className="text-center">
                     <Spinner size="sm" /> Searching...
                   </td>
                 </tr>
@@ -580,6 +591,8 @@ const EditAttendance = () => {
                     <td>{item.concept_name || "N/A"}</td>
                     <td>{item.user?.roll_no || "N/A"}</td>
                     <td>{item.student_name}</td>
+                    <td>{item.timeslot_name || "N/A"}</td>
+                    <td>{item.staff_name || "N/A"}</td>
                     <td>{item.present}</td>
                     <td>{item.hours}</td>
                     <td>{item.time}</td>
@@ -606,7 +619,7 @@ const EditAttendance = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="text-center">
+                  <td colSpan="12" className="text-center">
                     Select filters and submit to view attendance.
                   </td>
                 </tr>
@@ -651,6 +664,7 @@ const EditAttendance = () => {
         </Card.Footer>
       )}
       </Card>
+      <GoToTopButton />
     </>
   );
 };
