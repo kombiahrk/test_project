@@ -286,6 +286,7 @@ const EnterAttendance = () => {
           calibre: student.level || "N/A",
           timeslot_id: student.timeslot_id, // Store the timeslot_id
           slot_time: student.slot_time || "N/A", // New: Store the slot_time
+          staff_name: student.staff_name || "N/A", // New: Store the staff_name
           present: "0",
           hours: "1",
           time: "1",
@@ -386,6 +387,7 @@ const EnterAttendance = () => {
       "Name",
       "Calibre",
       'Slot Time',
+      'Staff Name',
       "Present",
       "Hours",
       "Time",
@@ -398,6 +400,7 @@ const EnterAttendance = () => {
       s.name,
       s.calibre,
       s.slot_time,
+      s.staff_name || "N/A",
       s.present === "1" ? "Yes" : "No",
       s.hours,
       s.time,
@@ -663,12 +666,7 @@ const EnterAttendance = () => {
                           <td className="align-middle">{student.name}</td>
                           <td className="align-middle">{student.calibre}</td>
                           <td className="align-middle">{student.slot_time}</td>
-                          <td className="align-middle">
-                            {
-                              staffs.find((staff) => staff.id == filters.staffId)
-                                ?.name || "N/A"
-                            }
-                          </td>
+                          <td className="align-middle">{student.staff_name || "N/A"}</td>
                           <td className="text-center align-middle">
                             <Form.Check
                               type="checkbox"
