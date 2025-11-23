@@ -1,26 +1,25 @@
 import React, { useState, useEffect } from "react";
 import { Card, Col, Row, Form, Badge, Spinner, Tabs, Tab, Dropdown, Button } from "react-bootstrap";
-import "bootstrap-icons/font/bootstrap-icons.css"; 
+import "bootstrap-icons/font/bootstrap-icons.css";
 import { fetchStudentsApi, fetchLocationsApi, fetchConceptsApi } from "../fees/FeesApi";
-import { TOKEN } from "../../../constant/Token"; 
+import { TOKEN } from "../../../constant/Token";
 import { API_URLS } from "../../../constant/Constants";
 import Swal from "sweetalert2";
 import { FaTrashAlt } from "react-icons/fa";
 import GoToTopButton from "../../../components/GoToTopButton";
-import {Link} from 'react-router-dom';
+import { Link } from "react-router-dom";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import PageTitle from "../../../layouts/PageTitle";
-
-
-
 
 const SlotSchedule = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const isViewMode = urlParams.get("view-mode") === "on";
   const conceptParam = decodeURIComponent((urlParams.get("concept") || "").replace(/\+/g, " ")).trim();
   const dayParam = decodeURIComponent(urlParams.get("day") || "").trim();
-  const locationParam = decodeURIComponent(urlParams.get("location") || "").replace(/\+/g, " ").trim();
+  const locationParam = decodeURIComponent(urlParams.get("location") || "")
+    .replace(/\+/g, " ")
+    .trim();
   const [printLink, setPrintLink] = useState("");
 
   const [selectedDay, setSelectedDay] = useState("All Days");
@@ -29,8 +28,8 @@ const SlotSchedule = () => {
   const [concepts, setConcepts] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState("");
   const [selectedConcept, setSelectedConcept] = useState("");
-  const [activeTab, setActiveTab] = useState(""); 
-  const [loading, setLoading] = useState(false); 
+  const [activeTab, setActiveTab] = useState("");
+  const [loading, setLoading] = useState(false);
   const [daysOrder, setDaysOrder] = useState([]);
 
   useEffect(() => {
@@ -39,7 +38,7 @@ const SlotSchedule = () => {
 
   const updatePrintLink = () => {
     const params = [];
-    
+
     params.push("view-mode=on");
     if (selectedLocation) params.push(`location=${encodeURIComponent(selectedLocation)}`);
     if (selectedConcept) params.push(`concept=${encodeURIComponent(selectedConcept)}`);
@@ -52,17 +51,15 @@ const SlotSchedule = () => {
     updatePrintLink();
   }, [selectedLocation, selectedConcept, selectedDay]);
 
-
-
   const getNext7Days = () => {
     const today = new Date();
     const days = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 7; i++) {
       const nextDay = new Date(today);
       nextDay.setDate(today.getDate() + i);
       days.push({
         abbr: nextDay.toLocaleDateString("en-US", { weekday: "short" }),
-        label: nextDay.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })
+        label: nextDay.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }),
       });
     }
     return days;
@@ -74,10 +71,10 @@ const SlotSchedule = () => {
       setLocations(locationsData.data);
       const firstLoc = locationsData.data[0];
       setSelectedLocation(firstLoc.name);
-      if(isViewMode){
+      if (isViewMode) {
         setSelectedLocation(locationParam);
       }
-      fetchConcepts(firstLoc.id); 
+      fetchConcepts(firstLoc.id);
     } else {
       setLocations([]);
     }
@@ -88,72 +85,74 @@ const SlotSchedule = () => {
     if (conceptsData?.status && conceptsData.data.length > 0) {
       setConcepts(conceptsData.data);
       setSelectedConcept("");
-      setActiveTab(conceptsData.data[0].name); 
+      setActiveTab(conceptsData.data[0].name);
     } else {
       setConcepts([]);
-      setActiveTab(""); 
+      setActiveTab("");
     }
   };
 
-const fetchSlots = async () => {
-  setLoading(true);
-  try {
-    const response = await fetch(API_URLS.SLOTS, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        location: selectedLocation,
-        concept: selectedConcept,
-      }),
-    });
-    const data = await response.json();
+  const fetchSlots = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(API_URLS.SLOTS, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          location: selectedLocation,
+          concept: selectedConcept,
+        }),
+      });
+      const data = await response.json();
 
-    if (data?.status && data.staff_load_obj_help?.slots_by_concept) {
-      const slotsByConcept = data.staff_load_obj_help.slots_by_concept;
-      const transformedData = [];
+      if (data?.status && data.staff_load_obj_help?.slots_by_concept) {
+        const slotsByConcept = data.staff_load_obj_help.slots_by_concept;
+        const transformedData = [];
 
-      Object.keys(slotsByConcept).forEach((conceptName) => {
-        const daysObj = slotsByConcept[conceptName].days;
-        Object.keys(daysObj).forEach((dayAbbr) => {
-          const daySlots = daysObj[dayAbbr];
-          Object.keys(daySlots).forEach((slotKey) => {
-            if (slotKey === "total_day_student") return;
+        Object.keys(slotsByConcept).forEach((conceptName) => {
+          const daysObj = slotsByConcept[conceptName].days;
+          Object.keys(daysObj).forEach((dayAbbr) => {
+            const daySlots = daysObj[dayAbbr];
+            Object.keys(daySlots).forEach((slotKey) => {
+              if (slotKey === "total_day_student") return;
 
-            const slot = daySlots[slotKey];
-            const staffEntries = Object.values(slot.staffs);
+              const slot = daySlots[slotKey];
+              const staffEntries = Object.values(slot.staffs);
 
-            if (staffEntries.length > 0) {
-              staffEntries.forEach((staff) => {
-                // prefer staff-scoped counts if backend provides them, otherwise fall back to slot-level
-                const staffPermanent = staff.permanent_count ?? staff.permanant_count ?? slot.permanant_count ?? 0;
-                const staffTemporary = staff.temporary_count ?? staff.temporary_count ?? slot.temporary_count ?? 0;
+              if (staffEntries.length > 0) {
+                staffEntries.forEach((staff) => {
+                  // prefer staff-scoped counts if backend provides them, otherwise fall back to slot-level
+                  const staffPermanent = staff.permanent_count ?? staff.permanant_count ?? slot.permanant_count ?? 0;
+                  const staffTemporary = staff.temporary_count ?? staff.temporary_count ?? slot.temporary_count ?? 0;
+                  const staffLeave = staff.leave_count ?? staff.leave_count ?? slot.leave_count ?? 0;
 
-                transformedData.push({
-                  concept: conceptName,
-                  staff: staff.name,
-                  staff_id: Object.keys(slot.staffs).find(key => slot.staffs[key] === staff),
-                  location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
-                  day: dayAbbr,
-                  time: slot.formatted,
-                  students: (staff.students || []).length,
-                  details: staff.students || [],
-                  slot_id: slot.slot_id,
-                  concept_id: slot.concept_id,
-                  max_capacity: slot.max_capacity,
-                  permanant_count: slot.permanant_count,        // keep old slot-level key
-                  temporary_count: slot.temporary_count,        // keep old slot-level key
-                  leave_count: slot.leave_count,
-                  staff_permanent_count: staffPermanent,        // NEW: per-staff permanent count
-                  staff_temporary_count: staffTemporary,        // NEW: per-staff temporary count
+                  transformedData.push({
+                    concept: conceptName,
+                    staff: staff.name,
+                    staff_id: Object.keys(slot.staffs).find((key) => slot.staffs[key] === staff),
+                    location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
+                    day: dayAbbr,
+                    time: slot.formatted,
+                    students: (staff.students || []).length,
+                    details: staff.students || [],
+                    slot_id: slot.slot_id,
+                    concept_id: slot.concept_id,
+                    max_capacity: slot.max_capacity,
+                    permanant_count: slot.permanant_count, // keep old slot-level key
+                    temporary_count: slot.temporary_count, // keep old slot-level key
+                    leave_count: slot.leave_count,
+                    staff_permanent_count: staffPermanent, // NEW: per-staff permanent count
+                    staff_temporary_count: staffTemporary, // NEW: per-staff temporary count
+                    staff_leave_count: staffLeave, // NEW: per-staff leave count
+                  });
                 });
-              });
-            } else {
-              const staffArray = staffEntries.map((staff) => ({
+              } else {
+                const staffArray = staffEntries.map((staff) => ({
                   name: staff.name,
-                  students: staff.students,       
-                  day_student_count: staff.day_student_count
-              }));
-              transformedData.push({
+                  students: staff.students,
+                  day_student_count: staff.day_student_count,
+                }));
+                transformedData.push({
                   concept: conceptName,
                   staffs: staffArray,
                   location: slotsByConcept[conceptName].location_name || selectedLocation || "All",
@@ -165,159 +164,146 @@ const fetchSlots = async () => {
                   permanant_count: slot.permanant_count,
                   temporary_count: slot.temporary_count,
                   leave_count: slot.leave_count,
-                  total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0)
-              });
-            }
+                  total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0),
+                });
+              }
+            });
           });
         });
-      });
 
-      setTableData(transformedData);
+        setTableData(transformedData);
 
-      let filteredData = transformedData;
+        let filteredData = transformedData;
 
-      if (isViewMode && locationParam) {
-        filteredData = transformedData.filter((slot) => {
-          const matchesLocation = !locationParam || slot.location === decodeURIComponent(locationParam);
-          const matchesConcept = !conceptParam || slot.concept === decodeURIComponent(conceptParam);
-          const matchesDay = !dayParam || slot.day === decodeURIComponent(dayParam);
+        if (isViewMode && locationParam) {
+          filteredData = transformedData.filter((slot) => {
+            const matchesLocation = !locationParam || slot.location === decodeURIComponent(locationParam);
+            const matchesConcept = !conceptParam || slot.concept === decodeURIComponent(conceptParam);
+            const matchesDay = !dayParam || slot.day === decodeURIComponent(dayParam);
 
-          return matchesLocation && matchesConcept && matchesDay;
-        });
+            return matchesLocation && matchesConcept && matchesDay;
+          });
 
-        if (filteredData.length > 0) {
-          setActiveTab(filteredData[0].concept);
-        } else {
-          console.warn("No matching data found for view mode filters");
+          if (filteredData.length > 0) {
+            setActiveTab(filteredData[0].concept);
+          } else {
+            console.warn("No matching data found for view mode filters");
+          }
         }
+
+        setTableData(filteredData);
+      } else {
+        setTableData([]);
       }
-
-
-      setTableData(filteredData);
-
-    } else {
+    } catch (error) {
+      console.error("Error fetching slots:", error);
       setTableData([]);
     }
-  } catch (error) {
-    console.error("Error fetching slots:", error);
-    setTableData([]);
-  }
-  setLoading(false);
-};
-const getUniqueFilename = (prefix, extension) => {
-  const now = new Date();
-  const timestamp = now
-    .toISOString()
-    .replace(/T/, "_")
-    .replace(/:/g, "-")
-    .replace(/\..+/, "");
-  return `${prefix}_${timestamp}.${extension}`;
-};
+    setLoading(false);
+  };
+  const getUniqueFilename = (prefix, extension) => {
+    const now = new Date();
+    const timestamp = now.toISOString().replace(/T/, "_").replace(/:/g, "-").replace(/\..+/, "");
+    return `${prefix}_${timestamp}.${extension}`;
+  };
 
-const hideNoPrintElements = () => {
-  document.querySelectorAll(".no-print").forEach(el => (el.style.display = "none"));
-  document.querySelectorAll("#custom-sticky").forEach(el => (el.style.position = "inherit"));
-};
+  const hideNoPrintElements = () => {
+    document.querySelectorAll(".no-print").forEach((el) => (el.style.display = "none"));
+    document.querySelectorAll("#custom-sticky").forEach((el) => (el.style.position = "inherit"));
+  };
 
-const showNoPrintElements = () => {
-  document.querySelectorAll(".no-print").forEach(el => (el.style.display = "flex"));
-  document.querySelectorAll("#custom-sticky").forEach(el => (el.style.position = "sticky"));
-};
+  const showNoPrintElements = () => {
+    document.querySelectorAll(".no-print").forEach((el) => (el.style.display = "flex"));
+    document.querySelectorAll("#custom-sticky").forEach((el) => (el.style.position = "sticky"));
+  };
 
-const handleDownloadPDF = async () => {
-  const element = document.getElementById("pdf-content");
-  if (!element) {
-    console.error("Element with id 'pdf-content' not found!");
-    return;
-  }
-  hideNoPrintElements();
-
-  // Temporarily expand scrollable containers
-  const originalStyles = [];
-  const allScrollableDivs = element.querySelectorAll("div[style*='overflow']");
-  allScrollableDivs.forEach(div => {
-    originalStyles.push({
-      div,
-      overflow: div.style.overflow,
-      width: div.style.width,
-      height: div.style.height,
-    });
-    div.style.overflow = "visible";
-    div.style.width = "auto";
-    div.style.height = "auto";
-  });
-
-  // Also make sure main wrapper is expanded
-  const originalOverflow = element.style.overflow;
-  element.style.overflow = "visible";
-
-  await new Promise(resolve => setTimeout(resolve, 200));
-
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: "#ffffff",
-    windowWidth: element.scrollWidth,
-    windowHeight: element.scrollHeight,
-  });
-
-  const imgData = canvas.toDataURL("image/png");
-  const pdf = new jsPDF("p", "mm", "a4");
-  const pdfWidth = pdf.internal.pageSize.getWidth();
-  const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-  const pageHeight = pdf.internal.pageSize.getHeight();
-
-  let heightLeft = pdfHeight;
-  let position = 0;
-
-  while (heightLeft > 0) {
-    pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-    heightLeft -= pageHeight;
-    position -= pageHeight;
-    if (heightLeft > 0) pdf.addPage();
-  }
-
-  // ✅ Restore all styles safely
-  originalStyles.forEach(({ div, overflow, width, height }) => {
-    if (div && div.style) {
-      div.style.overflow = overflow;
-      div.style.width = width;
-      div.style.height = height;
+  const handleDownloadPDF = async () => {
+    const element = document.getElementById("pdf-content");
+    if (!element) {
+      console.error("Element with id 'pdf-content' not found!");
+      return;
     }
-  });
-  element.style.overflow = originalOverflow;
+    hideNoPrintElements();
 
-  const filename = getUniqueFilename("SlotSchedule_Full", "pdf");
-  pdf.save(filename);
-  showNoPrintElements();
-};
+    // Temporarily expand scrollable containers
+    const originalStyles = [];
+    const allScrollableDivs = element.querySelectorAll("div[style*='overflow']");
+    allScrollableDivs.forEach((div) => {
+      originalStyles.push({
+        div,
+        overflow: div.style.overflow,
+        width: div.style.width,
+        height: div.style.height,
+      });
+      div.style.overflow = "visible";
+      div.style.width = "auto";
+      div.style.height = "auto";
+    });
 
+    // Also make sure main wrapper is expanded
+    const originalOverflow = element.style.overflow;
+    element.style.overflow = "visible";
 
+    await new Promise((resolve) => setTimeout(resolve, 200));
 
-const handleDownloadScreenshot = async () => {
-  hideNoPrintElements();
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+    });
 
-  await new Promise(resolve => setTimeout(resolve, 200));
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    const pageHeight = pdf.internal.pageSize.getHeight();
 
-  const element = document.body;
-  const canvas = await html2canvas(element, { scale: 2 });
-  const link = document.createElement("a");
-  link.download = getUniqueFilename("SlotSchedule_img", "png");
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+    let heightLeft = pdfHeight;
+    let position = 0;
 
-  showNoPrintElements();
-};
+    while (heightLeft > 0) {
+      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+      heightLeft -= pageHeight;
+      position -= pageHeight;
+      if (heightLeft > 0) pdf.addPage();
+    }
 
+    // ✅ Restore all styles safely
+    originalStyles.forEach(({ div, overflow, width, height }) => {
+      if (div && div.style) {
+        div.style.overflow = overflow;
+        div.style.width = width;
+        div.style.height = height;
+      }
+    });
+    element.style.overflow = originalOverflow;
 
+    const filename = getUniqueFilename("SlotSchedule_Full", "pdf");
+    pdf.save(filename);
+    showNoPrintElements();
+  };
 
+  const handleDownloadScreenshot = async () => {
+    hideNoPrintElements();
 
-const renderStudentNames = (students, setStudents) => {
-  const handleDelete = async (type, id) => {
-    try {
-      const response = await fetch(
-        API_URLS.LEAVE_TEMPRORY_DELETE,
-        {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const element = document.body;
+    const canvas = await html2canvas(element, { scale: 2 });
+    const link = document.createElement("a");
+    link.download = getUniqueFilename("SlotSchedule_img", "png");
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    showNoPrintElements();
+  };
+
+  const renderStudentNames = (students, setStudents) => {
+    const handleDelete = async (type, id) => {
+      try {
+        const response = await fetch(API_URLS.LEAVE_TEMPRORY_DELETE, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -326,157 +312,133 @@ const renderStudentNames = (students, setStudents) => {
             type: type,
             ...(type === "temprory" ? { temprory_id: id } : { leave_id: id }),
           }),
-        }
-      );
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (data.status) {
-        if(type === "temprory" ){
-          Swal.fire({
-          icon: "success",
-          title: "Temprory Slot Deleted successfully!",
-          confirmButtonColor: "#28a745",
-        }).then(() => {
-         fetchLocations();
-          fetchSlots();
-          setDaysOrder(getNext7Days());
-              });
+        if (data.status) {
+          if (type === "temprory") {
+            Swal.fire({
+              icon: "success",
+              title: "Temprory Slot Deleted successfully!",
+              confirmButtonColor: "#28a745",
+            }).then(() => {
+              fetchLocations();
+              fetchSlots();
+              setDaysOrder(getNext7Days());
+            });
+          } else {
+            Swal.fire({
+              icon: "success",
+              title: "Leave Deleted successfully!",
+              confirmButtonColor: "#28a745",
+            }).then(() => {
+              fetchLocations();
+              fetchSlots();
+              setDaysOrder(getNext7Days());
+            });
+          }
         } else {
-          Swal.fire({
-          icon: "success",
-          title: "Leave Deleted successfully!",
-          confirmButtonColor: "#28a745",
-        }).then(() => {
-         fetchLocations();
-          fetchSlots();
-          setDaysOrder(getNext7Days());
-              });
+          alert("Failed to delete.");
         }
-        
-      } else {
-        alert("Failed to delete.");
+      } catch (error) {
+        console.error(error);
+        alert("Error deleting entry.");
       }
-    } catch (error) {
-      console.error(error);
-      alert("Error deleting entry.");
-    }
+    };
+
+    return (
+      <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
+        {students.map((student, i) => {
+          let bgColor = "";
+          if (student.assignment_type === "permanent" && student.leave_request) {
+            bgColor = "#ff4d4d";
+          } else if (student.assignment_type === "permanent") {
+            bgColor = "#1E73FF";
+          } else if (student.assignment_type === "temporary") {
+            bgColor = "brown";
+          }
+
+          const showDelete = student.assignment_type === "temporary" || (student.assignment_type === "permanent" && student.leave_request);
+
+          return (
+            <div
+              key={i}
+              style={{
+                backgroundColor: "white",
+                color: bgColor,
+                padding: "4px 6px",
+                borderRadius: "4px",
+                fontWeight: "600",
+                marginBottom: "4px",
+                fontSize: "13px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <span>{student.name}</span>
+              {!isViewMode && showDelete && <FaTrashAlt style={{ cursor: "pointer", color: "red" }} onClick={() => handleDelete(student.assignment_type === "temporary" ? "temprory" : "leave", student.assignment_type === "temporary" ? student.temprory_slot_id : student.leave_id)} />}
+            </div>
+          );
+        })}
+      </div>
+    );
   };
-
-  return (
-    <div style={{ overflowY: "auto", color: "black", marginTop: "14px" }}>
-      {students.map((student, i) => {
-        let bgColor = "";
-        if (student.assignment_type === "permanent" && student.leave_request) {
-          bgColor = "#ff4d4d";
-        } else if (student.assignment_type === "permanent") {
-          bgColor = "#1E73FF";
-        } else if (student.assignment_type === "temporary") {
-          bgColor = "brown";
-        }
-
-        const showDelete =
-          (student.assignment_type === "temporary") ||
-          (student.assignment_type === "permanent" && student.leave_request);
-
-        return (
-          <div
-            key={i}
-            style={{
-              backgroundColor: "white",
-              color: bgColor,
-              padding: "4px 6px",
-              borderRadius: "4px",
-              fontWeight: "600",
-              marginBottom: "4px",
-              fontSize: "13px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span>{student.name}</span>
-            {!isViewMode && showDelete && (
-              <FaTrashAlt
-                style={{ cursor: "pointer", color: "red" }}
-                onClick={() =>
-                  handleDelete(
-                    student.assignment_type === "temporary"
-                      ? "temprory"
-                      : "leave",
-                    student.assignment_type === "temporary"
-                      ? student.temprory_slot_id
-                      : student.leave_id
-                  )
-                }
-              />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
 
   const [editingSlotId, setEditingSlotId] = useState(null);
   const [newCapacity, setNewCapacity] = useState(0);
-    useEffect(() => {
-      const initialize = async () => {
-        fetchLocations();
-        setDaysOrder(getNext7Days());
-        if (isViewMode) {
-          if (conceptParam) setSelectedConcept(decodeURIComponent(conceptParam));
-          if (dayParam) setSelectedDay(decodeURIComponent(dayParam));
-          if (locationParam) setSelectedLocation(decodeURIComponent(locationParam));
-        } else {
-          fetchSlots();
-        }
-      };
-      initialize();
-    }, [isViewMode, conceptParam, dayParam, locationParam]);
-
-    
-
-
-    useEffect(() => {
-      if (isViewMode && selectedLocation) {
+  useEffect(() => {
+    const initialize = async () => {
+      fetchLocations();
+      setDaysOrder(getNext7Days());
+      if (isViewMode) {
+        if (conceptParam) setSelectedConcept(decodeURIComponent(conceptParam));
+        if (dayParam) setSelectedDay(decodeURIComponent(dayParam));
+        if (locationParam) setSelectedLocation(decodeURIComponent(locationParam));
+      } else {
         fetchSlots();
       }
-    }, [isViewMode, selectedConcept, selectedDay, selectedLocation]);
+    };
+    initialize();
+  }, [isViewMode, conceptParam, dayParam, locationParam]);
 
-    useEffect(() => {
-      // Re-fetch slots whenever the main filters change in normal mode
-      if (!isViewMode) {
-          fetchSlots();
-      }
-    }, [selectedLocation, selectedConcept, selectedDay]);
+  useEffect(() => {
+    if (isViewMode && selectedLocation) {
+      fetchSlots();
+    }
+  }, [isViewMode, selectedConcept, selectedDay, selectedLocation]);
 
+  useEffect(() => {
+    // Re-fetch slots whenever the main filters change in normal mode
+    if (!isViewMode) {
+      fetchSlots();
+    }
+  }, [selectedLocation, selectedConcept, selectedDay]);
 
   const handleLeaveClick = async (slot) => {
     try {
       const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" ,
-          "Authorization": `Bearer ${TOKEN}`},
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
         body: JSON.stringify({ slot_id: slot.slot_id, staff_id: slot.staff_id }),
       });
 
       const data = await response.json();
       const users = data.users || [];
-      
-      const dayLabelObj = daysOrder.find(d => d.abbr === slot.day);
-      
+
+      const dayLabelObj = daysOrder.find((d) => d.abbr === slot.day);
+
       const currentYear = new Date().getFullYear();
 
-    const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
-    // const formattedDate = date.toISOString().split("T")[0];
-    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
+      // const formattedDate = date.toISOString().split("T")[0];
+      const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-    // console.log(formattedDate);
+      // console.log(formattedDate);
 
-    const userListHTML = users.length
-    ? `<ul style="list-style:none; padding-left:0;">
+      const userListHTML = users.length
+        ? `<ul style="list-style:none; padding-left:0;">
         ${users
           .map(
             (u, idx) => `<li style="margin-bottom: 0.5rem;">
@@ -488,8 +450,7 @@ const renderStudentNames = (students, setStudents) => {
           )
           .join("")}
       </ul>`
-    : "<p>No students found for this slot.</p>";
-
+        : "<p>No students found for this slot.</p>";
 
       Swal.fire({
         title: `${slot.day} ${slot.time}`,
@@ -509,9 +470,9 @@ const renderStudentNames = (students, setStudents) => {
           try {
             const leaveResponse = await fetch(API_URLS.LEAVE_REQUEST_ADD_BY_ADMIN, {
               method: "POST",
-              headers: { "Content-Type": "application/json" ,  "Authorization": `Bearer ${TOKEN}`},
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
               body: JSON.stringify({
-                concept_id: slot.concept_id, 
+                concept_id: slot.concept_id,
                 slot_id: slot.slot_id,
                 user_id: selectedUserId,
                 applied_date: formattedDate,
@@ -536,7 +497,7 @@ const renderStudentNames = (students, setStudents) => {
             title: "Leave applied successfully!",
             confirmButtonColor: "#28a745",
           }).then(() => {
-          fetchSlots();
+            fetchSlots();
           });
         }
       });
@@ -551,46 +512,44 @@ const renderStudentNames = (students, setStudents) => {
     }
   };
   const scrollTable = (direction) => {
-        const scrollAmount = 250; // Pixels to scroll per click
-        if (tableScrollRef.current) {
-            tableScrollRef.current.scrollBy({
-                left: direction === 'left' ? -scrollAmount : scrollAmount,
-                behavior: 'smooth'
-            });
-        }
-    };
+    const scrollAmount = 250; // Pixels to scroll per click
+    if (tableScrollRef.current) {
+      tableScrollRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
 
-const updatetemproryslot = async (slot) => {
-  try {
-    const response = await fetch(API_URLS.GET_USER_BY_CONCEPTS, {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${TOKEN}`
-      },
-      body: JSON.stringify({ concept_id: slot.concept_id, slot_id: slot.slot_id, location: selectedLocation }),
-    });
+  const updatetemproryslot = async (slot) => {
+    try {
+      const response = await fetch(API_URLS.GET_USER_BY_CONCEPTS, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify({ concept_id: slot.concept_id, slot_id: slot.slot_id, location: selectedLocation }),
+      });
 
-    const data = await response.json();
-    let users = data.users || [];
+      const data = await response.json();
+      let users = data.users || [];
 
-    // Pagination settings
-    let currentPage = 1;
-    const pageSize = 5; 
-    let searchQuery = "";
+      // Pagination settings
+      let currentPage = 1;
+      const pageSize = 5;
+      let searchQuery = "";
 
-    // Function to render only the list + pagination
-    const renderUserList = () => {
-      const filtered = users.filter(u =>
-        u.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      // Function to render only the list + pagination
+      const renderUserList = () => {
+        const filtered = users.filter((u) => u.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const totalPages = Math.ceil(filtered.length / pageSize);
-      const start = (currentPage - 1) * pageSize;
-      const paginated = filtered.slice(start, start + pageSize);
+        const totalPages = Math.ceil(filtered.length / pageSize);
+        const start = (currentPage - 1) * pageSize;
+        const paginated = filtered.slice(start, start + pageSize);
 
-      const listHTML = paginated.length
-        ? `<ul style="list-style:none; padding-left:0;">
+        const listHTML = paginated.length
+          ? `<ul style="list-style:none; padding-left:0;">
             ${paginated
               .map(
                 (u, idx) => `<li style="margin-bottom: 0.5rem;">
@@ -602,13 +561,13 @@ const updatetemproryslot = async (slot) => {
               )
               .join("")}
           </ul>`
-        : "<p>No students found.</p>";
+          : "<p>No students found.</p>";
 
-      // Pagination buttons
-      // Pagination buttons
-let paginationHTML = "";
-if (totalPages > 1) {
-  paginationHTML = `
+        // Pagination buttons
+        // Pagination buttons
+        let paginationHTML = "";
+        if (totalPages > 1) {
+          paginationHTML = `
     <div style="margin-top:10px; text-align:center;">
       <button type="button" id="prevPage" 
         style="background:#007bff; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-right:8px;" 
@@ -622,199 +581,178 @@ if (totalPages > 1) {
         Next ➡
       </button>
     </div>`;
-}
+        }
 
-      document.getElementById("userListContainer").innerHTML = listHTML + paginationHTML;
+        document.getElementById("userListContainer").innerHTML = listHTML + paginationHTML;
 
-      // Attach pagination events after rendering
-      const prevBtn = document.getElementById("prevPage");
-      const nextBtn = document.getElementById("nextPage");
-      if (prevBtn) prevBtn.addEventListener("click", () => { currentPage--; renderUserList(); });
-      if (nextBtn) nextBtn.addEventListener("click", () => { currentPage++; renderUserList(); });
-    };
+        // Attach pagination events after rendering
+        const prevBtn = document.getElementById("prevPage");
+        const nextBtn = document.getElementById("nextPage");
+        if (prevBtn)
+          prevBtn.addEventListener("click", () => {
+            currentPage--;
+            renderUserList();
+          });
+        if (nextBtn)
+          nextBtn.addEventListener("click", () => {
+            currentPage++;
+            renderUserList();
+          });
+      };
 
-    const dayLabelObj = daysOrder.find(d => d.abbr === slot.day);
-    
-    const currentYear = new Date().getFullYear();
+      const dayLabelObj = daysOrder.find((d) => d.abbr === slot.day);
 
-    const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
-    // const formattedDate = date.toISOString().split("T")[0];
-    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const currentYear = new Date().getFullYear();
 
-    // console.log(formattedDate);
-    
-    const locObj = locations.find((loc) => loc.name === slot.location);
-    const dayDisplay = dayLabelObj
-      ? `${dayLabelObj.label}` // e.g. "Mon, 21 Oct"
-      : slot.day;
-    // Initial Swal with a static search input + container for list
-    Swal.fire({
-      title: `${dayDisplay}<br>${slot.time}`,
-      html: `
+      const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
+      // const formattedDate = date.toISOString().split("T")[0];
+      const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+      // console.log(formattedDate);
+
+      const locObj = locations.find((loc) => loc.name === slot.location);
+      const dayDisplay = dayLabelObj
+        ? `${dayLabelObj.label}` // e.g. "Mon, 21 Oct"
+        : slot.day;
+      // Initial Swal with a static search input + container for list
+      Swal.fire({
+        title: `${dayDisplay}<br>${slot.time}`,
+        html: `
         <input type="text" id="userSearch" placeholder="🔍 Search student..." 
           style="width:100%; padding:6px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
         <div id="userListContainer"></div>
       `,
-      showCancelButton: true,
-      cancelButtonText: "Close",
-      showConfirmButton: true,
-      confirmButtonText: "Slot Update",
-      confirmButtonColor: "#28a745",
-      didRender: () => {
-        // First render
-        renderUserList();
-
-        // Search listener (doesn't destroy the input anymore)
-        document.getElementById("userSearch").addEventListener("input", (e) => {
-          searchQuery = e.target.value;
-          currentPage = 1; // reset to first page on new search
+        showCancelButton: true,
+        cancelButtonText: "Close",
+        showConfirmButton: true,
+        confirmButtonText: "Slot Update",
+        confirmButtonColor: "#28a745",
+        didRender: () => {
+          // First render
           renderUserList();
-        });
-      },
-      preConfirm: async () => {
-        const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
-        if (!selectedUserId) {
-          Swal.showValidationMessage("⚠️ Please select a student.");
-          return;
-        }
 
-        try {
-          const leaveResponse = await fetch(API_URLS.TIME_SLOT_UPDATE_BY_ADMIN, {
-            method: "POST",
-            headers: { 
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${TOKEN}`
-            },
-            body: JSON.stringify({
-              concept_id: slot.concept_id,
-              slot_id: slot.slot_id,
-              user_id: selectedUserId,
-              loc_id: locObj.id,
-              date: formattedDate,
-            }),
+          // Search listener (doesn't destroy the input anymore)
+          document.getElementById("userSearch").addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            currentPage = 1; // reset to first page on new search
+            renderUserList();
           });
-
-          const leaveData = await leaveResponse.json();
-          if (!leaveData.status) {
-            Swal.showValidationMessage(`⚠️ ${leaveData.message || "failed."}`);
+        },
+        preConfirm: async () => {
+          const selectedUserId = document.querySelector('input[name="slotUser"]:checked')?.value;
+          if (!selectedUserId) {
+            Swal.showValidationMessage("⚠️ Please select a student.");
+            return;
           }
-          return leaveData;
-        } catch (err) {
-          Swal.showValidationMessage(`⚠️ API request failed.`);
+
+          try {
+            const leaveResponse = await fetch(API_URLS.TIME_SLOT_UPDATE_BY_ADMIN, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${TOKEN}`,
+              },
+              body: JSON.stringify({
+                concept_id: slot.concept_id,
+                slot_id: slot.slot_id,
+                user_id: selectedUserId,
+                loc_id: locObj.id,
+                date: formattedDate,
+              }),
+            });
+
+            const leaveData = await leaveResponse.json();
+            if (!leaveData.status) {
+              Swal.showValidationMessage(`⚠️ ${leaveData.message || "failed."}`);
+            }
+            return leaveData;
+          } catch (err) {
+            Swal.showValidationMessage(`⚠️ API request failed.`);
+          }
+        },
+      }).then((result) => {
+        if (result.isConfirmed && result.value) {
+          Swal.fire({
+            icon: "success",
+            title: "Time Slot Changed successfully!",
+            confirmButtonColor: "#28a745",
+          }).then(() => {
+            fetchSlots();
+          });
         }
-      },
-    }).then((result) => {
-      if (result.isConfirmed && result.value) {
-        Swal.fire({
-          icon: "success",
-          title: "Time Slot Changed successfully!",
-          confirmButtonColor: "#28a745",
-        }).then(() => {
-          fetchSlots();
-        });
-      }
+      });
+    } catch (err) {
+      console.error("Error fetching users:", err);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to fetch students.",
+        confirmButtonColor: "#dc3545",
+      });
+    }
+  };
+
+  const LeaveTempDropdowns = () => {
+    const [data, setData] = useState({
+      leaves_without_temprory: [],
+      temprory_without_leave: [],
     });
+    const [loading, setLoading] = useState(true);
 
-  } catch (err) {
-    console.error("Error fetching users:", err);
-    Swal.fire({
-      icon: "error",
-      title: "Error",
-      text: "Failed to fetch students.",
-      confirmButtonColor: "#dc3545",
-    });
-  }
-};
-
-
-const LeaveTempDropdowns = () => {
-  const [data, setData] = useState({
-    leaves_without_temprory: [],
-    temprory_without_leave: [],
-  });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchLeaveTempData = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(
-          API_URLS.GET_LEAVE_TEMPRORY,
-          {
+    useEffect(() => {
+      const fetchLeaveTempData = async () => {
+        setLoading(true);
+        try {
+          const res = await fetch(API_URLS.GET_LEAVE_TEMPRORY, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({}),
-          }
-        );
-
-        const json = await res.json();
-
-        if (json.status) {
-          setData({
-            leaves_without_temprory: json.leaves_without_temprory || [],
-            temprory_without_leave: json.temprory_without_leave || [],
           });
+
+          const json = await res.json();
+
+          if (json.status) {
+            setData({
+              leaves_without_temprory: json.leaves_without_temprory || [],
+              temprory_without_leave: json.temprory_without_leave || [],
+            });
+          }
+        } catch (err) {
+          console.error("Error fetching leave/temp data:", err);
+        } finally {
+          setLoading(false);
         }
-      } catch (err) {
-        console.error("Error fetching leave/temp data:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchLeaveTempData();
-  }, []);
+      };
+      fetchLeaveTempData();
+    }, []);
 
-  if (loading)
-    return <Spinner animation="border" size="sm" style={{ marginLeft: "15px" }} />;
+    if (loading) return <Spinner animation="border" size="sm" style={{ marginLeft: "15px" }} />;
 
-      return (
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          {/* Leaves without Temporary */}
-          <Dropdown>
-            <Dropdown.Toggle variant="outline-danger" size="sm">
-              Leaves Applies <Badge bg="danger">{data.leaves_without_temprory.length}</Badge>
-            </Dropdown.Toggle>
+    return (
+      <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        {/* Leaves without Temporary */}
+        <Dropdown>
+          <Dropdown.Toggle variant="outline-danger" size="sm">
+            Leaves Applies <Badge bg="danger">{data.leaves_without_temprory.length}</Badge>
+          </Dropdown.Toggle>
 
-            <Dropdown.Menu>
-              {data.leaves_without_temprory.length > 0 ? (
-                data.leaves_without_temprory.map((item) => (
-                  <Dropdown.Item key={item.id}>
-                    {item.user_name}
-                  </Dropdown.Item>
-                ))
-              ) : (
-                <Dropdown.ItemText className="text-muted small">
-                  No unmatched leaves
-                </Dropdown.ItemText>
-              )}
-            </Dropdown.Menu>
-          </Dropdown>
+          <Dropdown.Menu>{data.leaves_without_temprory.length > 0 ? data.leaves_without_temprory.map((item) => <Dropdown.Item key={item.id}>{item.user_name}</Dropdown.Item>) : <Dropdown.ItemText className="text-muted small">No unmatched leaves</Dropdown.ItemText>}</Dropdown.Menu>
+        </Dropdown>
 
-          {/* Temporary without Leave */}
-          <Dropdown>
-            <Dropdown.Toggle variant="outline-warning" size="sm">
-              Temporary Applies <Badge bg="warning" text="dark">{data.temprory_without_leave.length}</Badge>
-            </Dropdown.Toggle>
+        {/* Temporary without Leave */}
+        <Dropdown>
+          <Dropdown.Toggle variant="outline-warning" size="sm">
+            Temporary Applies{" "}
+            <Badge bg="warning" text="dark">
+              {data.temprory_without_leave.length}
+            </Badge>
+          </Dropdown.Toggle>
 
-            <Dropdown.Menu>
-              {data.temprory_without_leave.length > 0 ? (
-                data.temprory_without_leave.map((item) => (
-                  <Dropdown.Item key={item.id}>
-                    {item.user_name}
-                  </Dropdown.Item>
-                ))
-              ) : (
-                <Dropdown.ItemText className="text-muted small">
-                  No unmatched temporaries
-                </Dropdown.ItemText>
-              )}
-            </Dropdown.Menu>
-          </Dropdown>
-        </div>
-      );
-    };
-
-
+          <Dropdown.Menu>{data.temprory_without_leave.length > 0 ? data.temprory_without_leave.map((item) => <Dropdown.Item key={item.id}>{item.user_name}</Dropdown.Item>) : <Dropdown.ItemText className="text-muted small">No unmatched temporaries</Dropdown.ItemText>}</Dropdown.Menu>
+        </Dropdown>
+      </div>
+    );
+  };
 
   const filteredData = tableData.filter((slot) => {
     const matchLocation = selectedLocation === "" || slot.location === selectedLocation || slot.location === "All";
@@ -831,83 +769,79 @@ const LeaveTempDropdowns = () => {
     groupedByConcept[slot.concept].push(slot);
   });
 
-  const conceptsToShow = selectedConcept
-    ? concepts.filter((c) => c.name === selectedConcept)
-    : concepts;
+  const conceptsToShow = selectedConcept ? concepts.filter((c) => c.name === selectedConcept) : concepts;
 
-  const visibleConcepts = isViewMode && conceptParam
-    ? conceptsToShow.filter(c => c.name.toLowerCase() === conceptParam.toLowerCase())
-    : conceptsToShow;
+  const visibleConcepts = isViewMode && conceptParam ? conceptsToShow.filter((c) => c.name.toLowerCase() === conceptParam.toLowerCase()) : conceptsToShow;
 
   return (
     <div className="container-fluid mt-3" id="pdf-content" style={{ backgroundColor: "white" }}>
-      {!isViewMode ? ( 
+      {!isViewMode ? (
         <>
-        <PageTitle activeMenu="Slot Schedule" motherMenu="Home" />
-        <Card className="mb-4">
-          <Card.Body className="py-4 px-0">
-            <Row className="align-items-center g-1">
-              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                <Form.Group>
-                  <Form.Select
-                    value={selectedLocation}
-                    onChange={(e) => {
-                      const locName = e.target.value;
-                      setSelectedLocation(locName);
-                      setSelectedConcept("");
-                      const locObj = locations.find((loc) => loc.name === locName);
-                      if (locObj) fetchConcepts(locObj.id);
-                      else setConcepts([]);
-                    }}
-                  >
-                  
-                    {locations.map((loc) => (
-                      <option key={loc.id} value={loc.name}>{loc.name}</option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                <Form.Group>
-                <Form.Select
-                    value={selectedConcept}
-                    onChange={(e) => {
-                      const conceptName = e.target.value;
-                      console.log("Selected concept:", conceptName);
-                      setSelectedConcept(conceptName);
-                      setActiveTab(conceptName); 
-                    }}
-                  >
-                    <option value="">All Concepts</option>
-                    {concepts.map((concept) => (
-                      <option key={concept.id} value={concept.name}>{concept.name}</option>
-                    ))}
-                  </Form.Select>
-
-                </Form.Group>
-              </Col>
-              <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
-                <Form.Group>
-                  <Form.Select
-                    value={selectedDay}
-                    onChange={(e) => setSelectedDay(e.target.value)}
-                  >
-                    <option value="All Days">All Days</option>
-                    {daysOrder.map((d, i) => (
-                      <option key={i} value={d.abbr}>{d.abbr}</option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              
-              </Col>
-              <Col xl={6} lg={6} md={6} sm={6} className="mb-3 text-end">
-                <Link id="print-btn" to={printLink} target="_blank"> 
-                  <Button variant="primary" > Print </Button> 
-                </Link>
-              </Col>
-            </Row>
-          </Card.Body>
-        </Card>
+          <PageTitle activeMenu="Slot Schedule" motherMenu="Home" />
+          <Card className="mb-4">
+            <Card.Body className="py-4 px-0">
+              <Row className="align-items-center g-1">
+                <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                  <Form.Group>
+                    <Form.Select
+                      value={selectedLocation}
+                      onChange={(e) => {
+                        const locName = e.target.value;
+                        setSelectedLocation(locName);
+                        setSelectedConcept("");
+                        const locObj = locations.find((loc) => loc.name === locName);
+                        if (locObj) fetchConcepts(locObj.id);
+                        else setConcepts([]);
+                      }}
+                    >
+                      {locations.map((loc) => (
+                        <option key={loc.id} value={loc.name}>
+                          {loc.name}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+                <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                  <Form.Group>
+                    <Form.Select
+                      value={selectedConcept}
+                      onChange={(e) => {
+                        const conceptName = e.target.value;
+                        console.log("Selected concept:", conceptName);
+                        setSelectedConcept(conceptName);
+                        setActiveTab(conceptName);
+                      }}
+                    >
+                      <option value="">All Concepts</option>
+                      {concepts.map((concept) => (
+                        <option key={concept.id} value={concept.name}>
+                          {concept.name}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+                <Col xl={2} lg={3} md={4} sm={6} className="mb-3">
+                  <Form.Group>
+                    <Form.Select value={selectedDay} onChange={(e) => setSelectedDay(e.target.value)}>
+                      <option value="All Days">All Days</option>
+                      {daysOrder.map((d, i) => (
+                        <option key={i} value={d.abbr}>
+                          {d.abbr}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+                <Col xl={6} lg={6} md={6} sm={6} className="mb-3 text-end">
+                  <Link id="print-btn" to={printLink} target="_blank">
+                    <Button variant="primary"> Print </Button>
+                  </Link>
+                </Col>
+              </Row>
+            </Card.Body>
+          </Card>
         </>
       ) : null}
       <Row className="mb-3">
@@ -953,9 +887,9 @@ const LeaveTempDropdowns = () => {
           </div>
         </Col>
         <Col xl={6} lg={6} md={6} sm={6} className="d-flex gap-2 justify-content-end">
-        {isViewMode ? 
-        <>
-          <style>{`
+          {isViewMode ? (
+            <>
+              <style>{`
             .no-print {
               display: flex;
               gap: 10px;
@@ -968,21 +902,20 @@ const LeaveTempDropdowns = () => {
               }
             }
           `}</style>
-            <div className="no-print">
-              <Button variant="danger" onClick={handleDownloadPDF}>
-                <i className="bi bi-filetype-pdf me-1"></i> Get PDF
-              </Button>
-              {/* <Button variant="secondary" onClick={handleDownloadScreenshot}>
+              <div className="no-print">
+                <Button variant="danger" onClick={handleDownloadPDF}>
+                  <i className="bi bi-filetype-pdf me-1"></i> Get PDF
+                </Button>
+                {/* <Button variant="secondary" onClick={handleDownloadScreenshot}>
                 <i className="bi bi-camera me-1"></i> Screenshot
               </Button> */}
-            </div>
-          
-        </>
-        : <LeaveTempDropdowns />
-        }
+              </div>
+            </>
+          ) : (
+            <LeaveTempDropdowns />
+          )}
         </Col>
-    </Row>
-
+      </Row>
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "2rem" }}>
@@ -990,13 +923,7 @@ const LeaveTempDropdowns = () => {
           <div>Loading slots...</div>
         </div>
       ) : (
-        <Tabs
-          activeKey={activeTab}
-          onSelect={(k) => setActiveTab(k || "")}
-          id="concept-tabs"
-          className="mb-3"
-          style = {{fontWeight: "700", fontSize: "16px"}}
-        >
+        <Tabs activeKey={activeTab} onSelect={(k) => setActiveTab(k || "")} id="concept-tabs" className="mb-3" style={{ fontWeight: "700", fontSize: "16px" }}>
           {visibleConcepts.map((concept) => {
             const conceptName = concept.name;
             const slotsForConcept = groupedByConcept[conceptName] || [];
@@ -1007,131 +934,125 @@ const LeaveTempDropdowns = () => {
             }, {});
 
             return (
-              
               <Tab eventKey={conceptName} title={conceptName} key={conceptName}>
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem" }}>
-                {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter(d => d.abbr === selectedDay)).map((dayObj, index) => {
-                      const dataForDay = groupedByDay[dayObj.abbr] || [];
-                      const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
-                      return (
-                        <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
-                          <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>
-                            <div
-                              style={{
-                                position: "sticky",
-                                top: 0,
-                                zIndex: 2, 
-                                backgroundColor: "#f8f9fa",
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                fontSize: "16px",
-                                padding: "0.75rem 1.25rem",
-                                borderBottom: "1px solid rgba(0,0,0,.125)",
-                                boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-                              }}
-                              id="custom-sticky"
-                            >
-                              <strong>{dayObj.label}</strong>
-                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                {totalStudentsForDay}
-                              </Badge>
-                            </div>
+                  {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter((d) => d.abbr === selectedDay)).map((dayObj, index) => {
+                    const dataForDay = groupedByDay[dayObj.abbr] || [];
+                    console.log("Data for concept:", conceptName, "Day:", dayObj.label, ":",  dataForDay);
+                    const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
+                    return (
+                      <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
+                        <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>
+                          <div
+                            style={{
+                              position: "sticky",
+                              top: 0,
+                              zIndex: 2,
+                              backgroundColor: "#f8f9fa",
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              fontSize: "16px",
+                              padding: "0.75rem 1.25rem",
+                              borderBottom: "1px solid rgba(0,0,0,.125)",
+                              boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+                            }}
+                            id="custom-sticky"
+                          >
+                            <strong>{dayObj.label}</strong>
+                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                              {totalStudentsForDay}
+                            </Badge>
+                          </div>
 
-                            <Card.Body style={{ padding: "0.5rem" }}>
-                              {dataForDay.length > 0 ? (
-                                dataForDay.map((slot, index2) => (
-                                  <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
-                                    <div style={{alignItems: "center", marginBottom: "0.25rem" }}>
-                                      <div style={{backgroundColor: "#1E73FF",fontSize:"13px", color:"white",display:"flex", justifyContent: "space-between", 
-                                        padding: "4px", borderRadius: "4px", alignItems: "center"
-                                      }}>
-                                   <small style={{ color: "#FFFFFF",  padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>
-                                        {slot.time}
-                                      </small>
+                          <Card.Body style={{ padding: "0.5rem" }}>
+                            {dataForDay.length > 0 ? (
+                              dataForDay.map((slot, index2) => (
+                                <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
+                                  <div style={{ alignItems: "center", marginBottom: "0.25rem" }}>
+                                    <div style={{ backgroundColor: "#1E73FF", fontSize: "13px", color: "white", display: "flex", justifyContent: "space-between", padding: "4px", borderRadius: "4px", alignItems: "center" }}>
+                                      <small style={{ color: "#FFFFFF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>{slot.time}</small>
                                       <div>
-                                      {!isViewMode ? (
-                                      <i className="bi bi-pencil-square"
-                                        style={{ cursor: "pointer" , padding: "3px"}}
-                                        onClick={async () => {
-                                        const dayLabel = daysOrder.find(d => d.abbr === slot.day)?.label || slot.day;
-                                          const newCapacityInput = window.prompt(
-                                            `Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`,
-                                            slot.max_capacity
-                                          );
+                                        {!isViewMode ? (
+                                          <i
+                                            className="bi bi-pencil-square"
+                                            style={{ cursor: "pointer", padding: "3px" }}
+                                            onClick={async () => {
+                                              const dayLabel = daysOrder.find((d) => d.abbr === slot.day)?.label || slot.day;
+                                              const newCapacityInput = window.prompt(`Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`, slot.max_capacity);
 
-                                          if (newCapacityInput === null) return; // User cancelled
+                                              if (newCapacityInput === null) return; // User cancelled
 
-                                          const newCapacity = Number(newCapacityInput);
+                                              const newCapacity = Number(newCapacityInput);
 
-                                          if (isNaN(newCapacity)) {
-                                            Swal.fire('Error', 'Please enter a valid number for capacity.', 'error');
-                                            return;
-                                          }
-
-                                          const current_occupancy = slot.permanant_count + slot.temporary_count;
-                                          if (newCapacity < current_occupancy) {
-                                            Swal.fire({
-                                              icon: 'error',
-                                              title: 'Invalid Capacity',
-                                              text: `Cannot set capacity to ${newCapacity} as it is below the current total occupancy of ${current_occupancy}.`,
-                                              confirmButtonColor: '#dc3545',
-                                            });
-                                            return;
-                                          }
-
-                                          try {
-                                            const res = await fetch(
-                                              API_URLS.UPDATE_CAPACITY,
-                                              {
-                                                method: "POST",
-                                                headers: {
-                                                  "Content-Type": "application/json",
-                                                  Authorization: `Bearer ${TOKEN}`,
-                                                },
-                                                body: JSON.stringify({
-                                                  slot_id: slot.slot_id,
-                                                  max_capacity: newCapacity,
-                                                }),
+                                              if (isNaN(newCapacity)) {
+                                                Swal.fire("Error", "Please enter a valid number for capacity.", "error");
+                                                return;
                                               }
-                                            );
 
-                                            const resData = await res.json();
+                                              const current_occupancy = slot.permanant_count + slot.temporary_count;
+                                              if (newCapacity < current_occupancy) {
+                                                Swal.fire({
+                                                  icon: "error",
+                                                  title: "Invalid Capacity",
+                                                  text: `Cannot set capacity to ${newCapacity} as it is below the current total occupancy of ${current_occupancy}.`,
+                                                  confirmButtonColor: "#dc3545",
+                                                });
+                                                return;
+                                              }
 
-                                            if (resData.status) {
-                                              Swal.fire({
-                                                icon: 'success',
-                                                title: 'Success!',
-                                                text: 'Capacity updated successfully!',
-                                              }).then(() => {
-                                                fetchSlots(); // Re-fetch data instead of reloading the whole page
-                                              });
-                                            } else {
-                                              Swal.fire({
-                                                icon: 'error',
-                                                title: 'Update Failed',
-                                                text: resData.message || 'An unknown error occurred.',
-                                              });
-                                            }
-                                          } catch (err) {
-                                            console.error(err);
-                                            Swal.fire('Error', 'An error occurred while updating capacity.', 'error');
-                                          }
-                                        }}></i>
-                                       ) : null}
-                                      <span>{slot.max_capacity}</span>
-                                      </div>
+                                              try {
+                                                const res = await fetch(API_URLS.UPDATE_CAPACITY, {
+                                                  method: "POST",
+                                                  headers: {
+                                                    "Content-Type": "application/json",
+                                                    Authorization: `Bearer ${TOKEN}`,
+                                                  },
+                                                  body: JSON.stringify({
+                                                    slot_id: slot.slot_id,
+                                                    max_capacity: newCapacity,
+                                                  }),
+                                                });
+
+                                                const resData = await res.json();
+
+                                                if (resData.status) {
+                                                  Swal.fire({
+                                                    icon: "success",
+                                                    title: "Success!",
+                                                    text: "Capacity updated successfully!",
+                                                  }).then(() => {
+                                                    fetchSlots(); // Re-fetch data instead of reloading the whole page
+                                                  });
+                                                } else {
+                                                  Swal.fire({
+                                                    icon: "error",
+                                                    title: "Update Failed",
+                                                    text: resData.message || "An unknown error occurred.",
+                                                  });
+                                                }
+                                              } catch (err) {
+                                                console.error(err);
+                                                Swal.fire("Error", "An error occurred while updating capacity.", "error");
+                                              }
+                                            }}
+                                          ></i>
+                                        ) : null}
+                                        <span>
+                                          {slot.permanant_count + slot.temporary_count}/{slot.max_capacity}
+                                        </span>
                                       </div>
                                     </div>
-                                     <div
-                                        style={{
-                                          fontWeight: "bold",
-                                          borderRadius: "0.25rem",
-                                          marginTop: "10px",
-                                          gap: "8px",
-                                        }}
-                                      >
-                                     {slot.staff != '' ? (
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontWeight: "bold",
+                                      borderRadius: "0.25rem",
+                                      marginTop: "10px",
+                                      gap: "8px",
+                                    }}
+                                  >
+                                    {slot.staff != "" ? (
                                       <div
                                         style={{
                                           display: "flex",
@@ -1156,88 +1077,77 @@ const LeaveTempDropdowns = () => {
                                       </div>
                                     ) : null}
 
-                                         <div style={{
-                                          display: "flex",
-                                          justifyContent: "space-between",
-                                          alignItems: "center",
-                                          marginBottom: "10px",
-                                           color: "black"
-                                        }}>
-                                          <span style={{color: "rgb(30, 115, 255)"}}>Permanent</span>
-                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
-                                          </Badge>
-                                            </div>
-                                            <div style={{
-                                              display: "flex",
-                                              justifyContent: "space-between",
-                                              alignItems: "center",
-                                              marginBottom: "10px",
-                                              cursor: "pointer" ,
-                                              color: "black" 
-                                              
-                                            }}  onClick={() => !isViewMode && updatetemproryslot(slot)} >
-                                              <span style={{color: "brown"}}>Temporary</span>
-                                              <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                                {!isViewMode ? ( 
-                                                  <span style={{ fontWeight: "bold" }}>+</span>
-                                                ) : null}
-                                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                                {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
-                                              </Badge>
-                                          </div>
-                                        </div>
-                                      <div
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        marginBottom: "10px",
+                                        color: "black",
+                                      }}
+                                    >
+                                      <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
+                                      <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                        {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
+                                      </Badge>
+                                    </div>
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        marginBottom: "10px",
+                                        cursor: "pointer",
+                                        color: "black",
+                                      }}
+                                      onClick={() => !isViewMode && updatetemproryslot(slot)}
+                                    >
+                                      <span style={{ color: "brown" }}>Temporary</span>
+                                      <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                        {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
+                                        <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                          {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
+                                        </Badge>
+                                      </div>
+                                    </div>
+                                    <div
                                       style={{
                                         display: "flex",
                                         justifyContent: "space-between",
                                         alignItems: "center",
                                         color: "black",
-                                        cursor: "pointer" 
+                                        cursor: "pointer",
                                       }}
-                                      onClick={() => !isViewMode && handleLeaveClick(slot)} 
+                                      onClick={() => !isViewMode && handleLeaveClick(slot)}
                                     >
-                                      <span style={{color: "rgb(255, 77, 77)"}}>Leave</span>
+                                      <span style={{ color: "rgb(255, 77, 77)" }}>Leave</span>
                                       <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                      {!isViewMode ? ( 
-                                        <span style={{ fontWeight: "bold" }}>+</span>
-                                      ) : null}
-                                        <Badge
-                                          bg="secondary"
-                                          style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}
-                                        >
-                                          {slot.leave_count}
+                                        {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
+                                        <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                          {typeof slot.staff_leave_count !== "undefined" ? slot.staff_leave_count : slot.leave_count}
                                         </Badge>
                                       </div>
                                     </div>
-                                      </div>
-                                    {slot.details && renderStudentNames(slot.details)}
                                   </div>
-                                ))
-                              ) : (
-                                <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>
-                                  No slots for this day.
+                                  {slot.details && renderStudentNames(slot.details)}
                                 </div>
-                              )}
-                            </Card.Body>
-                            
-                          </Card>
-                          
-                        </div>
-                      );
+                              ))
+                            ) : (
+                              <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>No slots for this day.</div>
+                            )}
+                          </Card.Body>
+                        </Card>
+                      </div>
+                    );
                   })}
-
                 </div>
               </Tab>
             );
           })}
         </Tabs>
-        
       )}
-      
     </div>
   );
-  
 };
 
 export default SlotSchedule;
