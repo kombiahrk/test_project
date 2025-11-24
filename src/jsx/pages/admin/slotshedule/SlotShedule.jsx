@@ -13,6 +13,23 @@ import jsPDF from "jspdf";
 import PageTitle from "../../../layouts/PageTitle";
 
 const SlotSchedule = () => {
+  const get24HourTime = (timeStr) => {
+    if (!timeStr) return "00:00";
+    const [time, modifier] = timeStr.split(' ');
+    if (!time || !modifier) return "00:00";
+    let [hours, minutes] = time.split(':');
+    if (!hours || !minutes) return "00:00";
+
+    if (hours === '12') {
+        hours = '00';
+    }
+
+    if (modifier.toUpperCase() === 'PM') {
+        hours = parseInt(hours, 10) + 12;
+    }
+
+    return `${String(hours).padStart(2, '0')}:${minutes}`;
+  };
   const urlParams = new URLSearchParams(window.location.search);
   const isViewMode = urlParams.get("view-mode") === "on";
   const conceptParam = decodeURIComponent((urlParams.get("concept") || "").replace(/\+/g, " ")).trim();
@@ -947,6 +964,13 @@ const SlotSchedule = () => {
                 <div style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", paddingBottom: "1rem" }}>
                   {(selectedDay === "All Days" ? daysOrder.slice(0, 7) : daysOrder.filter((d) => d.abbr === selectedDay)).map((dayObj, index) => {
                     const dataForDay = groupedByDay[dayObj.abbr] || [];
+                    dataForDay.sort((a, b) => {
+                      const startTimeA = get24HourTime(a.time.split(" - ")[0]);
+                      const startTimeB = get24HourTime(b.time.split(" - ")[0]);
+                      if (startTimeA < startTimeB) return -1;
+                      if (startTimeA > startTimeB) return 1;
+                      return 0;
+                    });
                     const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
                     return (
                       <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
