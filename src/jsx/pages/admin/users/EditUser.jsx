@@ -1004,6 +1004,23 @@ const EditUser = () => {
       return { ...prev, selectedBooks: updatedBooks };
     });
   };
+
+  const assignedTimeslotIds = useMemo(() => {
+    const ids = [];
+    if (formData.courseDetails) {
+      for (const courseName in formData.courseDetails) {
+        const course = formData.courseDetails[courseName];
+        if (course.isActive && course.slots) {
+          course.slots.forEach((slot) => {
+            if (slot.timeslotId) {
+              ids.push(slot.timeslotId);
+            }
+          });
+        }
+      }
+    }
+    return ids;
+  }, [formData.courseDetails]);
   const handleCourseToggle = (courseName) => {
     setFormData((prev) => {
       const newCourseDetails = { ...prev.courseDetails };
@@ -1947,7 +1964,7 @@ const EditUser = () => {
                 >
                   <h2 style={{ fontSize: "15px" }}>Timeslots for Premium Students</h2>
 
-                  <Select isMulti options={timeslots.filter((slot) => !selectedSlots.some((s) => s.value === slot.value))} value={selectedSlots} onChange={setSelectedSlots} isOptionDisabled={(option) => option.isDisabled} placeholder="Choose time slots..." />
+                  <Select isMulti options={timeslots.filter((slot) => !selectedSlots.some((s) => s.value === slot.value))} value={selectedSlots} onChange={setSelectedSlots} isOptionDisabled={(option) => option.isDisabled || assignedTimeslotIds.includes(option.value)} placeholder="Choose time slots..." />
 
                   {/* --- Update Button --- */}
                   <Button
