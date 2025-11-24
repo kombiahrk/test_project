@@ -715,8 +715,8 @@ const CreateUser = () => {
     console.log("Form Data STATE Submitted:", formData);
 
     // Basic validations
-    if (!formData.name || !formData.email || !rollNoFromServer) {
-      alert("Name, Email, and Roll No are required fields.");
+    if (!formData.name || !rollNoFromServer) {
+      alert("Name, and Roll No are required fields.");
       return;
     }
 
@@ -1026,7 +1026,6 @@ const CreateUser = () => {
                     onChange={handleChange}
                     required
                   >
-                    <option value="">User Type</option>
                     <option value="student">Student</option>
                     <option value="admin">Admin</option>
                     <option value="staff">Faculty</option>
@@ -1140,6 +1139,7 @@ const CreateUser = () => {
                     className="form-control"
                     placeholderText="Select date"
                     maxDate={new Date()}
+                    required
                   />
                 </Form.Group>
               </Col>
@@ -1160,7 +1160,7 @@ const CreateUser = () => {
                   />
 
                   <Form.Group>
-                    <Form.Label>E-mail Address <span className="text-danger">*</span></Form.Label>
+                    <Form.Label>E-mail Address</Form.Label>
                     <Form.Control
                       type="email"
                       name="email"
@@ -1604,6 +1604,7 @@ const CreateUser = () => {
                     className="form-control"
                     placeholderText="Select date"
                     maxDate={new Date()}
+                    required
                   />
                 </Form.Group>
               </Col>
@@ -1661,7 +1662,7 @@ const CreateUser = () => {
 
               <Col md={4} className="mb-3">
                 <Form.Group>
-                  <Form.Label>Contact <span className="text-danger">*</span></Form.Label>
+                  <Form.Label>Contact </Form.Label>
                   <Form.Control
                     type="tel"
                     name="contact_1"
@@ -1673,7 +1674,7 @@ const CreateUser = () => {
                         contact_1: onlyNumbers,
                       }));
                     }}
-                    required
+                    // required
                     maxLength={10}
                   />
                 </Form.Group>
@@ -1735,7 +1736,7 @@ const CreateUser = () => {
               </Col>
               <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Choose Student Photo (Max : 3MB) <span className="text-danger">*</span></Form.Label>
+                  <Form.Label>Choose Student Photo (Max : 3MB) </Form.Label>
                   <Form.Control
                     type="file"
                     name="studentPhoto"
@@ -1754,7 +1755,7 @@ const CreateUser = () => {
                         handleChange(e);
                       }
                     }}
-                    required
+                    // required
                   />
                 </Form.Group>
               </Col>
