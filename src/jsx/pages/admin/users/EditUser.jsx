@@ -313,6 +313,45 @@ const EditUser = () => {
         const timeslotData = await timeslotRes.json();
         let formattedTimeslots = [];
         if (timeslotData.status && Array.isArray(timeslotData.data)) {
+          const dayOrder = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          const get24HourTime = (timeStr) => {
+            if (!timeStr) return "00:00";
+            const [time, modifier] = timeStr.split(' ');
+            if (!time || !modifier) return "00:00";
+            let [hours, minutes] = time.split(':');
+            if (!hours || !minutes) return "00:00";
+
+            if (hours === '12') {
+                hours = '00';
+            }
+
+            if (modifier.toUpperCase() === 'PM') {
+                hours = parseInt(hours, 10) + 12;
+            }
+
+            return `${String(hours).padStart(2, '0')}:${minutes}`;
+          };
+
+          timeslotData.data.sort((a, b) => {
+            const conceptNameA = a.concept ? a.concept.name.toLowerCase() : "";
+            const conceptNameB = b.concept ? b.concept.name.toLowerCase() : "";
+            if (conceptNameA < conceptNameB) return -1;
+            if (conceptNameA > conceptNameB) return 1;
+
+            const dayIndexA = dayOrder.indexOf(a.day);
+            const dayIndexB = dayOrder.indexOf(b.day);
+            if (dayIndexA < dayIndexB) return -1;
+            if (dayIndexA > dayIndexB) return 1;
+
+            const startTimeA = get24HourTime(a.slot.split(' - ')[0]);
+            const startTimeB = get24HourTime(b.slot.split(' - ')[0]);
+
+            if (startTimeA < startTimeB) return -1;
+            if (startTimeA > startTimeB) return 1;
+
+            return 0;
+          });
+          
           formattedTimeslots = timeslotData.data.map((slot) => ({
             value: slot.id,
             label: `${slot.concept ? slot.concept.name + " | " : ""}${slot.day} | ${slot.slot} | (${slot.current_occupancy}/${slot.max_capacity}) `,
