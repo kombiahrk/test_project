@@ -194,10 +194,10 @@ const EnterAttendance = () => {
     }));
   };
 
-  const handleAttendanceChange = (studentId, field, value) => {
+  const handleAttendanceChange = (studentId, timeSlotId, field, value) => {
     setStudents((prev) =>
       prev.map((s) => {
-        if (s.id !== studentId) return s;
+        if (s.id !== studentId || s.timeslot_id !== timeSlotId) return s;
 
         let updatedStudent = { ...s, [field]: value };
 
@@ -219,12 +219,12 @@ const EnterAttendance = () => {
 
   };
 
-  const handleAdjustScore = (studentId, operation, value) => {
+  const handleAdjustScore = (studentId, timeSlotId, operation, value) => {
     const amount = parseInt(value, 10);
     if (isNaN(amount)) return;
     setStudents((prev) =>
       prev.map((s) => {
-        if (s.id === studentId) {
+        if (s.id === studentId && s.timeslot_id === timeSlotId) {
           const currentScore = parseInt(s.score, 10) || 0;
           const newScore =
             operation === "add"
@@ -285,6 +285,7 @@ const EnterAttendance = () => {
           name: student.name || "Unknown",
           calibre: student.level || "N/A",
           timeslot_id: student.timeslot_id, // Store the timeslot_id
+          staff_id: student.staff_id || "N/A", // Store the staff_id
           slot_time: student.slot_time || "N/A", // New: Store the slot_time
           staff_name: student.staff_name || "N/A", // New: Store the staff_name
           present: "0",
@@ -329,7 +330,7 @@ const EnterAttendance = () => {
         user_id: parseInt(s.id, 10),
         concept_id: parseInt(filters.conceptId, 10),
         location_id: parseInt(filters.locationId, 10),
-        staff_id: filters.staffId ? parseInt(filters.staffId, 10) : null,
+        staff_id: parseInt(s.staff_id, 10) || null,
         timeslot_id: parseInt(s.timeslot_id, 10),
         present: "1",
         hours: parseInt(s.hours, 10) || 0,
@@ -634,6 +635,9 @@ const EnterAttendance = () => {
                   <thead className="table-light">
                     {" "}
                     <tr>
+                      <th className="text-center" style={{ width: "50px" }}>
+                        #
+                      </th>
                       <th>Branch</th>
                       <th>Roll Number</th>
                       <th>Name</th>
@@ -658,7 +662,10 @@ const EnterAttendance = () => {
                       </tr>
                     ) : filteredStudents.length > 0 ? (
                       filteredStudents.map((student) => (
-                        <tr key={student.id}>
+                        <tr key={`${student.id}-${student.timeslot_id}`}>
+                          <td className="text-center align-middle">
+                            {filteredStudents.indexOf(student) + 1}
+                          </td>
                           <td className="align-middle">
                             {student.branch_name}
                           </td>
@@ -675,6 +682,7 @@ const EnterAttendance = () => {
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "present",
                                   e.target.checked ? "1" : "0"
                                 )
@@ -686,13 +694,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="1"
-                              name={`hours-${student.id}`}
+                              name={`hours-${student.id}-${student.timeslot_id}`}
                               value="1"
                               checked={student.hours === "1"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "hours",
                                   e.target.value
                                 )
@@ -702,13 +711,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="2"
-                              name={`hours-${student.id}`}
+                              name={`hours-${student.id}-${student.timeslot_id}`}
                               value="2"
                               checked={student.hours === "2"}
                               disabled="true"
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "hours",
                                   e.target.value
                                 )
@@ -720,13 +730,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="1"
-                              name={`time-${student.id}`}
+                              name={`time-${student.id}-${student.timeslot_id}`}
                               value="1"
                               checked={student.time === "1"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "time",
                                   e.target.value
                                 )
@@ -736,13 +747,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="0"
-                              name={`time-${student.id}`}
+                              name={`time-${student.id}-${student.timeslot_id}`}
                               value="0"
                               checked={student.time === "0"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "time",
                                   e.target.value
                                 )
@@ -754,13 +766,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="1"
-                              name={`hw-${student.id}`}
+                              name={`hw-${student.id}-${student.timeslot_id}`}
                               value="1"
                               checked={student.hw === "1"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "hw",
                                   e.target.value
                                 )
@@ -770,13 +783,14 @@ const EnterAttendance = () => {
                               inline
                               type="radio"
                               label="0"
-                              name={`hw-${student.id}`}
+                              name={`hw-${student.id}-${student.timeslot_id}`}
                               value="0"
                               checked={student.hw === "0"}
                               disabled={student.present !== "1"}
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "hw",
                                   e.target.value
                                 )
@@ -804,6 +818,7 @@ const EnterAttendance = () => {
                                 onChange={(e) => {
                                   handleAdjustScore(
                                     student.id,
+                                    student.timeslot_id,
                                     "add",
                                     e.target.value
                                   );
@@ -827,6 +842,7 @@ const EnterAttendance = () => {
                                 onChange={(e) => {
                                   handleAdjustScore(
                                     student.id,
+                                    student.timeslot_id,
                                     "subtract",
                                     e.target.value
                                   );
@@ -857,6 +873,7 @@ const EnterAttendance = () => {
                               onChange={(e) =>
                                 handleAttendanceChange(
                                   student.id,
+                                  student.timeslot_id,
                                   "rough_work",
                                   e.target.value
                                 )
