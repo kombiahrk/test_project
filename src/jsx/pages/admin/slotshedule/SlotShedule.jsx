@@ -971,6 +971,26 @@ const SlotSchedule = () => {
                       if (startTimeA > startTimeB) return 1;
                       return 0;
                     });
+
+                    const groupedByTime = dataForDay.reduce((acc, slot) => {
+                      const time = slot.time;
+                      if (!acc[time]) {
+                        acc[time] = {
+                          time: slot.time,
+                          slot_id: slot.slot_id,
+                          concept_id: slot.concept_id,
+                          max_capacity: slot.max_capacity,
+                          permanant_count: slot.permanant_count,
+                          temporary_count: slot.temporary_count,
+                          leave_count: slot.leave_count,
+                          staffs: [],
+                        };
+                      }
+                      acc[time].staffs.push(slot);
+                      return acc;
+                    }, {});
+
+                    const dataForDayGroupedByTime = Object.values(groupedByTime);
                     const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
                     return (
                       <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
@@ -998,20 +1018,20 @@ const SlotSchedule = () => {
                           </div>
 
                           <Card.Body style={{ padding: "0.5rem" }}>
-                            {dataForDay.length > 0 ? (
-                              dataForDay.map((slot, index2) => (
+                            {dataForDayGroupedByTime.length > 0 ? (
+                              dataForDayGroupedByTime.map((timeSlotGroup, index2) => (
                                 <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
                                   <div style={{ alignItems: "center", marginBottom: "0.25rem" }}>
                                     <div style={{ backgroundColor: "#1E73FF", fontSize: "13px", color: "white", display: "flex", justifyContent: "space-between", padding: "4px", borderRadius: "4px", alignItems: "center" }}>
-                                      <small style={{ color: "#FFFFFF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>{slot.time}</small>
+                                      <small style={{ color: "#FFFFFF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>{timeSlotGroup.time}</small>
                                       <div>
                                         {!isViewMode ? (
                                           <i
                                             className="bi bi-pencil-square"
                                             style={{ cursor: "pointer", padding: "3px" }}
                                             onClick={async () => {
-                                              const dayLabel = daysOrder.find((d) => d.abbr === slot.day)?.label || slot.day;
-                                              const newCapacityInput = window.prompt(`Day: ${dayLabel}\nSlot: ${slot.time}\nEnter new capacity:`, slot.max_capacity);
+                                              const dayLabel = daysOrder.find((d) => d.abbr === timeSlotGroup.staffs[0].day)?.label || timeSlotGroup.staffs[0].day;
+                                              const newCapacityInput = window.prompt(`Day: ${dayLabel}\nSlot: ${timeSlotGroup.time}\nEnter new capacity:`, timeSlotGroup.max_capacity);
 
                                               if (newCapacityInput === null) return; // User cancelled
 
@@ -1022,7 +1042,7 @@ const SlotSchedule = () => {
                                                 return;
                                               }
 
-                                              const current_occupancy = slot.permanant_count + slot.temporary_count;
+                                              const current_occupancy = timeSlotGroup.permanant_count + timeSlotGroup.temporary_count;
                                               if (newCapacity < current_occupancy) {
                                                 Swal.fire({
                                                   icon: "error",
@@ -1041,7 +1061,7 @@ const SlotSchedule = () => {
                                                     Authorization: `Bearer ${TOKEN}`,
                                                   },
                                                   body: JSON.stringify({
-                                                    slot_id: slot.slot_id,
+                                                    slot_id: timeSlotGroup.slot_id,
                                                     max_capacity: newCapacity,
                                                   }),
                                                 });
@@ -1071,97 +1091,101 @@ const SlotSchedule = () => {
                                           ></i>
                                         ) : null}
                                         <span>
-                                          {slot.permanant_count + slot.temporary_count}/{slot.max_capacity}
+                                          {timeSlotGroup.permanant_count + timeSlotGroup.temporary_count}/{timeSlotGroup.max_capacity}
                                         </span>
                                       </div>
                                     </div>
                                   </div>
-                                  <div
-                                    style={{
-                                      fontWeight: "bold",
-                                      borderRadius: "0.25rem",
-                                      marginTop: "10px",
-                                      gap: "8px",
-                                    }}
-                                  >
-                                    {slot.staff != "" ? (
+                                  {timeSlotGroup.staffs.map((slot, staffIndex) => (
+                                    <div key={staffIndex} style={{ marginBottom: "0.2rem", padding: "0.2rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
                                       <div
                                         style={{
-                                          display: "flex",
-                                          backgroundColor: "#ffb84d",
-                                          justifyContent: "space-between",
-                                          alignItems: "center",
-                                          marginBottom: "10px",
-                                          color: "#4680ff",
-                                          paddingRight: "7px",
-                                          paddingLeft: "7px",
-                                          paddingBottom: "3px",
-                                          paddingTop: "3px",
-                                          borderRadius: "4px",
+                                          fontWeight: "bold",
+                                          borderRadius: "0.25rem",
+                                          marginTop: "1px",
+                                          gap: "8px",
                                         }}
                                       >
-                                        <span>{slot.staff}</span>
-                                        <div>
+                                        {slot.staff != "" ? (
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              backgroundColor: "#ffb84d",
+                                              justifyContent: "space-between",
+                                              alignItems: "center",
+                                              marginBottom: "10px",
+                                              color: "#4680ff",
+                                              paddingRight: "7px",
+                                              paddingLeft: "7px",
+                                              paddingBottom: "3px",
+                                              paddingTop: "3px",
+                                              borderRadius: "4px",
+                                            }}
+                                          >
+                                            <span>{slot.staff}</span>
+                                            <div>
+                                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                                {slot.students}
+                                              </Badge>
+                                            </div>
+                                          </div>
+                                        ) : null}
+
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            marginBottom: "10px",
+                                            color: "black",
+                                          }}
+                                        >
+                                          <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                            {slot.students}
+                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
                                           </Badge>
                                         </div>
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            marginBottom: "10px",
+                                            cursor: "pointer",
+                                            color: "black",
+                                          }}
+                                          onClick={() => !isViewMode && updatetemproryslot(slot)}
+                                        >
+                                          <span style={{ color: "brown" }}>Temporary</span>
+                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                            {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
+                                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                              {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
+                                            </Badge>
+                                          </div>
+                                        </div>
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            color: "black",
+                                            cursor: "pointer",
+                                          }}
+                                          onClick={() => !isViewMode && handleLeaveClick(slot)}
+                                        >
+                                          <span style={{ color: "rgb(255, 77, 77)" }}>Leave</span>
+                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                            {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
+                                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                              {typeof slot.staff_leave_count !== "undefined" ? slot.staff_leave_count : slot.leave_count}
+                                            </Badge>
+                                          </div>
+                                        </div>
                                       </div>
-                                    ) : null}
-
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        marginBottom: "10px",
-                                        color: "black",
-                                      }}
-                                    >
-                                      <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
-                                      <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                        {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
-                                      </Badge>
+                                      {slot.details && renderStudentNames(slot.details)}
                                     </div>
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        marginBottom: "10px",
-                                        cursor: "pointer",
-                                        color: "black",
-                                      }}
-                                      onClick={() => !isViewMode && updatetemproryslot(slot)}
-                                    >
-                                      <span style={{ color: "brown" }}>Temporary</span>
-                                      <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                        {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
-                                        <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                          {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
-                                        </Badge>
-                                      </div>
-                                    </div>
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        color: "black",
-                                        cursor: "pointer",
-                                      }}
-                                      onClick={() => !isViewMode && handleLeaveClick(slot)}
-                                    >
-                                      <span style={{ color: "rgb(255, 77, 77)" }}>Leave</span>
-                                      <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                        {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
-                                        <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                          {typeof slot.staff_leave_count !== "undefined" ? slot.staff_leave_count : slot.leave_count}
-                                        </Badge>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  {slot.details && renderStudentNames(slot.details)}
+                                  ))}
                                 </div>
                               ))
                             ) : (
