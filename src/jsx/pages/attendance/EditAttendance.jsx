@@ -309,25 +309,23 @@ const EditAttendance = () => {
   };
 
   const handleDownload = async () => {
-    if (!filters.dateFrom || !filters.dateTo || !filters.topConceptId) {
+    if (!filters.dateFrom || !filters.dateTo || !filters.topLocationId || !filters.topConceptId) {
       Swal.fire(
         "Missing Info",
-        "Please select From Date, To Date, and a Concept to download.",
+        "Please select From Date, To Date, a Location and a Concept to download.",
         "warning"
       );
       return;
     }
     setIsLoading((prev) => ({ ...prev, downloading: true }));
     try {
-      const from_date = filters.dateFrom.toISOString().split("T")[0];
-      const to_date = filters.dateTo.toISOString().split("T")[0];
+      const from_date = filters.dateFrom.toLocaleDateString("en-CA");
+      const to_date = filters.dateTo.toLocaleDateString("en-CA");
       const url = new URL(API_URLS.ATTENDANCE_DOWNLOAD);
       url.searchParams.append("from_date", from_date);
       url.searchParams.append("to_date", to_date);
-      url.searchParams.append("concept_id", filters.topConceptId);
-      if (filters.topLocationId) {
-        url.searchParams.append("location_id", filters.topLocationId);
-      }
+      url.searchParams.append("location_id", filters.topLocationId || "");
+      url.searchParams.append("concept_id", filters.topConceptId || "");
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${TOKEN}` },
       });
