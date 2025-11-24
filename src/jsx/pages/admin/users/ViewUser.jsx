@@ -119,7 +119,6 @@ const ViewUser = () => {
         if (res.data?.status) {
           setLevelBookIssues(res.data.level_book_issue || []);
           setLastLevelBookDiff(res.data.level_bi_last_date || null);
-          console.log(res.data.slot_data);
           if (res.data.slot_data && Array.isArray(res.data.slot_data)) {
             const formattedSlots = res.data.slot_data.filter(Boolean).slice(0, 2).join(", ");
 
