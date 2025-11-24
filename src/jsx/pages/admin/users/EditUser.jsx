@@ -92,6 +92,9 @@ const CourseAssignmentBox = ({ course, isActive, onToggle, onSlotChange, allStaf
       fullSlot: "",
       from: "",
       to: "",
+      faculty: "",
+      timeslotId: "",
+      staffId: "",
     };
     onSlotChange(course.name, index, updatedSlot);
   };
@@ -99,7 +102,22 @@ const CourseAssignmentBox = ({ course, isActive, onToggle, onSlotChange, allStaf
   const handleTimeChange = (index, slotId) => {
     const selectedDay = slots[index].day;
 
-    if (!selectedDay || !slotId) return;
+    if (!selectedDay) return;
+
+    if (!slotId) {
+      // If "Select Time" is chosen, clear the slot details
+      const updatedSlot = {
+        ...slots[index],
+        fullSlot: "",
+        from: "",
+        to: "",
+        timeslotId: "",
+        faculty: "",
+        staffId: "",
+      };
+      onSlotChange(course.name, index, updatedSlot);
+      return;
+    }
 
     const selectedTimeslot = allTimeslots.find((ts) => ts.id === parseInt(slotId));
 
@@ -990,6 +1008,7 @@ const EditUser = () => {
       }
       updatedSlots[slotIndex] = slotData;
       course.slots = updatedSlots;
+      console.log("Updated Slots:", updatedSlots);
       newCourseDetails[courseName] = course;
 
       return {
@@ -1029,7 +1048,7 @@ const EditUser = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form Data STATE Submitted for Edit:", formData);
+    // console.log("Form Data STATE Submitted for Edit:", formData);
     // !formData.email
     if (!formData.name || !formData.roll_no) {
       alert("Name, Email, and Roll No are required fields.");
@@ -1163,7 +1182,7 @@ const EditUser = () => {
         return;
       }
     }
-    console.log("FormData contents being sent for update:");
+    // console.log("FormData contents being sent for update:");
 
     if (formData.type === "staff" && Array.isArray(formData.menus)) {
       submitData.append("allowed_menus", formData.menus.join(","));
@@ -1224,9 +1243,9 @@ const EditUser = () => {
       }
     }
 
-    for (let pair of submitData.entries()) {
-      console.log(pair[0] + ": " + pair[1]);
-    }
+    // for (let pair of submitData.entries()) {
+    //   console.log(pair[0] + ": " + pair[1]);
+    // }
     try {
       const response = await axios.post(API_URLS.UPDATE_USER, submitData, {
         headers: {
