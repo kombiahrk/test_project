@@ -217,7 +217,7 @@ const EditAttendance = () => {
         // }
 
         const dayName = filters.searchDate.toLocaleDateString("en-US", { weekday: "long" });
-        setDayInfo({ day: dayName, totalEntries: apiResponse.total || 0 });
+        setDayInfo({ day: dayName, totalEntries: apiResponse.length || 0 });
       } else {
         throw new Error(data.message || "Failed to fetch records.");
       }
