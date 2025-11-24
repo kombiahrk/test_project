@@ -279,6 +279,7 @@ const EnterAttendance = () => {
         const formattedStudents = studentList.map((student) => ({
           id: student.id,
           roll_no: student.roll_no || "N/A",
+          plan_month: student.plan_month > 0 ? student.plan_month : 0,
           branch_name:
             locations.find((loc) => loc.id == filters.locationId)?.name ||
             "N/A",
@@ -385,6 +386,7 @@ const EnterAttendance = () => {
     const headers = [
       "Branch",
       "Roll Number",
+      "Plan Month",
       "Name",
       "Calibre",
       'Slot Time',
@@ -398,6 +400,7 @@ const EnterAttendance = () => {
     const rows = filteredStudents.map((s) => [
       s.branch_name,
       s.roll_no,
+      s.plan_month,
       s.name,
       s.calibre,
       s.slot_time,
@@ -635,11 +638,11 @@ const EnterAttendance = () => {
                   <thead className="table-light">
                     {" "}
                     <tr>
-                      <th className="text-center" style={{ width: "50px" }}>
+                      {/* <th className="text-center" style={{ width: "50px" }}>
                         #
-                      </th>
+                      </th> */}
                       <th>Branch</th>
-                      <th>Roll Number</th>
+                      <th>Plan</th>
                       <th>Name</th>
                       <th>Calibre</th>
                       <th>Slot Time</th>
@@ -663,13 +666,13 @@ const EnterAttendance = () => {
                     ) : filteredStudents.length > 0 ? (
                       filteredStudents.map((student) => (
                         <tr key={`${student.id}-${student.timeslot_id}`}>
-                          <td className="text-center align-middle">
+                          {/* <td className="text-center align-middle">
                             {filteredStudents.indexOf(student) + 1}
-                          </td>
+                          </td> */}
                           <td className="align-middle">
                             {student.branch_name}
                           </td>
-                          <td className="align-middle">{student.roll_no}</td>
+                          <td className="align-middle">{student.plan_month}</td>
                           <td className="align-middle">{student.name}</td>
                           <td className="align-middle">{student.calibre}</td>
                           <td className="align-middle">{student.slot_time}</td>
