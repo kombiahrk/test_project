@@ -1135,7 +1135,7 @@ const CreateUser = () => {
                       handleChange({
                         target: {
                           name: "doj",
-                          value: date.toISOString().split("T")[0],
+                          value: date.toLocaleDateString("en-CA"),
                         },
                       })
                     }
@@ -1600,7 +1600,7 @@ const CreateUser = () => {
                       handleChange({
                         target: {
                           name: "dob",
-                          value: date.toISOString().split("T")[0],
+                          value: date.toLocaleDateString("en-CA"),
                         },
                       })
                     }

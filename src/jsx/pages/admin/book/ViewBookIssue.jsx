@@ -299,7 +299,7 @@ const ViewBookIssue = () => {
                               updateAssessmentField(
                                 index,
                                 "receipt_date",
-                                date?.toISOString().split("T")[0]
+                                date?.toLocaleDateString("en-CA")
                               )
                             }
                             dateFormat="yyyy-MM-dd"
@@ -344,7 +344,7 @@ const ViewBookIssue = () => {
                             updateAssessmentField(
                               index,
                               "book_issue_date",
-                              date?.toISOString().split("T")[0]
+                              date?.toLocaleDateString("en-CA")
                             )
                           }
                           dateFormat="yyyy-MM-dd"

@@ -796,7 +796,7 @@ const EditUser = () => {
         let newAssessmentDates = { ...currentAssessmentDates };
 
         if (isSelecting) {
-          const date45DaysLater = addDays(new Date(), 45).toISOString().split("T")[0];
+          const date45DaysLater = addDays(new Date(), 45).toLocaleDateString("en-CA");
 
           newAssessmentDates[id] = {
             date: currentAssessmentDates[id]?.date || date45DaysLater,
@@ -1120,8 +1120,8 @@ const EditUser = () => {
     submitData.append("roll_no", formData.roll_no);
     if (formData.doj) {
       const dojDate = new Date(formData.doj);
-      dojDate.setDate(dojDate.getDate() - 1); // subtract 1 day
-      submitData.append("doj", dojDate.toISOString().split("T")[0]);
+      // dojDate.setDate(dojDate.getDate() - 1); // subtract 1 day
+      submitData.append("doj", dojDate.toLocaleDateString("en-CA"));
     } else {
       submitData.append("doj", ""); // Send empty if not selected
     }
@@ -1131,8 +1131,8 @@ const EditUser = () => {
     submitData.append("parent", formData.parent);
     if (formData.dob) {
       const dobDate = new Date(formData.dob);
-      dobDate.setDate(dobDate.getDate() - 1); // subtract 1 day
-      submitData.append("dob", dobDate.toISOString().split("T")[0]);
+      // dobDate.setDate(dobDate.getDate() - 1); // subtract 1 day
+      submitData.append("dob", dobDate.toLocaleDateString("en-CA"));
     } else {
       submitData.append("dob", ""); // Send empty if not selected
     }
@@ -1451,7 +1451,7 @@ const EditUser = () => {
                           handleChange({
                             target: {
                               name: "doj",
-                              value: date ? date.toISOString().split("T")[0] : "",
+                              value: date ? date.toLocaleDateString("en-CA") : "",
                             }, // Send back as YYYY-MM-DD string
                           })
                         }
@@ -1733,7 +1733,7 @@ const EditUser = () => {
                                   {isSelected && (
                                     <div className="d-flex align-items-center mt-2 gap-2" style={{ paddingLeft: "1.5rem" }}>
                                       {/* Date Picker */}
-                                      <DatePicker selected={formData.assessmentDates?.[t.id]?.date ? new Date(formData.assessmentDates[t.id].date) : null} onChange={(date) => handleDateTimeChange(t.id, "date", date ? date.toISOString().split("T")[0] : "")} dateFormat="yyyy-MM-dd" placeholderText="Select Date" className="form-control form-control-sm" minDate={new Date()} />
+                                      <DatePicker selected={formData.assessmentDates?.[t.id]?.date ? new Date(formData.assessmentDates[t.id].date) : null} onChange={(date) => handleDateTimeChange(t.id, "date", date ? date.toLocaleDateString("en-CA") : "")} dateFormat="yyyy-MM-dd" placeholderText="Select Date" className="form-control form-control-sm" minDate={new Date()} />
 
                                       {/* Time Picker */}
                                       <Form.Control type="time" size="sm" value={formData.assessmentDates?.[t.id]?.time || ""} onChange={(e) => handleDateTimeChange(t.id, "time", e.target.value)} />
@@ -1828,7 +1828,7 @@ const EditUser = () => {
                       handleChange({
                         target: {
                           name: "dob",
-                          value: date.toISOString().split("T")[0],
+                          value: date.toLocaleDateString("en-CA"),
                         },
                       })
                     }

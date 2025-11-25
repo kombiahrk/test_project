@@ -896,7 +896,7 @@ const ViewUser = () => {
                               {a.test_start_date} {a.test_start_time}
                             </td>
                             <td>
-                              <DatePicker selected={a.receipt_date ? new Date(a.receipt_date) : null} onChange={(date) => updateBookIssueField(index, "receipt_date", date?.toISOString().split("T")[0])} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
+                              <DatePicker selected={a.receipt_date ? new Date(a.receipt_date) : null} onChange={(date) => updateBookIssueField(index, "receipt_date", date?.toLocaleDateString("en-CA"))} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
                             </td>
                             <td style={{ minWidth: "100px" }}>
                               <Form.Select value={a.status || "unpaid"} onChange={(e) => updateBookIssueField(index, "status", e.target.value)}>
@@ -908,7 +908,7 @@ const ViewUser = () => {
                               <Form.Control type="number" value={a.amount || ""} onChange={(e) => updateBookIssueField(index, "amount", e.target.value)} />
                             </td>
                             <td style={{ minWidth: "80px" }}>
-                              <DatePicker selected={a.book_issue_date ? new Date(a.book_issue_date) : null} onChange={(date) => updateBookIssueField(index, "book_issue_date", date?.toISOString().split("T")[0])} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
+                              <DatePicker selected={a.book_issue_date ? new Date(a.book_issue_date) : null} onChange={(date) => updateBookIssueField(index, "book_issue_date", date?.toLocaleDateString("en-CA"))} dateFormat="yyyy-MM-dd" className="form-control" placeholderText="Select date" />
                             </td>
 
                             {/* Result Cell */}

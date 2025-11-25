@@ -143,7 +143,7 @@ const AttendanceHistory = () => {
   }, [userId, selectedConcept]);
 
   const formatDate = (dateString) =>
-    dateString ? new Date(dateString).toISOString().split("T")[0] : "N/A";
+    dateString ? new Date(dateString).toLocaleDateString("en-CA") : "N/A";
   const getDayOfWeek = (dateString) => {
     if (!dateString) return "N/A";
     const days = [

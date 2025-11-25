@@ -397,7 +397,7 @@ const Upcomingslots = ({ isActive }) => {
               concept_id: selectedConcept,
               slot_id: eventClick.event.id,
               replacement_slot_id:  result.value.slot_id,
-              applied_date: eventClick.event.start.toISOString().split("T")[0],
+              applied_date: eventClick.event.start.toLocaleDateString("en-CA"),
             },
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );

@@ -252,7 +252,9 @@ const EnterAttendance = () => {
 
     try {
       const url = new URL(API_URLS.GET_SCHEDULE_STUDENTS_FOR_ATTENDANCE);
-      url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
+      // url.searchParams.append("date", filters.date.toISOString().split("T")[0]);
+      const date = filters.date.toLocaleDateString("en-CA"); 
+      url.searchParams.append("date", date);
       url.searchParams.append("location_id", filters.locationId);
       url.searchParams.append("concept_id", filters.conceptId);
       if (filters.staffId){

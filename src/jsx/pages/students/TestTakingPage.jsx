@@ -327,7 +327,7 @@ const TestTakingPage = () => {
         const result = await response.json();
         if (response.ok && result.status) {
           if (isSpeedTest && !isAutoSubmit) {
-            const today = new Date().toISOString().split("T")[0];
+            const today = new Date().toLocaleDateString("en-CA");
             localStorage.setItem(`speedTestAttempt_${id}`, today);
           }
 

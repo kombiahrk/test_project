@@ -191,8 +191,8 @@ const exportToCSV = async () => {
           );
           return;
         }
-    const from_date = filters.dateFrom.toISOString().split("T")[0];
-    const to_date = filters.dateTo.toISOString().split("T")[0];
+    const from_date = filters.dateFrom.toLocaleDateString("en-CA");
+    const to_date = filters.dateTo.toLocaleDateString("en-CA");
     const url = new URL(API_URLS.GET_STUDENTS_FOR_ATTENDANCE_DATA);
     url.searchParams.append("from_date", from_date);
     url.searchParams.append("to_date", to_date);

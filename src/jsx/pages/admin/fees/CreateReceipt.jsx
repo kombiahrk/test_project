@@ -92,8 +92,8 @@ const CreateReceipt = () => {
         plan: selectedPlan,
         // These are passed regardless of whether they are null/empty,
         // and the API handles the filtering if they contain values.
-        receipt_from_date: selectedFromDate ? selectedFromDate.toISOString().split("T")[0] : null,
-        receipt_to_date: selectedToDate ? selectedToDate.toISOString().split("T")[0] : null,
+        receipt_from_date: selectedFromDate ? selectedFromDate.toLocaleDateString("en-CA") : null,
+        receipt_to_date: selectedToDate ? selectedToDate.toLocaleDateString("en-CA") : null,
       };
       if (selectedLocation) payload.location = selectedLocation;
       if (selectedConcept) payload.concept_id = selectedConcept;
@@ -485,7 +485,7 @@ const CreateReceipt = () => {
                             </td>
 
                             <td>
-                              <input style={{ maxWidth: "102px" }} type="date" className="form-control" value={s.receipt_date || new Date().toISOString().split("T")[0]} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, receipt_date: e.target.value } : st)))} />
+                              <input style={{ maxWidth: "102px" }} type="date" className="form-control" value={s.receipt_date || new Date().toLocaleDateString("en-CA")} onChange={(e) => setStudents((prev) => prev.map((st, idx) => (idx === i ? { ...st, receipt_date: e.target.value } : st)))} />
                             </td>
                             <td>
                               <input style={{ minWidth: "100px" }} type="number" className="form-control" value={s.amount || ""} readOnly />
@@ -558,7 +558,7 @@ const CreateReceipt = () => {
                                 size="sm"
                                 variant="success"
                                 onClick={async () => {
-                                  const payload = { payment_id: s.payment_id, user_id: s.id, concept_id: s.concept_id, receipt_date: s.receipt_date || new Date().toISOString().split("T")[0], start_date: s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`, amount: s.amount, mode_of_payment: s.mode, plan_month: s.plan_month, notes: s.notes, release: 1, payment_status: s.payment_status_payment, card: s.card, cash: s.cash, upi: s.upi };
+                                  const payload = { payment_id: s.payment_id, user_id: s.id, concept_id: s.concept_id, receipt_date: s.receipt_date || new Date().toLocaleDateString("en-CA"), start_date: s.start_date || `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-01`, amount: s.amount, mode_of_payment: s.mode, plan_month: s.plan_month, notes: s.notes, release: 1, payment_status: s.payment_status_payment, card: s.card, cash: s.cash, upi: s.upi };
                                   try {
                                     const response = await fetch(API_URLS.UPDATE_STUDENT_PAYMENT, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify(payload) });
                                     const data = await response.json();

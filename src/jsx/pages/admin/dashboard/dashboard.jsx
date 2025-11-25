@@ -55,7 +55,7 @@ const Dashboard = () => {
 
     // Download CSV
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, `location_details_${new Date().toISOString().split("T")[0]}.csv`);
+    saveAs(blob, `location_details_${new Date().toLocaleDateString("en-CA")}.csv`);
   };
 
   const fetchDashboardData = async () => {

@@ -137,7 +137,7 @@ const EditAttendanceEntry = () => {
       const payload = {
         id: attendanceId,
         user_id: entry.user_id,
-        date: new Date(entry.date).toISOString().split("T")[0],
+        date: new Date(entry.date).toLocaleDateString("en-CA"),
         present: entry.present,
         time: entry.time,
         hours: entry.hours,
