@@ -295,7 +295,7 @@ const StudentSideBar = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        console.log("Performance API Response:", res.data);
+        // console.log("Performance API Response:", res.data);
         const perfData = res.data?.data ? res.data.data : res.data;
         setPerformance(perfData);
       } catch (err) {

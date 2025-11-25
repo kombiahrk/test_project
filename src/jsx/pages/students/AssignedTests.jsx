@@ -188,7 +188,7 @@ const AssignedTests = ({ isActive }) => {
       <Row>
         {AssignedTests.length > 0
           ? AssignedTests.map((test) => {
-            {console.log("test data", test);}
+            // {console.log("test data", test);}
               return (
                 <div
                   key={test.id}
