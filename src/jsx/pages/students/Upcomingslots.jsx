@@ -346,7 +346,7 @@ const Upcomingslots = ({ isActive }) => {
                 upcomingDate.setDate(startOfWeek.getDate() + slotDay);
 
                 // Only show future dates
-                if (upcomingDate > new Date()) {
+                if (upcomingDate > new Date() && ![29, 30, 31].includes(upcomingDate.getDate())) {
                     const isBooked = bookedTempSlotTimes.has(upcomingDate.toISOString().split('T')[0]);
                     const disabledAttr = isBooked || s.existing ? 'disabled' : '';
                     const labelStyle = isBooked || s.existing ? 'style="color: #999; text-decoration: line-through;"' : '';
