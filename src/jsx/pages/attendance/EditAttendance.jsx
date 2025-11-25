@@ -28,14 +28,11 @@ const formatDateForAPI = (date) => {
 const EditAttendance = () => {
   const [locations, setLocations] = useState([]);
   const [concepts, setConcepts] = useState([]);
+  const [topConcepts, setTopConcepts] = useState([]);
   const [staffs, setStaffs] = useState([]);
   const [attendanceData, setAttendanceData] = useState([]);
 
   const [timeslots, setTimeslots] = useState([]);
-
-  const [currentPage, setCurrentPage] = useState(1);
-   const [totalPages, setTotalPages] = useState(1);
-
   const [isLoading, setIsLoading] = useState({
     page: true,
     concepts: false,
@@ -102,9 +99,8 @@ const EditAttendance = () => {
   }, []);
 
   useEffect(() => {
-    const locationToFetch = filters.locationId || filters.topLocationId;
     const fetchConcepts = async () => {
-      if (locationToFetch && TOKEN) {
+      if (filters.locationId && TOKEN) {
         setIsLoading((prev) => ({ ...prev, concepts: true }));
         setConcepts([]);
         try {
@@ -114,7 +110,7 @@ const EditAttendance = () => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${TOKEN}`,
             },
-            body: JSON.stringify({ location_id: locationToFetch }),
+            body: JSON.stringify({ location_id: filters.locationId }),
           });
           if (!res.ok) throw new Error(`Server error: ${res.status}`);
           const data = await res.json();
@@ -130,7 +126,34 @@ const EditAttendance = () => {
       }
     };
     fetchConcepts();
-  }, [filters.locationId, filters.topLocationId]);
+  }, [filters.locationId]);
+
+  useEffect(() => {
+    const fetchTopConcepts = async () => {
+      if (filters.topLocationId && TOKEN) {
+        setTopConcepts([]);
+        try {
+          const res = await fetch(API_URLS.GET_CONCEPT_LOCATIONS, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${TOKEN}`,
+            },
+            body: JSON.stringify({ location_id: filters.topLocationId }),
+          });
+          if (!res.ok) throw new Error(`Server error: ${res.status}`);
+          const data = await res.json();
+          if (data.status) setTopConcepts(data.data || []);
+          else throw new Error(data.message || "Could not load concepts.");
+        } catch (err) {
+          setError(err.message);
+        }
+      } else {
+        setTopConcepts([]);
+      }
+    };
+    fetchTopConcepts();
+  }, [filters.topLocationId]);
 
   useEffect(() => {
     const fetchTimeslots = async () => {
@@ -167,7 +190,7 @@ const EditAttendance = () => {
     fetchTimeslots();
   }, [filters.locationId, filters.conceptId, filters.searchDate]);
 
-  const fetchAttendanceData = async (page = 1) => {
+  const fetchAttendanceData = async () => {
     if (!filters.searchDate || !filters.conceptId) {
       setError("Please select a Search Date, Location and Concept.");
       return;
@@ -189,7 +212,7 @@ const EditAttendance = () => {
             if (filters.timeslotId) {
               payload.timeslot_id = Number(filters.timeslotId);
             }
-       const res = await fetch(`${API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT}?page=${page}`, {
+       const res = await fetch(`${API_URLS.GET_ATTENDANCE_SEARCH_SUBMIT}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
         body: JSON.stringify(payload),
@@ -203,12 +226,10 @@ const EditAttendance = () => {
 
       if (data.status) {
         const apiResponse = data.data; 
-        console.log("Attendance API Response:", apiResponse);
+        // console.log("Attendance API Response:", apiResponse);
         // const dataArray = Array.isArray(apiResponse.data) ? apiResponse.data : [];
 
         setAttendanceData(apiResponse);
-       setCurrentPage(apiResponse.current_page);
-        setTotalPages(apiResponse.last_page);
 
         // if (dataArray.length === 0) {
         //   setError("No records found.");
@@ -238,6 +259,9 @@ const EditAttendance = () => {
         newFilters.conceptId = "";
         newFilters.timeslotId = "";
       }
+      if (name === "topLocationId") {
+        newFilters.topConceptId = "";
+      }
       if (name === "conceptId") {
         newFilters.timeslotId = "";
       }
@@ -247,10 +271,12 @@ const EditAttendance = () => {
   const handleDateChange = (name, date) => {
     setFilters((prev) => {
       const newFilters = { ...prev, [name]: date };
-      newFilters.locationId = "";
-      newFilters.conceptId = "";
-      newFilters.timeslotId = "";
-      newFilters.staffId = "";      
+      if (name === "searchDate") {
+        newFilters.locationId = "";
+        newFilters.conceptId = "";
+        newFilters.timeslotId = "";
+        newFilters.staffId = "";
+      }
       return newFilters;
     });
   };
@@ -305,7 +331,7 @@ const EditAttendance = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    fetchAttendanceData(1);
+    fetchAttendanceData();
   };
 
   const handleDownload = async () => {
@@ -348,11 +374,7 @@ const EditAttendance = () => {
     }
   };
 
-  const paginate = (pageNumber) => {
-    if (pageNumber > 0 && pageNumber <= totalPages && pageNumber !== currentPage) {
-      fetchAttendanceData(pageNumber);
-    }
-  };
+
 
   const selectedBranchName =
     locations.find((loc) => loc.id == filters.locationId)?.name ?? "N/A";
@@ -423,7 +445,7 @@ const EditAttendance = () => {
               disabled={!filters.topLocationId}
             >
               <option value="">All Concepts</option>
-              {concepts.map((con) => (
+              {topConcepts.map((con) => (
                 <option key={con.id} value={con.id}>
                   {con.name}
                 </option>
@@ -563,7 +585,8 @@ const EditAttendance = () => {
               <tr>
                 <th>Location</th>
                 <th>Concepts</th>
-                <th>Roll Number</th>
+                {/* <th>Roll Number</th> */}
+                <th>Last Book Issue</th>
                 <th>Name</th>
                 <th>Slot</th>
                 <th>Staff</th>
@@ -585,9 +608,10 @@ const EditAttendance = () => {
               ) : attendanceData.length > 0 ? (
                  attendanceData.map((item) => (
                   <tr key={item.id}>
-                    <td>{selectedBranchName}</td>
+                    <td>{item.user?.location || "N/A"}</td>
                     <td>{item.concept_name || "N/A"}</td>
-                    <td>{item.user?.roll_no || "N/A"}</td>
+                    {/* <td>{item.user?.roll_no || "N/A"}</td> */}
+                    <td>{item.level_bi_last_date || "N/A"}</td>
                     <td>{item.student_name}</td>
                     <td>{item.timeslot_name || "N/A"}</td>
                     <td>{item.staff_name || "N/A"}</td>
@@ -632,35 +656,7 @@ const EditAttendance = () => {
           </div>
         </Card.Body>
 
-    {!isLoading.students && totalPages > 1 && (
-        <Card.Footer className="bg-white">
-          <div className="d-flex justify-content-center align-items-center">
-            <Button variant="link" className="text-primary p-0" onClick={() => paginate(currentPage - 1)} disabled={currentPage === 1}>
-              <i className="bi bi-chevron-left" style={{ fontSize: "1.5rem" }}></i>
-            </Button>
 
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
-              .filter(page => {
-                if (totalPages <= 7) return true;
-                if (page === 1 || page === totalPages) return true;
-                if (page >= currentPage - 2 && page <= currentPage + 2) return true;
-                return false;
-              })
-              .map((page, index, array) => (
-                <React.Fragment key={page}>
-                  {index > 0 && array[index - 1] + 1 !== page && <span className="text-muted mx-2">...</span>}
-                  <Button variant="link" className={`text-primary p-0 mx-2 ${page === currentPage ? "fw-bold" : ""}`} onClick={() => paginate(page)}>
-                    {page}
-                  </Button>
-                </React.Fragment>
-              ))}
-
-            <Button variant="link" className="text-primary p-0" onClick={() => paginate(currentPage + 1)} disabled={currentPage === totalPages}>
-              <i className="bi bi-chevron-right" style={{ fontSize: "1.5rem" }}></i>
-            </Button>
-          </div>
-        </Card.Footer>
-      )}
       </Card>
       <GoToTopButton />
     </>
