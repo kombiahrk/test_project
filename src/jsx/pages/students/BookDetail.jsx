@@ -309,13 +309,13 @@ const BookDetail = () => {
             inputIndex++;
 
             return (
-              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2">
+              <div key={qNo} className="col-lg-1 col-md-1 col-xs-2 col-sm-2 w-auto">
                 <ul
                   className="stu_book_ques"
                   style={{
                     listStyleType: "none",
                     display: "flex", 
-                    width:"100px",
+                    width:"140px",
                     flexDirection: "column",
                     justifyContent: "space-between",
                     height: "100%",
@@ -331,6 +331,7 @@ const BookDetail = () => {
                       marginBottom: "5px",
                       fontWeight: "500",
                       color: "black",
+                      width:"140px",
                     }}
                   >
                     <b>
@@ -361,6 +362,7 @@ const BookDetail = () => {
                           textAlign: "center",
                           padding: "5px",
                           color:"black",
+                          width: "140px",
                         }}
                       >
                         {q}
@@ -369,7 +371,7 @@ const BookDetail = () => {
                   )}
 
                   {/* Input always at bottom */}
-                  <li style={{ border: "1px solid"  }}>
+                  <li style={{ border: "1px solid", width: "140px"  }}>
                     <input
                       type="text"
                       name="answers[]"
