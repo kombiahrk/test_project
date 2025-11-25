@@ -30,6 +30,7 @@ export default function RapidTestInstructions() {
         const json = await res.json();
         if (json.status && json.data?.test) {
           setTestData(json.data.test);
+          console.log("Test details:", json.data.test);
         } else {
           setError("Test not found or invalid response");
         }
@@ -149,11 +150,21 @@ export default function RapidTestInstructions() {
           >
             Cancel
           </button>
-          <button className="px-5 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition"
-          style={{ backgroundColor: "#26dad2", border:"1px solid #26dad2", borderRadius:"8px" }}
-          onClick={handleClick}>
-            Begin Test
-          </button>
+          {(() => {
+            const isDisabled = !testData.rapid_test_dur_per_ques || String(testData.rapid_test_dur_per_ques).trim() === "" || Number(testData.rapid_test_dur_per_ques) === 0;
+            return (
+              <button className="px-5 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition"
+              style={{ 
+                backgroundColor: isDisabled ? "#cccccc" : "#26dad2", 
+                border: isDisabled ? "1px solid #cccccc" : "1px solid #26dad2", 
+                borderRadius:"8px" 
+              }}
+              onClick={handleClick}
+              disabled={isDisabled}>
+                Begin Test
+              </button>
+            );
+          })()}
         </div>
       </div> 
     </div>

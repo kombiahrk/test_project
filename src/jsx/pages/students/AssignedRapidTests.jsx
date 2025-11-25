@@ -200,9 +200,26 @@ const AssignedRapidTests = ({ isActive }) => {
                   {/* <p className="mb-2">Questions: {rapidTest.total_questions}</p> */}
                   <div className="card-content">
                     <div className="sweetalert">
-                      <Link to={`/rapid-test-instructions/${rapidTest.id}`} className="btn btn-secondary">
-                        Take Test
-                      </Link>
+                      {(() => {
+                        const isDisabled = !rapidTest.rapid_test_dur_per_ques || String(rapidTest.rapid_test_dur_per_ques).trim() === "" || Number(rapidTest.rapid_test_dur_per_ques) === 0;
+                        return isDisabled ? (
+                          <button
+                            className="btn btn-secondary"
+                            style={{
+                              backgroundColor: "#cccccc", // Grey when disabled
+                              borderColor: "#cccccc",
+                              cursor: "not-allowed"
+                            }}
+                            disabled
+                          >
+                            Take Test
+                          </button>
+                        ) : (
+                          <Link to={`/rapid-test-instructions/${rapidTest.id}`} className="btn btn-secondary">
+                            Take Test
+                          </Link>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
