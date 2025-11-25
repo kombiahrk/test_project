@@ -408,9 +408,50 @@ const TestTakingPage = () => {
 
           // NEW: Reconstruct startTime if paused
           if (rawTest.paused && rawTest.tempTestStartDate && rawTest.tempTestStartTime) {
-            const [year, month, day] = rawTest.tempTestStartDate.split('-').map(Number);
-            const [hours, minutes, seconds] = rawTest.tempTestStartTime.split(':').map(Number);
-            startTime.current = new Date(year, month - 1, day, hours, minutes, seconds);
+            let parsedStartDate = null;
+            let parsedStartTime = null;
+
+            // Attempt to parse date in frontend
+            const dateParts = rawTest.tempTestStartDate.split('-'); // Try YYYY-MM-DD
+            if (dateParts.length === 3 && dateParts.every(part => !isNaN(Number(part)))) {
+                parsedStartDate = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
+            } else {
+                // If it's not YYYY-MM-DD, try d/m/Y
+                const slashDateParts = rawTest.tempTestStartDate.split('/');
+                if (slashDateParts.length === 3 && slashDateParts.every(part => !isNaN(Number(part)))) {
+                    parsedStartDate = new Date(Number(slashDateParts[2]), Number(slashDateParts[1]) - 1, Number(slashDateParts[0]));
+                }
+            }
+            // Also try d.m.Y
+            const dotDateParts = rawTest.tempTestStartDate.split('.');
+            if (!parsedStartDate && dotDateParts.length === 3 && dotDateParts.every(part => !isNaN(Number(part)))) {
+                parsedStartDate = new Date(Number(dotDateParts[2]), Number(dotDateParts[1]) - 1, Number(dotDateParts[0]));
+            }
+
+            // Attempt to parse time in frontend
+            const timeParts = rawTest.tempTestStartTime.split(':');
+            if (timeParts.length === 3 && timeParts.every(part => !isNaN(Number(part)))) {
+                parsedStartTime = {
+                    hours: Number(timeParts[0]),
+                    minutes: Number(timeParts[1]),
+                    seconds: Number(timeParts[2]),
+                };
+            }
+
+            if (parsedStartDate && parsedStartTime && !isNaN(parsedStartDate.getTime())) { // Add check for valid date object
+                startTime.current = new Date(
+                    parsedStartDate.getFullYear(),
+                    parsedStartDate.getMonth(),
+                    parsedStartDate.getDate(),
+                    parsedStartTime.hours,
+                    parsedStartTime.minutes,
+                    parsedStartTime.seconds
+                );
+            } else {
+                // If parsing fails, reset startTime.current to a valid current date
+                startTime.current = new Date();
+                console.warn("Failed to parse tempTestStartDate or tempTestStartTime from backend. Resetting start time to current.");
+            }
           } else {
             startTime.current = new Date(); // Ensure it's set if not paused
           }
