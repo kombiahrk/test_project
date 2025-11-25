@@ -452,7 +452,7 @@ const TestView = () => {
                         <div
                           className="d-flex align-items-center justify-content-center text-dark fw-bold border"
                           style={{
-                            minWidth: "70px",
+                            minWidth: "100px",
                             height: "35px",
                             backgroundColor: "#f0f0f0",
                           }}
@@ -472,7 +472,7 @@ const TestView = () => {
                               className="d-flex align-items-center justify-content-center border p-2"
                               style={{
                                 height: "35px",
-                                minWidth: "70px",
+                                minWidth: "100px",
                                 fontSize: "0.9rem",
                                 borderColor: "#dee2e6",
                                 marginTop: "-1px",
@@ -487,7 +487,7 @@ const TestView = () => {
                           className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${item.status === "correct" ? "bg-success text-white" : item.status === "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
                           style={{
                             height: "35px",
-                            minWidth: "70px",
+                            minWidth: "100px",
                             fontSize: "0.9rem",
                             borderColor: "#dee2e6",
                             marginTop: "-1px",
@@ -504,7 +504,7 @@ const TestView = () => {
                               }}
                               readOnly={true}
                               style={{
-                                width: "70px",
+                                width: "100px",
                                 height: "35px",
                                 border: "none",
                                 outline: "none",
@@ -522,7 +522,7 @@ const TestView = () => {
                               onChange={(e) => handleAnswerChange(`${secIndex}-${qIndex}`, e.target.value)}
                               readOnly={true}
                               style={{
-                                width: "70px",
+                                width: "100px",
                                 height: "35px",
                                 border: "none",
                                 outline: "none",
@@ -539,7 +539,7 @@ const TestView = () => {
                           className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
                           style={{
                             height: "35px",
-                            minWidth: "70px",
+                            minWidth: "100px",
                             fontSize: "0.9rem",
                             borderColor: "#dee2e6",
                             marginTop: "-1px",
@@ -553,7 +553,7 @@ const TestView = () => {
                             }}
                             readOnly={true}
                             style={{
-                              width: "70px",
+                              width: "100px",
                               height: "35px",
                               border: "none",
                               outline: "none",
@@ -573,7 +573,7 @@ const TestView = () => {
                                 className={`d-flex align-items-center justify-content-center border p-2 fw-bold ${adminStatus == "correct" ? "bg-success text-white" : adminStatus == "not_answered" ? "bg-white text-dark" : "bg-danger text-white"}`}
                                 style={{
                                   height: "35px",
-                                  minWidth: "70px",
+                                  minWidth: "100px",
                                   fontSize: "0.9rem",
                                   borderColor: "#dee2e6",
                                   marginTop: "-1px",
@@ -588,7 +588,7 @@ const TestView = () => {
                                     onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
                                     readOnly={!editable}
                                     style={{
-                                      width: "70px",
+                                      width: "100px",
                                       height: "35px",
                                       border: "none",
                                       outline: "none",
@@ -606,7 +606,7 @@ const TestView = () => {
                                     onChange={(e) => handleAdminCorrectionChange(`${secIndex}-${qIndex}`, e.target.value)}
                                     readOnly={!editable}
                                     style={{
-                                      width: "70px",
+                                      width: "100px",
                                       height: "35px",
                                       border: "none",
                                       outline: "none",
