@@ -511,7 +511,7 @@ const AllUsers = () => {
                                   </Button>
                                 </Link>
                               )}
-                              {user.actions.includes("edit") && user.role !== "admin" && (
+                              {user.actions.includes("edit") && (
                                 <Link to={`/edit-user/${user.id}`}>
                                   <Button
                                     style={{

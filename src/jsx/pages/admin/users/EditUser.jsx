@@ -1405,7 +1405,7 @@ const EditUser = () => {
                 </Form.Group>
               </Col>
             </Row>
-            {formData.location && formData.type !== "admin" && (
+            {formData.location && (
               <div className="text-end">
                 <Button
                   variant="primary"
@@ -1885,7 +1885,7 @@ const EditUser = () => {
               <Col md={4} className="mb-3">
                 <Form.Group>
                   <Form.Label>
-                    Contact <span className="text-danger">*</span>
+                    Contact 
                   </Form.Label>
                   <Form.Control
                     type="tel"
@@ -1898,7 +1898,7 @@ const EditUser = () => {
                         contact_1: onlyNumbers,
                       }));
                     }}
-                    required
+                    // required
                     maxLength={10}
                   />
                 </Form.Group>
@@ -2111,7 +2111,7 @@ const EditUser = () => {
 
                           {/* --- FEES INPUT --- */}
                           <Form.Group className="mb-3">
-                            <Form.Label>Monthly Fee</Form.Label>
+                            <Form.Label>Monthly Fee <span className="text-danger">*</span></Form.Label>
                             <Form.Control
                               type="number"
                               value={formData.courseDetails[concept.name]?.fees || ""}

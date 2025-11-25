@@ -737,53 +737,58 @@ const CreateUser = () => {
         return;
       }
     }
+    
+    const submitObj = {
+        ...formData,
+        type: formData.type || "student",
+      };
 
     const submitData = new FormData();
-    submitData.append("name", formData.name);
+    submitData.append("name", submitObj.name);
     submitData.append("roll_no", rollNoFromServer);
-    submitData.append("doj", formData.doj);
-    submitData.append("email", formData.email);
-    submitData.append("location", formData.location);
-    submitData.append("type", formData.type);
-    submitData.append("parent", formData.parent);
-    submitData.append("dob", formData.dob);
-    submitData.append("address", formData.address);
-    submitData.append("sex", formData.sex);
-    submitData.append("contact_1", formData.contact_1);
-    submitData.append("contact_2", formData.contact_2);
-    submitData.append("password", formData.password);
-    submitData.append("registrationFees", formData.registrationFees);
+    submitData.append("doj", submitObj.doj);
+    submitData.append("email", submitObj.email);
+    submitData.append("location", submitObj.location);
+    submitData.append("type", submitObj.type);
+    submitData.append("parent", submitObj.parent);
+    submitData.append("dob", submitObj.dob);
+    submitData.append("address", submitObj.address);
+    submitData.append("sex", submitObj.sex);
+    submitData.append("contact_1", submitObj.contact_1);
+    submitData.append("contact_2", submitObj.contact_2);
+    submitData.append("password", submitObj.password);
+    submitData.append("registrationFees", submitObj.registrationFees);
 
     submitData.append(
       "access_to_downloads",
-      formData.accessToDownloads.includes("access1") ? "1" : "0"
+      submitObj.accessToDownloads.includes("access1") ? "1" : "0"
     );
     submitData.append(
       "access_to_downloads2",
-      formData.accessToDownloads.includes("access2") ? "1" : "0"
+      submitObj.accessToDownloads.includes("access2") ? "1" : "0"
     );
     submitData.append(
       "access_to_downloads3",
-      formData.accessToDownloads.includes("access3") ? "1" : "0"
+      submitObj.accessToDownloads.includes("access3") ? "1" : "0"
     );
 
     const combinedAllowedTests = [
-      ...formData.selectedTests.speed,
-      ...formData.selectedTests.assessment,
+      ...submitObj.selectedTests.speed,
+      ...submitObj.selectedTests.assessment,
     ];
     submitData.append("allowed_tests", combinedAllowedTests.join(",") || "");
     submitData.append(
       "allowed_rapid_tests",
-      formData.selectedTests.rapid.join(",") || ""
+      submitObj.selectedTests.rapid.join(",") || ""
     );
-    submitData.append("allowed_books", formData.selectedBooks.join(",") || "");
+    submitData.append("allowed_books", submitObj.selectedBooks.join(",") || "");
     submitData.append(
       "allowed_rapid_tests_time",
-      String(formData.allowedRapidTestsTime || "")
+      String(submitObj.allowedRapidTestsTime || "")
     );
 
     const assmtExpiryInfoArray = Object.entries(
-      formData.assessmentDates || {}
+      submitObj.assessmentDates || {}
     ).map(([testId, { date, time }]) => ({
       test_id: String(testId),
       expiry_date: date || "",
@@ -809,8 +814,8 @@ const CreateUser = () => {
     const activeConceptIds = [];
     let mainLevelIdForUser = null;
 
-    for (const courseName in formData.courseDetails) {
-      const courseDetail = formData.courseDetails[courseName];
+    for (const courseName in submitObj.courseDetails) {
+      const courseDetail = submitObj.courseDetails[courseName];
       const concept = concepts.find((c) => c.name === courseName);
 
       if (courseDetail.isActive && concept) {
@@ -864,8 +869,8 @@ const CreateUser = () => {
       submitData.append("chkConcept[]", String(conceptId));
     });
 
-    if (formData.studentPhoto instanceof File) {
-      submitData.append("student_photo", formData.studentPhoto);
+    if (submitObj.studentPhoto instanceof File) {
+      submitData.append("student_photo", submitObj.studentPhoto);
     }
     if (accessDownloadsFiles.file1)
       submitData.append("document_one", accessDownloadsFiles.file1);
@@ -877,8 +882,7 @@ const CreateUser = () => {
     if (mainLevelIdForUser !== null) {
       submitData.append("level_id", String(mainLevelIdForUser));
     } else {
-      console.log(formData.type);
-      if (formData.type === "student") {
+      if (submitObj.type === "student") {
         Swal.fire({
           icon: "warning",
           title: "Please choose at least one concept",
@@ -887,9 +891,9 @@ const CreateUser = () => {
       }
     }
 
-    if (formData.type === "student") {
-      for (const courseName in formData.courseDetails) {
-        const courseDetail = formData.courseDetails[courseName];
+    if (submitObj.type === "student") {
+      for (const courseName in submitObj.courseDetails) {
+        const courseDetail = submitObj.courseDetails[courseName];
         const concept = concepts.find((c) => c.name === courseName);
 
         if (courseDetail.isActive && concept) {
@@ -940,8 +944,8 @@ const CreateUser = () => {
       }
     }
 
-    if (formData.type === "staff" && formData.menus.length > 0) {
-      submitData.append("allowed_menus", formData.menus.join(","));
+    if (submitObj.type === "staff" && submitObj.menus.length > 0) {
+      submitData.append("allowed_menus", submitObj.menus.join(","));
     }
 
 
@@ -1807,7 +1811,7 @@ const CreateUser = () => {
 
                           {/* --- FEES INPUT --- */}
                           <Form.Group className="mb-3">
-                            <Form.Label>Monthly Fee</Form.Label>
+                            <Form.Label>Monthly Fee<span className="text-danger">*</span></Form.Label>
                             <Form.Control
                               type="number"
                               value={formData.courseDetails[concept.name]?.fees || ""}
