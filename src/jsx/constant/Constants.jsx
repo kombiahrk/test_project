@@ -1,4 +1,4 @@
-export const DOMAIN_URL = "https://darkviolet-sardine-199164.hostingersite.com";
+export const DOMAIN_URL = "https://www.myprodigyacademy.com";
 
 export const API_URLS = {
   LOGIN: `${DOMAIN_URL}/api/login`,
