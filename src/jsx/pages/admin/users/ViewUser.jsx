@@ -1118,7 +1118,77 @@ const ViewUser = () => {
                     <Spinner animation="border" />
                   </div>
                 ) : levelBookIssues.length === 0 ? (
-                  <div className="alert alert-info text-center">No level book issue records found!</div>
+                  // <div className="alert alert-info text-center">No level book issue records found!</div>
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Level</th>
+                        <th>Book Issue Date</th>
+                        <th>Result</th>
+                        <th>SCORE</th>
+                        <th>DAYS</th>
+                        <th>Created At</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        const dateDiff = (startDate, endDate = new Date()) => {
+                          if (!startDate || isNaN(new Date(startDate))) return "-";
+                          const start = new Date(startDate);
+                          const end = new Date(endDate);
+
+                          let years = end.getFullYear() - start.getFullYear();
+                          let months = end.getMonth() - start.getMonth();
+                          let days = end.getDate() - start.getDate();
+
+                          if (days < 0) {
+                            months--;
+                            const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+                            days += prevMonth.getDate();
+                          }
+                          if (months < 0) {
+                            years--;
+                            months += 12;
+                          }
+                          return `${years} years, ${months} months, ${days} days`;
+                        };
+
+                        const rawFirstDate = user.dateOfJoining ? new Date(user.dateOfJoining) : null;
+                        const firstDateFormatted = rawFirstDate
+                          ? rawFirstDate.toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "numeric",
+                              year: "numeric",
+                            })
+                          : "-";
+                        const lastDate = levelBookIssues[levelBookIssues.length - 1]?.book_issue_date;
+
+                        const getScoreFromBook = (level, date) => {
+                          const match = bookIssues.find((b) => (b.level && b.level === level) || (b.book_issue_date && b.book_issue_date === date));
+
+                          if (match) {
+                            return `${match.score || "-"} / ${match.total_questions || "-"}`;
+                          }
+
+                          return "- / -";
+                        };
+
+                        return (
+                          <>
+                            <tr style={{ backgroundColor: "#e8f5e9", fontWeight: "bold" }}>
+                              <td colSpan="7" style={{ color: "#2e7d32" }} align="center">
+                                <span>
+                                  <i className="lar la-clock fa-xl"></i>
+                                </span>{" "}
+                                Joined on <b>{firstDateFormatted}</b> — {rawFirstDate ? dateDiff(rawFirstDate) : "-"} ago
+                              </td>
+                            </tr>                            
+                          </>
+                        );
+                      })()}
+                    </tbody>
+                  </Table>
                 ) : (
                   <Table striped bordered hover responsive>
                     <thead>
