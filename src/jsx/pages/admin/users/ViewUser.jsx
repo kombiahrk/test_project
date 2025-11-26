@@ -453,6 +453,8 @@ const ViewUser = () => {
             backgroundColor: "#28A745",
             borderColor: "#28A745",
           }}
+          target="_blank"
+          rel="noopener noreferrer"
         >
           Homeworks
         </Link>

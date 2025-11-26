@@ -69,8 +69,8 @@ const BookView = () => {
 
   useEffect(() => {
     if (bookData?.book_info?.name) {
-      const siteName = "MySiteName";
-      document.title = `${bookData.book_info.name} | ${siteName}`;
+      const siteName = "Prodigy Academy";
+      document.title = `${bookData?.user.name} | ${siteName}`;
     } else {
       document.title = "Book View | MySiteName";
     }
