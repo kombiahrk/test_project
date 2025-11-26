@@ -78,6 +78,18 @@ const TestResults = () => {
 
     fetchTestResults();
   }, [token, userId]);
+  
+  const parseDate = (dateString) => {
+    // Convert DD/MM/YYYY format to YYYY-MM-DD for proper comparison
+    const [day, month, year] = dateString.split("/");
+    return new Date(`${year}-${month}-${day}`);
+  };
+
+  const sortedResults = [...testResults].sort((a, b) => {
+    const dateA = parseDate(a.test_start_date);
+    const dateB = parseDate(b.test_start_date);
+      return dateB - dateA;
+  });
 
   const handleBackClick = () => {
     navigate("/dashboard");
@@ -115,22 +127,29 @@ const TestResults = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {testResults.map((result, index) => (
-                    <tr key={result.id || index}>
-                      <td>{index + 1}</td>
-                      <td>{result.test_name}</td>
-                      <td>{result.test_start_date || "N/A"}</td>
-                      <td>{result.test_start_time || "N/A"}</td>
-                      <td>
-                        {result.time_taken
-                          ? `${result.time_taken} min`
-                          : "< 1 min"}
-                      </td>
-                      <td>
-                        {result.score}/{result.total_score}
-                      </td>
-                    </tr>
-                  ))}
+                  {
+                  sortedResults.map((result, index) => {
+                    console.log("Test Name:", result.test_name);
+                    console.log("Test Start Date:", result.test_start_date);
+                    console.log("Test Start Time:", result.test_start_time);
+                    console.log("Time Taken:", result.time_taken);
+                    return (
+                      <tr key={result.id || index}>
+                        <td>{index + 1}</td>
+                        <td>{result.test_name}</td>
+                        <td>{result.test_start_date || "N/A"}</td>
+                        <td>{result.test_start_time || "N/A"}</td>
+                        <td>
+                          {result.time_taken
+                            ? `${result.time_taken} min`
+                            : "< 1 min"}
+                        </td>
+                        <td>
+                          {result.score}/{result.total_score}
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
