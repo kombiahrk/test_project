@@ -1427,7 +1427,12 @@ const EditUser = () => {
                   <Form.Label>
                     Full Name <span className="text-danger">*</span>
                   </Form.Label>
-                  <Form.Control type="text" name="name" value={formData.name} onChange={handleChange} style={{ textTransform: "uppercase" }} />
+                  <Form.Control 
+                    type="text" name="name" 
+                    value={formData.name} 
+                    onChange={handleChange} 
+                    // style={{ textTransform: "uppercase" }} 
+                  />
                 </Form.Group>
               </Col>
               <Col md={4} className="mb-3">

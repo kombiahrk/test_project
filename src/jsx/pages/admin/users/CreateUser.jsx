@@ -1106,7 +1106,7 @@ const CreateUser = () => {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    style={{ textTransform: "uppercase" }}
+                    // style={{ textTransform: "uppercase" }}
                   />
                 </Form.Group>
               </Col>
