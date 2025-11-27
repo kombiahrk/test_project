@@ -387,7 +387,7 @@ const EditUser = () => {
         setCompletedAssessmentTestIds(completedAssmtIds); // NEW
         // ✅ Parse allowed_menus (comma-separated string → number array)
         let allowedMenuIds = [];
-        if (userData.allowed_menus && typeof userData.allowed_menus === "string") {
+        if (userData.allowed_menus && userData.allowed_menus !== null) {
           allowedMenuIds = userData.allowed_menus
             .split(",")
             .filter(Boolean)
@@ -434,7 +434,12 @@ const EditUser = () => {
 
         // --- START: ADD THIS NEW BLOCK ---
         let timeslotsForLocation = [];
-        const userLocation = initialLocations.find((loc) => loc.name.toLowerCase().trim() === userData.location.toLowerCase().trim());
+        const locationName = userData?.location?.toLowerCase()?.trim() || "";
+
+        const userLocation = initialLocations.find((loc) =>
+          (loc?.name?.toLowerCase()?.trim() || "") === locationName
+        );
+
         if (userLocation) {
           try {
             const timeslotRes = await axios.post(API_URLS.GET_TIMESLOTS_BY_LOCATION, { location_id: userLocation.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
