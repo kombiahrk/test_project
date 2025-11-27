@@ -69,12 +69,11 @@ export function loginAction(email, password, navigate) {
                 );
                 dispatch(loginConfirmedAction(response.data));	
                 // setTimeout(() => {
-                    if(response.data.userType === "admin")		              
-                        navigate('/admin-dashboard');  
-                    else if(response.data.userType === "staff")		              
-                        navigate('/staff-dashboard');  
-                    else  
-                        navigate('/dashboard');              
+                    if(response.data.userType === "admin") navigate('/admin-dashboard');  
+                    else if(response.data.userType === "staff") navigate('/staff-dashboard');  
+                    else navigate('/dashboard');       
+                    
+                setTimeout(() => {location.reload();}, 100);
 
                 // }, 2000); 
             })

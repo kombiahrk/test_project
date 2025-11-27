@@ -200,59 +200,44 @@ const AssignedTests = ({ isActive }) => {
                       <div className="card-content">
                         <div className="sweetalert">
                           {test.type === "Assessment" ? (
-                            test.test_taken ? (
+                            test.expired ? (
                               <Button
                                 className="btn btn-secondary"
                                 disabled
-                                style={{ cursor: "not-allowed" }}
-                              >
-                                Completed
-                              </Button>
-                            ) : test.test_paused ? (
-                              <Link
-                                to={`/student/test/${test.id}/show`}
-                                className="btn btn-warning"
-                              >
-                                Resume Test
-                              </Link>
-                            ) : test.expired ? (
-                              <Button
-                                className="btn btn-secondary"
-                                disabled
-                                style={{ cursor: "not-allowed", backgroundColor: "var(--bs-btn-disabled-bg)", borderColor: "var(--bs-btn-disabled-border-color)" }}
+                                style={{
+                                  cursor: "not-allowed",
+                                  backgroundColor: "var(--bs-btn-disabled-bg)",
+                                  borderColor: "var(--bs-btn-disabled-border-color)"
+                                }}
                               >
                                 Expired
                               </Button>
+                            ) : test.test_taken ? (
+                              <Button className="btn btn-secondary" disabled style={{ cursor: "not-allowed" }}>
+                                Completed
+                              </Button>
+                            ) : test.test_paused ? (
+                              <Link to={`/student/test/${test.id}/show`} className="btn btn-warning">
+                                Resume Test
+                              </Link>
                             ) : (
-                              <Link
-                                to={`/student/test/${test.id}/show`}
-                                className="btn btn-secondary"
-                              >
+                              <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                                 Start Test
                               </Link>
                             )
+
                           ) : test.type === "Speed" ? (
                             test.test_taken_today ? (
-                              <Button
-                                className="btn btn-secondary"
-                                disabled
-                                style={{ cursor: "not-allowed" }}
-                              >
+                              <Button className="btn btn-secondary" disabled style={{ cursor: "not-allowed" }}>
                                 Disable
                               </Button>
                             ) : (
-                              <Link
-                                to={`/student/test/${test.id}/show`}
-                                className="btn btn-secondary"
-                              >
+                              <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                                 Take test
                               </Link>
                             )
                           ) : (
-                            <Link
-                              to={`/student/test/${test.id}/show`}
-                              className="btn btn-secondary"
-                            >
+                            <Link to={`/student/test/${test.id}/show`} className="btn btn-secondary">
                               Take test
                             </Link>
                           )}
