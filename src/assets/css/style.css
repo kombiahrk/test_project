@@ -10377,10 +10377,7 @@ div, span, ol, ul {
       right: -3.444rem; } }
   @media only screen and (max-width: 767px) {
     .nav-control {
-      right: -3rem; } }
-  @media only screen and (max-width: 575px) {
-    .nav-control {
-      right: -3rem; } }
+      right: inherit; } }
 
 .hamburger {
   display: inline-block;
