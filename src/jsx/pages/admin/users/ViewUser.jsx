@@ -64,6 +64,25 @@ const ViewUser = () => {
   // console.log("totalresultsPages:", totalresultsPages);
   // console.log("totalattendancePages:", totalattendancePages);
 
+  const parseDate = (dateString) => {
+    if (!dateString) return new Date(0); 
+
+    if (dateString.includes('/')) {
+        const [day, month, year] = dateString.split("/");
+        return new Date(`${year}-${month}-${day}`);
+    }
+
+    if (dateString.includes('-')) {
+        const date = moment(dateString, "DD-MMM-YYYY");
+        
+        if (date.isValid()) {
+            return date.toDate();
+        }
+    }
+    
+    return new Date(dateString); 
+  };
+
   useEffect(() => {
     const fetchCalibres = async () => {
       try {
@@ -178,7 +197,14 @@ const ViewUser = () => {
         });
 
         if (res.data?.status) {
-          setRapidTests(res.data.data.results || []);
+          const rpResults = res.data.data.results || [];
+
+          const sortedRpResults = [...rpResults].sort((a, b) => {
+            const dateA = parseDate(a.rapid_test_date);
+            const dateB = parseDate(b.rapid_test_date);
+              return dateB - dateA;
+          });
+          setRapidTests(sortedRpResults || []);
           setUserdata(res.data.data.user || null);
         } else {
           console.error("Failed to fetch rapid test results");
@@ -296,8 +322,23 @@ const ViewUser = () => {
         );
 
         if (res.data?.status) {
-          setTestResults(res.data.sp_answers || []);
-          setAsTestResults(res.data.as_answers || []);
+          const spAnswers = res.data.sp_answers || [];
+          const asAnswers = res.data.as_answers || [];
+
+          const sortedSpResults = [...spAnswers].sort((a, b) => {
+            const dateA = parseDate(a.test_start_date);
+            const dateB = parseDate(b.test_start_date);
+              return dateB - dateA;
+          });
+
+          const sortedAsResults = [...asAnswers].sort((a, b) => {
+            const dateA = parseDate(a.test_start_date);
+            const dateB = parseDate(b.test_start_date);
+              return dateB - dateA;
+          });
+
+          setTestResults(sortedSpResults);
+          setAsTestResults(sortedAsResults);
         } else {
           console.error("Failed to fetch test results");
         }
