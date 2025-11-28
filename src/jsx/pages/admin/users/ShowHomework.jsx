@@ -92,9 +92,9 @@ const ShowHomework = ({ studentId: propStudentId }) => {
   }, [currentStudentId]);
 
   useEffect(() => {
-    document.title = "Manage Student Homework | Your Academy";
+    document.title = `${studentName || "Unknown Student"} Homework | Prodigy Academy`;
     fetchHomework();
-  }, [fetchHomework]);
+  }, [fetchHomework, studentName]);
 
   // 💥 NEW FUNCTION: Handles redirection to the previous page in history
   const handleBack = () => {

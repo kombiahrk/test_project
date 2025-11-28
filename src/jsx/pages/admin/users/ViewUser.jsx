@@ -411,6 +411,7 @@ const ViewUser = () => {
             concept_slots: u.concept_slots || [],
             premium_user: u.premium_user || [],
             next_fees_date: u.next_fees_date || [],
+            home_works: u.home_works || [],
           });
         }
       } catch (error) {
@@ -625,6 +626,18 @@ const ViewUser = () => {
               <Col md={3}>
                 <h4>Whatsapp</h4>
                 <div className="text-muted">{user.whatsapp}</div>
+              </Col>
+              <Col md={3}>
+                <h4>Homeworks</h4>
+                <div className="text-muted">
+                  {user.home_works.map((h, i) => (
+                    h.home_work && (
+                      <div key={i}>
+                        <b>{h.date}</b>: {h.home_work}
+                      </div>
+                    )
+                  ))}
+                </div>
               </Col>
               {/* <Col md={12}>
                 <h4>Address</h4>
