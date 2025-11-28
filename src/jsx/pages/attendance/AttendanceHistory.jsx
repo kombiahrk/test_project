@@ -38,6 +38,7 @@ const AttendanceHistory = () => {
   const itemsPerPage = 10;
 
   useEffect(() => {
+    document.title = "Attendance History | Prodigy Academy";
     const fetchConcepts = async () => {
       setIsLoading(true);
 

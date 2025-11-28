@@ -34,6 +34,7 @@ const LeaveDetails = () => {
     }, 500, [searchTerm]);
 
   useEffect(() => {
+    document.title = "Leave Details | Prodigy Academy";
     const formattedDate = dateFilter ? format(dateFilter, 'yyyy-MM-dd') : '';
     fetchLeaves(currentPage, debouncedSearchTerm, formattedDate, statusFilter);
   }, [currentPage, debouncedSearchTerm, dateFilter, statusFilter]);

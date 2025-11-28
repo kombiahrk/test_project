@@ -129,10 +129,6 @@ const TestResults = () => {
                 <tbody>
                   {
                   sortedResults.map((result, index) => {
-                    console.log("Test Name:", result.test_name);
-                    console.log("Test Start Date:", result.test_start_date);
-                    console.log("Test Start Time:", result.test_start_time);
-                    console.log("Time Taken:", result.time_taken);
                     const answeredCount = Array.isArray(result.answers) ? result.answers.filter((ans) => ans !== null && ans !== "").length : 0;
                           const correctCount = result.score || 0;
                           const displayScore = answeredCount > 0 ? `${correctCount} / ${answeredCount}` : "0 / 0";

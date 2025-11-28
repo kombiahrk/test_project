@@ -25,6 +25,7 @@ const EditAttendanceEntry = () => {
   const [entry, setEntry] = useState(null);
 
   useEffect(() => {
+    document.title = "Edit Attendance | Prodigy Academy";
     if (location.state?.entryData) {
       console.log("Data from previous page:", location.state.entryData);
 

@@ -58,7 +58,7 @@ const EditAttendance = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-     document.title = "Edit Attendance | Prodigy Academy";
+    document.title = "Edit Attendance | Prodigy Academy";
     const fetchInitialData = async () => {
       if (!TOKEN) {
         setError("Login session not found.");
