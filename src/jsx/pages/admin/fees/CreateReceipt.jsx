@@ -27,7 +27,7 @@ const CreateReceipt = () => {
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("");
   const [selectedPlan, setSelectedPlan] = useState("");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [searchText, setSearchText] = useState("");
   const [selectedFromDate, setSelectedFromDate] = useState(null);
@@ -233,7 +233,7 @@ const CreateReceipt = () => {
                       <Form.Group>
                         <Form.Label>Year</Form.Label>
                         <Form.Select value={selectedYear} onChange={(e) => setSelectedYear(Number(e.target.value))}>
-                          {[2023, 2024, 2025, 2026].map((y) => (
+                          {[2025, 2026, 2027].map((y) => (
                             <option key={y} value={y}>
                               {y}
                             </option>
