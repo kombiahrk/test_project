@@ -174,4 +174,7 @@ export const API_URLS = {
   UPDATE_SLOT_CHANGE: `${DOMAIN_URL}/api/update-slot-change`,
   SHOW_HOME_WORK: `${DOMAIN_URL}/api/show-homework`,
   SAVE_HOME_WORK: `${DOMAIN_URL}/api/save-homework`,
+  GET_ALL_LEAVES: `${DOMAIN_URL}/api/leaves`,
+  UPDATE_LEAVE_STATUS: `${DOMAIN_URL}/api/leaves`,
+  GET_PENDING_LEAVES_COUNT: `${DOMAIN_URL}/api/leaves/pending-count`,
 };

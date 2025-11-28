@@ -21,8 +21,6 @@ const initialState = {
 
 const SideBar = () => {
   const { menuList, loading } = useMenuList();
-  // console.log("Loaded Menus:", menuList);
-
   const {
     iconHover,
     sidebarposition,
@@ -34,6 +32,7 @@ const SideBar = () => {
   const [state, setState] = useReducer(reducer, initialState);
   const [hideOnScroll, setHideOnScroll] = useState(true);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
+  const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
 
   useEffect(() => {
     const fetchPendingRequestCount = async () => {
@@ -51,7 +50,23 @@ const SideBar = () => {
       }
     };
 
+    const fetchPendingLeavesCount = async () => {
+        try {
+            const response = await axios.get(API_URLS.GET_PENDING_LEAVES_COUNT, {
+                headers: {
+                    Authorization: `Bearer ${TOKEN}`,
+                },
+            });
+            if (response.data.status) {
+                setPendingLeavesCount(response.data.count);
+            }
+        } catch (error) {
+            console.error("Error fetching pending leaves count:", error);
+        }
+    };
+
     fetchPendingRequestCount();
+    fetchPendingLeavesCount();
   }, []);
 
   useScrollPosition(
@@ -218,6 +233,9 @@ const SideBar = () => {
                                     : ""} 
                                     {sub.title === "Permanent Requests" && pendingRequestCount > 0 && (
                                       <span className="badge badge-primary ms-2">{pendingRequestCount}</span>
+                                    )}
+                                    {sub.title === "Leave Details" && pendingLeavesCount > 0 && (
+                                        <span className="badge badge-warning ms-2">{pendingLeavesCount}</span>
                                     )}
                                 </Link>
                               )}

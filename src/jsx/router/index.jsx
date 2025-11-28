@@ -44,6 +44,7 @@ import ViewAttendance from "./../pages/attendance/ViewAttendance";
 import AttendanceHistory from "./../pages/attendance/AttendanceHistory";
 import EditAttendance from "./../pages/attendance/EditAttendance";
 import EditAttendanceEntry from "../pages/attendance/EditAttendanceEntry";
+import LeaveDetails from "../pages/attendance/LeaveDetails.jsx";
 import DeleteAttendance from "./../pages/attendance/DeleteAttendance";
 
 //Test
@@ -205,6 +206,7 @@ const Markup = () => {
     //Attendance
     { url: "enter-attendance", component: <EnterAttendance /> },
     { url: "view-attendance", component: <ViewAttendance /> },
+    { url: "leave-details", component: <LeaveDetails /> },
     { url: "attendance/history/:userId", component: <AttendanceHistory /> },
     { url: "edit-attendance", component: <EditAttendance /> },
     {
