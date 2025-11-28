@@ -2,17 +2,24 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_URLS } from '../../constant/Constants';
 import { Modal, Button, Form } from 'react-bootstrap';
+import { useDebounce } from 'react-use';
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { format } from 'date-fns';
 
 const LeaveDetails = () => {
   const [leaves, setLeaves] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  // Search and Pagination state
+  // Filters and Pagination state
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [dateFilter, setDateFilter] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(0);
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -20,19 +27,36 @@ const LeaveDetails = () => {
   const [editNotes, setEditNotes] = useState('');
   const [editStatus, setEditStatus] = useState(0);
 
-  useEffect(() => {
-    fetchLeaves();
-  }, []);
+  // Debounce the search term to avoid excessive API calls
+  useDebounce(() => {
+      setDebouncedSearchTerm(searchTerm);
+      setCurrentPage(1); // Reset to first page on search
+    }, 500, [searchTerm]);
 
-  const fetchLeaves = async () => {
+  useEffect(() => {
+    const formattedDate = dateFilter ? format(dateFilter, 'yyyy-MM-dd') : '';
+    fetchLeaves(currentPage, debouncedSearchTerm, formattedDate, statusFilter);
+  }, [currentPage, debouncedSearchTerm, dateFilter, statusFilter]);
+
+  const fetchLeaves = async (page, search, date, status) => {
     setLoading(true);
+    setError('');
     try {
       const token = localStorage.getItem('token');
+      const params = {
+        page,
+        search,
+        date,
+        status,
+      };
       const response = await axios.get(API_URLS.GET_ALL_LEAVES, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
+        params
       });
+
       if (response.data.status) {
-        setLeaves(response.data.leaves);
+        setLeaves(response.data.leaves.data);
+        setTotalPages(response.data.leaves.last_page);
       } else {
         setError(response.data.message);
       }
@@ -49,6 +73,7 @@ const LeaveDetails = () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
+      const formattedDate = dateFilter ? format(dateFilter, 'yyyy-MM-dd') : '';
       const response = await axios.post(`${API_URLS.UPDATE_LEAVE_STATUS}/${selectedLeave.id}`, 
         { status: editStatus, notes: editNotes },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -56,7 +81,7 @@ const LeaveDetails = () => {
       if (response.data.status) {
         setMessage('Leave details updated successfully.');
         handleCloseModal();
-        fetchLeaves(); // Re-fetch to show updated data
+        fetchLeaves(currentPage, debouncedSearchTerm, formattedDate, statusFilter); // Re-fetch current page
       } else {
         setError(response.data.message);
       }
@@ -81,34 +106,61 @@ const LeaveDetails = () => {
     setSelectedLeave(null);
   };
 
-  // Filter and pagination logic
-  const filteredLeaves = leaves.filter(leave =>
-    leave.user_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredLeaves.slice(indexOfFirstItem, indexOfLastItem);
+  const handleDateChange = (date) => {
+    setCurrentPage(1);
+    setDateFilter(date);
+  };
 
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const handleStatusChange = (e) => {
+    setCurrentPage(1);
+    setStatusFilter(e.target.value);
+  }
 
   return (
     <div className="container mt-4">
       <div className="card">
         <div className="card-header">
           <h2 className="card-title">Leave Details</h2>
-          {message && <div className="alert alert-success">{message}</div>}
-          {error && <div className="alert alert-danger">{error}</div>}
+          {message && <div className="alert alert-success" role="alert">{message}</div>}
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
         </div>
         <div className="card-body">
-          <div className="mb-3">
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Search by student name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="row mb-3">
+            <div className="col-md-6">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search by student name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="col-md-3">
+                <DatePicker
+                    selected={dateFilter}
+                    onChange={handleDateChange}
+                    isClearable
+                    placeholderText="Filter by date"
+                    className="form-control"
+                    dateFormat="yyyy-MM-dd"
+                />
+            </div>
+            <div className="col-md-3">
+              <select 
+                name="statusFilter" 
+                className="form-control" 
+                value={statusFilter} 
+                onChange={handleStatusChange}
+              >
+                <option value="">All Statuses</option>
+                <option value="0">Pending</option>
+                <option value="1">Booked</option>
+              </select>
+            </div>
           </div>
           {loading ? (
             <div>Loading...</div>
@@ -127,7 +179,7 @@ const LeaveDetails = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentItems.map((leave) => (
+                  {leaves.map((leave) => (
                     <tr key={leave.id}>
                       <td>{leave.user_name}</td>
                       <td>{leave.concept_name}</td>
@@ -151,9 +203,8 @@ const LeaveDetails = () => {
             </div>
           )}
           <Pagination
-            itemsPerPage={itemsPerPage}
-            totalItems={filteredLeaves.length}
-            paginate={paginate}
+            totalPages={totalPages}
+            paginate={handlePageChange}
             currentPage={currentPage}
           />
         </div>
@@ -197,15 +248,26 @@ const LeaveDetails = () => {
   );
 };
 
-const Pagination = ({ itemsPerPage, totalItems, paginate, currentPage }) => {
+const Pagination = ({ totalPages, paginate, currentPage }) => {
     const pageNumbers = [];
-    for (let i = 1; i <= Math.ceil(totalItems / itemsPerPage); i++) {
+    for (let i = 1; i <= totalPages; i++) {
         pageNumbers.push(i);
+    }
+
+    if (totalPages <= 1) {
+        return null;
     }
 
     return (
         <nav>
             <ul className="pagination">
+                {currentPage > 1 && (
+                    <li className="page-item">
+                        <a onClick={() => paginate(currentPage - 1)} href="#!" className="page-link">
+                            Previous
+                        </a>
+                    </li>
+                )}
                 {pageNumbers.map(number => (
                     <li key={number} className={`page-item ${currentPage === number ? 'active' : ''}`}>
                         <a onClick={() => paginate(number)} href="#!" className="page-link">
@@ -213,6 +275,13 @@ const Pagination = ({ itemsPerPage, totalItems, paginate, currentPage }) => {
                         </a>
                     </li>
                 ))}
+                {currentPage < totalPages && (
+                    <li className="page-item">
+                        <a onClick={() => paginate(currentPage + 1)} href="#!" className="page-link">
+                            Next
+                        </a>
+                    </li>
+                )}
             </ul>
         </nav>
     );
