@@ -80,8 +80,7 @@ const TestResults = () => {
   }, [token, userId]);
   
   const parseDate = (dateString) => {
-    // Convert DD/MM/YYYY format to YYYY-MM-DD for proper comparison
-    const [day, month, year] = dateString.split("/");
+    const [month, day, year] = dateString.split("/");
     return new Date(`${year}-${month}-${day}`);
   };
 

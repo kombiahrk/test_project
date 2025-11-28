@@ -65,22 +65,8 @@ const ViewUser = () => {
   // console.log("totalattendancePages:", totalattendancePages);
 
   const parseDate = (dateString) => {
-    if (!dateString) return new Date(0); 
-
-    if (dateString.includes('/')) {
-        const [day, month, year] = dateString.split("/");
-        return new Date(`${year}-${month}-${day}`);
-    }
-
-    if (dateString.includes('-')) {
-        const date = moment(dateString, "DD-MMM-YYYY");
-        
-        if (date.isValid()) {
-            return date.toDate();
-        }
-    }
-    
-    return new Date(dateString); 
+    const [month, day, year] = dateString.split("/");
+    return new Date(`${year}-${month}-${day}`);
   };
 
   useEffect(() => {
