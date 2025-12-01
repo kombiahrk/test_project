@@ -1476,7 +1476,7 @@ const EditUser = () => {
                   <Col sm={6} md={6} ld={6} xl={6}>
                     {formData.next_fees_date && (
                       <h5 style={{ fontSize: "18px" }}>
-                        <Badge bg={badgeColor}>Next Fees Date: {formData?.next_fees_date && !Array.isArray(formData.next_fees_date) && formData.next_fees_date.length > 0 ? new Date(formData.next_fees_date).toLocaleDateString() : "No Payment Yet"}</Badge>
+                        <Badge bg={badgeColor}>Fees Paid Upto: {formData?.next_fees_date && !Array.isArray(formData.next_fees_date) && formData.next_fees_date.length > 0 ? new Date(formData.next_fees_date).toLocaleDateString("en-GB") : "No Payment Yet"}</Badge>
                       </h5>
                     )}
                   </Col>

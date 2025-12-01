@@ -457,7 +457,7 @@ const ViewUser = () => {
     <div className="d-flex justify-content-end align-items-end flex-column">
       {user.next_fees_date && (
         <h5 id="next-fees" style={{ fontSize: "18px" }}>
-          <Badge bg={badgeColor}>Next Fees Date: {user?.next_fees_date && !Array.isArray(user.next_fees_date) && user.next_fees_date.length > 0 ? new Date(user.next_fees_date).toLocaleDateString() : "No Payment Yet"}</Badge>
+          <Badge bg={badgeColor}>Fees Paid Upto: {user?.next_fees_date && !Array.isArray(user.next_fees_date) && user.next_fees_date.length > 0 ? new Date(user.next_fees_date).toLocaleDateString("en-GB") : "No Payment Yet"}</Badge>
         </h5>
       )}
       <div className="d-flex justify-content-end" style={{ gap: "10px" }}>
