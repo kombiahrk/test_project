@@ -932,7 +932,7 @@ margin-top: 100px;
 
 @media (max-width: 768px) {
   .header-content {
-     display: none !important;
+     /* display: none !important; */
   }
   .mobile-view-hide {
     display: none !important;
