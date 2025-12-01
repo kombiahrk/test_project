@@ -501,8 +501,8 @@ const Upcomingslots = ({ isActive }) => {
           <Card.Body style={{textAlign:"center"}}>
             <h5>Permanent Slot Request Already Submitted</h5>
             <p>
-              You have already submitted a permanent slot status request for{" "}
-              <span
+              Your permanent slot request is pending for approval{" "}
+              {/* <span
                 style={{
                   color: permanentRequest.request_status === 0 ? "green" : "inherit",
                   fontWeight: permanentRequest.request_status === 0 ? "bold" : "normal",
@@ -513,7 +513,7 @@ const Upcomingslots = ({ isActive }) => {
                   : permanentRequest.request_status === 1
                     ? "Approved"
                     : "Rejected"}
-              </span>.
+              </span>. */}
             </p>
           </Card.Body>
         </Card>
