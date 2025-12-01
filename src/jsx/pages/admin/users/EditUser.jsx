@@ -42,7 +42,7 @@ Your login details for https://www.myprodigyacademy.com is given below:
 `;
 
   const encodedMessage = encodeURIComponent(message);
-  const whatsappUrl = `https://wa.me/91${phone}?text=${encodedMessage}`;
+  const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;
   window.open(whatsappUrl, "_blank");
 };
 
@@ -1898,18 +1898,11 @@ const EditUser = () => {
                     Contact 
                   </Form.Label>
                   <Form.Control
-                    type="tel"
+                    type="text"
                     name="contact_1"
                     value={formData.contact_1}
-                    onChange={(e) => {
-                      const onlyNumbers = e.target.value.replace(/\D/g, "");
-                      setFormData((prev) => ({
-                        ...prev,
-                        contact_1: onlyNumbers,
-                      }));
-                    }}
+                    onChange={handleChange}
                     // required
-                    maxLength={10}
                   />
                 </Form.Group>
               </Col>
@@ -1920,18 +1913,11 @@ const EditUser = () => {
                   </Form.Label>
                   <InputGroup>
                     <Form.Control
-                      type="tel"
+                      type="text"
                       name="contact_2"
                       value={formData.contact_2}
-                      onChange={(e) => {
-                        const onlyNumbers = e.target.value.replace(/\D/g, "");
-                        setFormData((prev) => ({
-                          ...prev,
-                          contact_2: onlyNumbers,
-                        }));
-                      }}
+                      onChange={handleChange}
                       required
-                      maxLength={10}
                       placeholder="Enter WhatsApp number"
                     />
                     <Button

@@ -70,7 +70,7 @@ const CreateReceipt = () => {
     const headers = ["#", "Name", "Roll No", "Contact", "Concept", "Fees", "Status", "Receipt Date", "Collected Amount", "Balance Amount", "Card", "Cash", "UPI", "Plan", "Start Date", "End Date", "Note", "Release", "WhatsApp", "Branch", "Calibre"];
 
     // Map rows
-    const rows = students.map((s, idx) => [idx + 1, s.name, s.roll_no, s.contact_1, s.concept_name, s.fees, s.payment_status_payment || s.payment_status || "", s.receipt_date || "", s.amount || "", s.balance_amount || "", s.card || "", s.cash || "", s.upi || "", s.plan_month || "", s.start_date || "", s.end_date || "", s.notes || "", s.release || "", s.contact_1 ? `https://wa.me/${s.contact_1.replace(/\D/g, "")}` : "", s.location || "", s.level || ""]);
+    const rows = students.map((s, idx) => [idx + 1, s.name, s.roll_no, s.contact_1, s.concept_name, s.fees, s.payment_status_payment || s.payment_status || "", s.receipt_date || "", s.amount || "", s.balance_amount || "", s.card || "", s.cash || "", s.upi || "", s.plan_month || "", s.start_date || "", s.end_date || "", s.notes || "", s.release || "", s.contact_1 ? `https://wa.me/${s.contact_1}` : "", s.location || "", s.level || ""]);
 
     // Combine header + rows
     const csvContent = [headers.join(","), ...rows.map((r) => r.map((v) => `"${v}"`).join(","))].join("\n");
@@ -579,7 +579,7 @@ const CreateReceipt = () => {
                             </td>
                             <td className="text-center">
                               {s.contact_1 ? (
-                                <a href={`https://wa.me/${s.contact_1.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- User Id: ${s.user_id}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Collected Amount: ₹${s.amount}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}\n- Next Due Date: ${s.end_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm">
+                                <a href={`https://wa.me/${s.contact_1}?text=${encodeURIComponent(`Hello ${s.name}, Fee details:\n- Roll No: ${s.roll_no}\n- User Id: ${s.user_id}\n- Location: ${s.location}\n- Concept: ${s.concept_name}\n- Fees: ₹${s.fees}\n- Collected Amount: ₹${s.amount}\n- Status: ${s.payment_status}\n- Balance: ₹${s.balance_amount || 0}\n- Receipt Date: ${s.receipt_date || "-"}\n- Next Due Date: ${s.end_date || "-"}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm">
                                   <i className="bi bi-whatsapp"></i>
                                 </a>
                               ) : (
