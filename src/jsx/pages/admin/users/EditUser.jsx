@@ -37,6 +37,7 @@ Your login details for https://www.myprodigyacademy.com is given below:
 🎓 *User Type:* ${type || "N/A"}
 
 📧 *Email:* ${email || "N/A"}
+🔐 *Password:* ${password || "N/A"}
 
 ✨ Please keep these details safe and do not share them with others.
 `;
