@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Container, Row, Col, Button, Card, Spinner } from "react-bootstrap";
 import { FaRegUserCircle, FaPenSquare, FaCheckSquare, FaClock, FaCalendarAlt } from "react-icons/fa";
 import { useParams } from "react-router-dom";
@@ -19,6 +19,53 @@ const BookView = () => {
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
   const [refreshFlag, setRefreshFlag] = useState(false);
+
+  // --- Scroll Position Persistence Logic ---
+  const localStorageKey = `bookViewScrollPosition_${resultId}`;
+  const scrollRestored = React.useRef(false); // Ref to track if scroll has been restored
+
+  // Debounce function
+  const debounce = (func, delay) => {
+    let timeout;
+    return function executed(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, delay);
+    };
+  };
+
+  const saveScrollPosition = useCallback(() => {
+    localStorage.setItem(localStorageKey, window.scrollY);
+  }, [localStorageKey]);
+
+  useEffect(() => {
+    // Add debounced scroll event listener
+    const debouncedSaveScrollPosition = debounce(saveScrollPosition, 200);
+    window.addEventListener("scroll", debouncedSaveScrollPosition);
+
+    // Clean up event listener on unmount
+    return () => {
+      window.removeEventListener("scroll", debouncedSaveScrollPosition);
+    };
+  }, [saveScrollPosition]); // No localStorageKey dependency here as saveScrollPosition already has it
+
+  useEffect(() => {
+    // Restore scroll position ONLY AFTER bookData is loaded and not loading anymore
+    if (!loading && bookData && !scrollRestored.current) {
+      const storedPosition = localStorage.getItem(localStorageKey);
+      console.log("storedPosition", storedPosition);
+      if (storedPosition) {
+        window.scrollTo(0, parseInt(storedPosition, 10));
+        scrollRestored.current = true; // Mark as restored
+      }
+    }
+  }, [loading, bookData, localStorageKey]); // Dependencies changed to loading and bookData
+
+  // --- End Scroll Position Persistence Logic ---
+
 
   useEffect(() => {
     const fetchBookData = async () => {
