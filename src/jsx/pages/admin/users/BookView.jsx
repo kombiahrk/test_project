@@ -19,6 +19,23 @@ const BookView = () => {
   const [bookData, setBookData] = useState(null);
   const [error, setError] = useState("");
   const [refreshFlag, setRefreshFlag] = useState(false);
+  
+  const [boxWidth, setBoxWidth] = useState(100);
+
+  useEffect(() => {
+    const updateBoxWidth = () => {
+      const w = window.innerWidth;
+      if (w === 768) setBoxWidth(35); // Mobile
+      else if (w === 1024) setBoxWidth(60); // Desktop
+      else if (w === 1440) setBoxWidth(75); // Desktop
+      else setBoxWidth(100); // Large screens
+    };
+
+    updateBoxWidth(); // initial call
+    window.addEventListener("resize", updateBoxWidth);
+
+    return () => window.removeEventListener("resize", updateBoxWidth);
+  }, []);
 
   // --- Scroll Position Persistence Logic ---
   const localStorageKey = `bookViewScrollPosition_${resultId}`;
@@ -442,7 +459,7 @@ const BookView = () => {
                   key={qKey}
                   className="d-flex flex-column"
                   style={{
-                    width: "100px",
+                    width: `${boxWidth}px`,
                     border: "1px solid #dee2e6",
                     borderRadius: "4px",
                     backgroundColor: "#fff",
@@ -492,7 +509,7 @@ const BookView = () => {
                       className="d-flex align-items-center justify-content-center border bg-success text-white fw-bold"
                       style={{
                         height: "35px",
-                        minWidth: "100px",
+                        minWidth: `${boxWidth}px`,
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                       }}
@@ -506,7 +523,7 @@ const BookView = () => {
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "100px",
+                        width: `${boxWidth}px`,
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#fff",
@@ -526,7 +543,7 @@ const BookView = () => {
                       className="border text-center fw-bold"
                       style={{
                         height: "35px",
-                        width: "100px",
+                        width: `${boxWidth}px`,
                         fontSize: "0.9rem",
                         marginTop: "-1px",
                         backgroundColor: "#dc3545",
@@ -547,7 +564,7 @@ const BookView = () => {
                       className={`d-flex align-items-center justify-content-center border p-2 fw-bold bg-light text-light`}
                           style={{
                             height: "35px",
-                            minWidth: "100px",
+                            minWidth: `${boxWidth}px`,
                             fontSize: "0.9rem",
                             borderColor: "#dee2e6",
                             marginTop: "-1px",
