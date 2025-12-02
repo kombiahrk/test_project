@@ -37,8 +37,8 @@ const Header = ({ onNote }) => {
                 <div className="header-left">
                   <div className="search_bar dropdown"></div>
                 </div>
-                <ul className="navbar-nav header-right ">
-                  <li className="nav-item dropdown notification_dropdown">
+                <ul className="navbar-nav header-right align-items-baseline">
+                  <li className="nav-item dropdown notification_dropdown d-none d-lg-block">
                     <Link to={"#"} className={`nav-link bell dlab-theme-mode p-0 ${background.value === "dark" ? "active" : ""}`} onClick={() => handleThemeMode()}>
                       <i id="icon-light" className="fas fa-sun"></i>
                       <i id="icon-dark" className="fas fa-moon"></i>
