@@ -122,6 +122,7 @@ const SlotSchedule = () => {
         body: JSON.stringify({
           location: selectedLocation,
           concept: selectedConcept,
+          current_date: new Date().toISOString().slice(0, 10), // Add today's date in YYYY-MM-DD format
         }),
       });
       const data = await response.json();
