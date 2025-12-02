@@ -10353,7 +10353,7 @@ div, span, ol, ul {
   }
       @media only screen and (max-width: 576px){
          .nav-header .brand-logo {
-          justify-content: flex-start;
+          /* justify-content: flex-start; */
             padding-left: 10px;
          }
       }
