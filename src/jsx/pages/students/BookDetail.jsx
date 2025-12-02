@@ -25,13 +25,37 @@ const BookDetail = () => {
   const [loading, setLoading] = useState(true);
   const [isAbacusToolkitVisible, setIsAbacusToolkitVisible] = useState(false);
   const [answeredCount, setAnsweredCount] = useState(0);
-
+  const [headerTop, setHeaderTop] = useState(65);
   const startTime = useMemo(() => new Date(), []);
   const inputRefs = useRef([]);
 
   // keep answers updated in ref for autosave
   const answersRef = useRef(answers);
   answersRef.current = answers;
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      const isMobile = window.innerWidth <= 768;
+
+      const defaultTop = isMobile ? 115 : 65;
+
+      if (window.scrollY > 50) {
+        setHeaderTop(0);
+      } else {
+        setHeaderTop(defaultTop);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const fetchBookDetail = async () => {
@@ -420,11 +444,8 @@ const BookDetail = () => {
   }
 
   return (
-    <div
-      className="container-fluid"
-      style={{ paddingTop: "10px", width:"1500px" }}
-    >
-      <div className="row " style={{padding:"50px", marginTop:"30px"}}>
+     <div className="container-fluid" style={{ paddingTop: "10px" }}>
+      <div className="row ">
         <div className="col-lg-">
           <div className="card stu-books-bk">
             <div className="card-body p-20" >
@@ -433,7 +454,7 @@ const BookDetail = () => {
                 className="row sticky-header"
                 style={{
                   position: "fixed",
-                  top: "65px",
+                  top: `${headerTop}px`,
                   left: 0,
                   right: 0,
                   background: "#fff",
@@ -548,6 +569,46 @@ const BookDetail = () => {
       >
         Abacus Toolkit
       </button>
+      <style>
+        {`
+         .content-body {
+                  padding-top: 50px;
+                  margin-top: 30px
+         }
+
+        .container-fluid .row{
+        padding-top:50px
+        }
+         @media(max-width:1440px){
+         .content-body{
+         padding-top: 70px;
+         margin-top:40px
+         }
+         }
+         @media(max-width:1024px){
+         .content-body .container{
+         padding-top:100px !important
+         }
+        }
+        @media(max-width:991px){
+       .content-body .container-fluid, .content-body .container-sm, .content-body .container-md, .content-body .container-lg, .content-body .container-xl, .content-body .container-xxl{
+       padding: 0px 20px !important;
+       }
+                .content-body {
+                  padding-top: 50px;
+                  margin-top: 0px
+         }
+         .mt-4 h6{
+margin-top: 0px
+         }
+        }
+          @media(max-width:576px){
+                  .content-body {
+                  padding-top: 150px
+         }
+          }
+      `}
+      </style>
     </div>
   );
 };

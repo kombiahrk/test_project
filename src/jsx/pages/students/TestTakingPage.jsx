@@ -180,9 +180,44 @@ const TestTakingPage = () => {
   const [firstUnansweredInputIndex, setFirstUnansweredInputIndex] = useState(0); // NEW STATE
   const startTime = useRef(new Date()); // Changed from useMemo to useRef
   const inputRefs = useRef([]);
+  
+  const [headerTop, setHeaderTop] = useState(65);
+  const [isMobile, setIsMobile] = useState(false);
 
   const answersRef = useRef(answers);
   answersRef.current = answers;
+  
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 992);
+    checkMobile();
+
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const isMobile = window.innerWidth <= 768;
+
+      const defaultTop = isMobile ? 125 : 65;
+
+      if (window.scrollY > 50) {
+        setHeaderTop(0);
+      } else {
+        setHeaderTop(defaultTop);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, []);
 
   // Helper function to calculate the first unanswered input index
   const calculateFirstUnansweredIndex = useCallback((currentAnswers, questionsData) => {
@@ -790,7 +825,7 @@ const TestTakingPage = () => {
           className="row sticky-header align-items-center"
           style={{
             position: "fixed",
-            top: "65px",
+            top: `${headerTop}px`,
             left: 0,
             right: 0,
             background: "#fff",
@@ -830,7 +865,7 @@ const TestTakingPage = () => {
               )}
             </div>
           </div>
-          <div className="col-md-4 text-end d-flex align-items-center justify-content-end">
+          <div className="col-md-4 text-end d-flex align-items-center" style={{ justifyContent: isMobile ? "center" : "end" }}>
             {!isSpeedTest && isTestStarted && (
               <button
                 className="btn btn-link p-0 me-3"
@@ -852,7 +887,7 @@ const TestTakingPage = () => {
             )}
             <button
               type="button"
-              className="btn btn-success btn-lg"
+              className="btn btn-success btn-lg mb-2"
               onClick={() => handleSubmit(answers, false)}
               disabled={!isTestStarted || timeLeft <= 0}
             >
