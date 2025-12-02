@@ -331,7 +331,7 @@ const TestTakingPage = () => {
             localStorage.setItem(`speedTestAttempt_${id}`, today);
           }
 
-          if (!isPause && !isAutoSubmit) {
+          if (!isPause) {
             localStorage.setItem("lastTestResult", JSON.stringify(result.data));
             const submissions =
               JSON.parse(localStorage.getItem("testSubmissions")) || [];
