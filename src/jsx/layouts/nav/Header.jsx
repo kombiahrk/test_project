@@ -101,7 +101,7 @@ const Header = ({ onNote }) => {
 
                   <li className="nav-item">
                     <Link className="nav-link" to="/rapid-test-results">
-                      Rapid Test
+                      Rapid Test Results
                     </Link>
                   </li>
 
