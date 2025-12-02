@@ -485,6 +485,7 @@ const EditAttendance = () => {
                     placeholderText="dd-mm-yyyy"
                     dateFormat="dd-MM-yyyy"
                     className="form-control"
+                    popperPlacement="bottom-start"
                     required
                   />
                 </Form.Group>
