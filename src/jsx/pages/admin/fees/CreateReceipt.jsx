@@ -202,10 +202,10 @@ const CreateReceipt = () => {
               <div
                 className="filter-section"
                 style={{
-                  position: isSticky ? "fixed" : "relative",
-                  top: isSticky ? "60px" : "auto",
-                  left: isSticky ? "260px" : "auto",
-                  right: isSticky ? "30px" : "auto",
+                  // position: isSticky ? "fixed" : "relative",
+                  // top: isSticky ? "60px" : "auto",
+                  // left: isSticky ? "260px" : "auto",
+                  // right: isSticky ? "30px" : "auto",
                   background: "#fff",
                   zIndex: 100,
                   padding: "10px 15px",
