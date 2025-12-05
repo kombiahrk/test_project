@@ -1400,7 +1400,7 @@ const EditUser = () => {
                   <Form.Label>
                     Location <span className="text-danger">*</span>
                   </Form.Label>
-                  <Form.Select name="location" value={formData.location} onChange={handleChange} disabled>
+                  <Form.Select name="location" value={formData.location} onChange={handleChange}>
                     <option value="">Select Location</option>
                     {locations.map((loc) => (
                       <option key={loc.id} value={loc.name}>
