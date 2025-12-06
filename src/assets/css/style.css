@@ -10324,7 +10324,7 @@ div, span, ol, ul {
   width: var(--dz-sidebar-width);
   display: inline-block;
   text-align: left;
-  position: absolute;
+  position: fixed;
   top: 0;
   background-color: var(--nav-headbg);
   transition: all .2s ease;
@@ -10969,7 +10969,7 @@ svg.pulse-svg {
   transition: all .2s ease;
   box-shadow: 0rem 0.9375rem 1.875rem 0rem rgba(0, 0, 0, 0.02); }
   .dlabnav .dlabnav-scroll {
-    position: relative;
+    position: fixed;
     height: 100%;
     overflow-y: scroll; }
   .dlabnav ul {
