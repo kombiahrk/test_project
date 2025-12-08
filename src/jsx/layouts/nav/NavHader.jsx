@@ -31,7 +31,7 @@ const logoStyle = {
 };
 
 return (
-  <div className="nav-header" style={logoStyle}>
+  <div className="nav-header">
     <Link to={dashboardLink} className="brand-logo" >
       {background.value === "dark" || navigationHader !== "color_1" ? (
         <Fragment>

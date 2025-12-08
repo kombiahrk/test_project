@@ -314,9 +314,10 @@ const Upcomingslots = ({ isActive }) => {
         const bookedTempSlotTimes = new Set(
           events
             .filter(e => e.type === 'temporary')
-            .map(e => e.start.toISOString().split('T')[0])
+            .map(e => {
+              return `${e.start.toISOString().split('T')[0]}|${e.title}`;
+            })
         );
-
         try {
           // Directly call API without date
           const response = await axios.post(
@@ -347,7 +348,7 @@ const Upcomingslots = ({ isActive }) => {
 
                 // Only show future dates
                 if (upcomingDate > new Date() && ![29, 30, 31].includes(upcomingDate.getDate())) {
-                    const isBooked = bookedTempSlotTimes.has(upcomingDate.toISOString().split('T')[0]);
+                    const isBooked = bookedTempSlotTimes.has(`${upcomingDate.toISOString().split('T')[0]}|${s.slot}`);
                     const disabledAttr = isBooked || s.existing ? 'disabled' : '';
                     const labelStyle = isBooked || s.existing ? 'style="color: #999; text-decoration: line-through;"' : '';
                     const extraText = isBooked ? ' (Booked)' : (s.existing ? ' (Your slot)' : '');
