@@ -10324,7 +10324,7 @@ div, span, ol, ul {
   width: var(--dz-sidebar-width);
   display: inline-block;
   text-align: left;
-  position: fixed;
+  position: absolute;
   top: 0;
   background-color: var(--nav-headbg);
   transition: all .2s ease;

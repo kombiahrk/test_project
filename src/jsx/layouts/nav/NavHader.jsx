@@ -25,10 +25,14 @@ const NavHader = () => {
 	const tokenDetails = JSON.parse(tokenDetailsString);
 	const userType = tokenDetails ? tokenDetails.userType : null;
   const dashboardLink = userType === "student" ? "/dashboard" : userType === "staff" ? "/staff-dashboard" : "/admin-dashboard";
+const logoStyle = {
+  position: userType === "student" ? "absolute" : "fixed",
+
+};
 
 return (
-  <div className="nav-header">
-    <Link to={dashboardLink} className="brand-logo">
+  <div className="nav-header" style={logoStyle}>
+    <Link to={dashboardLink} className="brand-logo" >
       {background.value === "dark" || navigationHader !== "color_1" ? (
         <Fragment>
           <img src={IMAGES.Logo} />

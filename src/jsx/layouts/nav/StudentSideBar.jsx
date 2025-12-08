@@ -18,6 +18,7 @@ const StudentSideBar = () => {
   const [selectedConcept, setSelectedConcept] = useState(null);
   const [events, setEvents] = useState([]);
   const [performance, setPerformance] = useState(null);
+  const [slotsLoading, setSlotsLoading] = useState(false);
 
   const fileInputRef = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -36,6 +37,7 @@ const StudentSideBar = () => {
     return { hours, minutes };
   };
   useEffect(() => {
+    setSlotsLoading(true);
     if (selectedConcept) {
       const fetchUserSlots = async () => {
         try {
@@ -78,33 +80,33 @@ const StudentSideBar = () => {
                 userSlotsList.push({ ...slot, day });
               });
             });
-            
+
             const getSortPriority = (slot) => {
-                if (slot.on_leave) {
-                    return 1; // Highest priority
-                }
-                if (slot.type === 'temporary') {
-                    return 2; // Second priority
-                }
-                return 3; // Lowest priority (for 'permanent' and others)
+              if (slot.on_leave) {
+                return 1; // Highest priority
+              }
+              if (slot.type === "temporary") {
+                return 2; // Second priority
+              }
+              return 3; // Lowest priority (for 'permanent' and others)
             };
 
             // Sort the userSlotsList based on the priority
             userSlotsList.sort((a, b) => {
-                const priorityA = getSortPriority(a);
-                const priorityB = getSortPriority(b);
+              const priorityA = getSortPriority(a);
+              const priorityB = getSortPriority(b);
 
-                // If priorities are different, sort by priority
-                if (priorityA !== priorityB) {
-                    return priorityA - priorityB;
-                }
+              // If priorities are different, sort by priority
+              if (priorityA !== priorityB) {
+                return priorityA - priorityB;
+              }
 
-                // Optional: If priorities are the same, sort by day
-                const dayA = dayMap[a.day];
-                const dayB = dayMap[b.day];
-                return dayA - dayB;
+              // Optional: If priorities are the same, sort by day
+              const dayA = dayMap[a.day];
+              const dayB = dayMap[b.day];
+              return dayA - dayB;
             });
-            
+
             setEvents(mappedEvents);
             setUserSlots(userSlotsList);
           } else {
@@ -112,6 +114,8 @@ const StudentSideBar = () => {
           }
         } catch (error) {
           console.error("Error fetching user slots:", error);
+        } finally {
+          setSlotsLoading(false);
         }
       };
       fetchUserSlots();
@@ -310,72 +314,66 @@ const StudentSideBar = () => {
 
   // Handle file selection + upload
   const handleFileChange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+    const file = e.target.files[0];
+    if (!file) return;
 
-  // Show local preview immediately
-  const imageURL = URL.createObjectURL(file);
-  setPreview(imageURL);
+    // Show local preview immediately
+    const imageURL = URL.createObjectURL(file);
+    setPreview(imageURL);
 
-  try {
-    const formData = new FormData();
-    formData.append("photo", file);
+    try {
+      const formData = new FormData();
+      formData.append("photo", file);
 
-    // Use axios like your CreateUser.jsx
-    const response = await axios.post(API_URLS.UPDATE_STUDENT_PHOTO, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "multipart/form-data",
-        Accept: "application/json",
-      },
-    });
+      // Use axios like your CreateUser.jsx
+      const response = await axios.post(API_URLS.UPDATE_STUDENT_PHOTO, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+          Accept: "application/json",
+        },
+      });
 
-    console.log("Photo upload response:", response.data);
+      console.log("Photo upload response:", response.data);
 
-    if (response.data.status && response.data.data?.photo_url) {
-      const { photo_url, photo_name } = response.data.data;
+      if (response.data.status && response.data.data?.photo_url) {
+        const { photo_url, photo_name } = response.data.data;
 
-      // Merge into existing cached profile
-      const currentProfileString = localStorage.getItem("studentProfile");
-      const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
+        // Merge into existing cached profile
+        const currentProfileString = localStorage.getItem("studentProfile");
+        const currentProfile = currentProfileString ? JSON.parse(currentProfileString) : {};
 
-      const updatedProfile = {
-        ...currentProfile,
-        photo_url,
-        photo_name,
-      };
+        const updatedProfile = {
+          ...currentProfile,
+          photo_url,
+          photo_name,
+        };
 
-      setUserDetail(updatedProfile);
-      localStorage.setItem("studentProfile", JSON.stringify(updatedProfile));
-      localStorage.setItem("studentPhoto", photo_url);
-    } else {
-      throw new Error(response.data.message || "Upload failed");
+        setUserDetail(updatedProfile);
+        localStorage.setItem("studentProfile", JSON.stringify(updatedProfile));
+        localStorage.setItem("studentPhoto", photo_url);
+      } else {
+        throw new Error(response.data.message || "Upload failed");
+      }
+    } catch (error) {
+      console.error("Error uploading profile photo:", error);
+      alert(error.response?.data?.message || error.message || "Error uploading photo");
+      setPreview(null);
     }
-  } catch (error) {
-    console.error("Error uploading profile photo:", error);
-    alert(
-      error.response?.data?.message ||
-        error.message ||
-        "Error uploading photo"
-    );
-    setPreview(null);
-  }
-};
-useEffect(() => {
-  const savedProfile = localStorage.getItem("studentProfile");
-  const savedPhoto = localStorage.getItem("studentPhoto");
+  };
+  useEffect(() => {
+    const savedProfile = localStorage.getItem("studentProfile");
+    const savedPhoto = localStorage.getItem("studentPhoto");
 
-  if (savedProfile) {
-    const profileData = JSON.parse(savedProfile);
-    if (savedPhoto && !profileData.photo_url) {
-      profileData.photo_url = savedPhoto;
+    if (savedProfile) {
+      const profileData = JSON.parse(savedProfile);
+      if (savedPhoto && !profileData.photo_url) {
+        profileData.photo_url = savedPhoto;
+      }
+      setUserDetail(profileData);
+      setLoading(false);
     }
-    setUserDetail(profileData);
-    setLoading(false);
-  }
-}, []);
-
-
+  }, []);
 
   if (loading) {
     return (
@@ -453,7 +451,13 @@ useEffect(() => {
             <h4 className="mb-0" style={{ textAlign: "center" }}>
               Current Slots
             </h4>
-            {userSlots.length === 0 ? (
+            {slotsLoading ? (
+              <>
+                <Skeleton variant="text" width={120} height={20} />
+                <Skeleton variant="rectangular" height={30} className="mb-2" />
+                <Skeleton variant="rectangular" height={30} className="mb-2" />
+              </>
+            ) : userSlots.length === 0 ? (
               <p>No slots assigned.</p>
             ) : (
               <ul className="list-group">
@@ -467,7 +471,7 @@ useEffect(() => {
                   } else if (slot.slot_type) {
                     slotExtraInfo = ` (${slot.slot_type})`;
                   }
-                  
+
                   if (onLeave) {
                     slotExtraInfo += " (On Leave)";
                   }
@@ -485,7 +489,7 @@ useEffect(() => {
                         marginBottom: "4px",
                       }}
                     >
-                      {slot.day} - {slot.time} {slotExtraInfo}                      
+                      {slot.day} - {slot.time} {slotExtraInfo}
                     </li>
                   );
                 })}
@@ -494,26 +498,27 @@ useEffect(() => {
           </div>
         </li>
         {bookIssue && (
-        <li className="list-group-item">
-          <div>
-            <h4 className="mb-0" style={{ textAlign: "center" }}>
-              Level Topper
-            </h4>
-            {bookIssue.length === 0 ? (
-              <p>No records found.</p>
-            ) : (
-              <ul className="list-group">
-                {bookIssue.map((book, index) => (
-                  book.toper_rank !== null && (
-                    <li key={index} className="list-group-item" style={{ border: "none" }}>
-                      {book.test_level_name || "-"} - {book.toper_rank || "-"}
-                    </li>
-                  )
-                ))}
-              </ul>
-            )}
-          </div>
-        </li>
+          <li className="list-group-item">
+            <div>
+              <h4 className="mb-0" style={{ textAlign: "center" }}>
+                Level Topper
+              </h4>
+              {bookIssue.length === 0 ? (
+                <p>No records found.</p>
+              ) : (
+                <ul className="list-group">
+                  {bookIssue.map(
+                    (book, index) =>
+                      book.toper_rank !== null && (
+                        <li key={index} className="list-group-item" style={{ border: "none" }}>
+                          {book.test_level_name || "-"} - {book.toper_rank || "-"}
+                        </li>
+                      )
+                  )}
+                </ul>
+              )}
+            </div>
+          </li>
         )}
         {userDetail && userDetail.perfect_speed_tests && userDetail.perfect_speed_tests.length > 0 && (
           <li className="list-group-item d-flex justify-content-between">
