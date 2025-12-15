@@ -16,7 +16,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
 
-const API_BASE = "https://darkviolet-sardine-199164.hostingersite.com/api";
+const API_BASE = "https://www.myprodigyacademy.com/api";
 
 const ViewBookIssue = () => {
   const { id } = useParams();
