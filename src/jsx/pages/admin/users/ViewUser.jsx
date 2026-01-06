@@ -870,6 +870,7 @@ const ViewUser = () => {
                           <th>Hours</th>
                           <th>HW</th>
                           <th>Score</th>
+                          <th>Notes</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -886,6 +887,7 @@ const ViewUser = () => {
                             <td>{item.hours}</td>
                             <td>{item.hw}</td>
                             <td>{item.score}</td>
+                            <td>{item.notes}</td>
                           </tr>
                         ))}
                       </tbody>

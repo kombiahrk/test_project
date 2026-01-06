@@ -399,14 +399,14 @@ const AttendanceHistory = () => {
                   <th>Time</th>
                   <th>HW</th>
                   <th>Score</th>
+                  <th>Notes</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <tr><td colSpan="12" className="text-center p-5"><Spinner animation="border" /></td></tr>
+                  <tr><td colSpan="13" className="text-center p-5"><Spinner animation="border" /></td></tr>
                 ) : currentItems.length > 0 ? (
                   currentItems.map((record, index) => (
-                    console.log(record),
                     <tr key={record.id || index} className="text-center">
                       <td>{indexOfFirstItem + index + 1}</td>
                       <td>{formatDate(record.date)}</td>
@@ -420,10 +420,11 @@ const AttendanceHistory = () => {
                       <td>{record.time}</td>
                       <td>{record.hw}</td>
                       <td>{record.score}</td>
+                      <td>{record.notes}</td>
                     </tr>
                   ))
                 ) : (
-                  <tr><td colSpan="12" className="text-center p-5">No history to display for the selected criteria.</td></tr>
+                  <tr><td colSpan="13" className="text-center p-5">No history to display for the selected criteria.</td></tr>
                 )}
               </tbody>
             </Table>

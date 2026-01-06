@@ -67,8 +67,6 @@ const ViewAttendance = () => {
           url.searchParams.append("search", debouncedSearchTerm);
         }
 
-        console.log("Fetching with search term:", debouncedSearchTerm);
-
         const response = await fetch(url, {
           method: "GET",
           headers: {
