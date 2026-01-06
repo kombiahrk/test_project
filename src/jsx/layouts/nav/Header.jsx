@@ -4,8 +4,8 @@ import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
 /// Image
-import profile from "../../../assets/images/profile/education/pic1.jpg";
-// import avatar from "../../../assets/images/avatar/1.jpg";
+// import profile from "../../../assets/images/profile/education/pic1.jpg";
+import profile from "../../../assets/images/avatar/logo.jpg";
 
 import { ThemeContext } from "../../../context/ThemeContext";
 import Logout from "../nav/Logout";
