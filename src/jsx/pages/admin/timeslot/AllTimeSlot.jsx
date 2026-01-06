@@ -25,6 +25,7 @@ const filteredTimeSlots = useMemo(
         concept_id: slot.concept_id,
         slot: slot.slot,
         location: slot.location,
+        max_capacity: slot.max_capacity,
         occupancy: `${slot.current_occupancy}/${slot.max_capacity}`,
       })
         .join(" ")
@@ -158,7 +159,7 @@ const filteredTimeSlots = useMemo(
                       <th>Location</th>
                       <th>Concept</th>
                       <th>Slot</th>                      
-                      <th>Occupancy</th>
+                      <th>Capacity</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
@@ -170,7 +171,7 @@ const filteredTimeSlots = useMemo(
                           <td>{slot.location}</td>
                           <td>{slot.concept_id}</td>
                           <td>{slot.slot}</td>                          
-                          <td>{slot.current_occupancy} / {slot.max_capacity}</td>
+                          <td>{slot.max_capacity}</td>
                           <td>
                             <div className="d-flex gap-2">
                               <Link to={`/view-time-slot/${slot.id}`} className="btn btn-sm btn-info" title="View"><FaEye /></Link>
