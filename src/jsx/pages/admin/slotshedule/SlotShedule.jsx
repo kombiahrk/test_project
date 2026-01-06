@@ -993,7 +993,13 @@ const SlotSchedule = () => {
                     }, {});
 
                     const dataForDayGroupedByTime = Object.values(groupedByTime);
-                    const totalStudentsForDay = dataForDay.reduce((sum, slot) => sum + slot.students, 0);
+                    const totalStudentsForDay = dataForDayGroupedByTime.reduce((sum, slot) => {
+                      // For each unique time slot, calculate its effective student count
+                      const effectiveCount = (slot.permanant_count || 0) + (slot.temporary_count || 0) - (slot.leave_count || 0);
+                      
+                      // Add this slot's effective count to the running total
+                      return sum + effectiveCount;
+                    }, 0);
                     return (
                       <div key={index} style={{ flex: "0 0 calc(100% / 7 - 1rem)", minWidth: "190px", maxWidth: "200px", marginRight: "0.5rem", marginBottom: "1rem" }}>
                         <Card style={{ minHeight: "170%", border: "1px solid #dee2e6" }}>
@@ -1044,7 +1050,7 @@ const SlotSchedule = () => {
                                                 return;
                                               }
 
-                                              const current_occupancy = timeSlotGroup.permanant_count + timeSlotGroup.temporary_count;
+                                              const current_occupancy = timeSlotGroup.permanant_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count;
                                               if (newCapacity < current_occupancy) {
                                                 Swal.fire({
                                                   icon: "error",
@@ -1093,7 +1099,7 @@ const SlotSchedule = () => {
                                           ></i>
                                         ) : null}
                                         <span>
-                                          {timeSlotGroup.permanant_count + timeSlotGroup.temporary_count}/{timeSlotGroup.max_capacity}
+                                          {timeSlotGroup.permanant_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count}/{timeSlotGroup.max_capacity}
                                         </span>
                                       </div>
                                     </div>
@@ -1127,7 +1133,7 @@ const SlotSchedule = () => {
                                             <span>{slot.staff}</span>
                                             <div>
                                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                                {slot.students}
+                                                {slot.staff_permanent_count + slot.staff_temporary_count - slot.staff_leave_count}
                                               </Badge>
                                             </div>
                                           </div>
