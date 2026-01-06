@@ -444,15 +444,7 @@ const SlotSchedule = () => {
 
   const handleLeaveClick = async (slot) => {
     try {
-      const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
-        body: JSON.stringify({ slot_id: slot.slot_id, staff_id: slot.staff_id }),
-      });
-
-      const data = await response.json();
-      const users = data.users || [];
-
+      
       const dayLabelObj = daysOrder.find((d) => d.abbr === slot.day);
 
       const currentYear = new Date().getFullYear();
@@ -460,6 +452,15 @@ const SlotSchedule = () => {
       const date = new Date(`${dayLabelObj.label}, ${currentYear}`);
       // const formattedDate = date.toISOString().split("T")[0];
       const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+      const response = await fetch(API_URLS.GET_USERS_BY_SLOT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+        body: JSON.stringify({ slot_id: slot.slot_id, staff_id: slot.staff_id, date: formattedDate }),
+      });
+
+      const data = await response.json();
+      const users = data.users || [];
 
       // console.log(formattedDate);
 
