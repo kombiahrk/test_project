@@ -951,6 +951,11 @@ margin-top: 100px;
      margin-bottom: 15px;
    }
 }
+@media (max-width: 360px) {
+    .nav-header .brand-logo img {
+    max-height: 30px !important;
+  }
+}
 
 .nav-link {
     color: #392f85 !important;

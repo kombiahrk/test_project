@@ -50,14 +50,6 @@ const Header = ({ onNote }) => {
                       {profileImg ? <img src={profileImg} width="20" style={{ borderRadius: "50%" }} alt="" /> : <img src={profile} width="20" alt="" />}
                     </Dropdown.Toggle>
                     <Dropdown.Menu align="end" className="mt-3 dropdown-menu dropdown-menu-right ">
-                      <Link to={"/student-profile"} className="dropdown-item ai-icon icon-bell-effect">
-                        <svg id="icon-user1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="feather feather-user">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                          <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span className="ms-2">Profile </span>
-                      </Link>
-
                       <Logout />
                     </Dropdown.Menu>
                   </Dropdown>
@@ -112,7 +104,11 @@ const Header = ({ onNote }) => {
 
                     <Dropdown.Menu align="end">
                       <Link to="/student-profile" className="dropdown-item">
-                        Profile
+                       <svg id="icon-user1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="feather feather-user">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                          <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                      <span className="ms-2">Profile</span>
                       </Link>
                       <Logout />
                     </Dropdown.Menu>
