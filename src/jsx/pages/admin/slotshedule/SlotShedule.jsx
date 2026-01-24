@@ -136,7 +136,7 @@ const SlotSchedule = () => {
           Object.keys(daysObj).forEach((dayAbbr) => {
             const daySlots = daysObj[dayAbbr];
             Object.keys(daySlots).forEach((slotKey) => {
-              if (slotKey === "total_day_student") return;
+              if (slotKey === "total_day_attendance") return;
 
               const slot = daySlots[slotKey];
               const staffEntries = Object.values(slot.staffs);
