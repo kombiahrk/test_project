@@ -274,7 +274,10 @@ const AllUsers = () => {
   // Filter users
   const filteredUsers = users.filter((u) => {
     const search = searchText.toLowerCase();
-    const matchSearch = u.userId.toLowerCase().includes(search) || u.name.toLowerCase().includes(search) || (u.roll || "").toLowerCase().includes(search) || (u.calibre || "").toLowerCase().includes(search) || (u.doj || "").toLowerCase().includes(search) || (u.branch || "").toLowerCase().includes(search) || u.role.toLowerCase().includes(search) || (u.subrole || "").toLowerCase().includes(search);
+    const calibreText = Array.isArray(u.calibre)
+      ? u.calibre.map(c => `${c.concept} ${c.level}`).join(" ").toLowerCase()
+      : "";
+    const matchSearch = u.userId.toLowerCase().includes(search) || u.name.toLowerCase().includes(search) || (u.roll || "").toLowerCase().includes(search) || calibreText.includes(search) || (u.doj || "").toLowerCase().includes(search) || (u.branch || "").toLowerCase().includes(search) || u.role.toLowerCase().includes(search) || (u.subrole || "").toLowerCase().includes(search);
 
     const matchRole = roleFilter ? u.role === roleFilter : true;
     const matchLocation = locationFilter ? u.branch === locationFilter : true;
