@@ -400,7 +400,7 @@ const SlotSchedule = () => {
               }}
             >
               <span>{student.name}</span>
-              {!isViewMode && showDelete && <FaTrashAlt style={{ cursor: "pointer", color: "red" }} onClick={() => handleDelete(student.assignment_type === "temporary" ? "temprory" : "leave", student.assignment_type === "temporary" ? student.temprory_slot_id : student.leave_id)} />}
+              {!isViewMode && showDelete && <FaTrashAlt style={{ cursor: "pointer", color: "red" }} onClick={() => handleDelete(student.assignment_type === "temporary" ? "temprory" : "leave", student.assignment_type === "temporary" ? student.temporary_slot_id : student.leave_id)} />}
             </div>
           );
         })}
