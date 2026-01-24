@@ -10396,7 +10396,11 @@ div, span, ol, ul {
   @media only screen and (max-width: 767px) {
     .nav-header {
       width: 5rem; } }
-
+  @media only screen and (max-width: 768.9px) {
+          .student-panel.show .nav-header .nav-control {
+        display: block !important;
+    }
+  }
 .nav-control {
   cursor: pointer;
   position: absolute;
@@ -10411,9 +10415,27 @@ div, span, ol, ul {
   @media only screen and (max-width: 1480px) {
     .nav-control {
       right: -3.444rem; } }
-  @media only screen and (max-width: 767px) {
+  .student-nav-mobile {
+    display: none;
+  }    
+  @media only screen and (max-width: 768.9px) {
     .nav-control {
-      right: inherit; } }
+      right: inherit; } 
+      .header-profile.d-md-none, .dropdown-toggle.show .student-nav-mobile {
+        display: block !important;
+      }
+      
+    }
+  @media only screen and (max-width: 768.9px) {
+    .student-panel.show  .nav-header{
+          padding-right: 50px !important;
+    }
+  }
+
+.student-panel.show  nav.navbar{ 
+        justify-content: end;
+    gap: 20px;
+  }
 
 .hamburger {
   display: inline-block;
