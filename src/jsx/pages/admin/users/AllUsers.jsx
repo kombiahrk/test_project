@@ -61,6 +61,48 @@ const AllUsers = () => {
               dobMonth = `${monthName}-${monthNumber}`;
             }
 
+            let calibre = [];
+
+            if (u.active_concepts && u.active_concepts.length > 0) {
+              if (conceptFilter) {
+                // 🔹 show ONLY selected concept level
+                const selectedConcept = u.active_concepts.find(
+                  (c) => c.name === conceptFilter
+                );
+
+                if (selectedConcept) {
+                  const level = selectedConcept.levels?.find(
+                    (l) => l.id === selectedConcept.pivot?.level_id
+                  );
+
+                  if (level?.name) {
+                    calibre = [
+                      {
+                        concept: selectedConcept.name,
+                        level: level.name,
+                      },
+                    ];
+                  }
+                }
+              } else {
+                // 🔹 show ALL concept levels
+                calibre = u.active_concepts
+                  .map((c) => {
+                    const level = c.levels?.find(
+                      (l) => l.id === c.pivot?.level_id
+                    );
+                    if (!level?.name) return null;
+
+                    return {
+                      concept: c.name,
+                      level: level.name,
+                    };
+                  })
+                  .filter(Boolean);
+              }
+            }
+
+
             return {
               id: u.id,
               userId: u.user_id,
@@ -71,7 +113,7 @@ const AllUsers = () => {
                 ? u.active_concepts.map(c => c.name).join(", ")
                 : "",
               roll: u.roll_no,
-              calibre: u.level,
+              calibre,
               doj: u.doj,
               dob: u.dob,
               dob_month: dobMonth,
@@ -499,7 +541,15 @@ const AllUsers = () => {
                                 ))}
                             </td>
                             <td style={{ border: "1px solid #ddd" }}>{user.roll}</td>
-                            <td style={{ border: "1px solid #ddd" }}>{user.calibre}</td>
+                            <td style={{ border: "1px solid #ddd" }}>
+                              {Array.isArray(user.calibre) &&
+                                user.calibre.map((c, idx) => (
+                                  <Badge key={idx} bg="secondary" className="me-1 mb-1">
+                                    {c.concept} – {c.level}
+                                  </Badge>
+                                ))}
+                            </td>
+
                             <td style={{ border: "1px solid #ddd" }}>{user.doj}</td>
                             <td style={{ border: "1px solid #ddd" }}>{user.branch}</td>
                             <td style={{ border: "1px solid #ddd" }}>{user.sex}</td>
