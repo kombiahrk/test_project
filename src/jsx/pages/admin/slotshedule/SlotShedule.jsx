@@ -144,7 +144,7 @@ const SlotSchedule = () => {
               if (staffEntries.length > 0) {
                 staffEntries.forEach((staff) => {
                   // prefer staff-scoped counts if backend provides them, otherwise fall back to slot-level
-                  const staffPermanent = staff.permanent_count ?? staff.permanant_count ?? slot.permanant_count ?? 0;
+                  const staffPermanent = staff.permanent_count ?? staff.permanent_count ?? slot.permanent_count ?? 0;
                   const staffTemporary = staff.temporary_count ?? staff.temporary_count ?? slot.temporary_count ?? 0;
                   const staffLeave = staff.leave_count ?? staff.leave_count ?? slot.leave_count ?? 0;
 
@@ -160,7 +160,7 @@ const SlotSchedule = () => {
                     slot_id: slot.slot_id,
                     concept_id: slot.concept_id,
                     max_capacity: slot.max_capacity,
-                    permanant_count: slot.permanant_count, // keep old slot-level key
+                    permanent_count: slot.permanent_count, // keep old slot-level key
                     temporary_count: slot.temporary_count, // keep old slot-level key
                     leave_count: slot.leave_count,
                     staff_permanent_count: staffPermanent, // NEW: per-staff permanent count
@@ -183,7 +183,7 @@ const SlotSchedule = () => {
                   slot_id: slot.slot_id,
                   concept_id: slot.concept_id,
                   max_capacity: slot.max_capacity,
-                  permanant_count: slot.permanant_count,
+                  permanent_count: slot.permanent_count,
                   temporary_count: slot.temporary_count,
                   leave_count: slot.leave_count,
                   total_students: staffArray.reduce((sum, s) => sum + s.students.length, 0),
@@ -982,7 +982,7 @@ const SlotSchedule = () => {
                           slot_id: slot.slot_id,
                           concept_id: slot.concept_id,
                           max_capacity: slot.max_capacity,
-                          permanant_count: slot.permanant_count,
+                          permanent_count: slot.permanent_count,
                           temporary_count: slot.temporary_count,
                           leave_count: slot.leave_count,
                           staffs: [],
@@ -995,7 +995,7 @@ const SlotSchedule = () => {
                     const dataForDayGroupedByTime = Object.values(groupedByTime);
                     const totalStudentsForDay = dataForDayGroupedByTime.reduce((sum, slot) => {
                       // For each unique time slot, calculate its effective student count
-                      const effectiveCount = (slot.permanant_count || 0) + (slot.temporary_count || 0) - (slot.leave_count || 0);
+                      const effectiveCount = (slot.permanent_count || 0) + (slot.temporary_count || 0) - (slot.leave_count || 0);
                       
                       // Add this slot's effective count to the running total
                       return sum + effectiveCount;
@@ -1050,7 +1050,7 @@ const SlotSchedule = () => {
                                                 return;
                                               }
 
-                                              const current_occupancy = timeSlotGroup.permanant_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count;
+                                              const current_occupancy = timeSlotGroup.permanent_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count;
                                               if (newCapacity < current_occupancy) {
                                                 Swal.fire({
                                                   icon: "error",
@@ -1099,7 +1099,7 @@ const SlotSchedule = () => {
                                           ></i>
                                         ) : null}
                                         <span>
-                                          {timeSlotGroup.permanant_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count}/{timeSlotGroup.max_capacity}
+                                          {timeSlotGroup.permanent_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count}/{timeSlotGroup.max_capacity}
                                         </span>
                                       </div>
                                     </div>
@@ -1150,7 +1150,7 @@ const SlotSchedule = () => {
                                         >
                                           <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
                                           <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanant_count}
+                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanent_count}
                                           </Badge>
                                         </div>
                                         <div
