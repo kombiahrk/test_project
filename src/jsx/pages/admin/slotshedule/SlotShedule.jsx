@@ -1027,175 +1027,178 @@ const SlotSchedule = () => {
 
                           <Card.Body style={{ padding: "0.5rem" }}>
                             {dataForDayGroupedByTime.length > 0 ? (
-                              dataForDayGroupedByTime.map((timeSlotGroup, index2) => (
-                                <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
-                                  <div style={{ alignItems: "center", marginBottom: "0.25rem" }}>
-                                    <div style={{ backgroundColor: "#1E73FF", fontSize: "13px", color: "white", display: "flex", justifyContent: "space-between", padding: "4px", borderRadius: "4px", alignItems: "center" }}>
-                                      <small style={{ color: "#FFFFFF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>{timeSlotGroup.time}</small>
-                                      <div>
-                                        {!isViewMode ? (
-                                          <i
-                                            className="bi bi-pencil-square"
-                                            style={{ cursor: "pointer", padding: "3px" }}
-                                            onClick={async () => {
-                                              const dayLabel = daysOrder.find((d) => d.abbr === timeSlotGroup.staffs[0].day)?.label || timeSlotGroup.staffs[0].day;
-                                              const newCapacityInput = window.prompt(`Day: ${dayLabel}\nSlot: ${timeSlotGroup.time}\nEnter new capacity:`, timeSlotGroup.max_capacity);
+                              dataForDayGroupedByTime.map((timeSlotGroup, index2) => {
+                                const currentOccupancy = timeSlotGroup.permanent_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count;
+                                const isSlotFull = currentOccupancy >= timeSlotGroup.max_capacity;
+                                return (
+                                  <div key={index2} style={{ marginBottom: "0.75rem", padding: "0.5rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
+                                    <div style={{ alignItems: "center", marginBottom: "0.25rem" }}>
+                                      <div style={{ backgroundColor: "#1E73FF", fontSize: "13px", color: "white", display: "flex", justifyContent: "space-between", padding: "4px", borderRadius: "4px", alignItems: "center" }}>
+                                        <small style={{ color: "#FFFFFF", padding: "0.2em 0.3em", borderRadius: "0.25rem" }}>{timeSlotGroup.time}</small>
+                                        <div>
+                                          {!isViewMode ? (
+                                            <i
+                                              className="bi bi-pencil-square"
+                                              style={{ cursor: "pointer", padding: "3px" }}
+                                              onClick={async () => {
+                                                const dayLabel = daysOrder.find((d) => d.abbr === timeSlotGroup.staffs[0].day)?.label || timeSlotGroup.staffs[0].day;
+                                                const newCapacityInput = window.prompt(`Day: ${dayLabel}\nSlot: ${timeSlotGroup.time}\nEnter new capacity:`, timeSlotGroup.max_capacity);
 
-                                              if (newCapacityInput === null) return; // User cancelled
+                                                if (newCapacityInput === null) return; // User cancelled
 
-                                              const newCapacity = Number(newCapacityInput);
+                                                const newCapacity = Number(newCapacityInput);
 
-                                              if (isNaN(newCapacity)) {
-                                                Swal.fire("Error", "Please enter a valid number for capacity.", "error");
-                                                return;
-                                              }
+                                                if (isNaN(newCapacity)) {
+                                                  Swal.fire("Error", "Please enter a valid number for capacity.", "error");
+                                                  return;
+                                                }
 
-                                              const current_occupancy = timeSlotGroup.permanent_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count;
-                                              if (newCapacity < current_occupancy) {
-                                                Swal.fire({
-                                                  icon: "error",
-                                                  title: "Invalid Capacity",
-                                                  text: `Cannot set capacity to ${newCapacity} as it is below the current total occupancy of ${current_occupancy}.`,
-                                                  confirmButtonColor: "#dc3545",
-                                                });
-                                                return;
-                                              }
-
-                                              try {
-                                                const res = await fetch(API_URLS.UPDATE_CAPACITY, {
-                                                  method: "POST",
-                                                  headers: {
-                                                    "Content-Type": "application/json",
-                                                    Authorization: `Bearer ${TOKEN}`,
-                                                  },
-                                                  body: JSON.stringify({
-                                                    slot_id: timeSlotGroup.slot_id,
-                                                    max_capacity: newCapacity,
-                                                  }),
-                                                });
-
-                                                const resData = await res.json();
-
-                                                if (resData.status) {
-                                                  Swal.fire({
-                                                    icon: "success",
-                                                    title: "Success!",
-                                                    text: "Capacity updated successfully!",
-                                                  }).then(() => {
-                                                    fetchSlots(); // Re-fetch data instead of reloading the whole page
-                                                  });
-                                                } else {
+                                                if (newCapacity < currentOccupancy) {
                                                   Swal.fire({
                                                     icon: "error",
-                                                    title: "Update Failed",
-                                                    text: resData.message || "An unknown error occurred.",
+                                                    title: "Invalid Capacity",
+                                                    text: `Cannot set capacity to ${newCapacity} as it is below the current total occupancy of ${currentOccupancy}.`,
+                                                    confirmButtonColor: "#dc3545",
                                                   });
+                                                  return;
                                                 }
-                                              } catch (err) {
-                                                console.error(err);
-                                                Swal.fire("Error", "An error occurred while updating capacity.", "error");
-                                              }
-                                            }}
-                                          ></i>
-                                        ) : null}
-                                        <span>
-                                          {timeSlotGroup.permanent_count + timeSlotGroup.temporary_count - timeSlotGroup.leave_count}/{timeSlotGroup.max_capacity}
-                                        </span>
+
+                                                try {
+                                                  const res = await fetch(API_URLS.UPDATE_CAPACITY, {
+                                                    method: "POST",
+                                                    headers: {
+                                                      "Content-Type": "application/json",
+                                                      Authorization: `Bearer ${TOKEN}`,
+                                                    },
+                                                    body: JSON.stringify({
+                                                      slot_id: timeSlotGroup.slot_id,
+                                                      max_capacity: newCapacity,
+                                                    }),
+                                                  });
+
+                                                  const resData = await res.json();
+
+                                                  if (resData.status) {
+                                                    Swal.fire({
+                                                      icon: "success",
+                                                      title: "Success!",
+                                                      text: "Capacity updated successfully!",
+                                                    }).then(() => {
+                                                      fetchSlots(); // Re-fetch data instead of reloading the whole page
+                                                    });
+                                                  } else {
+                                                    Swal.fire({
+                                                      icon: "error",
+                                                      title: "Update Failed",
+                                                      text: resData.message || "An unknown error occurred.",
+                                                    });
+                                                  }
+                                                } catch (err) {
+                                                  console.error(err);
+                                                  Swal.fire("Error", "An error occurred while updating capacity.", "error");
+                                                }
+                                              }}
+                                            ></i>
+                                          ) : null}
+                                          <span>
+                                            {currentOccupancy}/{timeSlotGroup.max_capacity}
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                  {timeSlotGroup.staffs.map((slot, staffIndex) => (
-                                    <div key={staffIndex} style={{ marginBottom: "0.2rem", padding: "0.2rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
-                                      <div
-                                        style={{
-                                          fontWeight: "bold",
-                                          borderRadius: "0.25rem",
-                                          marginTop: "1px",
-                                          gap: "8px",
-                                        }}
-                                      >
-                                        {slot.staff != "" ? (
+                                    {timeSlotGroup.staffs.map((slot, staffIndex) => (
+                                      <div key={staffIndex} style={{ marginBottom: "0.2rem", padding: "0.2rem", border: "1px solid #c3e6cb", borderRadius: "0.25rem" }}>
+                                        <div
+                                          style={{
+                                            fontWeight: "bold",
+                                            borderRadius: "0.25rem",
+                                            marginTop: "1px",
+                                            gap: "8px",
+                                          }}
+                                        >
+                                          {slot.staff != "" ? (
+                                            <div
+                                              style={{
+                                                display: "flex",
+                                                backgroundColor: "#ffb84d",
+                                                justifyContent: "space-between",
+                                                alignItems: "center",
+                                                marginBottom: "10px",
+                                                color: "#4680ff",
+                                                paddingRight: "7px",
+                                                paddingLeft: "7px",
+                                                paddingBottom: "3px",
+                                                paddingTop: "3px",
+                                                borderRadius: "4px",
+                                              }}
+                                            >
+                                              <span>{slot.staff}</span>
+                                              <div>
+                                                <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                                  {slot.staff_permanent_count + slot.staff_temporary_count - slot.staff_leave_count}
+                                                </Badge>
+                                              </div>
+                                            </div>
+                                          ) : null}
+
                                           <div
                                             style={{
                                               display: "flex",
-                                              backgroundColor: "#ffb84d",
                                               justifyContent: "space-between",
                                               alignItems: "center",
                                               marginBottom: "10px",
-                                              color: "#4680ff",
-                                              paddingRight: "7px",
-                                              paddingLeft: "7px",
-                                              paddingBottom: "3px",
-                                              paddingTop: "3px",
-                                              borderRadius: "4px",
+                                              color: "black",
                                             }}
                                           >
-                                            <span>{slot.staff}</span>
-                                            <div>
+                                            <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
+                                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                              {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanent_count}
+                                            </Badge>
+                                          </div>
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              justifyContent: "space-between",
+                                              alignItems: "center",
+                                              marginBottom: "10px",
+                                              color: "black",
+                                              cursor: isSlotFull || isViewMode ? "not-allowed" : "pointer",                                            
+                                            }}
+                                            onClick={() => !isViewMode && !isSlotFull && updatetemproryslot(slot)}
+                                          >
+                                            <span style={{ color: "brown" }}>Temporary</span>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                              {!isViewMode && !isSlotFull ? <span style={{ fontWeight: "bold" }}>+</span> : null}
                                               <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                                {slot.staff_permanent_count + slot.staff_temporary_count - slot.staff_leave_count}
+                                                {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
                                               </Badge>
                                             </div>
                                           </div>
-                                        ) : null}
-
-                                        <div
-                                          style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            marginBottom: "10px",
-                                            color: "black",
-                                          }}
-                                        >
-                                          <span style={{ color: "rgb(30, 115, 255)" }}>Permanent</span>
-                                          <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                            {typeof slot.staff_permanent_count !== "undefined" ? slot.staff_permanent_count : slot.permanent_count}
-                                          </Badge>
-                                        </div>
-                                        <div
-                                          style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            marginBottom: "10px",
-                                            cursor: "pointer",
-                                            color: "black",
-                                          }}
-                                          onClick={() => !isViewMode && updatetemproryslot(slot)}
-                                        >
-                                          <span style={{ color: "brown" }}>Temporary</span>
-                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                            {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
-                                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                              {typeof slot.staff_temporary_count !== "undefined" ? slot.staff_temporary_count : slot.temporary_count}
-                                            </Badge>
+                                          <div
+                                            style={{
+                                              display: "flex",
+                                              justifyContent: "space-between",
+                                              alignItems: "center",
+                                              color: "black",
+                                              cursor: "pointer",
+                                            }}
+                                            onClick={() => !isViewMode && handleLeaveClick(slot)}
+                                          >
+                                            <span style={{ color: "rgb(255, 77, 77)" }}>Leave</span>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
+                                              {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
+                                              <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
+                                                {typeof slot.staff_leave_count !== "undefined" ? slot.staff_leave_count : slot.leave_count}
+                                              </Badge>
+                                            </div>
                                           </div>
                                         </div>
-                                        <div
-                                          style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            color: "black",
-                                            cursor: "pointer",
-                                          }}
-                                          onClick={() => !isViewMode && handleLeaveClick(slot)}
-                                        >
-                                          <span style={{ color: "rgb(255, 77, 77)" }}>Leave</span>
-                                          <div style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-                                            {!isViewMode ? <span style={{ fontWeight: "bold" }}>+</span> : null}
-                                            <Badge bg="secondary" style={{ padding: "0.35em 0.65em", borderRadius: "0.25rem" }}>
-                                              {typeof slot.staff_leave_count !== "undefined" ? slot.staff_leave_count : slot.leave_count}
-                                            </Badge>
-                                          </div>
-                                        </div>
+                                        {slot.details && renderStudentNames(slot.details)}
                                       </div>
-                                      {slot.details && renderStudentNames(slot.details)}
-                                    </div>
-                                  ))}
-                                </div>
-                              ))
+                                    ))}
+                                  </div>
+                                )
+                              })
                             ) : (
                               <div style={{ textAlign: "center", color: "#6c757d", marginTop: "1rem", fontSize: "0.85rem" }}>No slots for this day.</div>
                             )}
