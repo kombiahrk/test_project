@@ -326,8 +326,24 @@ const Upcomingslots = ({ isActive }) => {
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
           
-          const availableSlotsData = response.data.available_slots || {};
-          const slots = Object.values(availableSlotsData).flat();
+          const { 
+              slots = [], 
+              future_temporary_bookings = [], 
+              future_leaves = [] 
+          } = response.data;
+          
+          const tempBookingCounts = new Map();
+          future_temporary_bookings.forEach(booking => {
+              const key = `${booking.slot_id}|${booking.applied_date}`;
+              tempBookingCounts.set(key, (tempBookingCounts.get(key) || 0) + 1);
+          });
+
+          const leaveCounts = new Map();
+          future_leaves.forEach(leave => {
+              const key = `${leave.slot_id}|${leave.applied_date}`;
+              leaveCounts.set(key, (leaveCounts.get(key) || 0) + 1);
+          });
+      
           let slotHTML = "";
 
           if (slots.length > 0) {
@@ -336,7 +352,7 @@ const Upcomingslots = ({ isActive }) => {
             for (let i = 0; i < 3; i++) {
               slots.forEach((s, idx) => {
                 const uniqueId = `${s.id}_${i}_${idx}`;
-                const referenceDate = new Date(eventClick.event.start);
+                const referenceDate = new Date();
                 
                 // Set reference to the start of the week for calculation
                 const startOfWeek = new Date(referenceDate);
@@ -347,14 +363,27 @@ const Upcomingslots = ({ isActive }) => {
                 upcomingDate.setDate(startOfWeek.getDate() + slotDay);
 
                 // Only show future dates
-                if (upcomingDate > new Date() && ![29, 30, 31].includes(upcomingDate.getDate())) {
-                    const isBooked = bookedTempSlotTimes.has(`${upcomingDate.toISOString().split('T')[0]}|${s.slot}`);
-                    const disabledAttr = isBooked || s.existing ? 'disabled' : '';
-                    const labelStyle = isBooked || s.existing ? 'style="color: #999; text-decoration: line-through;"' : '';
-                    const extraText = isBooked ? ' (Booked)' : (s.existing ? ' (Your slot)' : '');
+                if (upcomingDate > new Date(new Date().setHours(0, 0, 0, 0)) && ![29, 30, 31].includes(upcomingDate.getDate())) {
+                    const dateForPayload = upcomingDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+                    const lookupKey = `${s.id}|${dateForPayload}`;
+                    
+                    const permanentOccupancy = s.permanent_occupancy || 0;
+                    const temporaryOccupancy = tempBookingCounts.get(lookupKey) || 0;
+                    const leaveOccupancy = leaveCounts.get(lookupKey) || 0;
+                    const currentOccupancy = (permanentOccupancy + temporaryOccupancy) - leaveOccupancy;
+
+                    const isFull = currentOccupancy >= s.max_capacity;
+                    const isAlreadyBookedByUser = bookedTempSlotTimes.has(`${dateForPayload}|${s.slot}`);
+                    
+                    const isDisabled = isFull || isAlreadyBookedByUser;
+                    const disabledAttr = isDisabled ? 'disabled' : '';
+                    const labelStyle = isDisabled ? 'style="color: #999; text-decoration: line-through;"' : '';
+                    
+                    let extraText = '';
+                    if (isFull) extraText = ' (Full)';
+                    else if (isAlreadyBookedByUser) extraText = ' (Booked)';
 
                     const formattedDate = upcomingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                    const dateForPayload = upcomingDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
 
                     slotHTML += `
                     <div>
@@ -367,8 +396,9 @@ const Upcomingslots = ({ isActive }) => {
                 }
               });
             }
-          } else {
-            slotHTML = "<p class='text-danger'>No slots available.</p>";
+          } 
+          if (slotHTML === "") {
+            slotHTML = "<p class='text-danger'>No available slots in the next 3 weeks.</p>";
             Swal.getConfirmButton().style.display = "none";
           }
           slotsContainer.innerHTML = slotHTML;
