@@ -138,22 +138,24 @@ const Upcomingslots = ({ isActive }) => {
           setAvailableSlotsForConcept([]);
           location.reload();
         });
+      }
+    } catch (err) {
+      console.error("Migration request failed:", err);
+      if (err.response && err.response.data && err.response.data.message) {
+        Swal.fire({
+          icon: "error",
+          title: "Migration Failed",
+          text: err.response.data.message,
+          confirmButtonColor: "#dc3545",
+        });
       } else {
         Swal.fire({
           icon: "error",
-          title: "Migration failed",
-          text: response.data.message,
-          confirmButtonColor: "#dc3545"
+          title: "An Error Occurred",
+          text: "Something went wrong. Please check your network and try again.",
+          confirmButtonColor: "#dc3545",
         });
       }
-    } catch (err) {
-      console.error(err);
-      Swal.fire({
-        icon: "error",
-        title: "Migration failed",
-        text: "Something went wrong",
-        confirmButtonColor: "#dc3545"
-      });
     }
   };
 
