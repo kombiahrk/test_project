@@ -325,7 +325,7 @@ const Upcomingslots = ({ isActive }) => {
             { concept_id: selectedConcept },
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
-
+          
           const availableSlotsData = response.data.available_slots || {};
           const slots = Object.values(availableSlotsData).flat();
           let slotHTML = "";
@@ -352,7 +352,7 @@ const Upcomingslots = ({ isActive }) => {
                     const disabledAttr = isBooked || s.existing ? 'disabled' : '';
                     const labelStyle = isBooked || s.existing ? 'style="color: #999; text-decoration: line-through;"' : '';
                     const extraText = isBooked ? ' (Booked)' : (s.existing ? ' (Your slot)' : '');
-                    
+
                     const formattedDate = upcomingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                     const dateForPayload = upcomingDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
 
@@ -473,12 +473,21 @@ const Upcomingslots = ({ isActive }) => {
               </Col>
             </Row>
             <div className="app-fullcalendar" id="calendar">
+              <style>{`
+                #calendar .fc-col-header {
+                  display: none;
+                },
+              `}</style>
               <FullCalendar
-                ref={calendarRef}
+                ref={calendarRef} 
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                initialView="dayGridWeek"
-                initialDate={new Date()}
-                firstDay={new Date().getDay()}
+                views={{
+                  threeWeeks: {
+                    type: 'dayGrid',       // Use the standard day grid layout
+                    duration: { weeks: 3 } // Set its duration to exactly 3 weeks
+                  }
+                }}
+                initialView="threeWeeks"
                 headerToolbar={{
                   start: "",
                   center: "title",
@@ -489,7 +498,7 @@ const Upcomingslots = ({ isActive }) => {
                 height="auto"
                 displayEventTime={false}
                 dayHeaderFormat={{ weekday: 'short', month: 'short', day: 'numeric' }}
-                hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
+                // hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
               />
             </div>
           </Card.Body>
