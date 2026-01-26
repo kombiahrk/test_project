@@ -75,7 +75,24 @@ const handleApprove = (id) => {
         );
       } catch (error) {
         console.error("Approve failed:", error);
-        Swal.fire("Error", "Failed to approve slot request.", "error");
+        if (error.response && error.response.data && error.response.data.message) {
+          // This is a controlled validation error from our backend
+          Swal.fire({
+            icon: "error",
+            title: "Approval Failed",
+            text: error.response.data.message, // Display the specific message!
+            confirmButtonColor: "#dc3545"
+          });
+        } else {
+          // This is an unexpected network or server error
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Failed to approve slot request. Please try again.",
+            confirmButtonColor: "#dc3545"
+          });
+        }
+        // --- END: THIS IS THE IMPROVED CATCH BLOCK ---
       }
     }
   });
