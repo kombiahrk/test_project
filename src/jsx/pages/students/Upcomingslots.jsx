@@ -480,12 +480,6 @@ const Upcomingslots = ({ isActive }) => {
   const visibleDays = events.length
     ? [0,1,2,3,4,5,6].filter(d => events.some(e => e.start.getDay() === d))
     : [0,1,2,3,4,5,6];
-    
-  const today = new Date();
-  const dayOfWeek = today.getDay()
-
-  const firstDayOfThisWeek = new Date(today);
-  firstDayOfThisWeek.setDate(today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1));
   return (
     <Row>
       <Col xl="12" lg="8" md="12">
@@ -509,23 +503,12 @@ const Upcomingslots = ({ isActive }) => {
               </Col>
             </Row>
             <div className="app-fullcalendar" id="calendar">
-              {/* <style>{`
-                #calendar .fc-col-header {
-                  display: none;
-                },
-              `}</style> */}
               <FullCalendar
                 ref={calendarRef} 
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                views={{
-                  threeWeeks: {
-                    type: 'dayGrid',       // Use the standard day grid layout
-                    duration: { weeks: 3 } // Set its duration to exactly 3 weeks
-                  }
-                }}
-                initialView="threeWeeks"
-                initialDate={firstDayOfThisWeek}
-                firstDay={1}
+                initialView="dayGridWeek"
+                initialDate={new Date()}
+                firstDay={new Date().getDay()}
                 headerToolbar={{
                   start: "",
                   center: "title",
@@ -535,9 +518,8 @@ const Upcomingslots = ({ isActive }) => {
                 eventClick={eventClick}
                 height="auto"
                 displayEventTime={false}
-                
-                dayHeaderFormat={{ weekday: 'short'}}
-                // hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
+                dayHeaderFormat={{ weekday: 'short', month: 'short', day: 'numeric' }}
+                hiddenDays={visibleDays.length === 7 ? [] : [0,1,2,3,4,5,6].filter(d => !events.some(e => e.start.getDay() === d))}
               />
             </div>
           </Card.Body>
