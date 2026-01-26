@@ -561,9 +561,10 @@ const Upcomingslots = ({ isActive }) => {
                     {userSlots.map((slot, idx) => {
                       const isDisabled =  slot.booked;
                       const isSelected = selectedUserSlot?.slot_id === slot.slot_id;
+                      const isOnLeave = slot.on_leave;
 
                       let slotExtraInfo = '';
-                      if (slot.on_leave) {
+                      if (isOnLeave) {
                         slotExtraInfo = ' (On Leave)';
                       } else if (isDisabled) {
                         slotExtraInfo = ` (${slot.date} Booked)`;
@@ -575,11 +576,11 @@ const Upcomingslots = ({ isActive }) => {
                         <li
                           key={idx}
                           className="list-group-item"
-                          onClick={() => !isDisabled && setSelectedUserSlot(slot)}
+                          onClick={() => !isDisabled && !isOnLeave && setSelectedUserSlot(slot)}
                           style={{
-                            cursor: isDisabled ? "not-allowed" : "pointer",
-                            opacity: isDisabled ? 0.7 : 1,
-                            backgroundColor: isDisabled
+                            cursor: isDisabled || isOnLeave ? "not-allowed" : "pointer",
+                            opacity: isDisabled || isOnLeave ? 0.7 : 1,
+                            backgroundColor: isDisabled || isOnLeave
                               ? "#e9ecef"
                               : isSelected
                                 ? "#d1e7dd"
