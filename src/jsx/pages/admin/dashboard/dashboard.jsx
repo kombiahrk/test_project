@@ -9,7 +9,6 @@ import { Navigate } from "react-router-dom";
 
 const Dashboard = () => {
   const userType = JSON.parse(localStorage.getItem("userDetails"))?.userType;
-  // 🔐 Guard: only students allowed
   if (userType == "student") {
     return <Navigate to="/dashboard" replace />;
   } else if (userType !== "admin" && userType !== "staff") {
