@@ -196,10 +196,10 @@ const Markup = () => {
 
     { url: "rapid-test-results", component: <RapidTestResults /> },
     {
-      url: "/rapid-test-instructions/:id",
+      url: "rapid-test-instructions/:id",
       component: <RapidTestInstructions />,
     },
-    { url: "/rapid-test/:id", component: <RapidTest /> },
+    { url: "rapid-test/:id", component: <RapidTest /> },
     { url: "student-profile", component: <StudentProfile /> },
     { url: "abacustool-kit", component: <Abacus /> },
 
@@ -238,7 +238,7 @@ const Markup = () => {
 
     //RapidTest
 
-    { url: "/get-all-rapid-test-data", component: <AllRapidTest /> },
+    { url: "get-all-rapid-test-data", component: <AllRapidTest /> },
     { url: "create-rapid-test", component: <CreateRapidTest /> },
     { url: "edit-rapid-test/:id", component: <EditRapidTest /> },
     { url: "view-rapid-test/:id", component: <ViewRapidTest /> },
@@ -299,12 +299,12 @@ const Markup = () => {
     { url: "deleted-user", component: <DeletedUser /> },
     { url: "view-user/:id", component: <ViewUser /> },
     { url: "edit-user/:id", component: <EditUser /> },
-    { url: "/book-results/:userId", component: <BookResults /> },
-    { url: "/test-results/:userId", component: <TestResults /> },
-    { url: "/test-view/:ansId/:userId", component: <TestView /> },
-    { url: "/book-view/:resultId", component: <BookView /> },
-    { url: "/rapid-view/:testId/:resultId", component: <RapidView /> },
-    { url: "/show-homework/:id", component: <ShowHomework /> },
+    { url: "book-results/:userId", component: <BookResults /> },
+    { url: "test-results/:userId", component: <TestResults /> },
+    { url: "test-view/:ansId/:userId", component: <TestView /> },
+    { url: "book-view/:resultId", component: <BookView /> },
+    { url: "rapid-view/:testId/:resultId", component: <RapidView /> },
+    { url: "show-homework/:id", component: <ShowHomework /> },
 
     //Location
     { url: "all-location", component: <AllLocations /> },
