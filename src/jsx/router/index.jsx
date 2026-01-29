@@ -344,17 +344,6 @@ const Markup = () => {
     },
   ];
 
-  function NotFound() {
-    const url = allroutes.map((route) => route.url);
-    let path = window.location.pathname;
-    path = path.split("/");
-    path = path[path.length - 1];
-
-    if (url.indexOf(path) <= 0) {
-      return <Error404 />;
-    }
-  }
-
   return (
     <>
       <Routes>
@@ -374,7 +363,7 @@ const Markup = () => {
             />
           ))}
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<Error404 />} />
       </Routes>
       <ScrollToTop />
     </>
