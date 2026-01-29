@@ -172,10 +172,30 @@ import TestTakingPage from "./../pages/students/TestTakingPage.jsx";
 
 import TestSubmissionSuccess from "./../pages/students/TestSubmissionSuccess";
 
+import { Navigate } from "react-router-dom";
+
+function RoleRedirect() {
+  const userType =
+    JSON.parse(localStorage.getItem("userDetails"))?.userType;
+
+  if (userType === "student") {
+    return <Navigate to="dashboard" replace />;
+  }
+
+  if (userType === "admin") {
+    return <Navigate to="admin-dashboard" replace />;
+  }
+
+  if (userType === "staff") {
+    return <Navigate to="staff-dashboard" replace />;
+  }
+
+  return <Navigate to="/login" replace />;
+}
+
 const Markup = () => {
   const allroutes = [
     /// Dashboard
-    { url: "", component: <Home /> },
     { url: "dashboard", component: <Home /> },
     { url: "admin-dashboard", component: <Dashboard /> },
     { url: "staff-dashboard", component: <Dashboard /> },
@@ -354,6 +374,7 @@ const Markup = () => {
         <Route path="/page-error-500" element={<Error500 />} />
         <Route path="/page-error-503" element={<Error503 />} />
         <Route element={<MainLayout />}>
+        <Route path="" element={<RoleRedirect />} />
           {allroutes.map((data, i) => (
             <Route
               key={i}

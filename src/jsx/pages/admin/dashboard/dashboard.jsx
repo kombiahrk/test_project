@@ -6,8 +6,17 @@ import { API_URLS } from "../../../constant/Constants";
 import { TOKEN } from "../../../constant/Token";
 import { saveAs } from "file-saver";
 import PageTitle from "../../../layouts/PageTitle";
+import { Navigate } from "react-router-dom";
 
 const Dashboard = () => {
+  const userType = JSON.parse(localStorage.getItem("userDetails"))?.userType;
+  // 🔐 Guard: only students allowed
+  if (userType == "student") {
+    return <Navigate to="/dashboard" replace />;
+  } else if (userType !== "admin" && userType !== "staff") {
+    return <Navigate to="/login" replace />;
+  }
+  
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -173,9 +182,6 @@ const Dashboard = () => {
     if (error && !hasRefreshed && (error.includes("User token not found") || error.includes("Failed to load dashboard data"))) {
       console.warn("⚠️ Error occurred, auto-refreshing page once...");
       setHasRefreshed(true);
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
     }
   }, [error, hasRefreshed]);
 
