@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Card, Table, Form, Spinner, Tabs, Tab } from "react-bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
-import api from "../../../../services/api";
+import { getToken } from "../../../constant/Token";
 import { saveAs } from "file-saver";
 import PageTitle from "../../../layouts/PageTitle";
 import { Navigate } from "react-router-dom";
+import { set } from "date-fns";
 
 const Dashboard = () => {
   const userType = JSON.parse(localStorage.getItem("userDetails"))?.userType;
+  // 🔐 Guard: only students allowed
   if (userType == "student") {
     return <Navigate to="/dashboard" replace />;
   } else if (userType !== "admin" && userType !== "staff") {
@@ -66,10 +69,20 @@ const Dashboard = () => {
   };
 
   const fetchDashboardData = async () => {
+  const token = getToken();
+  if (!token) {
+    setLoading(false);
+    return;
+  }
+
 
     setLoading(true);
     try {
-      const response = await api.get(API_URLS.GET_DASHBOARD_DATA);
+      const response = await axios.get(API_URLS.GET_DASHBOARD_DATA, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (response.data.status) {
         const data = response.data.data;
@@ -93,7 +106,7 @@ const Dashboard = () => {
   // 🌍 Fetch Locations
   const fetchLocations = async () => {
     try {
-      const response = await api.get(API_URLS.GET_LOCATIONS);
+      const response = await axios.get(API_URLS.GET_LOCATIONS);
       if (response.data.status && Array.isArray(response.data.data)) {
         setLocations(response.data.data);
         setActiveLocation(response.data.data[0]?.name || null);
@@ -119,10 +132,23 @@ const Dashboard = () => {
     setLoadingConcepts(true);
 
     try {
-      const { data } = await api.post(
-        API_URLS.GET_CONCEPT_LOCATIONS,
-        { location_id: locationId }
-      );
+      const response = await fetch(API_URLS.GET_CONCEPT_LOCATIONS, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ location_id: locationId }),
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        console.error("❌ Server error response:", response.status, text);
+        throw new Error(`Server returned ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("✅ Concepts response:", data);
 
       if (data.status && Array.isArray(data.data)) {
         setConcepts(data.data);
