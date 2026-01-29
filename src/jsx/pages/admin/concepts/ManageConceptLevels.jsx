@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Row, Col, Card, Form, Button, Table, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
+import api from "../../../../services/api";
 
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
 
 const ManageConceptLevels = () => {
   const { conceptId } = useParams();
@@ -21,11 +20,8 @@ const ManageConceptLevels = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `${API_URLS.GET_CONCEPT_LEVELS}/${conceptId}/levels`,
-        {
-          headers: { Authorization: `Bearer ${TOKEN}` },
-        }
+      const response = await api.get(
+        `${API_URLS.GET_CONCEPT_LEVELS}/${conceptId}/levels`
       );
       if (response.data.status) {
         setConceptInfo(response.data.data.concept);
@@ -54,11 +50,9 @@ const ManageConceptLevels = () => {
     }
     setSubmitting(true);
     try {
-      const response = await axios.post(
+      const response = await api.post(
         API_URLS.SAVE_CONCEPT_LEVEL,
-        { concept_id: conceptId, name: levelName },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
+        { concept_id: conceptId, name: levelName })
 
       if (response.data.status) {
         Swal.fire("Success!", "Level created successfully.", "success");
@@ -90,11 +84,9 @@ const ManageConceptLevels = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await axios.post(
+          const response = await api.post(
             API_URLS.DELETE_CONCEPT_LEVEL,
-            { id: levelId },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
+            { id: levelId });
           if (response.data.status) {
             Swal.fire("Deleted!", "The level has been deleted.", "success");
             fetchData(); 

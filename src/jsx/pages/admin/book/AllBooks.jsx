@@ -11,10 +11,9 @@ import {
   Alert,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -46,12 +45,7 @@ const AllBooks = () => {
   const fetchBooks = useCallback(async () => {
     setIsLoading(true);
     setError("");
-    if (!TOKEN) {
-      setError("Login session not found. Please login again.");
-      setIsLoading(false);
-      return;
-    }
-
+    
     try {
       const url = new URL(API_URLS.GET_ALL_BOOKS);
       url.searchParams.append("page", currentPage);
@@ -59,9 +53,7 @@ const AllBooks = () => {
         url.searchParams.append("search", debouncedSearchTerm);
       }
 
-      const response = await axios.get(url.toString(), {
-        headers: { Authorization: `Bearer ${TOKEN}` },
-      });
+      const response = await api.get(url.toString());
 
       if (response.data && response.data.status) {
         const responseData = response.data.data;
@@ -107,10 +99,9 @@ const AllBooks = () => {
 //     }).then(async (result) => {
 //       if (result.isConfirmed) {
 //         try {
-//           const response = await axios.post(
+//           const response = await api.post(
 //             API_URLS.DELETE_BOOK,
 //             { id: bookId },
-//             { headers: { Authorization: `Bearer ${TOKEN}` } }
 //           );
 //           if (response.data && response.data.status) {
 //             Swal.fire("Deleted!", "The book has been deleted.", "success").then(() => fetchBooks());

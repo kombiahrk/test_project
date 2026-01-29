@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 
 const EditBook = () => {
   const navigate = useNavigate();
@@ -27,22 +26,19 @@ const EditBook = () => {
 
   useEffect(() => {
     const fetchPageData = async () => {
-      if (!TOKEN || !id) {
-        Swal.fire("Error", "Book ID or Session not found.", "error");
+      if (!id) {
+        Swal.fire("Error", "Book ID not found.", "error");
         setIsPageLoading(false);
         return;
       }
 
       try {
         const [bookRes, levelsRes] = await Promise.all([
-          axios.post(
+          api.post(
             API_URLS.GET_ONE_BOOK,
             { book_id: id },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
           ),
-          axios.get(API_URLS.GET_CALIBRE, {
-            headers: { Authorization: `Bearer ${TOKEN}` },
-          }),
+          api.get(API_URLS.GET_CALIBRE),
         ]);
 
         if (levelsRes.data?.status && Array.isArray(levelsRes.data.data)) {
@@ -96,67 +92,65 @@ const EditBook = () => {
     }));
   };
 
- const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrors({});
-
-    const data = new FormData();
-   data.append("book_id", id);
-    data.append("book_no", formData.book_no);
-    data.append("book_level", formData.book_level);
-    data.append("book_lesson", formData.book_lesson);
-    data.append("book_name", formData.book_name);
-    data.append("show_beads", formData.show_beads);
-
-    if (formData.book) {
-      data.append("book", formData.book);
-    }
-
-    try {
-      const response = await axios.post(API_URLS.UPDATE_BOOK, data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${TOKEN}`,
-        },
-      });
-
-      if (response.data && response.data.status) {
-        Swal.fire({
-          icon: "success",
-          title: "Updated!",
-          text: "Book updated successfully.",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-        navigate("/all-books");
-      } else {
-        throw new Error(response.data.message || "Something went wrong.");
-      }
-    }catch (error) {
-      const errorData = error.response?.data;
-      if (errorData && errorData.errors) {
-        const formattedErrors = Object.keys(errorData.errors).reduce(
-          (acc, key) => {
-            acc[key] = errorData.errors[key][0];
-            return acc;
-          },
-          {}
-        );
-        setErrors(formattedErrors);
-        Swal.fire("Validation Error", "Please check the form fields.", "error");
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Oops...",
-          text: errorData?.message || "Failed to update book.",
-        });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+   const handleSubmit = async (e) => {
+     e.preventDefault();
+     setIsLoading(true);
+     setErrors({});
+ 
+     const data = new FormData();
+    data.append("book_id", id);
+     data.append("book_no", formData.book_no);
+     data.append("book_level", formData.book_level);
+     data.append("book_lesson", formData.book_lesson);
+     data.append("book_name", formData.book_name);
+     data.append("show_beads", formData.show_beads);
+ 
+     if (formData.book) {
+       data.append("book", formData.book);
+     }
+ 
+     try {
+       const response = await api.post(API_URLS.UPDATE_BOOK, data, {
+         headers: {
+           "Content-Type": "multipart/form-data",
+         },
+       });
+ 
+       if (response.data && response.data.status) {
+         Swal.fire({
+           icon: "success",
+           title: "Updated!",
+           text: "Book updated successfully.",
+           timer: 2000,
+           showConfirmButton: false,
+         });
+         navigate("/all-books");
+       } else {
+         throw new Error(response.data.message || "Something went wrong.");
+       }
+     }catch (error) {
+       const errorData = error.response?.data;
+       if (errorData && errorData.errors) {
+         const formattedErrors = Object.keys(errorData.errors).reduce(
+           (acc, key) => {
+             acc[key] = errorData.errors[key][0];
+             return acc;
+           },
+           {}
+         );
+         setErrors(formattedErrors);
+         Swal.fire("Validation Error", "Please check the form fields.", "error");
+       } else {
+         Swal.fire({
+           icon: "error",
+           title: "Oops...",
+           text: errorData?.message || "Failed to update book.",
+         });
+       }
+     } finally {
+       setIsLoading(false);
+     }
+   };
   if (isPageLoading) {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">

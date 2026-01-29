@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
-
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 
 const EditConceptLevel = () => {
   const { levelId } = useParams();
@@ -19,12 +17,14 @@ const EditConceptLevel = () => {
 
   const fetchLevelDetails = useCallback(async () => {
     setLoading(true);
+    if (!levelId) {
+      setError("Level ID not found. Please go back and try again.");
+      setLoading(false);
+      return;
+    }
     try {
-      const response = await axios.get(
-        `${API_URLS.GET_LEVEL_DETAILS}/${levelId}`,
-        {
-          headers: { Authorization: `Bearer ${TOKEN}` },
-        }
+      const response = await api.get(
+        `${API_URLS.GET_LEVEL_DETAILS}/${levelId}`
       );
 
       if (response.data.status) {
@@ -53,14 +53,13 @@ const EditConceptLevel = () => {
     }
     setSubmitting(true);
     try {
-      const response = await axios.post(
+      const response = await api.post(
         API_URLS.SAVE_CONCEPT_LEVEL,
         {
           id: levelId,
           name: levelName,
           concept_id: conceptId,
-        },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
+        }
       );
 
       if (response.data.status) {

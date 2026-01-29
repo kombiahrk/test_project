@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../../services/api";
 import { API_URLS } from "../../constant/Constants";
-import { TOKEN } from "../../constant/Token";
 
 export const useMenuList = () => {
   const [menuList, setMenuList] = useState([]);
@@ -28,11 +27,7 @@ export const useMenuList = () => {
 
     const fetchMenus = async () => {
       try {
-        const response = await axios.get(API_URLS.GET_SELECTED_MENUS, {
-          headers: {
-            Authorization: `Bearer ${TOKEN}`,
-          },
-        });
+        const response = await api.get(API_URLS.GET_SELECTED_MENUS);
 
         if (response.data.status) {
           let dynamicMenus = response.data.data.map((menu) => {

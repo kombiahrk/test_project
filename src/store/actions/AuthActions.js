@@ -18,15 +18,14 @@ export function signupAction(name, email, password, navigate) {
     return (dispatch) => {
         signUp(name, email, password)
             .then((response) => {
-                saveTokenInLocalStorage(response.data);
-                runLogoutTimer(
-                    dispatch,
-                    response.data.expiresIn * 1000,
-                );
-                dispatch(confirmedSignupAction(response.data));
-                setTimeout(() => {
+                saveTokenInLocalStorage(response.data).then((savedToken) => {
+                    runLogoutTimer(
+                        dispatch,
+                        savedToken.expiresIn * 1000,
+                    );
+                    dispatch(confirmedSignupAction(savedToken));
                     navigate('/dashboard');
-                }, 100);
+                });
             })
             .catch((error) => {
                 const errorMessage = formatError(error.response?.data);
@@ -49,11 +48,12 @@ export function Logout(navigate) {
     };
 }
 
+
 export function loginAction(email, password, navigate) {
     return (dispatch) => {
         login(email, password)
             .then((response) => {
-                saveTokenInLocalStorageAsync(response.data)
+                saveTokenInLocalStorage(response.data)
                     .then((savedToken) => {
                         runLogoutTimer(dispatch, savedToken.expiresIn * 1000);
 
@@ -66,7 +66,6 @@ export function loginAction(email, password, navigate) {
                         else
                             navigate('/dashboard');
 
-                        setTimeout(() => {location.reload();}, 2000);
                     })
                     .catch((err) => {
                         dispatch(loginFailedAction("Failed to save token"));
@@ -130,19 +129,3 @@ export const navtoggle = () => {
         type: 'NAVTOGGLE',
     };
 };
-
-export function saveTokenInLocalStorageAsync(tokenDetails) {
-    return new Promise((resolve, reject) => {
-        try {
-            tokenDetails.expireDate = new Date(
-                new Date().getTime() + tokenDetails.expiresIn * 1000
-            );
-
-            localStorage.setItem('userDetails', JSON.stringify(tokenDetails));
-
-            resolve(tokenDetails); 
-        } catch (err) {
-            reject(err);
-        }
-    });
-}

@@ -5,9 +5,8 @@ import { useMenuList } from "./Menu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
 import FullLoader from "../../components/FullLoader";
-import axios from "axios";
+import api from "../../../services/api";
 import { API_URLS } from "../../constant/Constants";
-import { TOKEN } from "../../constant/Token";
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -37,11 +36,7 @@ const SideBar = () => {
   useEffect(() => {
     const fetchPendingRequestCount = async () => {
       try {
-        const response = await axios.get(API_URLS.GET_PENDING_PERMANENT_SLOT_REQUESTS_COUNT, {
-          headers: {
-            Authorization: `Bearer ${TOKEN}`,
-          },
-        });
+        const response = await api.get(API_URLS.GET_PENDING_PERMANENT_SLOT_REQUESTS_COUNT);
         if (response.data.status) {
           setPendingRequestCount(response.data.count);
         }
@@ -52,11 +47,7 @@ const SideBar = () => {
 
     const fetchPendingLeavesCount = async () => {
         try {
-            const response = await axios.get(API_URLS.GET_PENDING_LEAVES_COUNT, {
-                headers: {
-                    Authorization: `Bearer ${TOKEN}`,
-                },
-            });
+            const response = await api.get(API_URLS.GET_PENDING_LEAVES_COUNT);
             if (response.data.status) {
                 setPendingLeavesCount(response.data.count);
             }

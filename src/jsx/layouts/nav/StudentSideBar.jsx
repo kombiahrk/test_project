@@ -4,9 +4,8 @@ import Skeleton from "@mui/material/Skeleton";
 import { IMAGES } from "../../constant/theme";
 import { Link } from "react-router-dom";
 import { FaCamera, FaPen } from "react-icons/fa";
-import axios from "axios";
+import api from "../../../services/api";
 import { API_URLS } from "../../constant/Constants";
-import { TOKEN } from "../../constant/Token";
 
 const StudentSideBar = () => {
   const [userDetail, setUserDetail] = useState(null);
@@ -41,7 +40,7 @@ const StudentSideBar = () => {
     if (selectedConcept) {
       const fetchUserSlots = async () => {
         try {
-          const response = await axios.post(API_URLS.CHECK_USER_SLOTS, { concept_id: selectedConcept }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          const response = await api.post(API_URLS.CHECK_USER_SLOTS, { concept_id: selectedConcept });
 
           if (response.data.status) {
             const slotsData = response.data.slots;
@@ -126,7 +125,7 @@ const StudentSideBar = () => {
     const fetchBookIssue = async () => {
       if (userDetail) {
         try {
-          const res = await axios.post(API_URLS.SHOW_BOOK_ISSUE, { user_id: userDetail.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          const res = await api.post(API_URLS.SHOW_BOOK_ISSUE, { user_id: userDetail.id });
           if (res.data.status) {
             setBookIssue(res.data.answers);
           }
@@ -156,19 +155,13 @@ const StudentSideBar = () => {
       if (!savedProfile) setLoading(true);
 
       try {
-        const response = await fetch(`${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await api.get(`${API_URLS.STUDENT_SIDEBAR}?timestamp=${new Date().getTime()}`);
 
-        if (!response.ok) {
+        if (response.status !== 200) {
           throw new Error("Failed to fetch data");
         }
 
-        const responseData = await response.json();
+        const responseData = response.data;
 
         // update user detail if returned
         if (responseData?.data?.user_detail) {
@@ -275,7 +268,7 @@ const StudentSideBar = () => {
   useEffect(() => {
     const fetchConcepts = async () => {
       try {
-        const response = await axios.get(API_URLS.GET_USER_CONCEPTS, { headers: { Authorization: `Bearer ${TOKEN}` } });
+        const response = await api.get(API_URLS.GET_USER_CONCEPTS);
         if (response.data.status) {
           setConcepts(response.data.concepts);
           if (response.data.concepts.length > 0) {
@@ -294,9 +287,8 @@ const StudentSideBar = () => {
       try {
         if (!userDetail?.user_id) return;
 
-        const res = await axios.get(API_URLS.PERFORMANCE_DATA, {
+        const res = await api.get(API_URLS.PERFORMANCE_DATA, {
           params: { user_id: userDetail.user_id },
-          headers: { Authorization: `Bearer ${token}` },
         });
 
         // console.log("Performance API Response:", res.data);
@@ -326,9 +318,8 @@ const StudentSideBar = () => {
       formData.append("photo", file);
 
       // Use axios like your CreateUser.jsx
-      const response = await axios.post(API_URLS.UPDATE_STUDENT_PHOTO, formData, {
+      const response = await api.post(API_URLS.UPDATE_STUDENT_PHOTO, formData, {
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
           Accept: "application/json",
         },

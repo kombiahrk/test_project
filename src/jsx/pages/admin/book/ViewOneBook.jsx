@@ -2,9 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Button } from "react-bootstrap";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import GoToTopButton from "../../../components/GoToTopButton";
-import axios from "axios";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 import { Spinner } from "react-bootstrap";
 import AbacusBeads from "../../../components/AbacusBeads.jsx";
 
@@ -19,18 +18,17 @@ const ViewOneBook = () => {
 
   useEffect(() => {
     const fetchBookDetails = async () => {
-      if (!TOKEN || !id) {
-        setError("Token or Book ID is missing.");
+      if (!id) {
+        setError("Book ID is missing.");
         setLoading(false);
         return;
       }
 
       try {
         setLoading(true);
-        const response = await axios.post(
+        const response = await api.post(
           API_URLS.GET_ONE_BOOK,
           { book_id: id },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
 
         if (response.data && response.data.status === true) {

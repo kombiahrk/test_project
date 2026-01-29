@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Card,
   Row,
@@ -10,13 +10,11 @@ import {
   Alert,
 } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
-
-const API_BASE = "https://www.myprodigyacademy.com/api";
+import api from "../../../../services/api";
 
 const ViewBookIssue = () => {
   const { id } = useParams();
@@ -31,30 +29,18 @@ const ViewBookIssue = () => {
   const [modifiedRowIds, setModifiedRowIds] = useState(new Set());
   const [submitting, setSubmitting] = useState(false);
 
-  const token = useMemo(() => {
-    const userDetailsString = localStorage.getItem("userDetails");
-    if (!userDetailsString) return null;
-    try {
-      const userDetails = JSON.parse(userDetailsString);
-      return userDetails?.idToken || null;
-    } catch (err) {
-      console.error("Error parsing userDetails:", err);
-      return null;
-    }
-  }, []);
 
   const fetchData = useCallback(async () => {
-    if (!token) {
-      setError("No token found. Please login.");
+    if (!id) {
+      setError("Book ID not found. Please go back and try again.");
       setLoading(false);
       return;
     }
     setLoading(true);
     try {
-      const res = await axios.post(
+      const res = await api.post(
        API_URLS.SHOW_BOOK_ISSUE,
         { user_id: id },
-        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (res.data.status) {
@@ -78,20 +64,17 @@ const ViewBookIssue = () => {
     } finally {
       setLoading(false);
     }
-  }, [id, token]);
+  }, [id]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
   useEffect(() => {
-    if (!token) return;
     const fetchLevels = async () => {
       setLevelsLoading(true);
       try {
-        const res = await axios.get(`${API_BASE}/get-calibre`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await api.get(API_URLS.GET_CALIBRE);
         if (res.data.status) {
           setCalibreLevels(res.data.data || []);
         }
@@ -102,7 +85,7 @@ const ViewBookIssue = () => {
       }
     };
     fetchLevels();
-  }, [token]);
+  }, []);
 
   const updateAssessmentField = (index, field, value) => {
     const updatedAssessments = [...assessments];
@@ -115,11 +98,6 @@ const ViewBookIssue = () => {
   };
 
   const handleSubmit = async () => {
-    if (!token) {
-      Swal.fire("Error", "No token found. Please login.", "error");
-      return;
-    }
-
     const assessmentsToSubmit = assessments.filter((a) =>
       modifiedRowIds.has(a.id)
     );
@@ -164,9 +142,7 @@ const ViewBookIssue = () => {
             status: a.status?.toLowerCase() === "paid" ? "paid" : "unpaid",
           },
         };
-        return axios.post(`${API_BASE}/update-book-issue`, payload, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        return api.post(API_URLS.UPDATE_BOOK_ISSUE, payload);
       });
 
       await Promise.all(submissionPromises);

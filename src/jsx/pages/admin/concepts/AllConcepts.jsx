@@ -10,11 +10,11 @@ import {
   Spinner, 
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
+import api from "../../../../services/api";
 
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+
 
 const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({ width: undefined });
@@ -59,16 +59,9 @@ const AllConcepts = () => {
 
   const fetchConcepts = useCallback(async () => {
     setLoading(true);
-    if (!TOKEN) {
-      setError("Authentication token not found. Please log in again.");
-      setLoading(false);
-      return;
-    }
 
     try {
-      const response = await axios.get(API_URLS.GET_ALL_CONCEPTS, {
-        headers: { Authorization: `Bearer ${TOKEN}` },
-      });
+      const response = await api.get(API_URLS.GET_ALL_CONCEPTS);
 
       if (
         response.data &&
@@ -106,10 +99,9 @@ const AllConcepts = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await axios.post(
+          const response = await api.post(
             API_URLS.DELETE_CONCEPT,
             { id: conceptId },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
 
           if (response.data.status) {

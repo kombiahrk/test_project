@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants"; 
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 
 const CreateBook = () => {
   const navigate = useNavigate();
@@ -28,16 +27,9 @@ const CreateBook = () => {
     document.title = "Create Books | Prodigy Academy";
 
     const fetchLevels = async () => {
-      if (!TOKEN) {
-        Swal.fire("Error", "Session not found. Please login again.", "error");
-        setIsLevelsLoading(false);
-        return;
-      }
-
+      setIsLevelsLoading(true);
       try {
-        const response = await axios.get(API_URLS.GET_CALIBRE, {
-          headers: { Authorization: `Bearer ${TOKEN}` },
-        });
+        const response = await api.get(API_URLS.GET_CALIBRE);
 
         if (response.data?.status && Array.isArray(response.data.data)) {
           setLevels(response.data.data);
@@ -87,10 +79,9 @@ const CreateBook = () => {
     }
 
     try {
-      const response = await axios.post(API_URLS.CREATE_BOOK, data, {
+      const response = await api.post(API_URLS.CREATE_BOOK, data, {
         headers: {
           "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${TOKEN}`,
         },
       });
 

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import Swal from "sweetalert2";
 import { API_URLS } from "../../../constant/Constants";
-import { TOKEN } from "../../../constant/Token";
+import api from "../../../../services/api";
 
 const Branches = () => {
   const [form, setForm] = useState({
@@ -26,9 +25,7 @@ const Branches = () => {
   const fetchBranches = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(API_URLS.GET_ALL_BRANCHES, {
-        headers: { Authorization: `Bearer ${TOKEN}` },
-      });
+      const response = await api.get(API_URLS.GET_ALL_BRANCHES);
       if (response.data.status && Array.isArray(response.data.branches)) {
         setBranches(response.data.branches);
       } else {
@@ -44,9 +41,7 @@ const Branches = () => {
 
   useEffect(() => {
     document.title = "Branch Address | Prodigy Academy";
-    if (TOKEN) {
-      fetchBranches();
-    }
+    fetchBranches();
   }, []);
 
   const handleChange = (e) => {
@@ -89,9 +84,8 @@ const Branches = () => {
     }
 
     try {
-      const response = await axios.post(API_URLS.SAVE_BRANCH, formData, {
+      const response = await api.post(API_URLS.SAVE_BRANCH, formData, {
         headers: {
-          Authorization: `Bearer ${TOKEN}`,
           "Content-Type": "multipart/form-data",
         },
       });
@@ -165,10 +159,9 @@ const Branches = () => {
     }
 
     try {
-      const response = await axios.post(
+      const response = await api.post(
         API_URLS.VIEW_BRANCH,
         { id: branchId },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
       if (response.data.status) {
         setViewBranch(response.data.branch);
@@ -203,10 +196,9 @@ const Branches = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await axios.post(
+          const response = await api.post(
             API_URLS.ENABLE_DISABLE_BRANCH,
             { id: branchId },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
           if (response.data.status) {
             Swal.fire("Success!", response.data.message, "success");

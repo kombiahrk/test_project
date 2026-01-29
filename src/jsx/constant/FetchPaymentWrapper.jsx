@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Alert } from "react-bootstrap";
 import { API_URLS } from "../constant/Constants";
-import { TOKEN } from "../constant/Token";
+import api from "../../services/api";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Logout } from "../../store/actions/AuthActions";
@@ -13,7 +13,7 @@ function FetchPaymentWrapper({ children }) {
   const [paymentStatus, setPaymentStatus] = useState({
     loading: true,
     paid: true,
-    valid: false, 
+    valid: false,
     userType: localStorage.getItem("userType") || null,
     endDate: null,
     autoLogout: false,
@@ -21,28 +21,22 @@ function FetchPaymentWrapper({ children }) {
 
   const fetchPaymentStatus = async () => {
     try {
-      const res = await fetch(API_URLS.PAYMENTS_BY_USER, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${TOKEN}`,
-        },
-      });
-      if (!res.ok) {
+      const res = await api.post(API_URLS.PAYMENTS_BY_USER);
+      if (res.status !== 200) {
         setPaymentStatus((prev) => ({
           ...prev,
           loading: false,
-          paid: false,   
-          valid: false, 
+          paid: false,
+          valid: false,
         }));
         return;
       }
 
-      const data = await res.json();
+      const data = res.data;
       if (data?.payment?.user_type) {
         localStorage.setItem("userType", data.payment.user_type);
       }
-  
+
       localStorage.setItem("paid", data.paid ? "true" : "false");
       localStorage.setItem("endDate", data?.payment?.end_date || "");
       localStorage.setItem("autoLogout", data?.payment?.auto_logout ? "true" : "false");

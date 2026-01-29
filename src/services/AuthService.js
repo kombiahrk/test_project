@@ -66,10 +66,19 @@ export function formatError(errorResponse) {
 
 
 export function saveTokenInLocalStorage(tokenDetails) {
-    tokenDetails.expireDate = new Date(
-        new Date().getTime() + tokenDetails.expiresIn * 1000,
-    );
-    localStorage.setItem('userDetails', JSON.stringify(tokenDetails));
+    return new Promise((resolve, reject) => {
+        try {
+            tokenDetails.expireDate = new Date(
+                new Date().getTime() + tokenDetails.expiresIn * 1000
+            );
+
+            localStorage.setItem('userDetails', JSON.stringify(tokenDetails));
+
+            resolve(tokenDetails); 
+        } catch (err) {
+            reject(err);
+        }
+    });
 }
 
 export function runLogoutTimer(dispatch, timer, navigate) {
