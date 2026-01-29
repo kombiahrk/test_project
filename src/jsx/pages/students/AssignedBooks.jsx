@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Row, Card, Col, ListGroup, Badge } from "react-bootstrap";
 import Skeleton from "@mui/material/Skeleton"; 
-import { TOKEN } from "../../constant/Token";
+import api from "../../../services/api";
 import { API_URLS } from "../../constant/Constants";
 
 const AssignedBooks = ({ isActive }) => {
@@ -16,20 +16,11 @@ const AssignedBooks = ({ isActive }) => {
       const assignedBooksData = async () => {
         setLoading(true);
         try {
-          const response = await fetch(
-            API_URLS.ASSIGNED_BOOKS,
-            {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${TOKEN}`,
-              },
-            }
-          );
+          const response = await api.get(API_URLS.ASSIGNED_BOOKS);
 
-          if (!response.ok) throw new Error("Failed to fetch data");
+          if (response.status !== 200) throw new Error("Failed to fetch data");
 
-          const responseData = await response.json();
+          const responseData = response.data;
           setAssignedBooks(responseData.data.assigned_books || []);
           setTestInstruction(responseData.data.instructions || []);
           setFetched(true); // only fetch once
@@ -41,7 +32,7 @@ const AssignedBooks = ({ isActive }) => {
       };
       assignedBooksData();
     }
-  }, [isActive, TOKEN, fetched]);
+  }, [isActive, fetched]);
 
   if (loading) {
     return (

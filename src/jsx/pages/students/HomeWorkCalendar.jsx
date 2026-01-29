@@ -5,7 +5,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import Swal from "sweetalert2";
-import { TOKEN } from "../../constant/Token";
+import api from "../../../services/api";
 import { API_URLS } from "../../constant/Constants";
 
 const parseDate = (dateStr) => {
@@ -44,17 +44,12 @@ const HomeWorkCalendar = ({ isActive }) => {
     if (isActive) {
       const fetchHomework = async () => {
         try {
-          const response = await fetch(API_URLS.GET_HOMEWORK_DATA, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${TOKEN}`,
-            },
-          });
+          
+          const response = await api.get(API_URLS.GET_HOMEWORK_DATA);
 
-          if (!response.ok) throw new Error("Failed to fetch data");
+          if (response.status !== 200) throw new Error("Failed to fetch data");
 
-          const responseData = await response.json();
+          const responseData = response.data;
 
           const mappedEvents =
             responseData?.data?.home_work?.map((item, index) => ({
@@ -75,7 +70,7 @@ const HomeWorkCalendar = ({ isActive }) => {
 
       fetchHomework();
     }
-  }, [isActive, TOKEN]);
+  }, [isActive]);
 
   const eventClick = (eventClick) => {
     Swal.fire({
