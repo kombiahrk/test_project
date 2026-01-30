@@ -5,7 +5,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import Swal from "sweetalert2";
-import { TOKEN } from "../../constant/Token";
+import api from "../../../services/api";
 import axios from "axios";
 import { API_URLS } from "../../constant/Constants";
 import DatePicker from "react-datepicker";
@@ -51,10 +51,7 @@ const Upcomingslots = ({ isActive }) => {
     const fetchPermanentRequest = async () => {
       const userType = localStorage.getItem("userType");
       try {
-        const response = await axios.get(
-          API_URLS.GET_PERMANENT_SLOT_REQUEST,
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const response = await api.get(API_URLS.GET_PERMANENT_SLOT_REQUEST);
 
         if (response.data.status && response.data.requested) {
           setPermanentRequest(response.data);
@@ -72,10 +69,7 @@ const Upcomingslots = ({ isActive }) => {
   useEffect(() => {
     const fetchConcepts = async () => {
       try {
-        const response = await axios.get(
-          API_URLS.GET_USER_CONCEPTS,
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const response = await api.get(API_URLS.GET_USER_CONCEPTS);
         if (response.data.status) {
           setConcepts(response.data.concepts);
           if (response.data.concepts.length > 0) {
@@ -92,11 +86,7 @@ const Upcomingslots = ({ isActive }) => {
   useEffect(() => {
     const fetchAvailableSlots = async () => {
       try {
-        const response = await axios.post(
-          API_URLS.CHECK_AVAILABLE_SLOTS,
-          { concept_id: selectedConcept },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const response = await api.post(API_URLS.CHECK_AVAILABLE_SLOTS, { concept_id: selectedConcept });
 
         const availableSlotsData = response.data.available_slots || {};
         const bookingslots = Object.values(availableSlotsData)
@@ -117,15 +107,12 @@ const Upcomingslots = ({ isActive }) => {
     if (!selectedUserSlot || !selectedAvailableSlot) return;
 
     try {
-      const response = await axios.post(
-        API_URLS.MIGRATE_SLOT,
-        {
-          old_slot_id: selectedUserSlot.slot_id,
-          new_slot_id: selectedAvailableSlot.id,
-          concept_id: selectedConcept
-        },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
+      
+      const response = await api.post(API_URLS.MIGRATE_SLOT, {
+        old_slot_id: selectedUserSlot.slot_id,
+        new_slot_id: selectedAvailableSlot.id,
+        concept_id: selectedConcept
+      });
 
       if (response.data.status) {
         Swal.fire({
@@ -163,11 +150,8 @@ const Upcomingslots = ({ isActive }) => {
     if (isActive && selectedConcept) {
       const fetchUserSlots = async () => {
         try {
-          const response = await axios.post(
-            API_URLS.CHECK_USER_SLOTS,
-            { concept_id: selectedConcept },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
+          
+          const response = await api.post(API_URLS.CHECK_USER_SLOTS, { concept_id: selectedConcept });
 
           if (response.data.status) {
             const slotsData = response.data.slots;
@@ -238,11 +222,7 @@ const Upcomingslots = ({ isActive }) => {
     const fetchSlots = async () => {
       try {
         setLoadingSlots(true);
-        const response = await axios.post(
-          API_URLS.CHECK_AVAILABLE_SLOTS,
-          { concept_id: selectedConcept },
-          { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
+        const response = await api.post(API_URLS.CHECK_AVAILABLE_SLOTS, { concept_id: selectedConcept });
         if (response.data.status) {
           setSlots(response.data.available_slots || {});
         } else {
@@ -322,11 +302,7 @@ const Upcomingslots = ({ isActive }) => {
         );
         try {
           // Directly call API without date
-          const response = await axios.post(
-            API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS,
-            { concept_id: selectedConcept },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
+          const response = await api.post(API_URLS.CHECK_AVAILABLE_TEMPRORYSLOTS, { concept_id: selectedConcept });
           
           const { 
               slots = [], 
@@ -424,28 +400,20 @@ const Upcomingslots = ({ isActive }) => {
     }).then(async (result) => {
       if (!isOnLeave && result.isConfirmed) {
         try {
-          const response = await axios.post(
-            API_URLS.LEAVE_REQUEST,
-            {
-              concept_id: selectedConcept,
-              slot_id: eventClick.event.id,
-              replacement_slot_id:  result.value.slot_id,
-              applied_date: eventClick.event.start.toLocaleDateString("en-CA"),
-            },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-          );
+          const response = await api.post(API_URLS.LEAVE_REQUEST, {
+            concept_id: selectedConcept,
+            slot_id: eventClick.event.id,
+            replacement_slot_id: result.value.slot_id,
+            applied_date: eventClick.event.start.toLocaleDateString("en-CA"),
+          });
 
           if (response.data.status) {
-            try {
-              await axios.post(
-                API_URLS.TIMESLOT_CHANGE,
-                { 
-                  concept_id: selectedConcept, 
-                  slot_id: result.value.slot_id, 
-                  applied_date: result.value.date, 
-                },
-                { headers: { Authorization: `Bearer ${TOKEN}` } }
-              );
+            try {              
+              const response = await api.post(API_URLS.TIMESLOT_CHANGE, {
+                concept_id: selectedConcept,
+                slot_id: result.value.slot_id,
+                applied_date: result.value.date,
+              });
               console.log("Timeslot change API called successfully");
             } catch (changeError) {
               console.error("Timeslot change API failed:", changeError);
